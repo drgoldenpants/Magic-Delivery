@@ -72,6 +72,7 @@ Shell.Player = function (videos, o) {
   }
 
   function play(s) {
+    s.disp = 0;
     s.v.playbackRate = rate;
     const p = s.v.play();
     p && p.catch(e => {
@@ -101,14 +102,16 @@ Shell.Player = function (videos, o) {
     if (s.pic >= 0) o.onpic(s.clip, s.pic);
   }
 
-  function start(now) { // time to start the next one
+  function start(now) { // the end is near: decide what comes next, start it `lead` ms before the end
     const name = o.pick();
     if (name === null) { if (!ended) { ended = true; o.onend(front.clip); } return; }
     let s = slots.find(x => x !== front && !x.leaving && x.clip === name && !x.at);
     if (!s) { prepare([name]); s = slots.find(x => x !== front && !x.leaving && x.clip === name && !x.at); if (!s) return; }
     if (!s.ready && s.v.readyState < 2) { stall(name, now); return; }
-    commit = { slot: s, played: now };
-    s.count = 0; play(s);
+    commit = { slot: s };
+    s.count = 0; s.disp = 0; // picture 0 was decoded long ago: when it is over is known from its next picture on
+    const run = s.run, go = () => { if (s.run === run && !paused) play(s); }, wait = endOf(front) - lead - now;
+    if (wait > 2) setTimeout(go, wait); else go();
   }
   function stall(name, now) {
     if (endOf(front) > now) return;
@@ -116,7 +119,6 @@ Shell.Player = function (videos, o) {
     if (now - waiting > 350) o.onwait && o.onwait(name);
   }
 
-  let timer = 0;
   function tick(now) {
     if (lastTick) { const d = now - lastTick; if (d > 4 && d < 40) frame += (d - frame) * 0.05; }
     lastTick = now;
@@ -134,15 +136,13 @@ Shell.Player = function (videos, o) {
       if (!waiting) waiting = now;
       if (now - waiting > 350) o.onwait && o.onwait(cut.slot.clip);
     } else if (front && !paused && !ended) {
-      const end = endOf(front), wait = end - lead - now;
-      if (!commit) {
-        if (wait <= 0) start(now);
-        else if (wait < frame && !timer) timer = setTimeout(() => { timer = 0; if (!commit && !cut && !paused && !ended && front) start(performance.now()); }, wait);
-      }
+      const end = endOf(front);
+      if (!commit && now >= end - Math.max(lead, 3 * frame) - frame) start(now);
       if (commit && !cut) {
         const s = commit.slot, over = front.v.ended || front.pic >= o.len(front.clip) - 2;
         const ready = s.sure ? true : hasRV ? s.count > 0 : s.v.currentTime > 0;
-        if (over && ready && now + frame >= end - frame / 2) show(s, end);
+        // what is changed now is on the screen two refreshes later (measured), a video picture is not held up like that
+        if (over && ready && now + 2 * frame >= end - frame / 2) show(s, end);
         else if (!ready && now > end + 350) o.onwait && o.onwait(s.clip);
       }
     }
@@ -166,7 +166,7 @@ Shell.Player = function (videos, o) {
     pause(p) {
       if (p === paused) return;
       paused = p;
-      for (const s of slots) if (s === front || (commit && commit.slot === s)) { if (p) s.v.pause(); else { if (!s.v.ended) { s.disp = 0; play(s); } } }
+      for (const s of slots) if (s === front || (commit && commit.slot === s)) { if (p) s.v.pause(); else { if (!s.v.ended) play(s); } }
     },
     // from a real tap: Safari in low power mode plays nothing before one
     unlock() {

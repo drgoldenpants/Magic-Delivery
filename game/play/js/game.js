@@ -74,7 +74,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   // ---- a new clip is on the screen
   function onshow(clip, old) {
     const r = round();
-    if (state === 'load') setState('start');
+    if (state === 'load' || (clip === 'start_loop' && !go && state !== 'start')) setState('start');
     if (clip !== 'start_loop' && state !== 'play') setState('play');
     if (old && old !== clip && G.isBranch(old, save.round) && state === 'play' && !jumped) {
       if (tapped) { // delivered
@@ -222,8 +222,8 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
       return 'right';
     }
     mark(x, y, 'is-wrong'); sound.ding('wrong');
-    if (!ui.card.hidden) return 'wrong';
     const who = tracks.who(v, x, y, W, H, 8), line = S.others[who];
+    if (!line && !ui.card.hidden) return 'wrong';
     if (line || now - lineAt > 2500) { toast(line || S.wrong[Math.floor(Math.random() * S.wrong.length)]); lineAt = now; }
     return 'wrong';
   }
