@@ -3,7 +3,7 @@
 The loop is closed: its end flows into its own beginning, sounds that begin late ring on at the front. start_go begins as the loop begins, and ends in the same morning (dawn) as home."""
 import sys
 from sound_portal import *
-LOOP=dict(N=240,PURR=(66,205),SWING=(218,226,237,8,19),SINK=24,RISE=178)                  # pictures, from src/69zc_game_start.js 0cf6a1d: she waves over the seam, the arm sinks, rests while she looks at the cat (which purrs), rises again
+LOOP=dict(N=240,PURR=(66,205),SWING=(218,226,237,8,19),SINK=24,RISE=185)                  # pictures, from src/69zc_game_start.js 0cf6a1d: she waves over the seam, the arm sinks, rests while she looks at the cat (which purrs), rises again
 GO=dict(N=150,SWINGS=(4,12,19,26),SINK=28,TURN=(30,54),STEPS=(33,42,50),BROOM=66,FEET=(74.5,84),OFF=95,SEAT=(98,144),CATUP=(4,20),
  CATWAY=((0,0),(20,0),(34,.0607),(46,.171),(66,.421),(104,.90),(118,.982),(126,1)))         # 69zc_game_start.js 7a7ff5b: there the landing at night is told backwards (its pictures = part_end's numbers + 3119 = 9238 + the clock of 27zz_wave.js): she waves on, the arm sinks, she turns from the eye, the broom rises beside her, two steps to it, her feet leave the ground, she slides on to the stick. The cat gets up, slips past her and gallops ahead: how far of its way at which picture
 FROM_=(6,170)                                                                               # the pictures of the film whose morning it is
