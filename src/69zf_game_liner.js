@@ -7,10 +7,10 @@ const GAMELINER=(()=>{const F0=6948,g5=(a,b,x)=>{const t=clamp((x-a)/(b-a));retu
   // where the parcel comes to lie (on the roof before the funnel), half its height above the roof
   SPOT:[-23.4,28.95,-7.2],
   // the eye on the ship: place | heading against the ship, up, roll, lens
-  EYE:[[0,-38,8.6,-25.9],[14,-19.5,12.6,-28.2],[28,-10.0,21.6,-30.0],[42,-6.6,29.8,-28.4],[56,-7.4,32.9,-23.8],[70,-9.4,33.4,-20.0],[90,-11.0,33.3,-18.2],[108,-12.2,34.0,-16.9],[126,-14.6,35.7,-13.6],[142,-17.4,37.3,-7.6],[158,-20.6,38.4,.6],[176,-24.4,39.2,11.5],[196,-28.6,39.8,24.5],[220,-34,40,40]],
- LOOK:[[0,-3,-3.2,0],[14,8,1,-2],[28,44,3,-7],[42,91,-3,-9],[56,126,-9,-4],[70,140,-9.5,0],[90,143,-9,0],[110,142,-6,0],[130,132,-4,1.5],[150,119,-4,1],[170,113,-4,0],[220,112,-4,0]],
+  EYE:[[0,-38,8.6,-25.9],[14,-19.5,12.6,-28.2],[28,-10.2,20.6,-30.4],[42,-7.2,28.4,-30.0],[56,-6.9,32.3,-27.4],[70,-8.7,33.4,-24.0],[90,-12.4,33.4,-20.2],[108,-14.9,34.0,-17.6],[126,-16.9,35.7,-13.6],[142,-18.8,37.3,-7.6],[158,-20.6,38.4,.6],[176,-24.4,39.2,11.5],[196,-28.6,39.8,24.5],[220,-34,40,40]],
+ LOOK:[[0,-3,-3.2,0],[10,0,-.5,-1],[24,20,3,-5],[40,51,-2,-7],[56,82,-7.5,-6],[70,106,-9.5,-3],[86,121,-9,0],[102,126,-7.5,0],[118,126,-5,0],[134,122,-4,1],[150,117,-4,1],[170,113,-4,0],[220,112,-4,0]],
   // she before the eye: right, up, away | turned to the right, nose up, bank to the right (degrees, level axes)
-  HER:[[0,-1.1,-.56,-4.35,3,8,0],[14,-1.0,-.50,-4.0,6,22,8],[28,-.78,-.42,-3.4,16,24,30],[42,-.62,-.42,-3.0,15,10,30],[56,-.62,-.46,-2.75,5,3,9],[70,-.62,-.46,-2.65,0,4,-3],[90,-.60,-.42,-2.65,-4,5,1],[110,-.58,-.42,-2.7,-6,6,0],[130,-.50,-.46,-2.9,-6,9,-7],[150,-.40,-.42,-3.1,-3,8,-3],[220,-.30,-.40,-3.2,0,6,0]]};
+  HER:[[0,-1.1,-.56,-4.35,3,8,0],[14,-1.0,-.50,-4.0,6,22,8],[28,-.78,-.42,-3.4,16,24,30],[42,-.64,-.42,-3.0,16,12,27],[56,-.64,-.45,-2.8,12,4,21],[70,-.64,-.46,-2.65,7,4,9],[90,-.60,-.42,-2.65,-4,5,1],[110,-.58,-.42,-2.7,-6,6,0],[130,-.50,-.46,-2.9,-6,9,-7],[150,-.40,-.42,-3.1,-3,8,-3],[220,-.30,-.40,-3.2,0,6,0]]};
  const soft=(K,s,a=0)=>{const M_=new Map();return x=>{let v=M_.get(x);if(v)return v;let n=0;const w0=s*Math.min(1,Math.max(.15,(x-a)/18));for(let i=-8;i<=8;i++){const w=exp(-i*i/12.5),q=key(K,x+i*w0/2.5);n+=w;v=v?v.map((o,k)=>o+w*q[k]):q.map(o=>o*w);}v=v.map(o=>o/n);if(M_.size>3e3)M_.clear();M_.set(x,v);return v;};};
  let eyeS,lookS,herS;S.fresh=()=>{eyeS=soft(S.EYE,5);lookS=soft(S.LOOK,5);herS=soft(S.HER,4);};S.fresh();
  // ---- the ship
@@ -73,8 +73,9 @@ const GAMELINER=(()=>{const F0=6948,g5=(a,b,x)=>{const t=clamp((x-a)/(b-a));retu
   for(const s of[1,-1]){strip(Array.from({length:11},(_,i)=>{const t=i/10*TAU;return[s*(.052-.052*cos(t))*1.05,H+.012+.030*sin(t)*(1-.2*cos(t))+.018*(1-cos(t))*.5,.018*s*sin(t/2)];}),.013,[0,.25,.97]);strip(Array.from({length:7},(_,i)=>{const t=i/6;return[s*.03*t+s*.05*t*t,H+.014+.012*sin(t*5),.03+.13*t];}),.011,[1,0,.1]);}
   strip(Array.from({length:9},(_,i)=>{const t=i/8*PI;return[0,H+.046*sin(t),.055*cos(t)];}),.006,[1,0,0]);
   return pm=new Mesh(new Float32Array(v),[3,3,3],ix);};
- let pp=null;S.drawParcel=(it,cam,pcam,L)=>{const x=it.air-F0,a=S.parcel(x,it,0);if(!a)return;const b=S.parcel(x-.5,it,1)||a,g=gl;pp||=new Prog('gparcel',FS_GPARCEL,VS_GPARCEL);g.disable(g.CULL_FACE);g.enable(g.DEPTH_TEST);const s=1.0;pp.use({uVPo:cam.vp,uPVPo:pcam.vp,uM:a,uPM:b,uEyeO:cam.pos,...L});mesh().draw();};
- {const own=drawRider;drawRider=function(it,cam,pcam,L,t,velK){own(it,cam,pcam,L,t,velK);if(S.on()&&it.kind==='rider2'&&it.air>F0&&!(typeof NORIDER!=='undefined'&&NORIDER)){S.drawParcel(it,cam,pcam,L);S.front(it,cam,pcam);}};}
+ let pp=null;S.drawParcel=(it,cam,pcam,L)=>{const x=it.air-F0,a=S.parcel(x,it,0);if(!a)return;const b=S.parcel(x-.5,it,1)||a,g=gl;pp||=new Prog('gparcel',FS_GPARCEL,VS_GPARCEL);g.disable(g.CULL_FACE);g.enable(g.DEPTH_TEST);const s=1.0;pp.use({uVPo:cam.vp,uPVPo:pcam.vp,uM:a,uPM:b,uEyeO:cam.pos,...L,uSunC:V.mul(L.uSunC,.5)});mesh().draw();};
+ // the sun stands behind the eye here and would shine full on her back: she keeps the depth of colour she has in the film
+ S.LIT={uSunC:.32};{const own=drawRider;drawRider=function(it,cam,pcam,L,t,velK){const l=it.lit;if(S.on()&&it.kind==='rider2'&&it.air>F0){const k=g5(8,62,it.air-F0),o={...riderLight(it,L)};for(const n in S.LIT)o[n]=V.mul(o[n],mix(1,S.LIT[n],k));it.lit=o;}try{own(it,cam,pcam,L,t,velK);}finally{it.lit=l;}if(S.on()&&it.kind==='rider2'&&it.air>F0&&!(typeof NORIDER!=='undefined'&&NORIDER)){S.drawParcel(it,cam,pcam,L);S.front(it,cam,pcam);}};}
 
  // ================= steam, streamers, confetti =================
  // the wind over the ship, units a picture (12 m/s): from ahead of her as she looks over the deck, so what flies up from the rails comes past her
@@ -137,6 +138,10 @@ GAMELINER.clock=n=>{if(n<=0)return n;let v=0;const m=40;for(let i=0;i<m;i++){con
   if(P.k!==k){P.k=k;const h=P.h,o=new Float32Array(N*h*4),w=GAMELINER.g5(2,34,k),at=(az,y,c)=>{const q=clamp((az-a)/(b-a))*5,i=floor(q),f=q-i,v=j=>P.d[(y*6+clamp(i+j,0,5))*4+c];return((1-f)**3*v(-1)+(3*f*f*f-6*f*f+4)*v(0)+(-3*f*f*f+3*f*f+3*f+1)*v(1)+f*f*f*v(2))/6;};
    for(let y=0;y<h;y++)for(let i=0;i<N;i++){const az=-180+360*i/(N-1),m=w*.5*GAMELINER.g5(100,180,abs(az));for(let c=0;c<3;c++)o[(y*N+i)*4+c]=mix(at(az,y,c),at(-az,y,c),m);o[(y*N+i)*4+3]=1;}g.bindTexture(g.TEXTURE_2D,P.t);g.texSubImage2D(g.TEXTURE_2D,0,0,0,N,h,g.RGBA,g.FLOAT,o);}
   return{...r,uLvP:P.t,uLvB:[-180,180,r.uLvB[2],r.uLvB[3]]};};}
+// a ship of its own for this branch: the tower of the slides without the arm across it, which stood there as a great white cross. It is not in sight before picture 20
+{const own=FLEET.kit,at=new Map();let V_=null;FLEET.kit=function(kind,...a){const K=own.call(this,kind,...a);if(kind!=='white'||!K||!(GAME.at('do_liner')>0))return K;
+  if(!V_){const geo=SHIPKIT.geo;SHIPKIT.geo=function(){const G=geo.call(this),box=G.box,bar=G.bar;G.box=(...q)=>q[0]===-15.6&&q[1]===-13.2?0:box(...q);G.bar=(p,q,...e)=>bar(p,p[0]===-14.4&&q[0]===-14.4&&q[1]-p[1]===10?[q[0],q[1]-2.2,q[2]]:q,...e);return G;};try{V_=this.KINDS.white();}finally{SHIPKIT.geo=geo;}}
+  let k=at.get(K);if(!k)at.set(K,k=Object.assign(Object.create(K),{b:V_.b,f:V_.f}));return k;};}
 GAME.add('do_liner',{B:GAMELINER.B,N:GAMELINER.N,v:n=>GAMELINER.B+GAMELINER.clock(n)});
 {const own=journeyAt;journeyAt=function(n){const s=own(n),k=GAME.at('do_liner');if(k==null)return s;const d=k-GAMELINER.clock(k);if(!(d>1e-9))return s;const f=s.f;return{...s,f:(j,m=n)=>f(j,m+d)};};}
 GAMEPORTAL.on('do_liner',{from:GAMELINER.N-72,P:72,at:[.46,.385]});

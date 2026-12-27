@@ -20,4 +20,7 @@ How it is made
 - `v` of the branch: the clock of the one flight (storm, evening light, clouds) softly almost stops; `journeyAt` gives the scene the pictures back, so ship, sea and she run on at the full pace. Without it the storm of the film stands over her at picture 80.
 - The table of the clear sky has two ends that meet in the south, where the film never looks. They are led into each other in this branch only (`LIVESKY.uni`).
 - The parcel is drawn in her layer; it grows to double its size on the way, else it would be a speck on a phone when it lands.
+- The eye turns at most 1.97 degrees a picture (59 a second), 129 degrees in all, spread over pictures 10 to 100.
+- Her light: the sun stands behind the eye here, so the sun on her goes down to .32 (`S.LIT`, on `it.lit`). Mean colour of the skirt: film picture 2123 (63, 91, 148), in the act (56-66, 85-94, 137-150).
+- The tower of the slides has no cross arm in this branch (`FLEET.kit`: only the shape is another one, light and shadow stay those of the film's ship).
 - Steam: 64 lit puffs behind one another; streamers: 116 ribbons and 2600 pieces of paper, each a pure function of the picture (thrown, stopped by the air, taken by the wind).
