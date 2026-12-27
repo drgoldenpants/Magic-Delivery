@@ -45,3 +45,10 @@ The hills, the flower hill and the cliff dive are laid beside each other by `38m
 | 190 | would be V 0 |
 
 `TAKEOFF.pos` answers with her real place only while the scene asks (its light and grass); the clothes ask the opening's own, or the skirt is torn down by a fall of 60 m.
+
+Moments for the sound (pictures of `home`; the way and speed as functions: `GAMEHOME.her(f)`, f = 7310 + n): first point of sky 2, land to be seen from 12, sky and land whole 30; first sparks of her 36, she is whole 79; the hole closes 80-86; she shoots off at 78, fastest 95-125 (about 90 m a second), braking hard 125-150, hovers from 156. The cat pushes off 143, touches the ground 155, turns round 170-178. A few chips of straw and dew fly past at 135-150; trees and smoke move as at V 0; no birds.
+
+# Measured (640x360, unless said otherwise)
+
+- Join swirl to `home`: the last picture of miss_train and miss_plane is identical to `home` 0. Join `home` 189 to V 0: mean difference 11.8 of 255; before it 12.5 and 13.2, after it 10.6 and 10.8.
+- Flicker (`tools/look/flash.py`, at most 25 % of the picture with more than 3 changes a second), miss_train 44-83 followed by `home` 0-30: 13 %. With the faster turn of the first versions (up to commit 186040d) it was 44 %: clips drawn from those must be drawn again from the moment the throat shows (about the last 20 pictures).
