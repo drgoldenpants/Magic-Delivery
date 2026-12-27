@@ -1,0 +1,175 @@
+/* Magic Delivery: the look of everything that lies over the video (tools/game/look_test.html shows all states).
+   The post of this world: cream paper, red wax with a bow, straw gold, ink of night blue. Loaded after shell.css.
+   Shown / not shown: the attribute hidden. Entrances are animations that run by themselves when it goes away. */
+@font-face{font-family:"Andika";src:url(../img/font_andika.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Averia Serif Libre";src:url(../img/font_averia.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{
+  --paper:#fbf3e0; --paper-2:#f1e4c6; --fold:#e2cfa6; --ink:#33211a; --ink-soft:#6a4a35;
+  --red:#b8202a; --red-dark:#7f1119; --red-light:#e2574f; --night:#161436; --blue:#24305f; --gold:#ffc558; --straw:#d9a445;
+  --hand:"Averia Serif Libre","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --read:"Andika","Gill Sans","Trebuchet MS",Verdana,sans-serif;
+  --lift:0 1px 1px rgba(22,20,54,.35),0 6px 16px rgba(22,20,54,.38);
+  /* the picture in the window: 16:9, as large as it can be */
+  --vh:1vh; --sw:min(100vw,calc(var(--vh)*177.778)); --sh:calc(var(--sw)*.5625);
+  --sx:calc((100vw - var(--sw))/2); --sy:calc((var(--vh)*100 - var(--sh))/2);
+  --m:clamp(8px,calc(var(--sw)*.018),26px);              /* margin to the edge of the picture */
+  --l:calc(var(--sx) + var(--m)); --t:calc(var(--sy) + var(--m));
+  --stamp:clamp(40px,calc(var(--sw)*.052),78px); --tool:clamp(46px,calc(var(--sw)*.04),58px);
+}
+@supports (height:1dvh){:root{--vh:1dvh}}
+html,body{margin:0;height:100%;background:var(--night)}
+.game{position:fixed;inset:0;overflow:hidden;background:var(--night) url(../img/night.svg) 50% 0/420px auto;color:var(--ink);font:400 18px/1.45 var(--read);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.game [hidden]{display:none!important}
+.game p,.game ol{margin:0;padding:0;list-style:none}
+.stage{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);overflow:hidden;background:#000}
+
+/* ---------- buttons ---------- */
+.btn{box-sizing:border-box;min-width:46px;min-height:46px;margin:0;padding:0;border:0;background:none;color:inherit;font:700 18px/1 var(--hand);cursor:pointer;position:relative;touch-action:manipulation;transition:transform .18s ease-out,filter .18s}
+.btn:active{transform:translateY(2px) scale(.97)}
+.game :focus{outline:none}
+.game :focus-visible{outline:3px solid var(--gold);outline-offset:3px;box-shadow:0 0 0 3px var(--night),0 0 0 6px var(--gold)}
+/* the one button: red as her bow, sewn round with cream thread */
+.btn.start,.card.clue .btn{color:#fff8e8;background:var(--red);border-radius:16px 18px 17px 19px/18px 16px 19px 17px;box-shadow:inset 0 -4px 0 var(--red-dark),inset 0 2px 0 var(--red-light),0 0 0 3px rgba(251,243,224,.92),var(--lift)}
+.btn.start::after,.card.clue .btn::after{content:"";position:absolute;inset:5px 6px 8px;border:1.500px dashed rgba(255,240,214,.62);border-radius:11px;pointer-events:none}
+.btn.start{font-size:clamp(26px,calc(var(--sw)*.026),38px);padding:.52em 1.5em .62em;letter-spacing:.01em}
+@media (hover:hover){.btn.start:hover,.card.clue .btn:hover{filter:brightness(1.09)}.btn.sound:hover,.btn.home:hover,.btn.fast:hover,.strip:hover{filter:brightness(1.04);transform:translateY(-1px)}}
+/* the small ones: round paper, drawn with night-blue ink */
+.tools{position:absolute;right:calc(var(--sx) + var(--m));top:var(--t);display:flex;gap:10px;z-index:30}
+.btn.sound,.btn.home,.btn.fast{color:var(--blue);background:var(--paper);box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3.500px rgba(36,48,95,.42),var(--lift);border-radius:999px;height:var(--tool);min-width:var(--tool)}
+.btn.sound::before,.btn.home::before,.btn.fast::before{content:"";display:inline-block;width:27px;height:27px;background:center/contain no-repeat}
+.btn.sound,.btn.home{width:var(--tool);display:grid;place-items:center;font-size:0}
+.btn.sound::before{background-image:url(../img/i_sound.svg)}
+.btn.sound[aria-pressed=false]::before,.btn.sound.is-off::before{background-image:url(../img/i_mute.svg)}
+.btn.home::before{background-image:url(../img/i_home.svg)}
+.btn.fast{position:absolute;right:calc(var(--sx) + var(--m));bottom:calc(var(--sy) + var(--m));padding:0 20px 0 14px;display:inline-flex;align-items:center;gap:7px;font-size:18px;z-index:30;animation:rise .5s ease-out both}
+.btn.fast::before{background-image:url(../img/i_fast.svg);width:24px;height:24px}
+.btn.fast.is-on,.btn.fast[aria-pressed=true],.btn.fast:active{background:#ffdf98}
+
+/* ---------- start ---------- */
+.screen{position:absolute;inset:0;z-index:20;pointer-events:none}
+.screen .btn{pointer-events:auto}
+.title{display:block;width:100%;height:auto;aspect-ratio:1146/336}
+.screen.start .title{position:absolute;left:calc(var(--sx) + var(--sw)*.022);top:calc(var(--sy) + var(--sh)*.03);width:calc(var(--sw)*.52);animation:dawn 1.4s ease-out both}
+.screen.start .btn.start{position:absolute;left:calc(var(--sx) + var(--sw)*.24);bottom:calc(var(--sy) + var(--sh)*.085);transform:translateX(-50%);animation:rise-mid .7s .5s ease-out both}
+.screen.start .btn.start:active{transform:translateX(-50%) translateY(2px) scale(.98)}
+
+/* ---------- the clue: an envelope, its flap closed with the seal ---------- */
+.card.clue{box-sizing:border-box;position:absolute;z-index:25;left:var(--l);bottom:calc(var(--sy) + var(--m));width:clamp(300px,calc(var(--sw)*.36),500px);padding:16px 20px 16px 78px;border-radius:5px;color:var(--ink);
+  background:var(--paper);box-shadow:inset 0 0 0 1px rgba(122,84,48,.28),var(--lift);animation:post .62s cubic-bezier(.2,.9,.3,1) both;transform-origin:0 100%}
+/* the flap comes from the left edge; its point lies under the seal */
+.card.clue::before{content:"";position:absolute;left:0;top:0;bottom:0;width:58px;background:var(--fold);clip-path:polygon(0 0,100% 47%,100% 53%,0 100%);border-radius:5px 0 0 5px}
+.card.clue::after{content:"";position:absolute;left:17px;top:50%;width:50px;height:50px;margin-top:-25px;background:url(../img/seal.svg) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(60,20,10,.45))}
+.card .to,.strip .to{display:block;font:700 1.080em/1.2 var(--hand);color:var(--red-dark)}
+.card .to::before,.strip .to::before{content:"To: ";color:var(--ink-soft)}
+.card .to{padding-bottom:.32em;margin-bottom:.4em!important;border-bottom:1.500px solid rgba(122,84,48,.32)}
+.card .text{font-size:clamp(17px,calc(var(--sw)*.0145),21px);line-height:1.42;text-wrap:pretty}
+.card .hint{margin-top:.4em!important;font-size:16px;line-height:1.4;color:var(--blue)}
+.card.clue .btn{display:block;margin:12px 0 2px auto;min-height:48px;padding:.5em 1.5em .62em;font-size:20px}
+
+/* ---------- the strip: the same letter, small ---------- */
+.strip{box-sizing:border-box;position:absolute;z-index:24;left:var(--l);bottom:calc(var(--sy) + var(--m));width:max-content;max-width:clamp(250px,calc(var(--sw)*.32),440px);min-height:48px;margin:0;padding:7px 14px 8px 52px;border:0;border-radius:4px;text-align:left;color:var(--ink);font:400 clamp(15px,calc(var(--sw)*.0118),18px)/1.34 var(--read);cursor:pointer;
+  background:var(--paper);box-shadow:inset 0 0 0 1px rgba(122,84,48,.28),var(--lift);animation:rise .5s ease-out both;transition:transform .18s ease-out}
+.strip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:38px;background:var(--fold);clip-path:polygon(0 0,100% 47%,100% 53%,0 100%);border-radius:4px 0 0 4px}
+.strip::after{content:"";position:absolute;left:12px;top:50%;width:32px;height:32px;margin-top:-16px;background:url(../img/seal.svg) center/contain no-repeat}
+.strip .to{font-size:1em}
+.strip .text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+
+/* ---------- the five stamps ---------- */
+.found{display:flex;gap:calc(var(--stamp)*.12)}
+.game>.found{position:absolute;z-index:22;left:var(--l);top:var(--t)}
+.found .item{position:relative;width:var(--stamp);aspect-ratio:6/7;background:url(../img/stamp_empty.svg) center/contain no-repeat;font-size:0;color:transparent}
+.found .item::after{content:"";position:absolute;inset:0;background:center/contain no-repeat;opacity:0;filter:drop-shadow(0 2px 3px rgba(22,20,54,.5))}
+.found .item.is-found{background-image:none}
+.found .item.is-found::after{opacity:1;transform:rotate(var(--r,-3deg));animation:stamp .55s cubic-bezier(.3,.1,.3,1) both}
+.found .item:nth-child(2){--r:2.500deg}.found .item:nth-child(3){--r:-1.500deg}.found .item:nth-child(4){--r:3deg}.found .item:nth-child(5){--r:-2deg}
+.found .is-found[data-id=train]::after{background-image:url(../img/stamp_train.svg)}
+.found .is-found[data-id=flowers]::after{background-image:url(../img/stamp_flowers.svg)}
+.found .is-found[data-id=liner]::after{background-image:url(../img/stamp_liner.svg)}
+.found .is-found[data-id=plane]::after{background-image:url(../img/stamp_plane.svg)}
+.found .is-found[data-id=driver]::after{background-image:url(../img/stamp_driver.svg)}
+
+/* ---------- a line said in passing: a slip of paper ---------- */
+.toast{position:absolute;z-index:28;left:50%;top:var(--t);transform:translateX(-50%) rotate(-1deg);box-sizing:border-box;width:max-content;max-width:min(calc(var(--sw) - 28px),460px);padding:9px 20px 11px!important;text-align:center;text-wrap:balance;color:var(--ink);background:var(--paper);font:700 clamp(18px,calc(var(--sw)*.016),23px)/1.3 var(--hand);
+  border-radius:3px;box-shadow:inset 0 0 0 1px rgba(122,84,48,.28),var(--lift);animation:slip .45s ease-out both}
+
+/* ---------- at the finger: sparks of gold; on the thing: a slow shimmer ---------- */
+.tapmark{position:absolute;z-index:12;width:0;height:0;pointer-events:none}
+.tapmark::before,.tapmark::after{content:"";position:absolute;width:170px;height:170px;left:-85px;top:-85px;background:url(../img/sparks_a.svg) center/contain no-repeat;opacity:0;animation:burst .9s cubic-bezier(.1,.7,.3,1) both}
+.tapmark::after{background-image:url(../img/sparks_b.svg);animation-name:burst-2}
+.tapmark.miss::before{display:none}
+.tapmark.miss::after{width:96px;height:96px;left:-48px;top:-48px;animation-duration:.7s}
+.glimmer{position:absolute;z-index:11;pointer-events:none;transform:translate(-50%,-50%);min-width:70px;min-height:70px;opacity:1}
+.glimmer::before{content:"";position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,226,150,.60),rgba(255,205,110,.34) 45%,rgba(255,197,88,0));animation:shimmer 2.8s ease-in-out infinite both}
+.glimmer::after{content:"";position:absolute;left:50%;top:50%;width:150%;max-height:180%;aspect-ratio:1;transform:translate(-50%,-50%);background:url(../img/dust.svg) center/contain no-repeat;animation:drift 14s linear infinite,shimmer 2.8s ease-in-out infinite both}
+
+/* ---------- waiting ---------- */
+.loading{position:absolute;z-index:40;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:var(--night) url(../img/night.svg) 50% 0/420px auto;color:var(--paper);font:700 20px/1.3 var(--hand);text-align:center}
+.loading.is-small{inset:auto;left:50%;top:calc(var(--sy) + var(--sh)*.5);transform:translate(-50%,-50%);background:none;text-shadow:0 0 6px var(--night),0 0 14px var(--night)}
+.loading::before{content:"";grid-area:1/1;width:150px;height:150px;background:url(../img/dust.svg) center/contain no-repeat;animation:turn 9s linear infinite}
+.loading::after{content:"";grid-area:1/1;align-self:center;width:66px;height:66px;background:url(../img/seal.svg) center/contain no-repeat;animation:breathe 2.6s ease-in-out infinite}
+.loading>*{grid-row:2}
+
+/* ---------- all five delivered: over the film's last picture, which is black ---------- */
+.screen.done{background:#000;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--vh)*2.6);padding:16px;box-sizing:border-box;text-align:center;animation:dawn 1s ease-out both}
+.crown{position:relative;width:min(92vw,calc(var(--vh)*112),1000px);margin-top:calc(var(--vh)*6)}
+.crown .cat{position:absolute}
+.screen.done .line{color:var(--paper);font:700 clamp(20px,calc(var(--vh)*3.3),32px)/1.35 var(--hand);max-width:26em;text-wrap:balance;animation:dawn 1s .3s ease-out both}
+.screen.done .found{gap:clamp(6px,1.4vw,18px)}
+.screen.done .item{width:min(16.500vw,calc(var(--vh)*13),108px)}
+.screen.done .item.is-found::after{animation-delay:calc(.7s + var(--i,0)*.22s)}
+.screen.done .item:nth-child(2){--i:1}.screen.done .item:nth-child(3){--i:2}.screen.done .item:nth-child(4){--i:3}.screen.done .item:nth-child(5){--i:4}
+.screen.done .btn.start{margin-top:6px;animation:rise .7s 2s ease-out both}
+
+/* ---------- a window wider than the picture (a phone on its side): stamps and tools stand beside it ---------- */
+@media (min-aspect-ratio:2/1){
+  .game>.found{flex-direction:column;left:calc((var(--sx) - var(--stamp))/2);top:50%;transform:translateY(-50%);gap:calc(var(--vh)*1.600)}
+  .tools{flex-direction:column;right:calc((var(--sx) - var(--tool))/2)}
+}
+@media (max-height:480px) and (orientation:landscape){
+  :root{--tool:46px;--stamp:46px}
+  .card.clue{width:min(330px,calc(var(--sw)*.425));padding:9px 12px 10px 56px}
+  .card.clue::before{width:44px}.card.clue::after{left:12px;width:40px;height:40px;margin-top:-20px}
+  .card .text{font-size:16px;line-height:1.36}.card .hint{font-size:15px}.card .to{font-size:17px;margin-bottom:.25em!important;padding-bottom:.2em}
+  .card.clue .btn{margin-top:6px;font-size:18px;min-height:46px}
+  .strip{max-width:min(280px,calc(var(--sw)*.4));font-size:14px;line-height:1.28;padding:5px 10px 6px 46px}.strip .text{-webkit-line-clamp:4}
+  .btn.start{font-size:24px}.btn.fast{font-size:17px}
+}
+/* ---------- a window higher than wide: title above the picture, letter below it, the picture stays free ---------- */
+@media (max-aspect-ratio:1/1){
+  :root{--sy:calc(var(--vh)*42 - var(--sh)/2);--l:calc((100vw - var(--cw))/2);--cw:min(calc(100vw - 28px),560px);--stamp:clamp(44px,12vw,84px)}
+  .screen.start .title{left:4vw;width:92vw;top:calc(var(--sy) - 92vw*.293 - var(--vh)*5)}
+  .screen.start .btn.start{left:50%;bottom:auto;top:calc(var(--sy) + var(--sh) + var(--vh)*7)}
+  .tools{right:14px;top:max(12px,env(safe-area-inset-top,0px))}
+  .game>.found{left:0;right:0;justify-content:center;top:calc(var(--sy) - var(--stamp)*1.167 - 20px)}
+  .card.clue{top:calc(var(--sy) + var(--sh) + 20px);bottom:auto;width:var(--cw);padding:66px 22px 20px;transform-origin:50% 0}
+  .card.clue::before{width:auto;right:0;bottom:auto;height:50px;clip-path:polygon(0 0,100% 0,53% 100%,47% 100%);border-radius:5px 5px 0 0}
+  .card.clue::after{left:50%;top:14px;margin:0 0 0 -26px;width:52px;height:52px}
+  .card .to{font-size:20px;text-align:center}.card .text{font-size:19px}
+  .card.clue .btn{margin:16px auto 0;font-size:22px;min-height:52px}
+  .strip{top:calc(var(--sy) + var(--sh) + 16px);bottom:auto;width:var(--cw);max-width:none;font-size:17px;line-height:1.38;padding:10px 16px 12px 58px}
+  .strip .to{font-size:17px}.strip .text{-webkit-line-clamp:4}.strip::after{width:36px;height:36px;margin-top:-18px}
+  .btn.fast{right:auto;left:50%;transform:translateX(-50%);bottom:max(calc(var(--vh)*5),22px);height:52px;font-size:20px;animation-name:rise-mid}
+  .toast{top:calc(var(--sy) + 14px)}
+  .crown{margin-top:0}
+  .screen.done{gap:calc(var(--vh)*4)}
+}
+
+/* ---------- movements: small, once, nothing flickers ---------- */
+@keyframes dawn{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes rise-mid{from{opacity:0;transform:translate(-50%,14px)}}
+@keyframes post{from{opacity:0;transform:translate(-18px,34px) rotate(-5deg)}}
+@keyframes slip{from{opacity:0;transform:translate(-50%,-14px) rotate(1.500deg)}}
+@keyframes stamp{0%{opacity:0;transform:scale(1.9) rotate(9deg)}55%{opacity:1;transform:scale(.93) rotate(var(--r,-3deg))}78%{transform:scale(1.04) rotate(var(--r,-3deg))}100%{opacity:1;transform:scale(1) rotate(var(--r,-3deg))}}
+@keyframes burst{0%{opacity:0;transform:scale(.12)}12%{opacity:1}55%{opacity:1}100%{opacity:0;transform:scale(1)}}
+@keyframes burst-2{0%{opacity:0;transform:scale(.1) rotate(-14deg)}15%{opacity:1}60%{opacity:.9}100%{opacity:0;transform:translateY(16px) scale(.92) rotate(10deg)}}
+@keyframes shimmer{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes drift{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){
+  .game *,.game *::before,.game *::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}
+  .glimmer::before,.glimmer::after{animation:none!important;opacity:.8}
+  .tapmark::before,.tapmark::after{animation:still .9s linear both!important}
+}
+@keyframes still{0%,70%{opacity:1;transform:scale(.7)}100%{opacity:0;transform:scale(.7)}}
