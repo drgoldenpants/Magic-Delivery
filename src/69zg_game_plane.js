@@ -95,7 +95,7 @@ layout(location=0)in vec2 aQ;uniform mat4 uVP;uniform vec3 uC,uA,uB;out vec2 q;v
   g.disable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.enable(g.DEPTH_TEST);g.depthMask(true);};
  return G;})();/*END*/
 GAME.add(ID,{B,N,v:n=>B+GAME.plane.gone(n)});
-GAMEPORTAL.on(ID,{from:N-75,P:75,at:[.56,.36]});
+GAMEPORTAL.on(ID,{from:N-75,P:75,at:[.51,.31]});
 // ---- the hooks into the film's code: all of them do nothing outside this branch and at its picture 0
 const on=()=>JOURNEY&&JNOW!=null&&GAME.at(ID)>0,G=()=>GAME.plane;
 {GAME.plane.u0=PWAY.u;const u0=PWAY.u;PWAY.u=n=>{const t=u0(n);return on()&&t>232?232+10*(1-Math.exp(-(t-232)/10)):t;};}

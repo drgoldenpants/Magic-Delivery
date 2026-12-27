@@ -1,15 +1,25 @@
 # do_plane: she knocks at a window of the airliner
 
-Branch `claude/plane`, file `src/69zg_game_plane.js`. First still: `plane.jpg` (branch pictures 50 and 88). Draft, not final.
+File `src/69zg_game_plane.js`, clip `game/play/media/do_plane.mp4`. Stills: `plane.jpg` (branch pictures 50 and 88).
 
 `GAME.add('do_plane',{B:3262,N:222})`; the film's clock runs on, softly slowed to 0.56, so that the clouds do not run out before the end.
 
-| branch picture | what |
-|---|---|
-| 0-38 | she drifts from beside the engine to the row of windows; the blinds are drawn, each at its own time |
-| 43, 50, 57 | the three knocks |
-| 64 on | the blind of her window goes up, then the others outwards along the body |
-| 84-142 | she slides out and falls back over the wing |
-| 122-164 | the airliner rocks its wings: left, right; its lamps swell |
-| 128-180 | she waves |
-| from about 152 | portal (not in yet) |
+## What happens when (branch pictures, 30 a second) and what the sound needs
+
+| picture | what | sound |
+|---|---|---|
+| 0-38 | she drifts from beside the engine to the row of windows; the blinds are drawn, each at its own time | wind nearer and calmer along the body |
+| 43, 50, 57 | the knuckles touch the glass | three knocks, small and clear |
+| 64 | the blind of her window goes up (each takes about 9 pictures), then the others outwards along the body: the next ones 69, 73, 76, 79, 82, 84 ... | first blind: soft slide and a small warm tone, then a run of quieter ones that gets denser and fainter |
+| about 132 | the last, farthest blind | the run ends |
+| 70, 81 | the cat jumps from the stick, lands on her shoulder and looks in | small meow if wanted |
+| 106, 117 | the cat jumps back, lands on the stick | |
+| 84-142 | she slides out, rises over engine and wing and falls back | wind stronger, fastest at about 112 |
+| 116-156 | the airliner rocks its wings: left wing down (deepest about 126), then right wing down (deepest about 146) | a deep, soft swell for each |
+| 122, 137, 152 | its lamps swell | three soft chimes if wanted |
+| 124-171 | she waves | |
+| 147-221 | portal (`from:147,P:75`); 221 is the full swirl | sound of the portal |
+
+## How it is made
+
+Laid out in the axes of the airliner (its course without the rocking): eye and girl leave the film's own places with a weight that is nothing at picture 0. The film's functions are wrapped, not changed; outside this branch and at picture 0 every hook does nothing.
