@@ -4,7 +4,7 @@ The moments (pictures of the clip) stand here at the head: they are those of src
 import sys
 from sound_portal import *
 import part_sea as SEA, part_sky as SKY
-TRAIN=dict(B=624,PORT=116,P=68,BAG=(8,34),ARM=(24,40),HOOK=54,LET=58,W1=(74,79),W2=(85,106),RING=92,
+TRAIN=dict(B=624,PORT=116,P=68,BAG=(13,34),ARM=(18,36),SWINGS=(68,82),QUIET=(80,118),HOOK=54,LET=58,W1=(74,79),W2=(85,106),RING=92,
  EYE=((20,4.05,5.25,4.5),(40,2.92,4.56,1.86),(54,2.66,4.46,1.42),(74,2.68,4.48,1.27),(94,2.80,5.05,-.55),(118,2.72,6.3,-6.05),(150,2.44,7.5,-12.75),(186,2.41,7.8,-17.6)))      # the eye on the train: metres right of the rails, above them, behind the back wall of the cab
 FLOWERS=dict(B=1440,PORT=86,P=70,IN=33,PICK=58,OUT=62,UP=82,PETALS=36,SWAT=(94,102))
 LINER=dict(B=2123,PORT=130,P=72,TURN=(6,56),GRAB=46,BACK=63,LET=70,LAND=100,BOUNCE=(109,114),PAPER=105,HORN=(104,136),WAVE=(116,143),EVERY=11)
@@ -23,6 +23,7 @@ def do_train():
     # the train itself, computed as in the film, only that she stays beside the cab: the places of its parts as the eye sees them go over into those of the clip
     old=(OPEN.EN,OPEN.EP); X=np.arange(0,196,2.); w=np.clip(X/34,0,1); w=(w*w*(3-2*w))[:,None,None]; ex,ey,ez=(np.interp(X,[q[0] for q in M['EYE']],[q[k] for q in M['EYE']]) for k in (1,2,3))
     here=np.stack([np.stack([-ex,h-ey,ez-z],1) for h,z in ((4.9,-17.75),(1.,-9.4),(1.6,4.),(1.8,35.))],1); was=np.stack([np.stack([np.interp(B+X,OPEN.EN,OPEN.EP[:,k,i]) for i in range(3)],1) for k in range(4)],1); keep=OPEN.EN<B
+    a,b=M['QUIET']; here[:,0]*=np.interp(X,[a-4,a+2,b-4,b+6],[1,25,25,1])[:,None]                                                 # the chimney holds its breath for the ring: its strokes as if from far away
     try: OPEN.EN,OPEN.EP=np.concatenate([OPEN.EN[keep],B+X]),np.concatenate([OPEN.EP[keep],was*(1-w)+here*w]); T=OPEN.Track(0,OPEN.TO,2.8); OPEN.train(T,np.random.default_rng(1905)); y=T.y[B*PIC:]
     finally: OPEN.EN,OPEN.EP=old
     y=np.pad(y[:A.n],((0,max(0,A.n-len(y))),(0,0))); bed=y*db(GAIN)*db(A.curve([(0,0),(30,0),(46,-3),(66,-4),(80,-6),(110,-6),(130,-2),(200,-2)]))[:,None]+shade(560,640,A.sec,31,.3)*db(-7)       # it steps back a little for what she does; the air of the valley round it
@@ -32,7 +33,7 @@ def do_train():
     # the strap goes over the hook, the fingers open, the bag drops into it and swings
     for f,l in ((OPEN.metal(r,.5,[840,1390,2280,3650],.10),-18),(burst_(r,.2,250,1500,.002,.02),-21)): A.wide(f,M['HOOK'],l,-.22)
     A.near(OPEN.leather(r,.45),M['LET']-1,-21,-.2); A.near(thump(130,78,.06,45,.9),M['LET']+3,-17.5,-.22); A.near(swish(.5,300,1800,46,.3),M['LET']+1,-23,-.2)
-    for i,p in enumerate((70,84,99)): A.near(OPEN.creak(r,.35,30,60,(500,1100,1900)),p,-26-2*i,-.25)
+    for i,p in enumerate(M['SWINGS']): A.near(OPEN.creak(r,.35,30,60,(500,1100,1900)),p,-26-2*i,-.25)
     # the whistle answers, short, long; the slopes send it back. Before it the valve hisses open
     a,b=M['W1']; c,d=M['W2']; q=np.concatenate([pipe((b-a)/FPS+.12,452.,70),np.zeros(int(((c-b)/FPS-.12)*SR)),pipe((d-c)/FPS+.15,452.,90)]); q=band(q,250,3000); A.near(OPEN.valley(room(place(q,-.18),2.0,.7,71,250,2400),300,1500,((.7,-9,-.8),(1.45,-14,.7),(2.4,-19,-.4))),a-1,-14.5)
     for p,s,l in ((a-2,.35,-27),(c-2,.9,-25)): n=int(s*SR); A.near(place(band(np.random.default_rng(int(p)).standard_normal(n),1500,6500)*np.sin(np.pi*np.arange(n)/n)**.6,-.15),p,l)
