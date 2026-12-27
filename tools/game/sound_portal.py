@@ -10,7 +10,7 @@ GAIN=.6                                                        # dB: film agains
 PIC=SR//FPS                                                    # samples of a picture
 # ---- moments: pictures of the clip
 MISS=dict(train=624,flowers=1440,liner=2123,plane=3262,driver=4480); MISSN,FROMX,LONG=84,4,80              # pictures, where the portal begins, how long it is
-HOME=dict(N=190,LIGHT=(2,24),THREAD=30,WHOLE=79,SHUT=83,DOWN=((77,0),(84,.12),(89,.28),(94,.50),(99,.73),(104,.92),(109,1),(114,.98),(119,.88),(124,.74),(131,.52),(139,.28),(148,.12),(160,0)),LEAP=143,LANDS=155)  # 69zba_game_home.js 7f55536; part_end's numbers less 5827. The way out opens on the land, first thread of light, she is whole, the hole closes, her speed on the way down; the cat leaps off the straw, lands running
+HOME=dict(N=190,LIGHT=(2,30),THREAD=36,WHOLE=79,SHUT=84,DOWN=((77,0),(82,.30),(88,.70),(95,.96),(110,1),(125,.96),(133,.70),(141,.35),(150,.10),(156,0)),NEAR=100,CHIPS=(135,150),LEAP=143,LANDS=155)  # game/notes/portal.md 5644c70. The way out opens on the land, first sparks of her, she is whole, the hole closes, her speed on the way down, the land is near, chips of straw and dew fly past; the cat leaps off the straw, lands running
 RING=2.2                                                       # seconds the swirl rings on in home
 @functools.lru_cache(None)
 def film(): return read(ROOT/'game/media/flight_540p.mp4')
@@ -72,7 +72,7 @@ def home():
     H=HOME; n=H['N']*PIC; sec=n/SR; S=Sheet(sec); W=Sheet(sec); t=S.t; r=np.random.default_rng(137); p=lambda x: x/FPS
     m=portal()[LONG*PIC:][:n]; tail=np.pad(m,((0,n-len(m)),(0,0)))
     # the land: first dull and far, then open. Glimmers that run backwards, each on its place; the threads of light draw together to her shape
-    D=dawn(-sec,0.); lo=band(D,0,420,2); a=np.interp(t,[p(H['LIGHT'][0]),p(H['LIGHT'][1]+16)],[0,1])[:,None]; b=np.interp(t,[p(H['LIGHT'][1]),p(H['DOWN'][6][0])],[0,1])[:,None]; land=lo*(np.sin(a*np.pi/2)*np.cos(b*np.pi/2))+D*np.sin(b*np.pi/2)
+    D=dawn(-sec,0.); lo=band(D,0,420,2); a=np.interp(t,[p(H['LIGHT'][0]),p(H['LIGHT'][1]+6)],[0,1])[:,None]; b=np.interp(t,[p(H['LIGHT'][1]-6),p(H['NEAR'])],[0,1])[:,None]; land=lo*(np.sin(a*np.pi/2)*np.cos(b*np.pi/2))+D*np.sin(b*np.pi/2)
     N=40
     for i in range(N): z=(i+.5)/N; q=p(6)+z**.9*p(H['WHOLE']-10); d=.20-.10*z; x=back(bell(SCALE[int(r.integers(0,5))]*2**(1+int(r.integers(0,3))),d,600+i,0.)[:int((.6-.3*z)*SR)],.05); W.put(x,max(.02,q-len(x)/SR*.45),-45+7*np.sin(np.pi*min(1,z*1.15)),r.uniform(-1,1)*(.25+.65*z))
     for i in range(26): z=(i+.5)/26; W.put(bell(SCALE[(i*2)%5]*2**(2 if i%3 else 1),.12+.20*z,650+i,.02),p(H['THREAD']+z*(H['WHOLE']-3-H['THREAD'])),-46+9*z**2,.1+(.55*(1-z)+.08)*np.sin(6.283*1.35*z+1.))
@@ -84,6 +84,8 @@ def home():
     v=np.interp(t,[p(q[0]) for q in H['DOWN']],[q[1] for q in H['DOWN']]); END=H['DOWN'][-1][0]; x=sweep(noise(S.n,720,.75),170+1050*v,1.7); x/=rms(x); y=band(noise(S.n,721,.9),1500,5200); y/=rms(y); fl=.72+.28*wander(S.n,9,722)*wander(S.n,3,723,.4,1)
     S.y+=(x*(v**1.2*fl)[:,None]+.16*y*(v**2)[:,None])*db(-26); h=70+50*v; x=tone(h,725,((1,1.),(2.01,.5),(3.02,.22)))*wander(S.n,11,726,.5,1); S.y+=place(x/rms(x),0.)*(v**1.5*db(-37))[:,None]
     S.put(swish(.62,900,5200,795,.3),p(END-14),-36,-.08); S.put(OPEN.creak(r,.5,26,58,(260,610,1250)),p(END-4),-38,-.05); S.put(OPEN.buckle(r,3),p(END-2),-37,.05)
+    a,b=H['CHIPS']
+    for i in range(9): S.put(crunch(.04,860+i,1500,5200,3),p(a+(b-a)*(i+r.random())/9),-37+r.uniform(-3,2),r.uniform(-.8,.8))
     # the cat: off the straw, through the air, down on the lane with all its small weight, and on at a gallop, till the film goes on with it
     C=Sheet(sec); L,D_=H['LEAP'],H['LANDS']; C.put(swish(.2,700,3000,800),p(L-3),-33,.05).put(OPEN.creak(r,.25,40,90,(300,700,1400)),p(L-1),-35,0.).put(swish(.42,500,2200,801,.5),p(L),-36,-.1).put(thump(180,100,.035,802,.6),p(D_),-28,-.12).put(crunch(.09,803,700,3600,9),p(D_),-32,-.12)
     for i,(q,z,g) in enumerate(paws()): C.put(thump(200,118,.022,810+i,.6),p(q),-34+3*(g-1)+r.uniform(-1.5,1),-.1+.05*z).put(crunch(.05,840+i,800,3800,5),p(q),-37+r.uniform(-2,1.5),-.1+.05*z)
