@@ -1,0 +1,112 @@
+{
+ "title": "Magic Delivery",
+ "fps": 30,
+ "flightEnd": 4480,
+ "finale": {
+  "from": 4480,
+  "to": 5562
+ },
+ "rounds": [
+  {
+   "id": "train",
+   "from": 330,
+   "B": 624,
+   "to": "The iron dragon",
+   "clue": "I breathe white clouds, yet I am no dragon. I cross the valley on long iron legs.",
+   "hint": "Listen for the wheels on the high bridge.",
+   "found": "The steam train",
+   "done": "The mail bag is on board!"
+  },
+  {
+   "id": "flowers",
+   "from": 1262,
+   "B": 1440,
+   "to": "The blanket on the hill",
+   "clue": "Nobody sewed this blanket. It is pink and white, and it lies on a hill for the bees.",
+   "hint": "Look down when you come out of the dark wood.",
+   "found": "The flower bed",
+   "done": "One blossom for the road!"
+  },
+  {
+   "id": "liner",
+   "from": 1975,
+   "B": 2123,
+   "to": "The town that swims",
+   "clue": "A white town with a thousand windows. It has no streets, and tomorrow it will be somewhere else.",
+   "hint": "It lies behind the cliffs, on the blue water.",
+   "found": "The white ship",
+   "done": "The parcel is on deck!"
+  },
+  {
+   "id": "plane",
+   "from": 3105,
+   "B": 3262,
+   "to": "The sleepers in the sky",
+   "clue": "My wings are wide, but they never flap. I carry hundreds of dreamers over the clouds.",
+   "hint": "Up where the sun sets, something breaks out of the clouds.",
+   "found": "The great airliner",
+   "done": "Good evening up there!"
+  },
+  {
+   "id": "driver",
+   "from": 4170,
+   "B": 4480,
+   "to": "The rider of the red horse",
+   "clue": "My red horse has four round feet and never eats hay. Bring me my letter, but do not ask me to stop!",
+   "hint": "Follow the red lights through the city at night.",
+   "found": "The racing driver",
+   "done": "The letter has arrived!"
+  }
+ ],
+ "others": {
+  "girl": "That is you!",
+  "cat": "The cat says: not me.",
+  "house": "Home, sweet home. But the parcel must go further.",
+  "windmill": "The mill has all its mail already.",
+  "waterfall": "Lovely, but it would only get wet.",
+  "boxship": "Enough boxes on board already.",
+  "tanker": "No letter box on that one.",
+  "balloons": "They travel light, without parcels.",
+  "gull": "The gull would only eat it.",
+  "moon": "A little too far for today."
+ },
+ "wrong": [
+  "Lovely, but not for this parcel.",
+  "Hmm, the address says something else.",
+  "Not here. Read the clue again?"
+ ],
+ "clips": {
+  "start_loop": {
+   "n": 155,
+   "standin": "the wave at the end of the film; no real loop yet"
+  },
+  "flight_1": {
+   "from": 0,
+   "n": 624
+  },
+  "flight_2": {
+   "from": 624,
+   "n": 816
+  },
+  "flight_3": {
+   "from": 1440,
+   "n": 683
+  },
+  "flight_4": {
+   "from": 2123,
+   "n": 1139
+  },
+  "flight_5": {
+   "from": 3262,
+   "n": 1218
+  },
+  "flight_6": {
+   "from": 4480,
+   "n": 1082
+  },
+  "home": {
+   "n": 137,
+   "standin": "the way out of the singularity over the farm at night, from the film"
+  }
+ }
+}
