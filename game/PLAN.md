@@ -15,11 +15,11 @@ Each thing has ONE branch point B, the end of the time in which it can be tapped
 
 | id | tap from | B | clue (first draft) | what she does (do_<id>) |
 |---|---|---|---|---|
-| `train` | 330 | 624 | I breathe white clouds, yet I am no dragon. I cross the valley on long iron legs. | she hangs a mail bag on the hook by the cab window; the whistle answers with a great ring of white steam |
-| `flowers` | 1262 | 1440 | Nobody sewed this blanket. It is pink and white, and it lies on a hill for the bees. | she dips a hand in, takes one blossom, and the petals rise after her in a spiral |
-| `liner` | 1975 | 2123 | A white town with a thousand windows. It has no streets, and tomorrow it will be somewhere else. | she tosses a parcel on to the open deck; the horn answers and paper streamers fly from the rails |
+| `train` | 296 | 624 | I breathe white clouds, yet I am no dragon. I cross the valley on long iron legs. | she hangs a mail bag on the hook by the cab window; the whistle answers with a great ring of white steam |
+| `flowers` | 1242 | 1440 | Nobody sewed this blanket. It is pink and white, and it lies on a hill for the bees. | she dips a hand in, takes one blossom, and the petals rise after her in a spiral |
+| `liner` | 1942 | 2123 | A white town with a thousand windows. It has no streets, and tomorrow it will be somewhere else. | she tosses a parcel on to the open deck; the horn answers and paper streamers fly from the rails |
 | `plane` | 3105 | 3262 | My wings are wide, but they never flap. I carry hundreds of dreamers over the clouds. | she knocks at a window; the blinds go up one after another, warm light behind them, the plane rocks its wings |
-| `driver` | 4170 | 4480 | My red horse has four round feet and never eats hay. Bring me my letter, but do not ask me to stop! | the film goes on: she hands over the letter, thumbs up, fireworks, singularity, home at night, she waves, the cat writes the title: the end of the stage (`flight_6`, no new clip) |
+| `driver` | 4184 | 4480 | My red horse has four round feet and never eats hay. Bring me my letter, but do not ask me to stop! | the film goes on: she hands over the letter, thumbs up, fireworks, singularity, home at night, she waves, the cat writes the title: the end of the stage (`flight_6`, no new clip) |
 
 The order of the rounds is the order of the table. `game/play/stage1.json` holds all of this for the page.
 
