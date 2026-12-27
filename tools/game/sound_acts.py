@@ -8,7 +8,7 @@ TRAIN=dict(B=624,PORT=116,P=68,BAG=(8,34),ARM=(24,40),HOOK=54,LET=58,W1=(74,79),
  EYE=((20,4.05,5.25,4.5),(40,2.92,4.56,1.86),(54,2.66,4.46,1.42),(74,2.68,4.48,1.27),(94,2.80,5.05,-.55),(118,2.72,6.3,-6.05),(150,2.44,7.5,-12.75),(186,2.41,7.8,-17.6)))      # the eye on the train: metres right of the rails, above them, behind the back wall of the cab
 FLOWERS=dict(B=1440,PORT=86,P=70,IN=33,PICK=58,OUT=62,UP=82,PETALS=36,SWAT=(94,102))
 LINER=dict(B=2123,PORT=130,P=72,TURN=(6,56),GRAB=46,BACK=63,LET=70,LAND=100,BOUNCE=(109,114),PAPER=105,HORN=(104,136),WAVE=(116,143),EVERY=11)
-PLANE=dict(B=3262,PORT=147,P=75,SLIDE=(0,38),KNOCK=(43,50,57),LIGHT=64,HOP=((70,81),(106,117)),OUT=(84,142),ROCK=(116,136,156),WAVE=(129,165),EVERY=20)
+PLANE=dict(B=3262,PORT=147,P=75,SLIDE=(0,38),KNOCK=(43,50,57),LIGHT=64,BLINDS=(69,73,76,79,82,84,132),MEOW=85,LAMPS=(122,137,152),HOP=((70,81),(106,117)),OUT=(84,142),ROCK=(116,136,156),WAVE=(129,165),EVERY=20)
 class Act(Sheet):                                              # D: dry, near her; W: in the open air. Levels are those of the finished film
     def __init__(s,M,air,share): s.M=M; s.N=M['PORT']+M['P']; super().__init__(s.N/FPS); s.W=Sheet(s.sec); s.air=(air,share); s.r=np.random.default_rng(M['B'])
     def near(s,x,p,level,pan=0.): s.put(x,p/FPS,level,pan)
@@ -97,16 +97,19 @@ def do_plane():
         k=int(d*SR); u=np.arange(k)/k; x=np.zeros(k); z=.0; g=np.random.default_rng(seed)
         while z<.9: x[int(z*k)]=g.uniform(.5,1); z+=g.uniform(.03,.055)
         x=band(x,500,2600,1); x=x/np.abs(x).max()+.25*band(g.standard_normal(k),500,2400)*np.sin(np.pi*u)*.5; c=burst_(g,.1,220,1100,.001,.014); j=int(.9*k); m=min(len(c),k-j); x[j:j+m]+=1.6*c[:m]/np.abs(c).max(); return x
-    A.near(blind(.34,150),L,-20,.2); A.wide(bell(SCALE[0]*2,.7,151,.02),L+5,-24,.2)
-    for i in range(1,17):
-        p=L+7+2.4*i**.93; side=1 if i%2 else -1; A.wide(blind(.28,152+i),p,-23-.75*i,.2+side*min(.75,.09*i)); A.wide(bell(SCALE[(i*2)%5]*(2 if i%3 else 3),.35,170+i,.01),p+4,-28.5-.45*i,.2+side*min(.75,.09*i))
+    A.near(blind(.32,150),L,-20,.2); A.wide(bell(SCALE[0]*2,.7,151,.02),L+5,-24,.2)
+    *near_,last=M['BLINDS']; run=near_+list(near_[-1]+np.arange(1,26)*(last-near_[-1])/25)                                # denser and fainter, to the farthest
+    for i,p in enumerate(run,1):
+        side=1 if i%2 else -1; A.wide(blind(.29,152+i),p,-23-.62*i,.2+side*min(.75,.09*i)); A.wide(bell(SCALE[(i*2)%5]*(2 if i%3 else 3),.35,190+i,.01),p+4,-28.5-.55*i,.2+side*min(.75,.09*i))
     # the cat hops up to her shoulder to look in too, and back to the stick
     for i,(c0,c1) in enumerate(M['HOP']): A.near(swish(.24,700,3000,180+i),c0-2,-28,.16-.1*i); A.near(thump(190,112,.035,182+i,.6),c1,-21,.16-.1*i); A.near(OPEN.leather(r) if i else swish(.2,400,2000,184),c1+.5,-26,.16-.1*i)
     # she slides out and back over the wing: a long lean, the dress beats in the wake
-    A.near(SEA.swing((o1-o0)/FPS,190,150,760,.55),o0,-22,-.2); k=int((o1-o0)/FPS*SR); A.near(place(band(SKY.flutter(k,13+0*np.arange(k),220,1500,191,.035).mean(1),120,1800)*np.sin(np.pi*np.arange(k)/k),-.05),o0+4,-28)
+    A.near(SEA.swing((o1-o0)/FPS,190,150,760,.48),o0,-22,-.2); k=int((o1-o0)/FPS*SR); A.near(place(band(SKY.flutter(k,13+0*np.arange(k),220,1500,191,.035).mean(1),120,1800)*np.sin(np.pi*np.arange(k)/k),-.05),o0+4,-28)
     # the airliner rocks its wings: two deep breaths of air, left, right, and the great body gives a groan
     a,m,b=M['ROCK']
     for c0,c1,pan,s in ((a,m,-.65,195),(m,b,.65,196)): k=int((c1-c0+8)/FPS*SR); u=np.arange(k)/k; x=sweep(noise(k,s,.4),130+260*np.sin(np.pi*u),1.8).mean(1); A.near(place(x*np.sin(np.pi*u)**1.6,pan),c0-3,-16.5); A.wide(SEA.groan(.8,s+2,62.),c0+6,-27,pan*.5)
+    A.near(meow(.40,610,9),M['MEOW'],-24,.14)                                                                             # the cat, seeing the lights
+    for i,p in enumerate(M['LAMPS']): A.wide(bell(SCALE[(1,3,0)[i]]*2,.8,260+i,.01),p,-24.5,(-.5,.5,.1)[i])                # its lamps swell: one touch of glass each
     a,b=M['WAVE']
     for i in range(int((b-a)/(M["EVERY"]/2))): A.near(swish(.42,380,2100 if i%2 else 1700,200+i),a-1+i*M["EVERY"]/2,-31,.12 if i%2 else 0)
     return A.done(bed,.4,1.3)
