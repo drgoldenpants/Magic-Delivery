@@ -26,6 +26,6 @@ The only repeated change of light is the glimmer: one soft swell in 2.8 s. With 
 
 ## Open
 
-- Run with the shell (045caa9) and the real clips in Chromium, 1280x720 and 390x844 with touch: start, letter, strip, glimmer, right tap, stamp, last screen, play again; no errors, looked at on stills. Not seen in motion, not on a real phone, not in Safari or Firefox.
+- Run with main c2de0b9 (shell, tracks) and the real clips in Chromium, 1440x900, and 844x390 and 390x844 with touch: start, letter, strip, glimmer, wrong tap, right tap, stamp, last screen, play again; no errors, looked at on stills. Not seen in motion, not on a real phone, not in Safari or Firefox.
 - The start picture is the first still of claude/start; if she moves to another place, the title (left 52 % of the picture) and the button (left, middle at 21 %) may have to follow.
 - On a phone lying on its side the line "Read the clue ..." is left out (for screen readers it is there): no room beside her.
