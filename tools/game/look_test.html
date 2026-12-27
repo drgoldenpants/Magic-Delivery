@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Look test</title>
+<link rel="stylesheet" href="../../game/play/css/look.css">
+<!-- All states of css/look.css over stills: look_test.html?state=start|clue|hint|flight|hit|miss|glimmer|found|toast|done|loading&bg=<picture>&n=<how many found>&still=1 (no movement) -->
+<main class="game"><div class="stage"><img id="bg" alt="" style="position:absolute;inset:0;width:100%;height:100%"><div class="glimmer" hidden></div><div class="tapmark" hidden></div></div>
+<section class="screen start" hidden><img class="title" src="../../game/play/img/title.svg" alt="Magic Delivery"><button class="btn start">Start</button></section>
+<section class="card clue" hidden><p class="to"></p><p class="text"></p><p class="hint" hidden></p><button class="btn ok">Fly!</button></section>
+<button class="strip" hidden><span class="to"></span><span class="text"></span></button>
+<ol class="found" id="f1" hidden></ol>
+<nav class="tools" hidden><button class="btn home" aria-label="Home"></button><button class="btn sound" aria-pressed="true" aria-label="Sound"></button></nav>
+<button class="btn fast" hidden>Faster</button><p class="toast" role="status" hidden></p><div class="loading" hidden><span>Packing the parcels …</span></div>
+<section class="screen done" hidden><div class="crown"><img class="title" src="../../game/play/img/title.svg" alt="Magic Delivery"><img class="cat" src="../../game/play/img/cat.webp" alt=""></div><p class="line">All five parcels have arrived. Thank you for flying with us!</p><ol class="found" id="f2"></ol><button class="btn start">Play again</button></section>
+</main>
+<script>
+const q=new URLSearchParams(location.search),st=q.get('state')||'start',n=+(q.get('n')||0),$=s=>document.querySelector(s),show=(...a)=>a.forEach(s=>$(s).hidden=false),IDS=['train','flowers','liner','plane','driver'];
+if(q.get('bg'))$('#bg').src=q.get('bg');for(const f of['#f1','#f2'])$(f).innerHTML=IDS.map((d,i)=>`<li class="item${i<(f==='#f2'?5:n)?' is-found':''}" data-id="${d}"></li>`).join('');
+const C=[['The iron dragon','I breathe white clouds, yet I am no dragon. I cross the valley on long iron legs.','Listen for the wheels on the high bridge.'],['The blanket on the hill','Nobody sewed this blanket. It is pink and white, and it lies on a hill for the bees.','Look down when you come out of the dark wood.'],['The town that swims','A white town with a thousand windows. It has no streets, and tomorrow it will be somewhere else.','It lies behind the cliffs, on the blue water.'],['The sleepers in the sky','My wings are wide, but they never flap. I carry hundreds of dreamers over the clouds.','Up where the sun sets, something breaks out of the clouds.'],['The rider of the red horse','My red horse has four round feet and never eats hay. Bring me my letter, but do not ask me to stop!','Follow the red lights through the city at night.']][Math.min(n,4)];
+for(const s of['.card','.strip']){$(s+' .to').textContent=C[0];$(s+' .text').textContent=C[1];}$('.hint').textContent=C[2];$('.toast').textContent=q.get('say')||'Lovely, but not for this parcel.';
+const at=(s,x,y,w,h)=>{const e=$(s);e.style.left=x+'%';e.style.top=y+'%';if(w){e.style.width=w+'%';e.style.height=h+'%';}},P=(q.get('at')||'50,40,20,20').split(',').map(Number);at('.tapmark',P[0],P[1]);at('.glimmer',...P);
+if(st==='loading')show('.loading');else if(st==='done')show('.screen.done');else if(st==='start')show('.screen.start','.tools');else{show('#f1','.tools');if(st==='clue'||st==='hint')show('.card');else show('.strip','.btn.fast');if(st==='hint')show('.hint');if(st==='hit'||st==='miss'){show('.tapmark');$('.tapmark').classList.add(st);}if(st==='glimmer')show('.glimmer');if(st==='toast'||st==='miss'||st==='hit')show('.toast');}
+</script></html>
