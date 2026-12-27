@@ -14,6 +14,12 @@ All computed (`tools/sound/`, the film's own voices), nothing recorded, no music
 | `ui_stamp` | 0.95 | a stamp comes into the found list | rubber on paper, a small ring |
 | `ui_done` | 3.90 | "Stage complete" comes up | five touches, light, paper, the cat |
 | `ui_fast` | 0.75 | "Faster" is switched on (off: nothing) | a short breath of wind |
+| `ui_nothing` | 0.32 | a try used on nothing | dull and small, no light in it |
+| `ui_empty` | 1.35 | no tries left | a glass held shut, a breath let out, the paper sinks |
+| `ui_star` | 1.10 | stars won: once for a delivery, not once for each star | one bright touch that glitters |
+| `ui_buy` | 1.35 | bought in the shop | stars run into the pouch, it is drawn shut, a light in it |
+| `ui_slow_in` | 1.15 | slow time begins | breath and voice bend down |
+| `ui_slow_out` | 0.95 | slow time ends: start it as the speed begins to rise | and up again, quicker |
 
 Play them straight into `master` at gain 1, not through the filter for hurrying; their level is made for lying over the flight. They sound from the first sample on.
 
@@ -31,9 +37,15 @@ Play them straight into `master` at gain 1, not through the filter for hurrying;
 
 - The mp3 carry 1152 samples of the real neighbours in front and behind, which the LAME head tells the player to leave out: so the coder's edges are outside the clip. `flight_2` to `6` were written anew for that, sound unchanged. The join film > miss_plane had a step of 2.4 times the usual before, now 0.3.
 
+- `back_train`, `back_flowers`, `back_liner`, `back_plane` (same script): begin with the same samples of `MASTER` as `home`, the film comes in first dull, then open, the hole closes, and the last pictures are the film alone. **The lengths are my guess (45 pictures, `JOIN` = B + 45), till the portal helper names them:** `BACK` at the head. Picture p of the clip is film picture `JOIN` - N + p. The flight must go on at exactly `JOIN` (piece picture = `JOIN` - `from`); another number: change it there and run it again, 3 seconds.
+
 `tools/game/sound_acts.py [name ...]`: `do_train` 184 (portal from 116), `do_flowers` 156 (86), `do_liner` 202 (130), `do_plane` 200 (125). The moments are taken from the sources of 27 Dec (train d356d3b, flowers 1453eeb, liner 31d18a6, plane 17b49b8) and stand as TRAIN, FLOWERS, LINER, PLANE at the head. New numbers: change them there, run the script, a few seconds.
 `tools/game/sound_start.py`: `start_loop` 240 (a closed circle) and `start_go` 150 pictures, moments from the table in game/notes/start.md (claude/start 390729f). The stand-in on main has 155: take sound and picture of the start together.
 
 When a clip has another number of pictures than its sound, the sound must be made again: the end would be wrong.
 
 Joins: `sound_decode.mjs` then `sound_joins.py`: step of the wave, high band and loudness 0.1 s before and behind, on what Chromium decodes.
+
+## Slow time: the film's sound at 0.4x
+
+Rendered in Chromium (`playbackRate` 1 > 0.4 > 1, `setTargetAtTime` 0.1 s) at eight places of the flight, 4 s each: nothing broken. No clipping (peaks as before or lower), no holes, 1 to 4 LU quieter. But it is dull: all pitches sink by 1.3 octaves, half of the energy then lies under 50 to 270 Hz (before 130 to 720). Before the airliner 71 % is under 80 Hz: boomy on headphones, hardly there on a phone. The remedy costs no file, only three nodes in the player while time is slow: highpass 70 Hz, high shelf 900 Hz +9 dB, gain 0.75. What lies above 300 Hz (what a phone can give) is 2 to 6 dB weaker at 0.4x than at 1x; with the filters it is within 3 dB of 1x at seven of the eight places (5 dB weaker before the driver), and the peaks stay under -0.7 dB. Without the gain of 0.75 two places would go over 0 dB. Reckoned with the same filter formulas, not built into the player.
