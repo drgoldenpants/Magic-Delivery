@@ -25,12 +25,12 @@
 - `tools/look/jumps.py` over all 184 pictures of the video: no jump, no stand-still.
 - Drawn with the portal of 5644c70 (calmer swirl, nothing mirrored at the rim); pictures 0-115 are those of the first version.
 - Flicker (`tools/look/flash.py`, limit 25 % of the picture with more than 3 changes a second): 24 % at picture 181, close to the limit; the first version had 34 %.
+- Over the join with `home` (pictures 0-30 drawn from claude/portal 5644c70 at 640x360): flicker stays at 24 % (miss_train 13 %), no jump. The last picture of the clip and picture 0 of `home` are the same one, so it is shown twice: the swirl stands still for one picture (change 19, 4, 19). It goes away if `home` begins with its picture 1.
 - Stills by eye: nobody in the cab, hem over the knees, bag not in sight up to picture 11 (it then comes from behind her at full size).
 
 ## Not checked
 
 - Nobody has seen the clip in motion or on a phone; all of this is from stills and measurements.
-- The last picture against picture 0 of the final `home`: there was only the stand-in.
 
 Made with `tools/game/draw.mjs`, CRF 25 in place of 20 (at 20 the file has 10.9 MB).
 
