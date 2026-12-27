@@ -24,6 +24,7 @@ export function serve({ port = 0, rate = 0, length = true, tracks = true, gone =
       const j = id === 'other' ? Object.fromEntries(Object.entries(S.other).map(([n, k]) => [n, standin(k)])) : { id, ...standin(S[id]) };
       r.writeHead(200, { 'content-type': 'application/json' }); return r.end(JSON.stringify(j));
     }
+    if (id && !tracks) { r.writeHead(404); return r.end(); }
     if (!f.startsWith(root) && !(extra && f.startsWith(extra)) || gone.some(g => p.includes(g)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end('not here'); }
     const b = fs.readFileSync(f), h = { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' };
     if (length) h['content-length'] = b.length;
