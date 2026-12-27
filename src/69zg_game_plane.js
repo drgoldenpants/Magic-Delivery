@@ -16,16 +16,16 @@
  G.KN=KN;G.LIT=LIT;
  const wP=x=>g5(0,38,x),wE=x=>g5(0,42,x),out=x=>g5(82,124,x),fall=x=>g5(88,142,x),near=x=>g5(10,36,x)*(1-g5(78,108,x)),lit=x=>g5(LIT,LIT+22,x);
  // she (the middle of her stick) and the eye behind her
- const K=[-1.625,-.135,WZ+.035],Z=[-7.4,1.75,7.6];
- const her=x=>{const a=out(x),b=fall(x);return[mix(K[0],Z[0],a)+.006*sin(x*.13),mix(K[1],Z[1],a)+.007*sin(x*.17+1)*(1-near(x)*.6)+.05*sin(x*.05)*b,mix(K[2],Z[2],b)];},
-  off=x=>{const b=g5(90,138,x);return V.mix([-.125,.33,.90],[.10,.40,1.16],b);},eye=x=>V.add(her(x),off(x)),
+ const K=[-1.645,-.135,WZ+.035],Z=[-7.4,1.75,7.6];
+ const her=x=>{const a=out(x),b=fall(x);return[mix(K[0],Z[0],a)+.006*sin(x*.13),mix(K[1],Z[1],g5(78,112,x))+.3*hump(88,106,112,140,x)+.007*sin(x*.17+1)*(1-near(x)*.6)+.05*sin(x*.05)*b,mix(K[2],Z[2],b)];},
+  off=x=>{const b=g5(90,138,x);return V.mix([-.115,.30,.72],[.10,.40,1.16],b);},eye=x=>V.add(her(x),off(x)),
   // how the eye looks: right of the course, up, lean (degrees)
-  look=x=>{const b=g5(86,138,x);return[mix(11,6,b),mix(-9,-9,b),0];},
+  look=x=>{const b=g5(86,138,x);return[mix(15,6,b),mix(-11,-9,b),0];},
   // how she lies: right, nose up, lean to the right (degrees)
-  lie=x=>{const s=x=>her(x),v=V.sub(s(x+1.5),s(x-1.5));return[mix(9,0,out(x))+40*v[0]/3,mix(5,8,out(x))+30*v[1]/3,-1.5*near(x)+160*v[0]/3+9*hump(2,16,22,38,x)];};
+  lie=x=>{const s=x=>her(x),v=V.sub(s(x+1.5),s(x-1.5));return[9+8*near(x)-9*out(x)+40*v[0]/3,mix(5,8,out(x))+30*v[1]/3,-1.5*near(x)+160*v[0]/3+9*hump(2,16,22,38,x)];};
  // ---- the airliner rocks: + left wing down
- const rock=x=>{const q=(x-122)/42;return q<=0||q>=1?0:8.5*Math.sin(TAU*q)*g5(0,.16,q)*(1-g5(.84,1,q));};
- G.rock=rock;
+ const rock=x=>{const q=(x-116)/40;return q<=0||q>=1?0:8.5*Math.sin(TAU*q)*g5(0,.16,q)*(1-g5(.84,1,q));};
+ G.rock=rock;G.herAt=her;G.lieDir=x=>{const l=lie(x);return M.dir(M.mul(M.ry(-rad(l[0])),M.rx(rad(l[1]))),[0,0,-1]);};
  const yaw0=n=>{const w=HIGH.way(HSPD.k(n),HSPD.dp);return Math.atan2(w[0],-w[1]);};
  // the axes F at the clock n seen from the eye (in the middle), and the airliner itself
  const frame=n=>{const x=G.X(n),b=PWAY.at(n);if(x<=0)return{x,m:b,b,A:rot(b),e:null};const w=wP(x),A=r3(rot(b),M.mul(M.ry(-yaw0(n)),M.rx(rad(1.2))),w),e=V.mix(M.pt(M.invRigid(b),[0,0,0]),eye(x),wE(x)),t=M.dir(A,e);return{x,b,A,e,m:[...A.slice(0,12),-t[0],-t[1],-t[2],1]};};
@@ -51,27 +51,32 @@
  // what she looks at (axes F): her window, then along the row as the light runs, the airliner before her, at last the way ahead
  const aim=x=>{const p=V.mix([WALL,.10,WZ],[WALL,.3,WZ-1.2],g5(LIT+2,LIT+16,x)),q=V.mix(p,[-2,.9,-3],g5(100,128,x));return q;};
  G.aim=aim;
+ // and the cat: into the glass right beside it
+ const aimC=x=>{const h=her(x);return V.mix([WALL+.1,WY-.02,mix(WZ,h[2]-.10,G.hop(x).k[2])],aim(x),g5(90,108,x));};
  const pose=(P0,m,f,n)=>{const x=f.x,w=g5(0,26,x),k=near(x),P={...P0},L=(q,v)=>{P[q]=mix(P0[q]??RIG.DEF[q]??0,v,w);};
-  const wv=hump(128,144,164,180,x),up=hump(106,130,180,204,x);
+  const wv=hump(124,138,156,171,x),up=hump(104,126,172,196,x);
   L('lean',mix(.98,.70,k)-.10*wv+.012*sin(x*.09));L('side',.13*k-.03*wv);L('twist',.06*k-.05*wv);L('shrug',.012*k+.008*wv);L('hroll',.05*k+.05*wv);
-  const T=toHer(m,f,aim(x)),a=1-g5(164,186,x),h=lookAt({...P,hyaw:0,hpitch:P.lean*.62},T,.94*a,1.15);P.hyaw=mix(P0.hyaw,h.hyaw,w);P.hpitch=mix(P0.hpitch??P0.lean*.62,h.hpitch+.10*up,w);
+  const T=toHer(m,f,aim(x)),a=1-g5(156,178,x),h=lookAt({...P,hyaw:0,hpitch:P.lean*.62},T,.94*a,1.15);P.hyaw=mix(P0.hyaw,h.hyaw,w);P.hpitch=mix(P0.hpitch??P0.lean*.62,h.hpitch+.10*up,w);
   // knocking
-  const c=k2=>g5(20+k2,37+k2,x)*(1-g5(60+k2,82+k2,x)),wk=[c(0),c(1),c(2)];let R=P;
+  const c=k2=>g5(20+k2,37+k2,x)*(1-g5(59+k2,77+k2,x)),wk=[c(0),c(1),c(2)];let R=P;
   if(wk[0]>0){const g=gap(x),pt=toHer(m,f,[WALL-.004-g*.5,WY+.012+g*.10,WZ+.012+g*.12]),nn=dirHer(m,f,[1,0,0]),u=dirHer(m,f,[0,1,0]),fw=dirHer(m,f,[0,0,-1]),cock=g*3.2;
    const A=NM(V.add(V.mul(nn,.80-cock*.3),V.add(V.mul(u,.16+cock),V.mul(fw,.52)))),b0=V.add(V.mul(u,-.86),V.add(V.mul(nn,.30),V.mul(fw,-.10))),Bv=NM(V.mad(b0,A,-V.dot(b0,A))),C=V.cross(A,Bv),kn=[.086,.013,.012];
    const p=V.sub(pt,V.add(V.mul(A,kn[0]),V.add(V.mul(Bv,kn[1]),V.mul(C,kn[2]))));
    R=arm(P,{p,a:A,b:Bv,w:1,pole:[.62,-.72,.30]},wk,mixK(GRIP,FIST,g5(.1,.7,wk[2])));}
   // waving: at the airliner, back of the hand to the eye
-  if(wv>0){const d=NM(V.sub(T,[.3,.6,-.2])),t=(x-144)/21*TAU,s=sin(t)*g5(134,146,x)*(1-g5(164,174,x)),s2=sin(t-.8)*g5(136,148,x)*(1-g5(164,176,x)),A=NM([.16+.46*s2,1,-.12]);
-   const c=k2=>hump(126+k2,142+k2,162+k2,180+k2,x);R=arm(P,{p:[.36+.060*s,.645-.012*s*s,-.18],a:A,b:NM(V.mad([d[0],.05,d[2]],A,-V.dot([d[0],.05,d[2]],A))),w:1,pole:[.9,-.35,.20]},[c(0),c(1.5),c(3)],mixK(GRIP,OPEN,g5(.1,.7,c(3))));}
+  if(wv>0){const d=NM(V.sub(T,[.3,.6,-.2])),t=(x-138)/20*TAU,s=sin(t)*g5(129,140,x)*(1-g5(155,165,x)),s2=sin(t-.8)*g5(131,142,x)*(1-g5(155,167,x)),A=NM([.16+.46*s2,1,-.12]);
+   const c=k2=>hump(122+k2,137+k2,154+k2,170+k2,x);R=arm(P,{p:[.36+.060*s,.645-.012*s*s,-.18],a:A,b:NM(V.mad([d[0],.05,d[2]],A,-V.dot([d[0],.05,d[2]],A))),w:1,pole:[.9,-.35,.20]},[c(0),c(1.5),c(3)],mixK(GRIP,OPEN,g5(.1,.7,c(3))));}
   return R;};
  // it: as the film has made it, everything of the flight already in it
  G.her=(it,n,fcam)=>{const x=G.X(n);if(x<=0||it.gpl)return it;RIDEFEEL.apply(it);if(!it.eyeb){it.eyeb=1;if(EYEBACK.v!=null)for(const[k,c]of[['m',it.cam],['pm',it.pcam||it.cam]])if(it[k])it[k]=EYEBACK.put(it[k],c);}
   const n0=n-.36,c0=it.pcam||it.cam;it.m=place(it.m,it.cam,fcam(0,n),n);it.pm=place(it.pm||it.m,c0,fcam(1,n0),n0);if(it.mr)it.mr=it.m;const P0=it.P0||it.P;it.P=pose(it.P,it.m,frame(n),n);it.P0=pose(P0,it.pm,frame(n0),n0);
-  it.gpl={x,T:toHer(it.m,frame(n),aim(x)),k:g5(0,24,x)*(1-g5(166,186,x))};return it;};
- G.sleeve=n=>{const x=G.X(n);return max(hump(20,37,62,84,x),hump(126,142,164,182,x));};
+  it.gpl={x,T:toHer(it.m,frame(n),aimC(x)),k:g5(0,24,x)*(1-g5(158,178,x)),l:near(x)};return it;};
+ // the cat hops up behind her right shoulder to look in, and back to the stick before she waves: where between the two it is (side, height, along), and the bow
+ G.hop=x=>{const[a,b,c,d]=[70,81,106,117],u=clamp((x-a)/(b-a),0,1)*(1-clamp((x-c)/(d-c),0,1)),e=(p,q)=>g5(p,q,u);return{w:u,k:[e(0,.6),e(0,.9),e(.2,1)],bow:.13*sin(PI*u)};};
+ G.cat=(s,O,x)=>{const h=G.hop(x);if(h.w<=0)return s;const q=V.add(M.pt(O[1],V.add(RIGDATA.shR,[.066,.02,.075])),V.mul(s.Y,RCAT.foot*s.k)),d=[0,1,2].map(i=>(q[i]-s.o[i])*h.k[i]+s.Y[i]*h.bow);return{...CATR.move(s,[1,0,0,0,0,1,0,0,0,0,1,0,...d,1]),paw:null};};
+ G.sleeve=n=>{const x=G.X(n);return max(hump(20,37,62,84,x),hump(122,137,154,172,x));};
  // ---- light: out of the windows on to her
- G.light=(L,n)=>{const x=G.X(n),k=lit(x)*mix(1,.30,g5(94,132,x));if(k<=0)return L;const d=NM(M.dir(frame(n).A,[1,.05,-.35]));return{...L,uL2:NM(V.mix(L.uL2,d,g5(0,.5,k))),uL2C:V.add(V.mul(L.uL2C,1-.5*k),V.mul([5.2,2.4,.62],k))};};
+ G.light=(L,n)=>{const x=G.X(n),k=lit(x)*mix(1,.30,g5(94,132,x));if(k<=0)return L;const d=NM(M.dir(frame(n).A,[1,.05,-.35]));return{...L,uL2:NM(V.mix(L.uL2,d,g5(0,.5,k))),uL2C:V.add(V.mul(L.uL2C,1-.5*k),V.mul([7.2,3.1,.7],k))};};
  // ---- the picture of it: as PWAY.draw, but at its place here, without the cloud and the vapour of the turn
  const FSG=`in vec2 q;uniform vec3 uK;uniform float uG;layout(location=0)out vec4 oC;layout(location=1)out vec4 oV;void main(){float r=dot(q,q);if(r>=1.)discard;float a=uG>0.?(1.-r)*(1.-r):exp(-r*26.)*2.6+pow(1.-sqrt(r),3.)*.42;oC=vec4(uK*a,0.);oV=vec4(0.);}`,
   VSG=`#version 300 es
@@ -85,11 +90,12 @@ layout(location=0)in vec2 aQ;uniform mat4 uVP;uniform vec3 uC,uA,uB;out vec2 q;v
   const f=(a,b)=>{const r=rock(x-3)-rock(x);return a+.035*r*0;},rr=(rock(x+2)-rock(x-2))/4,fx=PWAY.flex(min(t,250)),lr=x=>-.10*(rock(x)-rock(x-4)),al=x=>{const r=(rock(x+5)-rock(x+1))*.075;return[clamp(r,-.2,.2),clamp(-r,-.2,.2)];};
   PLANE.draw(n,U,m,{q,tm:m,flex:[fx[0],fx[1]+lr(x)],flq:[fx[0],fx[1]+lr(x-.4)],fan:[PWAY.sim(t)[5],PWAY.sim(G.u0(n0))[5]],ail:[...al(x),...al(x-.4)],wet:.12,bank:0,thr:0,vap:0,go:[0,1],cam:c,fg:fg.tex[0]});
   // its lamps answer: a slow swell, three times, on wing tips, back and tail
-  const b=hump(118,124,160,170,x)*Math.pow(.5+.5*Math.cos(TAU*(x-129)/15),2);if(b>.002){g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);g.disable(g.DEPTH_TEST);const X_=V.norm([c.w[0],c.w[1],c.w[2]]),Y_=V.norm([c.w[4],c.w[5],c.w[6]]);
-   for(const[P_,C,r]of[[[-15.5,1.7+fx[0],7.4],[2.6,.35,.18],1.5],[[15.5,1.7+fx[0],7.4],[.25,2.3,.7],1.5],[[0,2.0,-2.2],[2.6,.45,.2],1.1],[[0,7.2,15],[2,1.8,1.5],1.3]]){const o=M.pt(m,P_),R=max(r,.045*V.len(o));D.p.use({uVP:c.vp,uC:V.mul(o,.985),uA:V.mul(X_,R),uB:V.mul(Y_,R),uK:V.mul(C,b*.8),uG:0});D.q.draw();}}
+  const b=hump(112,118,152,162,x)*Math.pow(.5+.5*Math.cos(TAU*(x-122)/15),2);if(b>.002){g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);g.disable(g.DEPTH_TEST);const X_=V.norm([c.w[0],c.w[1],c.w[2]]),Y_=V.norm([c.w[4],c.w[5],c.w[6]]);
+   for(const[P_,C,r]of[[[-15.5,1.7+fx[0],7.4],[2.6,.35,.18],1.5],[[15.5,1.7+fx[0],7.4],[.25,2.3,.7],1.5],[[0,2.0,-2.2],[1.7,.3,.13],.9],[[0,7.2,15],[2,1.8,1.5],1.3]]){const o=M.pt(m,P_),R=max(r,.045*V.len(o));D.p.use({uVP:c.vp,uC:V.mul(o,.985),uA:V.mul(X_,R),uB:V.mul(Y_,R),uK:V.mul(C,b*.8),uG:0});D.q.draw();}}
   g.disable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.enable(g.DEPTH_TEST);g.depthMask(true);};
  return G;})();/*END*/
 GAME.add(ID,{B,N,v:n=>B+GAME.plane.gone(n)});
+GAMEPORTAL.on(ID,{from:N-75,P:75,at:[.56,.36]});
 // ---- the hooks into the film's code: all of them do nothing outside this branch and at its picture 0
 const on=()=>JOURNEY&&JNOW!=null&&GAME.at(ID)>0,G=()=>GAME.plane;
 {GAME.plane.u0=PWAY.u;const u0=PWAY.u;PWAY.u=n=>{const t=u0(n);return on()&&t>232?232+10*(1-Math.exp(-(t-232)/10)):t;};}
@@ -105,14 +111,15 @@ let film=null,eyes=null;{const own=HIGH.cam;film=(c,n)=>own.call(HIGH,c,n);HIGH.
 for(const[k,v]of[['look',w=>w],['place',p=>p],['sink',(n,s)=>s],['bow',()=>{}],['pose',()=>{}],['draw',()=>{}],['on',()=>false]]){const own=SKIM[k];SKIM[k]=function(...a){return on()?v(...a):own.apply(this,a);};}
 {const u=SKIM.uni,s=SKIM.sleeve;SKIM.uni=(c,n)=>u(c,on()?0:n);SKIM.sleeve=n=>on()?[0,G().sleeve(n)]:s(n);const d=DIVEH.on;DIVEH.on=function(n){return!on()&&d.call(this,n);};}
 // the cat looks where she looks, and leans over to the window
-CATACT.push((mv,g,it)=>{const q=it&&it.gpl;if(!q)return mv;const L=catLook(it.P,q.T,1),o={...mv};for(const i of['hy','hp','ex'])o[i]=mix(mv[i],L[i],q.k);return o;});
+CATACT.push((mv,g,it)=>{const q=it&&it.gpl;if(!q)return mv;const L=catLook(it.P,q.T,1),o={...mv};for(const i of['hy','hp','ex'])o[i]=mix(mv[i],L[i],q.k);const x=q.x,h=G().hop(x).w,b=(a,b,c,d)=>glide5(a,b,x)*(1-glide5(c,d,x));o.lx=mix((mv.lx||0)+.30*q.l,.05,h);o.cr=(mv.cr||0)*(1-h)+.7*b(63,69,70,73)+.5*b(79,82,83,90)+.6*b(100,105,106,109)+.5*b(115,118,119,126);o.sq=(mv.sq||0)+.16*b(70,74,76,81)+.16*b(106,110,112,117);return o;});
+{const u=CATR.update;CATR.update=function(cat,it,O,O0){const r=u.call(this,cat,it,O,O0),q=it&&it.gpl;if(!r||!q||G().hop(q.x).w<=0&&G().hop(q.x-.36).w<=0)return r;const s=G().cat(CATR.sit(cat,it,O,it.f),O,q.x),p=G().cat(CATR.sit(cat,{...it,P:it.P0||it.P,m:it.pm||it.m},O0,it.f0),O0,q.x-.36);cat.s=s;cat.fl=null;cat.pose(s,cat.sh.P);cat.pose(p,cat.sh.Q);cat.sh.finish(1);return r;};}
 // ---- the skin of the airliner: blinds, light, her shade on the wall
 {const own=PLANEBODY.FS;PLANEBODY.FS=(...a)=>{let s=own(...a);const r=(x,y)=>{if(!s.includes(x))throw Error('game plane: '+x);s=s.replace(x,()=>y);};
  r('uniform vec3 uVm;','uniform vec4 uGW,uGS,uGT;uniform vec3 uVm;');
  r('float d=bx(p,vec2(.066,.098),.052);','float d=bx(p,vec2(.066,.098),.052),go_=0.;if(uGW.x>0.){float t1=uGW.z+26.*log(1.+(abs(wi-uGW.y)+up*2.)/5.)+step(0.,sg)*6.;go_=smoothstep(t1,t1+9.,uGW.x);}');
- r('smoothstep(.20,.09,px);','smoothstep(.20,.09,px);if(go_>0.)em+=al*vec3(2.3,.86,.12)*go_*exp(-max(d-.02,0.)/.042);');
+ r('smoothstep(.20,.09,px);','smoothstep(.20,.09,px);if(go_>0.)em+=al*vec3(2.3,.86,.12)*go_*exp(-max(d-.02,0.)/.026)*smoothstep(.2,.13,abs(p.y));');
  r('*h11(s*5.1):9.;','*h11(s*5.1):9.;if(uGW.x>0.){float cl=smoothstep(0.,16.,uGW.x-1.-15.*k.x);bl=mix(mix(min(bl,.105),-.12,cl),.11,go_);if(bl>.1045)bl=9.;}');
- r('vec3 bd=vec3(.60,.58,.53)','c+=go_*w0*vec3(2.0,.85,.12);if(go_>0.)cb=mix(cb,cb*vec3(5.2,2.35,.55)+vec3(.30,.11,.01),go_);vec3 bd=vec3(.60,.58,.53)');
+ r('vec3 bd=vec3(.60,.58,.53)','c+=go_*w0*vec3(2.0,.85,.12);if(go_>0.)cb=mix(cb,cb*vec3(4.8,1.95,.42)+vec3(.26,.085,.008),go_);vec3 bd=vec3(.60,.58,.53)');
  r('c+=em;c=mix(c,uHor*.92,airH(D));','if(uGS.w>0.){vec3 q=(L-uGS.xyz)*vec3(1.,1.,.55);c*=1.-uGS.w*exp(-dot(q,q)/.035);q=L-uGT.xyz;c*=1.-uGT.w*exp(-dot(q,q)/.0016);}c+=em;c=mix(c,uHor*.92,airH(D));');return s;};
  const d=PLANE.draw;PLANE.draw=function(f,U,...a){return d.call(this,f,U.uGW?U:{...U,uGW:[0,0,0,0],uGS:[0,0,0,0],uGT:[0,0,0,0]},...a);};}
 }
