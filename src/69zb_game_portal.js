@@ -39,7 +39,9 @@ void main(){i_=float(gl_InstanceID);float D=34.+26.*h(i_+1.),f0=${A+4}.+78.*h(i_
  const front=(target)=>{const s=st();if(!s)return;const k=sstep(5112,5122,s.f);if(k<=0)return;init();gl.bindFramebuffer(gl.FRAMEBUFFER,target||null);gl.viewport(0,0,OW,OH);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
   fsq(p,{...uni(s,1),uT:s.T,uC:POST.black,uC1:POST.black,uC2:POST.black,uAv:POST.black,uK:k,uG:[0,0,0,0]});gl.disable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);};
  let laid=0;   // the swirl lies in this picture already
- {const g=JLIGHT.ground;JLIGHT.ground=function(...a){laid=1;return back(...g.apply(this,a));};}
+ {const g=JLIGHT.ground;JLIGHT.ground=function(...a){laid=1;const r=g.apply(this,a);return JX&&!JX.peek?r:back(...r);};}
+ // where two worlds meet, ships and rocks of the next one are laid on after that: there the swirl comes last
+ {const v=journeyVeil;journeyVeil=(...a)=>back(...v(...a));}
  // the cars of the race are laid once more, sharp, over the finished light of the scene (39l): they would stand unbent before the swirl
  if(typeof LAP!=='undefined'){const c=LAP.crisp;LAP.crisp=function(n){const s=st();return c.call(this,n)*(s?1-sstep(5032,5062,s.f):1);};}
  // the wood, the hills, the flower hill and the dive from the cliff are laid beside each other (38m_lay.js) and all but the wood never ask JLIGHT: there it goes over the light of the scene by the way `over`; only once where two pictures of her are mixed
