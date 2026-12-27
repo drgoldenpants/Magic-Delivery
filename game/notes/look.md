@@ -15,6 +15,7 @@ Classes of the shell it uses: `.is-right .is-wrong .is-soft` (tap mark), `.is-go
     python3 tools/game/look_pictures.py game/play/img
     node tools/game/look_cat.mjs <built page> <folder>; python3 tools/game/look_cat.py <folder> game/play/img/cat.webp
     node tools/game/look_shots.cjs <stills> <out> '' '' [play folder]   all states in seven windows, and what does not fit
+    node tools/game/look_live.mjs 390 844 <out> touch                  the running page with real clips
     python3 tools/game/look_sheet.py <out> game/notes/look.jpg
 
 ## Measured
@@ -25,6 +26,6 @@ The only repeated change of light is the glimmer: one soft swell in 2.8 s. With 
 
 ## Open
 
-- Seen as stills only, not in motion and not on a real phone.
+- Run with main c2de0b9 (shell, tracks) and the real clips in Chromium, 1440x900, and 844x390 and 390x844 with touch: start, letter, strip, glimmer, wrong tap, right tap, stamp, last screen, play again; no errors, looked at on stills. Not seen in motion, not on a real phone, not in Safari or Firefox.
 - The start picture is the first still of claude/start; if she moves to another place, the title (left 52 % of the picture) and the button (left, middle at 21 %) may have to follow.
 - On a phone lying on its side the line "Read the clue ..." is left out (for screen readers it is there): no room beside her.
