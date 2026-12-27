@@ -41,7 +41,7 @@
  // ---- fingers: closed round the stick, a fist for knocking, open for waving
  const FIST=[60,92,48,0,64,94,48,0,68,94,48,0,72,94,48,0,34,14,30,42,12],GRIP=[48,70,40,0,52,72,42,0,56,74,42,0,60,76,42,0,34,20,24,34,8],OPEN=[4,5,4,5,5,6,4,1,8,8,5,-3,13,11,6,-7,4,-4,4,6,0];
  // how far the knuckles stand off the glass (metres) at picture x: the hand swings back between the knocks, comes fast and springs off
- const gap=x=>{const a=KN[0],z=KN.at(-1);if(x<=a){const u=clamp((a-x)/8,0,1);return .115*Math.sin(PI*Math.min(1,u*.62)**.85);}if(x>=z)return .10*g5(z,z+10,x)+.012*sin(PI*clamp((x-z)/4,0,1));for(let i=1;i<KN.length;i++)if(x<=KN[i]){const u=(x-KN[i-1])/(KN[i]-KN[i-1]);return .088*Math.sin(PI*Math.pow(u,1.12));}return 0;};
+ const gap=x=>{const a=KN[0],z=KN.at(-1);if(x<=a){const u=clamp((a-x)/8,0,1);return .115*Math.sin(PI*Math.min(1,u*.62)**.85);}if(x>=z)return .10*g5(z,z+10,x)+.012*sin(PI*clamp((x-z)/4,0,1));for(let i=1;i<KN.length;i++)if(x<=KN[i]){const u=(x-KN[i-1])/(KN[i]-KN[i-1]);return .115*Math.sin(PI*Math.pow(u,1.12));}return 0;};
  const slerpD=(a,b,t)=>{const c=clamp(V.dot(a,b),-1,1),g=Math.acos(c);if(g<1e-3)return b;const s=Math.sin(g);return NM(V.add(V.mul(a,Math.sin((1-t)*g)/s),V.mul(b,Math.sin(t*g)/s)));};
  // the right arm from the stick to a hand T {p wrist, a, b, pole}: shoulder, elbow, hand turn one after the other. w: three shares
  const arm=(P,T,w,k)=>{const J=RIGDATA,q=J.haR,O=RIG.pose({...P,handR:null}),Q=RIG.pose({...P,handR:T,poleR:T.pole}),S=M.pt(O[1],V.add(J.shR,[0,P.shrug||0,0])),pt=O=>[M.pt(O[7],J.elR),M.pt(O[11],J.wrR)],[E0,W0]=pt(O),[E1,W1]=pt(Q),l=(a,b)=>V.len(V.sub(b,a)),
@@ -55,7 +55,7 @@
  const aimC=x=>{const h=her(x);return V.mix([WALL+.1,WY-.02,mix(WZ,h[2]-.10,G.hop(x).k[2])],aim(x),g5(86,102,x));};
  const pose=(P0,m,f,n)=>{const x=f.x,w=g5(0,26,x),k=near(x),P={...P0},L=(q,v)=>{P[q]=mix(P0[q]??RIG.DEF[q]??0,v,w);};
   const wv=hump(107,120,136,149,x),up=hump(96,114,150,174,x);
-  L('lean',mix(.98,.70,k)-.10*wv+.012*sin(x*.09));L('side',.13*k-.03*wv);L('twist',.06*k-.05*wv);L('shrug',.012*k+.008*wv);L('hroll',.05*k+.05*wv);
+  L('lean',mix(.98,.70,k)-.10*wv+.012*sin(x*.09));L('side',.13*k-.03*wv);L('twist',.06*k-.05*wv);L('shrug',.012*k+.008*wv);L('hroll',.05*k+.05*wv-.14*G.hop(x).k[2]);
   const T=toHer(m,f,aim(x)),a=1-g5(134,154,x),h=lookAt({...P,hyaw:0,hpitch:P.lean*.62},T,.94*a,1.15);P.hyaw=mix(P0.hyaw,h.hyaw,w);P.hpitch=mix(P0.hpitch??P0.lean*.62,h.hpitch+.10*up,w);
   // knocking
   const c=k2=>g5(20+k2,37+k2,x)*(1-g5(59+k2,77+k2,x)),wk=[c(0),c(1),c(2)];let R=P;
@@ -73,7 +73,7 @@
   it.gpl={x,T:toHer(it.m,frame(n),aimC(x)),k:g5(0,24,x)*(1-g5(136,154,x)),l:near(x)};return it;};
  // the cat hops up behind her right shoulder to look in, and back to the stick before she waves: where between the two it is (side, height, along), and the bow
  G.hop=x=>{const[a,b,c,d]=[70,81,97,108],u=clamp((x-a)/(b-a),0,1)*(1-clamp((x-c)/(d-c),0,1)),e=(p,q)=>g5(p,q,u);return{w:u,k:[e(0,.6),e(0,.9),e(.2,1)],bow:.13*sin(PI*u)};};
- G.cat=(s,O,x)=>{const h=G.hop(x);if(h.w<=0)return s;const q=V.add(M.pt(O[1],V.add(RIGDATA.shR,[.066,.02,.075])),V.mul(s.Y,RCAT.foot*s.k)),d=[0,1,2].map(i=>(q[i]-s.o[i])*h.k[i]+s.Y[i]*h.bow);return{...CATR.move(s,[1,0,0,0,0,1,0,0,0,0,1,0,...d,1]),paw:null};};
+ G.cat=(s,O,x)=>{const h=G.hop(x);if(h.w<=0)return s;const q=V.add(M.pt(O[1],V.add(RIGDATA.shR,[.028,.008,.06])),V.mul(s.Y,RCAT.foot*s.k)),d=[0,1,2].map(i=>(q[i]-s.o[i])*h.k[i]+s.Y[i]*h.bow);return{...CATR.move(s,[1,0,0,0,0,1,0,0,0,0,1,0,...d,1]),paw:null,tl:s.tl.map(([a,b])=>[mix(a,1.1,h.k[0]),mix(b,.2,h.k[0])])};};
  G.sleeve=n=>{const x=G.X(n);return max(hump(20,37,62,84,x),hump(105,119,135,149,x));};
  // ---- light: out of the windows on to her
  G.light=(L,n)=>{const x=G.X(n),k=lit(x)*mix(1,.30,g5(88,120,x));if(k<=0)return L;const d=NM(M.dir(frame(n).A,[1,.05,-.35]));return{...L,uL2:NM(V.mix(L.uL2,d,g5(0,.5,k))),uL2C:V.add(V.mul(L.uL2C,1-.5*k),V.mul([7.2,3.1,.7],k))};};
@@ -111,7 +111,7 @@ let film=null,eyes=null;{const own=HIGH.cam;film=(c,n)=>own.call(HIGH,c,n);HIGH.
 for(const[k,v]of[['look',w=>w],['place',p=>p],['sink',(n,s)=>s],['bow',()=>{}],['pose',()=>{}],['draw',()=>{}],['on',()=>false]]){const own=SKIM[k];SKIM[k]=function(...a){return on()?v(...a):own.apply(this,a);};}
 {const u=SKIM.uni,s=SKIM.sleeve;SKIM.uni=(c,n)=>u(c,on()?0:n);SKIM.sleeve=n=>on()?[0,G().sleeve(n)]:s(n);const d=DIVEH.on;DIVEH.on=function(n){return!on()&&d.call(this,n);};}
 // the cat looks where she looks, and leans over to the window
-CATACT.push((mv,g,it)=>{const q=it&&it.gpl;if(!q)return mv;const L=catLook(it.P,q.T,1),o={...mv};for(const i of['hy','hp','ex'])o[i]=mix(mv[i],L[i],q.k);const x=q.x,h=G().hop(x).w,b=(a,b,c,d)=>glide5(a,b,x)*(1-glide5(c,d,x));o.lx=mix((mv.lx||0)+.30*q.l,.05,h);o.cr=(mv.cr||0)*(1-h)+.7*b(63,69,70,73)+.5*b(79,82,83,90)+.6*b(91,96,97,100)+.5*b(106,109,110,117);o.sq=(mv.sq||0)+.16*b(70,74,76,81)+.16*b(97,101,103,108);return o;});
+CATACT.push((mv,g,it)=>{const q=it&&it.gpl;if(!q)return mv;const L=catLook(it.P,q.T,1),o={...mv};for(const i of['hy','hp','ex'])o[i]=mix(mv[i],L[i],q.k);const x=q.x,h=G().hop(x).w,b=(a,b,c,d)=>glide5(a,b,x)*(1-glide5(c,d,x));o.lx=mix((mv.lx||0)+.30*q.l,.34,h);o.cr=(mv.cr||0)*(1-h)+.7*b(63,69,70,73)+.5*b(79,82,83,90)+.6*b(91,96,97,100)+.5*b(106,109,110,117);o.sq=(mv.sq||0)+.16*b(70,74,76,81)+.16*b(97,101,103,108);return o;});
 {const u=CATR.update;CATR.update=function(cat,it,O,O0){const r=u.call(this,cat,it,O,O0),q=it&&it.gpl;if(!r||!q||G().hop(q.x).w<=0&&G().hop(q.x-.36).w<=0)return r;const s=G().cat(CATR.sit(cat,it,O,it.f),O,q.x),p=G().cat(CATR.sit(cat,{...it,P:it.P0||it.P,m:it.pm||it.m},O0,it.f0),O0,q.x-.36);cat.s=s;cat.fl=null;cat.pose(s,cat.sh.P);cat.pose(p,cat.sh.Q);cat.sh.finish(1);return r;};}
 // ---- the skin of the airliner: blinds, light, her shade on the wall
 {const own=PLANEBODY.FS;PLANEBODY.FS=(...a)=>{let s=own(...a);const r=(x,y)=>{if(!s.includes(x))throw Error('game plane: '+x);s=s.replace(x,()=>y);};
