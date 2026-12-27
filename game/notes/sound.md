@@ -26,8 +26,8 @@ Play them straight into `master` at gain 1, not through the filter for hurrying;
 `tools/game/sound_portal.py [name ...]`: `miss_*`, `home`, `flight_1` (5 seconds for all). Moments as named numbers at the head.
 - The sound of a clip begins with the film's own at B (cut out of `flight_540p.mp4`), then the place goes on. The portal is the singularity of the film on the portal's clock.
 - Portal, last picture of every `do_`/`miss_` and beginning of `home` are one unbroken piece (`MASTER`), whatever length a portal has: its last 6 pictures are the same samples everywhere.
-- `flight_1.mp3` is new: the film begins out of silence (0.12 s), that would be a hole behind `home`. Now the morning is already there and goes over into the film within 1.1 s; everything after that is the film as before. **`cut_piece.sh` / `cut_flight.sh` overwrite these mp3: afterwards run `python3 tools/game/sound_portal.py` once more.**
-- `home` follows the draft of claude/portal (184 pictures). On main it is still the stand-in with 137: take sound and picture together.
+- `flight_1.mp3` is new: the film begins out of silence (0.12 s), that would be a hole behind `home`. Now the morning is already there and goes over into the film within 0.9 s; everything after that is the film as before. **`cut_piece.sh` / `cut_flight.sh` overwrite these mp3: afterwards run `python3 tools/game/sound_portal.py` once more.**
+- `home` follows claude/portal 7f55536 (190 pictures; the cat leaps off at 143, lands at 155 and gallops into the film's own paws). On main it is still the stand-in with 137: take sound and picture together.
 
 - The mp3 carry 1152 samples of the real neighbours in front and behind, which the LAME head tells the player to leave out: so the coder's edges are outside the clip. `flight_2` to `6` were written anew for that, sound unchanged. The join film > miss_plane had a step of 2.4 times the usual before, now 0.3.
 

@@ -10,7 +10,7 @@ GAIN=.6                                                        # dB: film agains
 PIC=SR//FPS                                                    # samples of a picture
 # ---- moments: pictures of the clip
 MISS=dict(train=624,flowers=1440,liner=2123,plane=3262,driver=4480); MISSN,FROMX,LONG=84,4,80              # pictures, where the portal begins, how long it is
-HOME=dict(N=184,LIGHT=(2,24),THREAD=40,WHOLE=89,SHUT=93,DOWN=((87,0),(94,.12),(99,.28),(104,.50),(109,.73),(114,.92),(119,1),(124,.98),(129,.88),(134,.74),(141,.52),(149,.28),(157,.12),(166,0)))  # 69zba_game_home.js; part_end's numbers less 5817. The way out opens on the land, first thread of light, she is whole, the hole closes, her speed on the way down
+HOME=dict(N=190,LIGHT=(2,24),THREAD=30,WHOLE=79,SHUT=83,DOWN=((77,0),(84,.12),(89,.28),(94,.50),(99,.73),(104,.92),(109,1),(114,.98),(119,.88),(124,.74),(131,.52),(139,.28),(148,.12),(160,0)),LEAP=143,LANDS=155)  # 69zba_game_home.js 7f55536; part_end's numbers less 5827. The way out opens on the land, first thread of light, she is whole, the hole closes, her speed on the way down; the cat leaps off the straw, lands running
 RING=2.2                                                       # seconds the swirl rings on in home
 @functools.lru_cache(None)
 def film(): return read(ROOT/'game/media/flight_540p.mp4')
@@ -64,6 +64,9 @@ def dawn(t0,t1):                                                # the morning on
     n=int(round(12*SR)); y=shade(6,170,14.,17,.3)[:n]*.92; s=Sheet(12.); r=np.random.default_rng(1900)
     for a,k,p,l in ((-7.4,'thrush',-.6,-45),(-6.1,'finch',.5,-46),(-4.6,'tit',-.35,-45),(-3.3,'thrush',.7,-42),(-2.2,'sparrow',-.4,-42),(-1.25,'finch',.45,-41)): s.put(room(place(OPEN.dull(OPEN.bird(r,k),110),p),1.7,1.6,int(100-a*10),500,3800),a+10,l)
     y=y+s.y*db(2+GAIN); i=int(round((t0+10)*SR)); return y[i:i+int(round((t1-t0)*SR))]
+def paws():                                                    # the gallop of the cat on the lane after it has landed: (picture, side, weight), worked out as in 69zba_game_home.js, CAT
+    b=lambda u: np.array([sum(c*q[i] for c,q in zip(((1-u)**3,3*(1-u)**2*u,3*(1-u)*u*u,u**3),((-.95,-5.4),(-2.52,.01),(-1.13,1.09),(-.60,.90)))) for i in (0,1)]); q=np.stack([b(u) for u in np.linspace(0,1,201)]); d0=np.hypot(*np.diff(q,axis=0).T).sum()-5.1
+    E,rate=HOME['N'],.15/1.24; ph=(d0+3)/1.24; o=[(E+(n+h-ph)/rate,(-1,1,-1,1)[i],1. if i<2 else .8) for n in range(-3,30) for i,h in enumerate((.56,.46,0,.10))]; return sorted(p for p in o if HOME['LANDS']-.5<=p[0]<E-.2)
 def miss(k): B=MISS[k]; return into(cut(B,MISSN/FPS),FROMX,LONG)
 def home():
     H=HOME; n=H['N']*PIC; sec=n/SR; S=Sheet(sec); W=Sheet(sec); t=S.t; r=np.random.default_rng(137); p=lambda x: x/FPS
@@ -81,9 +84,12 @@ def home():
     v=np.interp(t,[p(q[0]) for q in H['DOWN']],[q[1] for q in H['DOWN']]); END=H['DOWN'][-1][0]; x=sweep(noise(S.n,720,.75),170+1050*v,1.7); x/=rms(x); y=band(noise(S.n,721,.9),1500,5200); y/=rms(y); fl=.72+.28*wander(S.n,9,722)*wander(S.n,3,723,.4,1)
     S.y+=(x*(v**1.2*fl)[:,None]+.16*y*(v**2)[:,None])*db(-26); h=70+50*v; x=tone(h,725,((1,1.),(2.01,.5),(3.02,.22)))*wander(S.n,11,726,.5,1); S.y+=place(x/rms(x),0.)*(v**1.5*db(-37))[:,None]
     S.put(swish(.62,900,5200,795,.3),p(END-14),-36,-.08); S.put(OPEN.creak(r,.5,26,58,(260,610,1250)),p(END-4),-38,-.05); S.put(OPEN.buckle(r,3),p(END-2),-37,.05)
-    e=room(W.y,2.1,.5,lo=250,hi=5200)[:S.n]; w=np.interp(t,[sec-.7,sec-.1],[1,0])[:,None]; return band((S.y+e)*w,35,None)*db(2+GAIN)+tail*w+land      # all but the morning itself has gone just before picture 0
+    # the cat: off the straw, through the air, down on the lane with all its small weight, and on at a gallop, till the film goes on with it
+    C=Sheet(sec); L,D_=H['LEAP'],H['LANDS']; C.put(swish(.2,700,3000,800),p(L-3),-33,.05).put(OPEN.creak(r,.25,40,90,(300,700,1400)),p(L-1),-35,0.).put(swish(.42,500,2200,801,.5),p(L),-36,-.1).put(thump(180,100,.035,802,.6),p(D_),-28,-.12).put(crunch(.09,803,700,3600,9),p(D_),-32,-.12)
+    for i,(q,z,g) in enumerate(paws()): C.put(thump(200,118,.022,810+i,.6),p(q),-34+3*(g-1)+r.uniform(-1.5,1),-.1+.05*z).put(crunch(.05,840+i,800,3800,5),p(q),-37+r.uniform(-2,1.5),-.1+.05*z)
+    C=C.y*np.clip((sec-t)/.03,0,1)[:,None]*db(2+GAIN); e=room(W.y,2.1,.5,lo=250,hi=5200)[:S.n]; w=np.interp(t,[sec-.7,sec-.1],[1,0])[:,None]; return band((S.y+e)*w,35,None)*db(2+GAIN)+tail*w+land+C      # all but the morning itself has gone just before picture 0
 def flight_1():                                                 # the film from picture 0, but the morning is there already: the first second goes over from dawn into the film
-    y=cut(0,624/FPS); k=int(1.1*SR); w=np.linspace(0,np.pi/2,k)[:,None]; d=dawn(0,1.1); y[:k]=y[:k]*np.sin(w)+d*np.cos(w); return y
+    y=cut(0,624/FPS); t=np.arange(int(.9*SR))/SR; k=len(t); a,b=(np.clip(t/q,0,1)[:,None]*np.pi/2 for q in (.3,.9)); y[:k]=y[:k]*np.sin(a)+dawn(0,.9)*np.cos(b); return y      # the paws of the cat are heard from the first moments on
 def flight(k):                                                  # a piece of the film as it is
     a,n=PIECES[k]; return flight_1() if k=='flight_1' else cut(a,n/FPS)
 import json; PIECES={k:(v['from'],v['n']) for k,v in json.loads((ROOT/'game/play/stage1.json').read_text())['clips'].items() if k.startswith('flight_')}
