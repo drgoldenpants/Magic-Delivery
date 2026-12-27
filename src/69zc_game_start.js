@@ -69,10 +69,11 @@ const dayLook=(it,key)=>{const l=RLOOK.I(2208,it.q),{gaze,lid}=it.look;it.look={
 // ---- start_go: the same goodbye and landing told backwards. She turns from the eye, the broom rises beside her into the air, she slides onto the stick and turns ahead; over the last pictures all of it goes over into the seat of the film
 const line=(K,sg)=>{let R=null;const raw=m=>{if(m<=K[0][0])return K[0][1]+(m-K[0][0])*(K[1][1]-K[0][1])/(K[1][0]-K[0][0]);let i=0;while(i<K.length-2&&K[i+1][0]<m)i++;const[a,x]=K[i],[b,y]=K[i+1];return m>=b?y:mix(x,y,(m-a)/(b-a));};
  return m=>{let s=0,w=0;for(let k=-3*sg;k<=3*sg;k+=.5){const e=Math.exp(-.5*(k/sg)**2);s+=e*raw(m+k);w+=e;}return s/w;};};
-let XG=null;const FG=m=>{XG||=line([[-8,-8*.9],[4,3.6],[14,-6],[52,-76],[62,-100],[98,-172],[112,-206],[132,-251],[200,-251]],3);return WAVE.at+92+XG(m)+(X_(0)-92-XG(0))*(1-g5(0,20,m));};
-const LAND=m=>m<98?1e9:mix(9216,9070,g5(98,146,m)),SEAT=m=>g5(100,GO-1,m);
+let XG=null;const FG=m=>{XG||=line([[-8,-7.2],[3,2.7],[11,-6],[48,-76],[57,-100],[90,-172],[104,-189],[134,-251],[200,-251]],3);return WAVE.at+92+XG(m)+(X_(0)-92-XG(0))*(1-g5(0,20,m));};
+const LAND=m=>m<90?1e9:mix(9216,9070,g5(90,146,m)),SEAT=m=>g5(100,GO-1,m);
 const mixV=(a,b,k)=>typeof a==='number'&&typeof b==='number'?mix(a,b,k):Array.isArray(a)&&Array.isArray(b)?a.map((v,i)=>mix(v,b[i],k)):k<.5?a:b;
-const mixP=(a,b,k)=>{const o={};for(const q of new Set([...Object.keys(a),...Object.keys(b)]))o[q]=/^hand/.test(q)?a[q]&&{...a[q],w:a[q].w*(1-g5(.15,.9,k))}:a[q]==null||b[q]==null?(b[q]==null&&k<.97?a[q]:b[q]):mixV(a[q],b[q],k);for(const h of['handL','handR'])if(o[h]&&o[h].w<=.001)o[h]=null;return o;};
+const mixP=(a,b,k)=>{const o={};for(const q of new Set([...Object.keys(a),...Object.keys(b)]))if(/^hand/.test(q))o[q]=null;else o[q]=a[q]==null||b[q]==null?(b[q]==null&&k<.97?a[q]:b[q]):mixV(a[q],b[q],k);
+ const w=1-g5(.10,.95,k);if(w>0){const O=RIG.pose(o),J=RIGDATA;for(const s of['L','R']){const h=a['hand'+s],q=J['ha'+s],n=O[BONE['ha'+s]],to=(x,y)=>V.mix(x,y,w);if(h)o['hand'+s]={...h,p:to(M.pt(n,J['wr'+s]),h.p),a:V.norm(to(M.dir(n,q.slice(0,3)),h.a)),b:V.norm(to(M.dir(n,q.slice(4,7)),h.b))};}}return o;};
 const mixM=(a,b,k)=>k<=0?a:k>=1?b:unquat(slerp(quat(a),quat(b),k),[12,13,14].map(i=>mix(a[i],b[i],k)));
 const mixC=(a,b,k)=>{const two=(q,n)=>{const f=a[n],g=b[n];if(!f&&!g)return;q[n]=(x,...r)=>{const y=x.slice(),u=f&&f.call(a,x,...r)||x,v=g&&g.call(b,y,...r)||y;for(let i=0;i<x.length;i++)x[i]=mix(u[i],v[i],k);return x;};},q={...a};two(q,'dress');two(q,'hair');two(q,'bow');if(a.settle||b.settle)q.settle=(...r)=>{(k<.5?a:b).settle?.(...r);};return q;};
 {const own=T.item;T.item=function(f,cam,pc,t){if(!on)return own.call(this,f,cam,pc,t);const it=riderItem(715,cam,pc,t);it.eyeb=1;
@@ -100,7 +101,7 @@ const paw=(i,d)=>{const s=phi(d)-PH[i],n=floor(s),u=s-n;if(u<DUTY)return foot(i,
 const gallop=m=>{const d=dist(m),[x,z]=pt(d),[u,w]=dr(d),sp=clamp((dist(m+.5)-dist(m-.5))/.115),ph=phi(d),go=clamp(sp*3),r=[-w,u],rest=i=>{const a=x+r[0]*PAW[i][0]+u*PAW[i][1],b=z+r[1]*PAW[i][0]+w*PAW[i][1];return[a,gy(a,b),b];},ga=cos(TAU*(ph-.02))*sp;
  return make_({c:[x,gy(x,z)+.150+sp*(.005+.028*sin(TAU*(ph-.28))),z],yaw:Math.atan2(u,-w),pit:.13*sin(TAU*(ph+.22))*sp,len:1-.17*ga,arch:.052*max(0,ga)-.008,paws:[0,1,2,3].map(i=>V.mix(rest(i),paw(i,d),go)),head:[0,-.06-.10*sp,0],reach:.012*sp,neck:-.012*sp,ears:.55*sp,
   tail:(tb,at,H)=>[tb,at(H,.02*sin(TAU*ph)*sp,.05-.015*sp,-.14),at(H,.04*sin(TAU*ph-1.2)*sp,.11-.05*sp+.035*sin(TAU*(ph-.3))*sp,-.20-.05*sp),at(H,.05*sin(TAU*ph-2.3)*sp,.19-.09*sp+.06*sin(TAU*(ph-.45))*sp,-.20-.11*sp)]});},make_=o=>TAKECAT.make(o);
-const runP=m=>{const s=sitS(m),u=1-g5(4,24,m),v=g5(126,138,m);let p=u>=1?TAKECAT.joints(s):null;if(u>=1)return{p:CATL.whole(p),s,w:1};p=full(gallop(m));if(u>0)p=CATL.blend(p,CATL.whole(TAKECAT.joints(s)),u);if(v>0)p=CATL.blend(p,CATL.run(m-GO),v);return{p,s,w:g5(0,.9,u),g:1};};
+const runP=m=>{const s=sitS(m),u=1-g5(4,24,m),v=g5(124,138,m);let p=u>=1?TAKECAT.joints(s):null;if(u>=1)return{p:CATL.whole(p),s,w:1};p=full(gallop(m));if(u>0)p=CATL.blend(p,CATL.whole(TAKECAT.joints(s)),u);if(v>0)p=CATL.blend(p,CATL.run(m<128?-16:m<140?(u=>12*(u**3-u**4/2)-16)((m-128)/12):m-GO),v);return{p,s,w:g5(0,.9,u),g:1};};
 {const own=CATR.update;CATR.update=function(cat,it,O,O0){if(!it.stcat)return own.call(this,cat,it,O,O0);const[a,b]=it.stcat,put=(c,m)=>{const i=M.invRigid(m),p=TAKECAT.into(c.p,i);if(p.h.C)p.h.C=M.pt(i,c.p.h.C);p.tail=c.p.tail.map(v=>M.pt(i,v));p.up=M.dir(i,[0,1,0]);if(c.w>0)p.cl={w:c.w,s:CATR.move(c.s,i)};return p;};
  return CATR.put(cat,put(a,it.m),put(b,it.pm||it.m),it.t);};}
 // ---- the eye: it stands still in the loop and goes over to the film's own way
