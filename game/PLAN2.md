@@ -23,6 +23,12 @@ The owner: "make the clue at the beginning look like a magic 8 ball effect with 
 - The first clue comes when the game has started (picture 12 or so of flight_1), and stays until its thing is delivered or gone by; then it sinks and the next one rises. A tap on the words does nothing special: it is a tap on the picture below.
 - Readable over a bright sky and over snow-white foam: only by a soft dark edge of the letters themselves, no plate. "To: ..." may stand above as a smaller line or fall away.
 
+## Nothing lies over the flight, but two small things
+The owner: "There is no HUD in the game, just a little number shown on top right how many clicks you have left, and a symbol for the power up with the number of usages left."
+- During the flight only: top right a small number (clicks left) and beside or below it the small symbol of slow time with the number left (it is the button for it: small to see, but the touch area at least 44 px). And the clue at the bottom. Text and symbol without plates, with a soft dark edge like the clue.
+- No stamps, no sound, home or full-screen button, no slips of paper with sentences, no Faster. Sound and full screen are set on the title page. A right tap is shown by the light at the place, the sound and the clip; a wrong one by a small ring and the number going down. Escape on a computer goes to the title page.
+- Stamps, stars, shop: only on the title page and the result page.
+
 ## Ten tries in a flight
 - Every tap on the picture costs one try, right or wrong. Taps on buttons or during do_ cost nothing. The number left is always to be seen.
 - The tap must be on the thing itself: no added margin beyond 6 px on a phone, 0 with a mouse. A new flight begins with ten again.
@@ -35,7 +41,7 @@ The owner: "make the clue at the beginning look like a magic 8 ball effect with 
 - Stars, slow times, deliveries are kept between visits (old saved games are taken over).
 
 ## Full screen
-- The picture fills the window in every shape, nothing dark beside it (cover). The start button also asks the browser for full screen; where that is refused (iPhone, frame), the page fills what it has. Buttons, clue, stamps, tries lie over the picture and keep off the thing of the round.
+- The picture fills the window in every shape, nothing dark beside it (cover). The start button also asks the browser for full screen; where that is refused (iPhone, frame), the page fills what it has. The two small things and the clue lie over the picture.
 - Phone: portrait is the normal way to hold it. The picture is as high as the screen, and a window as wide as the screen moves softly along it (`tracks/pan.json`: for every clip the middle of the window, share of the width, one number for every 3rd picture). The girl stays in the window, and the thing of the round comes wholly or for the most part into it while it may be tapped. Landscape goes on working.
 - Hits are reckoned in the picture, after the move of the window.
 - Later perhaps: a flight drawn in portrait. Being tried on stills.
