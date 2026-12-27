@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sound_portal.py [name ...] - the portal, the way home and the five ways of missing: miss_*.mp3, home.mp3, and flight_1.mp3 with an open beginning (the film's begins out of silence).
+"""sound_portal.py [name ...] - the portal, the way home and the five ways of missing: miss_*.mp3, home.mp3, and flight_1..6.mp3: the film as it is, only flight_1 with an open beginning (the film's begins out of silence).
 
 The film is taken as it sounds in game/media/flight_540p.mp4, so a clip begins with exactly its sound at B. The portal is that of the film (part_end.py), on the portal's clock 5020-5127 (src/69zb_game_portal.js; part_end's numbers less 704).
 MASTER is one unbroken piece: portal of 80 pictures, picture 0 of home, and what of the swirl still rings in home. The last 6 pictures of every do_ and miss_ are cut out of it, home goes on with the very next sample."""
@@ -67,9 +67,9 @@ def dawn(t0,t1):                                                # the morning on
 def miss(k): B=MISS[k]; return into(cut(B,MISSN/FPS),FROMX,LONG)
 def home():
     H=HOME; n=H['N']*PIC; sec=n/SR; S=Sheet(sec); W=Sheet(sec); t=S.t; r=np.random.default_rng(137); p=lambda x: x/FPS
-    m=portal()[LONG*PIC:]; S.y[:len(m)]+=m[:n]
+    m=portal()[LONG*PIC:][:n]; tail=np.pad(m,((0,n-len(m)),(0,0)))
     # the land: first dull and far, then open. Glimmers that run backwards, each on its place; the threads of light draw together to her shape
-    D=dawn(-sec,0.); lo=band(D,0,420,2); a=np.interp(t,[p(H['THREAD']-8),p(H['WHOLE']+6)],[0,1])[:,None]; b=np.interp(t,[p(H['THREAD']+6),p(H['FAST']+4)],[0,1])[:,None]; g=db(-2-GAIN); S.y+=(lo*np.sin(a*np.pi/2)*np.cos(b*np.pi/2)+D*np.sin(b*np.pi/2)**1.0)*g
+    D=dawn(-sec,0.); lo=band(D,0,420,2); a=np.interp(t,[p(H['THREAD']-8),p(H['WHOLE']+6)],[0,1])[:,None]; b=np.interp(t,[p(H['THREAD']+6),p(H['FAST']+4)],[0,1])[:,None]; land=lo*(np.sin(a*np.pi/2)*np.cos(b*np.pi/2))+D*np.sin(b*np.pi/2)
     N=30
     for i in range(N): z=(i+.5)/N; q=p(4)+z**.9*p(H['WHOLE']-6); d=.20-.10*z; x=back(bell(SCALE[int(r.integers(0,5))]*2**(1+int(r.integers(0,3))),d,600+i,0.)[:int((.6-.3*z)*SR)],.05); W.put(x,max(.02,q-len(x)/SR*.45),-45+7*np.sin(np.pi*min(1,z*1.15)),r.uniform(-1,1)*(.25+.65*z))
     for i in range(26): z=(i+.5)/26; W.put(bell(SCALE[(i*2)%5]*2**(2 if i%3 else 1),.12+.20*z,650+i,.02),p(H['THREAD']+z*(H['WHOLE']-3-H['THREAD'])),-46+9*z**2,.1+(.55*(1-z)+.08)*np.sin(6.283*1.35*z+1.))
@@ -81,9 +81,16 @@ def home():
     v=np.interp(t,[p(H['DIVE0']),p(H['DIVE0']*.55+H['FAST']*.45),p(H['FAST']),p(H['FAST']*.4+H['DIVE1']*.6),p(H['DIVE1'])],[0,.45,1,.42,0]); v=v*v*(3-2*v); x=sweep(noise(S.n,720,.75),170+1050*v,1.7); x/=rms(x); y=band(noise(S.n,721,.9),1500,5200); y/=rms(y); fl=.72+.28*wander(S.n,9,722)*wander(S.n,3,723,.4,1)
     S.y+=(x*(v**1.2*fl)[:,None]+.16*y*(v**2)[:,None])*db(-26); h=70+50*v; x=tone(h,725,((1,1.),(2.01,.5),(3.02,.22)))*wander(S.n,11,726,.5,1); S.y+=place(x/rms(x),0.)*(v**1.5*db(-37))[:,None]
     S.put(swish(.62,900,5200,795,.3),p(H['DIVE1']-14),-36,-.08); S.put(OPEN.creak(r,.5,26,58,(260,610,1250)),p(H['DIVE1']-4),-38,-.05); S.put(OPEN.buckle(r,3),p(H['DIVE1']-2),-37,.05)
-    e=room(W.y,2.1,.5,lo=250,hi=5200)[:S.n]; w=np.interp(t,[sec-.7,sec-.1],[1,0])[:,None]; y=S.y+e; return (y-D*g)*w*db(2+GAIN)+D      # what is not the morning itself has gone just before picture 0
+    e=room(W.y,2.1,.5,lo=250,hi=5200)[:S.n]; w=np.interp(t,[sec-.7,sec-.1],[1,0])[:,None]; return band((S.y+e)*w,35,None)*db(2+GAIN)+tail*w+land      # all but the morning itself has gone just before picture 0
 def flight_1():                                                 # the film from picture 0, but the morning is there already: the first second goes over from dawn into the film
     y=cut(0,624/FPS); k=int(1.1*SR); w=np.linspace(0,np.pi/2,k)[:,None]; d=dawn(0,1.1); y[:k]=y[:k]*np.sin(w)+d*np.cos(w); return y
-ALL={**{'miss_'+k:functools.partial(miss,k) for k in MISS},'home':home,'flight_1':flight_1}
+def flight(k):                                                  # a piece of the film as it is
+    a,n=PIECES[k]; return flight_1() if k=='flight_1' else cut(a,n/FPS)
+import json; PIECES={k:(v['from'],v['n']) for k,v in json.loads((ROOT/'game/play/stage1.json').read_text())['clips'].items() if k.startswith('flight_')}
+E_=.1
+def after_swirl(): return portal()[LONG*PIC:]
+def before_home(): return portal()[:LONG*PIC]
+ALL={**{'miss_'+k:lambda k=k: dict(y=miss(k),pre=cut(MISS[k]-3,E_),post=after_swirl()) for k in MISS},'home':lambda: dict(y=home(),pre=before_home(),post=dawn(0,E_)),
+ **{k:lambda k=k: dict(y=flight(k),pre=cut(PIECES[k][0]-3,E_) if PIECES[k][0] else dawn(-E_,0),post=cut(PIECES[k][0]+PIECES[k][1],E_)) for k in PIECES}}
 if __name__=='__main__':
-    for k in sys.argv[1:] or ALL: write(ALL[k](),k); report(k,read(OUT/(k+'.mp3')))
+    for k in sys.argv[1:] or ALL: write(name=k,**ALL[k]()); report(k,read(OUT/(k+'.mp3')))
