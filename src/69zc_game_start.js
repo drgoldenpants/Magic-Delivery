@@ -70,7 +70,7 @@ const dayLook=(it,key)=>{const l=RLOOK.I(2208,it.q),{gaze,lid}=it.look;it.look={
 const line=(K,sg)=>{let R=null;const raw=m=>{if(m<=K[0][0])return K[0][1]+(m-K[0][0])*(K[1][1]-K[0][1])/(K[1][0]-K[0][0]);let i=0;while(i<K.length-2&&K[i+1][0]<m)i++;const[a,x]=K[i],[b,y]=K[i+1];return m>=b?y:mix(x,y,(m-a)/(b-a));};
  return m=>{let s=0,w=0;for(let k=-3*sg;k<=3*sg;k+=.5){const e=Math.exp(-.5*(k/sg)**2);s+=e*raw(m+k);w+=e;}return s/w;};};
 let XG=null;const FG=m=>{XG||=line([[-8,-8*.9],[4,3.6],[14,-6],[52,-76],[62,-100],[98,-172],[112,-206],[132,-251],[200,-251]],3);return WAVE.at+92+XG(m)+(X_(0)-92-XG(0))*(1-g5(0,20,m));};
-const LAND=m=>m<100?1e9:mix(9115,9070,g5(108,146,m)),SEAT=m=>g5(100,GO-1,m);
+const LAND=m=>m<98?1e9:mix(9216,9070,g5(98,146,m)),SEAT=m=>g5(100,GO-1,m);
 const mixV=(a,b,k)=>typeof a==='number'&&typeof b==='number'?mix(a,b,k):Array.isArray(a)&&Array.isArray(b)?a.map((v,i)=>mix(v,b[i],k)):k<.5?a:b;
 const mixP=(a,b,k)=>{const o={};for(const q of new Set([...Object.keys(a),...Object.keys(b)]))o[q]=/^hand/.test(q)?a[q]&&{...a[q],w:a[q].w*(1-g5(.15,.9,k))}:a[q]==null||b[q]==null?(b[q]==null&&k<.97?a[q]:b[q]):mixV(a[q],b[q],k);for(const h of['handL','handR'])if(o[h]&&o[h].w<=.001)o[h]=null;return o;};
 const mixM=(a,b,k)=>k<=0?a:k>=1?b:unquat(slerp(quat(a),quat(b),k),[12,13,14].map(i=>mix(a[i],b[i],k)));
@@ -79,7 +79,7 @@ const mixC=(a,b,k)=>{const two=(q,n)=>{const f=a[n],g=b[n];if(!f&&!g)return;q[n]
  if(on.n!=null){const n=on.n;stand(it,WAVE.at+X_(n),WAVE.at+X_(n-.5),n,1,1e9,1e9);dayLook(it,KEY);it.t=S0/FPS+TA*wave(n,2);it.stcat=[sitP(n),sitP(n-.5)];return it;}
  const m=on.m,k=1-g5(0,45,m),w=SEAT(m),w0=SEAT(m-.5);stand(it,FG(m),FG(m-.5),m,k,LAND(m),LAND(m-.5));dayLook(it,mix(KEY,5.6,g5(20,GO,m)));it.t=t;
  if(w>0){const q=own.call(this,f,cam,pc,t);q.cam=cam.film||cam;q.pcam=pc.film||pc;if(!PEEK()){if(JX)journeyRider(q);RIDEFEEL.apply(q);EYEBACK.her(q);}   // what the film does to her last of all before she is drawn
-  it.P=mixP(it.P,q.P,w);it.P0=mixP(it.P0,q.P0,w0);it.m=mixM(it.m,q.m,w);it.pm=mixM(it.pm,q.pm,w0);it.f=mix(it.f,q.f,w);it.f0=mix(it.f0,q.f0,w0);it.clothx=mixC(it.clothx||{},q.clothx||{},w);it.free=(it.free||0)*(1-w);
+  it.P=mixP(it.P,q.P,w);it.P0=mixP(it.P0,q.P0,w0);it.m=mixM(it.m,q.m,w);it.pm=mixM(it.pm,q.pm,w0);if(w>=1){it.f=q.f;it.f0=q.f0;}else it.mix={b:q.f,t:w};it.clothx=mixC(it.clothx||{},q.clothx||{},w);it.free=(it.free||0)*(1-w);
   const a=it.broom||BROOM0,b=q.broom||BROOM0,o={};for(const e of new Set([...Object.keys(a),...Object.keys(b)]))o[e]=a[e]==null?b[e]:b[e]==null?a[e]:mixV(a[e],b[e],w);it.broom=o;it.look={...it.look,...q.look,key:it.look.key.map((v,i)=>mixV(v,q.look.key[i],w))};}
  it.stcat=[runP(m),runP(m-.5)];return it;};}
 // ---- the cat. In the loop the sitting figure of the same goodbye; its own clock goes softly to and fro (tail), the rest comes from the loop
