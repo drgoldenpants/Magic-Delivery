@@ -7,8 +7,8 @@ import part_sea as SEA, part_sky as SKY
 TRAIN=dict(B=624,PORT=116,P=68,BAG=(8,34),ARM=(24,40),HOOK=54,LET=58,W1=(74,79),W2=(85,106),RING=92,
  EYE=((20,4.05,5.25,4.5),(40,2.92,4.56,1.86),(54,2.66,4.46,1.42),(74,2.68,4.48,1.27),(94,2.80,5.05,-.55),(118,2.72,6.3,-6.05),(150,2.44,7.5,-12.75),(186,2.41,7.8,-17.6)))      # the eye on the train: metres right of the rails, above them, behind the back wall of the cab
 FLOWERS=dict(B=1440,PORT=86,P=70,IN=33,PICK=58,OUT=62,UP=82)
-LINER=dict(B=2123,PORT=150,P=75,TURN=(6,56),GRAB=46,BACK=63,LET=70,LAND=97,BOUNCE=(106,111),PAPER=102,HORN=(104,136),WAVE=(116,146),EVERY=11)
-PLANE=dict(B=3262,PORT=152,P=70,SLIDE=(0,38),KNOCK=(43,50,57),LIGHT=64,OUT=(84,142),ROCK=(122,143,164),WAVE=(128,180))
+LINER=dict(B=2123,PORT=130,P=72,TURN=(6,56),GRAB=46,BACK=63,LET=70,LAND=100,BOUNCE=(109,114),PAPER=105,HORN=(104,136),WAVE=(116,143),EVERY=11)
+PLANE=dict(B=3262,PORT=147,P=75,SLIDE=(0,38),KNOCK=(43,50,57),LIGHT=64,HOP=((70,81),(106,117)),OUT=(84,142),ROCK=(116,136,156),WAVE=(129,165),EVERY=20)
 class Act(Sheet):                                              # D: dry, near her; W: in the open air. Levels are those of the finished film
     def __init__(s,M,air,share): s.M=M; s.N=M['PORT']+M['P']; super().__init__(s.N/FPS); s.W=Sheet(s.sec); s.air=(air,share); s.r=np.random.default_rng(M['B'])
     def near(s,x,p,level,pan=0.): s.put(x,p/FPS,level,pan)
@@ -97,13 +97,15 @@ def do_plane():
     A.near(blind(.34,150),L,-20,.2); A.wide(bell(SCALE[0]*2,.7,151,.02),L+5,-24,.2)
     for i in range(1,17):
         p=L+7+2.4*i**.93; side=1 if i%2 else -1; A.wide(blind(.28,152+i),p,-23-.75*i,.2+side*min(.75,.09*i)); A.wide(bell(SCALE[(i*2)%5]*(2 if i%3 else 3),.35,170+i,.01),p+4,-28.5-.45*i,.2+side*min(.75,.09*i))
+    # the cat hops up to her shoulder to look in too, and back to the stick
+    for i,(c0,c1) in enumerate(M['HOP']): A.near(swish(.24,700,3000,180+i),c0-2,-28,.16-.1*i); A.near(thump(190,112,.035,182+i,.6),c1,-21,.16-.1*i); A.near(OPEN.leather(r) if i else swish(.2,400,2000,184),c1+.5,-26,.16-.1*i)
     # she slides out and back over the wing: a long lean, the dress beats in the wake
     A.near(SEA.swing((o1-o0)/FPS,190,150,760,.55),o0,-22,-.2); k=int((o1-o0)/FPS*SR); A.near(place(band(SKY.flutter(k,13+0*np.arange(k),220,1500,191,.035).mean(1),120,1800)*np.sin(np.pi*np.arange(k)/k),-.05),o0+4,-28)
     # the airliner rocks its wings: two deep breaths of air, left, right, and the great body gives a groan
     a,m,b=M['ROCK']
     for c0,c1,pan,s in ((a,m,-.65,195),(m,b,.65,196)): k=int((c1-c0+8)/FPS*SR); u=np.arange(k)/k; x=sweep(noise(k,s,.4),130+260*np.sin(np.pi*u),1.8).mean(1); A.near(place(x*np.sin(np.pi*u)**1.6,pan),c0-3,-16.5); A.wide(SEA.groan(.8,s+2,62.),c0+6,-27,pan*.5)
     a,b=M['WAVE']
-    for i in range(6): A.near(swish(.38,380,2100 if i%2 else 1700,200+i),a+4+i*6.2,-31,.12 if i%2 else 0)
+    for i in range(int((b-a)/(M["EVERY"]/2))): A.near(swish(.42,380,2100 if i%2 else 1700,200+i),a-1+i*M["EVERY"]/2,-31,.12 if i%2 else 0)
     return A.done(bed,.4,1.3)
 DO=dict(do_train=do_train,do_flowers=do_flowers,do_liner=do_liner,do_plane=do_plane); MOM=dict(do_train=TRAIN,do_flowers=FLOWERS,do_liner=LINER,do_plane=PLANE)
 if __name__=='__main__':

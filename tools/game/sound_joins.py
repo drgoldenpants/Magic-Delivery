@@ -24,7 +24,7 @@ if any(n.startswith('do_') for n in C):
         E=[(band(C[n],*q,)**2).mean(1) for q in Q]; o=[]
         for k,v in M.items():
             if k in ('B','P','EYE','EVERY'): continue
-            for p in (v if isinstance(v,tuple) else (v,)):
+            for p in np.ravel(v):
                 i=int(p*1600); g=[]
                 for e in E:
                     a=e[max(0,i-19200):max(1,i-3200)]; h=e[max(0,i-1600):i+12800]; w=1920; c=np.cumsum(np.concatenate([[0],h])); g.append(10*np.log10((c[w:]-c[:-w]).max()/w/(a.mean()+1e-12)) if i>19200 and len(h)>w else 0)
