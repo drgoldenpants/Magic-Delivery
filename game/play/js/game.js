@@ -94,7 +94,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     if (!save.clips.includes(clip) && old && !G.isFlight(clip)) markSeen = clip;
     show(); plan();
   }
-  let jumped = false, markSeen = null, pressed = false;
+  let jumped = false, markSeen = null, pressed = 0;
 
   // ---- a new picture is on the screen
   function pic(clip, n) {
@@ -140,8 +140,9 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
 
   // ---- every frame
   function tick(now) {
-    if (pressed && sound.has('start')) { pressed = false; sound.ui('start'); }
-    else if (pressed && P.clip !== 'start_loop') pressed = false;
+    // decoding begins with this very tap: a start sound that comes too late is left out
+    if (pressed && now - pressed > 300) pressed = 0;
+    if (pressed && sound.has('start') && sound.running) { pressed = 0; sound.ui('start'); }
     if (P.clip) {
       const may = mayFast();
       if (fast && !may) setFast(false);
@@ -249,7 +250,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   // ---- buttons
   function begin() {
     if (go) return;
-    go = true; wake(); pressed = true; hide($('.screen.start'), true); stage.focus({ preventScroll: true });
+    go = true; wake(); pressed = performance.now(); hide($('.screen.start'), true); stage.focus({ preventScroll: true });
     plan();
   }
   function restart() { const s = save.sound; save = fresh(); save.sound = s; keep(); tapped = false; doneSaid = null; show(); }
