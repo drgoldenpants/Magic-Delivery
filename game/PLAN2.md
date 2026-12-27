@@ -1,0 +1,41 @@
+# Version 2 of the game (the owner's wishes, 27 December)
+
+The owner's words: "make it so you can complete multiple challenges in 1 go. Make game full screen. On mobile make it portrait. You have to press at the exact place to complete the challenge not just spam, you only have 10 tries in the whole video sequence. There are power ups that can be bought at the title screens. Start with 1 which is slow time. This will let you slow time for a brief period so you can click things that would otherwise move by too quickly."
+
+What PLAN.md says about pictures, clips, tracks and joins stays. This file wins where they differ.
+
+The owner, a little later: "If you run out of clicks you have to wait for the whole sequence to end. Every time it will run the whole sequence." And: "Don't port back if an object is retrieved."
+
+## One flight, always whole, up to five deliveries, no portal in it
+- Every flight runs from V 0 to the end of flight_6 (the title). Nothing cuts it short, nothing jumps back, there is no Faster button.
+- One letter at a time: the next thing ahead that is not delivered yet. When it is delivered or has gone by, the next letter comes.
+- Right tap: `do_<id>`. It begins at B as before and does its act, but it has NO portal: after the act everything that was added goes softly back to nothing, she and the eye are again where the film has them, and the last picture is film picture `join`-1. The flight goes on in the next piece at `join`. The film's clock runs through the clip (slowed if needed), never back. stage1.json: `"do_train":{"n":..,"join":..}`.
+- Not tapped: the flight simply goes on, flight_1 > flight_2 and so on.
+- Driver tapped: flight_6 as it is, with the letter. Not tapped: `pass_driver`, the same stretch of film without the letter: she flies past, and it joins flight_6 at `join`. Until it is there: flight_6.
+- At the end: all five delivered = "stage complete", otherwise the result with what is missing. "Fly again": `home` (she comes out of the portal to the beginning), then flight_1.
+- What is delivered stays delivered. The next flight asks only for what is missing.
+- `miss_*` and `back_*` are not needed.
+
+## The clue: like the answer in a magic 8 ball
+The owner: "make the clue at the beginning look like a magic 8 ball effect with text only, no background. It appears after you start the game, small text at the bottom middle of the screen."
+- No letter, no strip, no paper, no button, no triangle: only words, small, white, at the bottom in the middle of the window, two or three short lines, above the safe area.
+- They rise out of the deep like the answer in the ball: at first dim, blurred, a little smaller and tilted, swaying as in thick liquid, then they come up to the glass and are sharp; after that they float almost not at all. Leaving: they sink back the same way. About 1.2 s up, 0.8 s down. Text only: transform, opacity, blur of the letters.
+- The first clue comes when the game has started (picture 12 or so of flight_1), and stays until its thing is delivered or gone by; then it sinks and the next one rises. A tap on the words does nothing special: it is a tap on the picture below.
+- Readable over a bright sky and over snow-white foam: only by a soft dark edge of the letters themselves, no plate. "To: ..." may stand above as a smaller line or fall away.
+
+## Ten tries in a flight
+- Every tap on the picture costs one try, right or wrong. Taps on buttons or during do_ cost nothing. The number left is always to be seen.
+- The tap must be on the thing itself: no added margin beyond 6 px on a phone, 0 with a mouse. A new flight begins with ten again.
+- No tries left: say so; the flight goes on to its end at normal speed, taps do nothing.
+
+## Stars and the shop
+- Stars are earned in the game only, never with money: 10 for each new delivery, and at the end of a flight with a new delivery 1 for each try left.
+- Title page: a small shop. One thing in it: "Slow time", 15 stars, at most 3 carried. A new player begins with 15 stars, enough for one.
+- Slow time: a button with the number carried, usable in the flight only. The film runs at 0.4x for 5 s of real time, softly in and out (0.3 s), sound goes along. Shown by a ring that runs out. Not during do_/home, never past a join: it ends in time.
+- Stars, slow times, deliveries are kept between visits (old saved games are taken over).
+
+## Full screen
+- The picture fills the window in every shape, nothing dark beside it (cover). The start button also asks the browser for full screen; where that is refused (iPhone, frame), the page fills what it has. Buttons, clue, stamps, tries lie over the picture and keep off the thing of the round.
+- Phone: portrait is the normal way to hold it. The picture is as high as the screen, and a window as wide as the screen moves softly along it (`tracks/pan.json`: for every clip the middle of the window, share of the width, one number for every 3rd picture). The girl stays in the window, and the thing of the round comes wholly or for the most part into it while it may be tapped. Landscape goes on working.
+- Hits are reckoned in the picture, after the move of the window.
+- Later perhaps: a flight drawn in portrait. Being tried on stills.
