@@ -16,9 +16,9 @@
  G.KN=KN;G.LIT=LIT;
  const wP=x=>g5(0,38,x),wE=x=>g5(0,42,x),out=x=>g5(82,124,x),fall=x=>g5(88,142,x),near=x=>g5(10,36,x)*(1-g5(78,108,x)),lit=x=>g5(LIT,LIT+22,x);
  // she (the middle of her stick) and the eye behind her
- const K=[-1.715,-.135,WZ+.170],Z=[-7.4,1.75,7.6];
+ const K=[-1.625,-.135,WZ+.035],Z=[-7.4,1.75,7.6];
  const her=x=>{const a=out(x),b=fall(x);return[mix(K[0],Z[0],a)+.006*sin(x*.13),mix(K[1],Z[1],a)+.007*sin(x*.17+1)*(1-near(x)*.6)+.05*sin(x*.05)*b,mix(K[2],Z[2],b)];},
-  off=x=>{const b=g5(90,138,x);return V.mix([-.03,.33,.86],[.10,.40,1.16],b);},eye=x=>V.add(her(x),off(x)),
+  off=x=>{const b=g5(90,138,x);return V.mix([-.125,.33,.90],[.10,.40,1.16],b);},eye=x=>V.add(her(x),off(x)),
   // how the eye looks: right of the course, up, lean (degrees)
   look=x=>{const b=g5(86,138,x);return[mix(11,6,b),mix(-9,-9,b),0];},
   // how she lies: right, nose up, lean to the right (degrees)
@@ -112,7 +112,7 @@ CATACT.push((mv,g,it)=>{const q=it&&it.gpl;if(!q)return mv;const L=catLook(it.P,
  r('float d=bx(p,vec2(.066,.098),.052);','float d=bx(p,vec2(.066,.098),.052),go_=0.;if(uGW.x>0.){float t1=uGW.z+26.*log(1.+(abs(wi-uGW.y)+up*2.)/5.)+step(0.,sg)*6.;go_=smoothstep(t1,t1+9.,uGW.x);}');
  r('smoothstep(.20,.09,px);','smoothstep(.20,.09,px);if(go_>0.)em+=al*vec3(2.3,.86,.12)*go_*exp(-max(d-.02,0.)/.042);');
  r('*h11(s*5.1):9.;','*h11(s*5.1):9.;if(uGW.x>0.){float cl=smoothstep(0.,16.,uGW.x-1.-15.*k.x);bl=mix(mix(min(bl,.105),-.12,cl),.11,go_);if(bl>.1045)bl=9.;}');
- r('vec3 bd=vec3(.60,.58,.53)','if(go_>0.)cb=mix(cb,cb*vec3(7.,3.1,.75)+vec3(1.15,.44,.05),go_);vec3 bd=vec3(.60,.58,.53)');
+ r('vec3 bd=vec3(.60,.58,.53)','c+=go_*w0*vec3(2.0,.85,.12);if(go_>0.)cb=mix(cb,cb*vec3(5.2,2.35,.55)+vec3(.30,.11,.01),go_);vec3 bd=vec3(.60,.58,.53)');
  r('c+=em;c=mix(c,uHor*.92,airH(D));','if(uGS.w>0.){vec3 q=(L-uGS.xyz)*vec3(1.,1.,.55);c*=1.-uGS.w*exp(-dot(q,q)/.035);q=L-uGT.xyz;c*=1.-uGT.w*exp(-dot(q,q)/.0016);}c+=em;c=mix(c,uHor*.92,airH(D));');return s;};
  const d=PLANE.draw;PLANE.draw=function(f,U,...a){return d.call(this,f,U.uGW?U:{...U,uGW:[0,0,0,0],uGS:[0,0,0,0],uGT:[0,0,0,0]},...a);};}
 }
