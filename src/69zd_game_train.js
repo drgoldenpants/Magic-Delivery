@@ -90,7 +90,7 @@ layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in v
  // ---- the train lies along the bend with everything on it
  const hang=()=>{const S=SCENES.I;const a=S.tn;S.tn={use(v){const x=G.x();if(x!=null&&!G.off&&v.uVP){const K=carry(x),k=carry(x-.5);v={...v,uVP:M.mul(v.uVP,K),uPVP:M.mul(v.uPVP,k),uEye:M.pt(M.invRigid(K),v.uEye)};}a.use(v);return this;},set(k,v){a.set(k,v);}};
   const b=S.br;S.br={use(v){const x=G.x();if(x!=null&&!G.off)v={...v,uTM:M.mul(v.uTM,M.invRigid(carry(x)))};b.use(v);return this;},set(k,v){b.set(k,v);}};};
- {const own=iSparks;iSparks=function(f,cc,s){const x=G.x();if(iSpk&&!iSpk.gt){iSpk.gt=1;const u=iSpk.p.use;iSpk.p.use=function(v){const y=(GAME.at(ID)==null?1:1-.92*g5(56,82,GAME.at(ID)));return u.call(this,{...v,uK:v.uK*y});};}own(f,x!=null&&!G.off?{...cc,vp:M.mul(cc.vp,carry(x)),pos:M.pt(M.invRigid(carry(x)),cc.pos)}:cc,s);};}
+ {const own=iSparks;iSparks=function(f,cc,s){const x=G.x();if(iSpk&&!iSpk.gt){iSpk.gt=1;const u=iSpk.p.use;iSpk.p.use=function(v){const y=(GAME.at(ID)==null?1:1-g5(56,84,GAME.at(ID)));return u.call(this,{...v,uK:v.uK*y});};}own(f,x!=null&&!G.off?{...cc,vp:M.mul(cc.vp,carry(x)),pos:M.pt(M.invRigid(carry(x)),cc.pos)}:cc,s);};}
  // ---- steam: the whistle, the ring, and the chimney that holds its breath for it
  const Rg=t=>.30+2.35*ev(t/.62)+.22*t,rg=t=>.17+.30*ev(t/.5)+.05*t,ringC=t=>[2.35*ev(t/.75),4.95+2.45*ev(t/.42)+.10*t,-17.75-2.4*ev(t/.8)-.25*t],tilt=t=>g5(.12,1.25,t);
  // frame of the ring: it leaves lying, stands up and turns to her
