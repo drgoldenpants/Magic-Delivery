@@ -1,3 +1,40 @@
+# Test report 3: the flight in 1280x720, main 621c5ab
+
+**A line of 5 Mbit/s waits: 44 s after Start, and once more 10 s in the flight.** Smaller files for phones are worth it.
+
+## Lines (P, `test_line.mjs`: one line shared by all files, whole play in real time, all five hit at once, Faster from round 2)
+
+| line | Start pressed 1.5 s after the start page comes > flight | waits in the flight | loaded |
+|---|---|---|---|
+| 8 Mbit/s | 28 s | none | 131 MB, nothing twice |
+| 5 Mbit/s | 44 s | 1: at the end of `flight_1` in round 2, 10.0 s | 131 MB, nothing twice |
+| 3 Mbit/s | 74 s | 1: the same place, 42.4 s | 131 MB, nothing twice |
+
+While waiting for the flight the loop runs on under the letter; in the flight the picture stands with "One moment". Each wait ends with the 0.7 s of report 2, item 1.
+Reckoned with the game's own loader (`test_budget.mjs`; it gave 26, 42, 71 s and 0, 9.9, 42.5 s for the three plays above, so I believe it): without Faster 5 Mbit/s does not wait in the flight, 3 waits 32 s; with Faster 6 waits 2 s.
+
+What would help, reckoned for the same play (start / wait in the flight):
+
+| | 8 | 5 | 3 Mbit/s |
+|---|---|---|---|
+| now | 26 / 0 | 42 / 10 | 71 / 43 |
+| one clip at a time instead of two | 15 / 0 | 24 / 7 | 41 / 41 |
+| files x 0.6 (79 MB, about the size before) | 15 / 0 | 24 / 0 | 42 / 10 |
+| files x 0.6, one at a time | 8 / 0 | 14 / 0 | 24 / 7 |
+| files x 0.4 (53 MB) | 9 / 0 | 16 / 0 | 27 / 0 |
+
+The first wait is so long because `flight_1` shares the line with `home`, `do_train` and `flight_2`, `flight_2` with `flight_3`. *Shell.*
+
+## The phone budget (110 MB), rounds 4 and 5
+
+- Today nothing needed is dropped or late, nothing is loaded twice, **because the budget is not kept**: in all three plays all nine clips, 131 MB, were in memory at once and nothing was let go. loader.js counts only what is ready, not the two on their way, and takes 16 MB for a size it does not know yet (`flight_5` has 27.9, `flight_6` 23.2). *Shell.* Whether a phone minds 131 MB: not tested.
+- **As soon as something must go, a miss in round 5 hurts.** Reckoned, each thing missed once, fast line: with the budget kept 57 MB twice (`flight_1`, `flight_4`, `flight_6`); with all clips still to come (guessed 167 MB) 36 MB twice, budget as now. At 8 Mbit/s the way home of round 5 then waits 23 to 27 s for `flight_1`, at 5 Mbit/s up to 47 s. Cause: in round 5 `flight_1` is not in the list of what may be needed (`ahead` in graph.js goes only to `home` and the finale), so it is the first to be thrown away. *Shell.* With files x 0.6 all of today's clips fit.
+
+Also: the six new files have the right numbers of pictures, their joins show no cut, `flight_1` > `do_train` neither (14.0, neighbours 13.8 and 13.7).
+Not tested: a real mobile line (delay, dropping), a real phone's memory; the missing clips are guesses in size.
+
+---
+
 # Test report 2: main 0748a33
 
 Same machine and names as in report 1 below: P = 390x844, p = 360x640, L = 844x390, T = 820x1180, D = 1440x900, W = 1920x1080. Chromium only.
