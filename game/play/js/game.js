@@ -12,7 +12,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   const base = (debug && (location.hash.match(/media=([\w./-]+)/) || [])[1]) || ''; // tester: another folder with media/ and sound/
   const phone = matchMedia('(pointer:coarse)').matches;
   // what the player can do
-  const CARD_FROM = 12, CARD_MS = 9600 /* the letter is open so long */, READ_MS = 4000 /* and so long at least before Faster, and when the thing comes */, FAST = 3, HURRY = 2, GROW = phone ? 32 : 24, LAST = 60 /* pictures with the glimmer before B */;
+  const CARD_FROM = 12, CARD_MS = 9600 /* the letter is open so long */, READ_MS = 4000 /* and so long at least before Faster, and when the thing comes */, FAST = 3, HURRY = 2, SLOW = 40 /* pictures from 3x down to 1x, before a join */, GROW = phone ? 32 : 24, LAST = 60 /* pictures with the glimmer before B */;
 
   // ---- progress
   const KEY = 'magic-delivery-1';
@@ -126,13 +126,13 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   function mayFast() { // only what was seen before, and never past the place where the thing begins
     if (state !== 'play') return false;
     const v = V();
-    if (v < 0) return save.clips.includes(P.clip) && (P.clip === 'home' || P.clip === 'start_go') && P.pic < G.len(P.clip) - 20;
+    if (v < 0) return save.clips.includes(P.clip) && (P.clip === 'home' || P.clip === 'start_go') && P.pic < G.len(P.clip) - SLOW;
     if (tapped || (!ui.card.hidden && cardMs < READ_MS)) return false; // first the letter
     return v < Math.min(save.seen, round().from - 25) - (fast ? 0 : 40);
   }
   let hurry = false;
   function speed() {
-    if (P.clip === 'start_loop') return go && ready() && G.len('start_loop') - P.pic > 20 ? FAST : 1;
+    if (P.clip === 'start_loop') return go && ready() && G.len('start_loop') - P.pic > SLOW ? FAST : 1;
     const v = V();
     if (tapped && v >= 0) {
       const rest = round().B - v;

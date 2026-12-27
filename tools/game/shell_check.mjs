@@ -70,9 +70,9 @@ const tests = {
     await until(p, () => document.querySelector('.card').hidden); const [ms, v] = [Date.now() - t, await p.evaluate(() => MD.V)]; assert(ms > 5000 && v >= 270 && v < 296, 'closed after ' + ms + ' ms at V ' + v);
     await p.evaluate(() => MD.to(560)); await until(p, () => MD.V > 565); await p.tap('.strip'); assert(await p.locator('.card').isVisible()); await until(p, () => MD.V >= 602);
     const q = await p.evaluate(() => { const c = document.querySelector('.card').getBoundingClientRect(), s = document.querySelector('.stage').getBoundingClientRect(); // a place on both, now
-      for (let x = c.left + 4; x < c.right - 4; x += 4) for (let y = c.top + 4; y < c.bottom - 4; y += 4) { const el = document.elementFromPoint(x, y); if (!el || el.closest('.btn') || !el.closest('.card')) continue;
-        if (MD.trackData.inside(MD.track, x - s.left, y - s.top, s.width, s.height, 0)) { el.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y, detail: 1 })); return MD.tapped; } } return null; });
-    if (q === null) console.log('      (the letter lies nowhere on the train: tap through it not tested)'); else assert.equal(q, true, 'tap through the letter'); await end();
+      for (let x = c.left + 4; x < c.right - 4; x += 4) for (let y = c.top + 4; y < c.bottom - 4; y += 4) { const el = document.elementFromPoint(x, y); if (x < s.left + 2 || x > s.right - 2 || y < s.top + 2 || y > s.bottom - 2 || !el || el.closest('.btn') || !el.closest('.card')) continue;
+        if (MD.trackData.inside(MD.track, x - s.left, y - s.top, s.width, s.height, -4)) { el.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y, detail: 1 })); return [MD.tapped, MD.V, Math.round(x), Math.round(y)]; } } return null; });
+    if (q === null) console.log('      (the letter lies nowhere on the train: tap through it not tested)'); else assert.equal(q[0], true, 'tap through the letter ' + q); await end();
   },
   async 'letter opened just before the thing: four seconds, then away'() {
     const { p, up, end } = await page(); await up(); await p.click('.btn.start'); await until(p, () => MD.clip === 'flight_1'); await p.evaluate(() => MD.to(262)); await until(p, () => MD.V > 264);
