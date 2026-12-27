@@ -65,7 +65,7 @@ const stand=(it,F,F1,n,k,land,land0)=>{const g=cl(F),g0=cl(F1);it.takeoff=1;it.l
  const sw=k*(9*wave(n,2)+5*wave(n,3,1));it.f=640+(F-9000)*.30+sw*.3;it.f0=it.f-.5*(F-F1)*.3-.0001;it.free=NB.g5(9150,9200,g);it.clothx=NB.cloth(g+sw,it);
  {const b=it.broom||BROOM0,q=b.bq.slice();q[2]=(q[2]??1)*.02;it.broom={...b,bq:q};}
  WAVE.on(it,F);it.P=own_(it.P,n,k);it.P0=own_(it.P0,n-.5,k);const bl=max(bell(121,2,n),bell(158,2,n),bell(20,2,n))*k,look=hump(112,120,152,160,n)*k;if(it.look.lid!=null)it.look.lid=max(it.look.lid,.97*bl);if(it.look.gaze&&it.look.gaze.cam!=null)it.look.gaze={cam:max(.001,it.look.gaze.cam*(1-.95*look))};};
-const dayLook=(it,key)=>{const l=RLOOK.I(2208,it.q),{gaze,lid}=it.look;it.look={...it.look,...l,gaze,cat:it.look.cat,bow:[.52,.12,.11],amb:[1.10,1.08,1.10],key:[...V.norm([-.42,.72,.55]),key,...l.key.slice(4)]};if(lid!=null)it.look.lid=lid;};
+const dayLook=(it,key)=>{const l=RLOOK.I(2208,it.q),{gaze,lid}=it.look;it.look={...it.look,...l,gaze,cat:it.look.cat,bow:[.52,.12,.11],face:[1.42,1.05,.95],amb:[.83,.84,.90],key:[...V.norm([-.88,.48,.32]),key,[1,.90,.76]]};if(lid!=null)it.look.lid=lid;};
 // ---- start_go: the same goodbye and landing told backwards. She turns from the eye, the broom rises beside her into the air, she slides onto the stick and turns ahead; over the last pictures all of it goes over into the seat of the film
 const line=(K,sg)=>{let R=null;const raw=m=>{if(m<=K[0][0])return K[0][1]+(m-K[0][0])*(K[1][1]-K[0][1])/(K[1][0]-K[0][0]);let i=0;while(i<K.length-2&&K[i+1][0]<m)i++;const[a,x]=K[i],[b,y]=K[i+1];return m>=b?y:mix(x,y,(m-a)/(b-a));};
  return m=>{let s=0,w=0;for(let k=-3*sg;k<=3*sg;k+=.5){const e=Math.exp(-.5*(k/sg)**2);s+=e*raw(m+k);w+=e;}return s/w;};};
@@ -81,10 +81,10 @@ const mixC=(a,b,k)=>{const two=(q,n)=>{const f=a[n],g=b[n];if(!f&&!g)return;q[n]
  const m=on.m,k=1-g5(0,45,m),w=SEAT(m),w0=SEAT(m-.5);stand(it,FG(m),FG(m-.5),m,k,LAND(m),LAND(m-.5));dayLook(it,mix(KEY,5.6,g5(20,GO,m)));it.t=t;
  if(w>0){const q=own.call(this,f,cam,pc,t);q.cam=cam.film||cam;q.pcam=pc.film||pc;if(!PEEK()){if(JX)journeyRider(q);RIDEFEEL.apply(q);EYEBACK.her(q);}   // what the film does to her last of all before she is drawn
   it.P=mixP(it.P,q.P,w);it.P0=mixP(it.P0,q.P0,w0);it.m=mixM(it.m,q.m,w);it.pm=mixM(it.pm,q.pm,w0);if(w>=1){it.f=q.f;it.f0=q.f0;}else it.mix={b:q.f,t:w};it.clothx=mixC(it.clothx||{},q.clothx||{},w);it.free=(it.free||0)*(1-w);
-  const a=it.broom||BROOM0,b=q.broom||BROOM0,o={};for(const e of new Set([...Object.keys(a),...Object.keys(b)]))o[e]=a[e]==null?b[e]:b[e]==null?a[e]:mixV(a[e],b[e],w);it.broom=o;it.look={...it.look,...q.look,key:it.look.key.map((v,i)=>mixV(v,q.look.key[i],w))};}
+  const a=it.broom||BROOM0,b=q.broom||BROOM0,o={};for(const e of new Set([...Object.keys(a),...Object.keys(b)]))o[e]=a[e]==null?b[e]:b[e]==null?a[e]:mixV(a[e],b[e],w);it.broom=o;const lk=it.look;it.look={...lk,...q.look};for(const e of['key','face','amb'])it.look[e]=lk[e].map((v,i)=>mixV(v,(q.look[e]||[1,1,1])[i],w));}
  it.stcat=[runP(m),runP(m-.5)];return it;};}
 // ---- the cat. In the loop the sitting figure of the same goodbye; its own clock goes softly to and fro (tail), the rest comes from the loop
-const KEY=3.4,EYE=[.10,.30],CATF=n=>9420+34*wave(n,1)+8*wave(n,2,1),full=p=>({...p,arch:p.arch*2.4,h:{...p.h,C:CATL.skull(p)},tail:CATL.links(p.tail),air:null});
+const KEY=4.8,EYE=[.10,.30],CATF=n=>9420+34*wave(n,1)+8*wave(n,2,1),full=p=>({...p,arch:p.arch*2.4,h:{...p.h,C:CATL.skull(p)},tail:CATL.links(p.tail),air:null});
 const sitS=(n,k=1)=>{const up=hump(118,132,168,186,n),nod=wave(n,2,.7),s=NIGHTCAT.sitting(CATF(n),c=>({...c,hy:mix(EYE[0]+.05*nod,-1.10,up),hp:mix(EYE[1]+.03*wave(n,1,2),.60,up),hr:.10*bell(80,22,n)-.10*up,ex:mix(.05*nod,-.35,up),ey:.15*up,sq:.012*wave(n,4),lz:.012*wave(n,2,2),lx:0,
   bl:max(bell(46,2.4,n),bell(112,2.4,n),bell(206,2.4,n)),eR:.62*bell(60,4,n)+.5*bell(150,4,n)+.3*bell(66,4,n),eL:.55*bell(96,4,n)+.4*bell(215,4,n)}));s.paw=null;return s;};
 const sitP=n=>{const s=sitS(n);return{p:CATL.whole(TAKECAT.joints(s)),s,w:1};};
@@ -105,7 +105,7 @@ const runP=m=>{const s=sitS(m),u=1-g5(4,24,m),v=g5(124,138,m);let p=u>=1?TAKECAT
 {const own=CATR.update;CATR.update=function(cat,it,O,O0){if(!it.stcat)return own.call(this,cat,it,O,O0);const[a,b]=it.stcat,put=(c,m)=>{const i=M.invRigid(m),p=TAKECAT.into(c.p,i);if(p.h.C)p.h.C=M.pt(i,c.p.h.C);p.tail=c.p.tail.map(v=>M.pt(i,v));p.up=M.dir(i,[0,1,0]);if(c.w>0)p.cl={w:c.w,s:CATR.move(c.s,i)};return p;};
  return CATR.put(cat,put(a,it.m),put(b,it.pm||it.m),it.t);};}
 // ---- the eye: it stands still in the loop and goes over to the film's own way
-const EY={p:[.46,1.27,2.38],t:[-.13,.90,-.2],F:1.62};
+const EY={p:[.49,1.29,2.62],t:[-.13,.995,-.2],F:1.62};   // a quarter of the height stays free above the broom for the title
 {const own=TAKEOFF.cam;TAKEOFF.cam=f=>{if(!on||f>F0+1)return own(f);const k=[SWING,CAMX,CAMO],m=f-S0,w=on.n==null?g5(12,GO,m):0,e=w>0?own(f):null;SWING=CAMX=CAMO=null;
  try{const p=EY.p,d=V.norm(V.sub(EY.t,p)),a=M.mul(M.ry(-Math.atan2(d[0],-d[2])),M.rx(Math.asin(d[1])));if(!e)return mkCam(a,p,EY.F,.05,60000);const c=mkCam(unquat(slerp(quat(a),quat(e.w),w),[0,0,0]),V.mix(p,e.pos,w),mix(EY.F,e.F,w),.05,60000);c.film=e;return c;}finally{[SWING,CAMX,CAMO]=k;}};}
 // their shadow on the lane: she and the cat are drawn into the shadows of the glade. In start_go this shadow sinks into the ground while the soft one the film lays under her comes up (uLp.w)
