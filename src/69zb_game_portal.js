@@ -42,6 +42,9 @@ void main(){i_=float(gl_InstanceID);float D=34.+26.*h(i_+1.),f0=${A+4}.+78.*h(i_
  {const b=AirLayer.prototype.build;AirLayer.prototype.build=function(...a){const r=b.apply(this,a),s=st();if(s){const k=1-sstep(5040,5080,s.f);for(const q of r)for(const e of q){e[3]*=k;e[7]*=k;}}return r;};}
  {const d=drawFlight;drawFlight=function(m,o){d(m,o);if(GAME.now)front(o&&o.target);};}
  {const d=drawRider;drawRider=function(...a){const s=!(JX&&JX.peek)&&a[0].kind==='rider2'?st():null;if(!s||s.f<=5034)return d(...a);const cam=a[1],C=HOLE.C;HOLE.C=V.add(cam.pos,M.dir(cam.w,V.mul(V.norm([s.c[0]*ASP/cam.F,s.c[1]/cam.F,-1]),s.D)));try{SPELLBEND.draw(d,a,s.f);}finally{HOLE.C=C;}};}
- return{A,Z,ON,on,st,uni,init};})();
+ // the first pictures of `home`: the same swirl, in its middle the way out opens from a point. src: the finished picture of the farm
+ const out=(n,src,target)=>{init();const s=(ON.first||=on('first',{from:0,P:75})).at_(74),w=5112+n,q=VEILS.spell.small(src,'gp'),a=HOLE.wide(w);gl.bindFramebuffer(gl.FRAMEBUFFER,target||null);gl.viewport(0,0,OW,OH);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);
+  fsq(p,{...uni(s,1),uT:Z+n*1.4,uC:POST.black,uC1:POST.black,uC2:POST.black,uAv:POST.black,uK:1,uG:[0,0,0,0],uNx:src,uN1:q[0].tex[0],uN2:q[1].tex[0],uMi:HOLEX.mid,uW:[a,a*HOLE.part(w)/HOLE.part(w-.5),a*HOLE.part(w),1]});};
+ return{A,Z,ON,on,st,uni,init,out};})();
 // missed: the flight goes on, and only the portal takes her home
 for(const[k,B,o]of[['train',624,{at:[.60,.40]}],['flowers',1440,{at:[.52,.40]}],['liner',2123,{at:[.42,.42]}],['plane',3262,{at:[.42,.36]}],['driver',4480,{at:[.52,.34]}]]){GAME.add('miss_'+k,{B,N:84});GAMEPORTAL.on('miss_'+k,{from:4,P:80,...o});}
