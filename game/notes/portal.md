@@ -22,3 +22,33 @@ What you must see to:
 - Do not wrap `drawRider` so that she is drawn a second time, and draw no own things over the finished picture during the portal.
 
 `GAMEPORTAL.st()` is null outside the portal; inside, `.f` runs from 5020 to 5127 (the clock of the film's own singularity).
+
+The hills, the flower hill and the cliff dive are laid beside each other by `38m_lay.js` and do not pass `JLIGHT.ground`; there the swirl goes in through the `over` step of `composite`, and the sun's glare over her (`post`) fades out while the portal opens. Tried on stills: train, plane, liner, flower hill, race. Not tried: wood, cliff dive, city by night.
+
+# The five `miss` branches
+
+84 pictures each, `from` 4, `P` 80, end of `src/69zb_game_portal.js`: the flight goes on as it is, only the portal is added. `at` is set for each scene.
+
+# The way home
+
+`src/69zba_game_home.js`, branch `home`, 190 pictures. Picture n is picture 8946+n of the leg Z (the landing at night); the farm, light, sky and clouds are those of the opening, with its clock running from V -190 to V 0.
+
+| pictures | what happens |
+|---|---|
+| 0 | the full swirl, the last picture of every portal |
+| 1-20 | the morning sky opens in the middle of the swirl (`GAMEPORTAL.out`) |
+| 30-79 | she comes out of the second singularity as sparks and is whole again (`SPELLBEND.out`) |
+| 80-136 | the dive to the lane, the clothes and pose of the night flight |
+| 112-170 | the eye goes over to its place at V 0, measured from her, not from the ground |
+| 136-184 | her place goes over to the hovering of V 0 |
+| 143-155 | the cat leaps off the straw to the left; it lands running, runs on ahead, turns round in front of her (170-178) and from 178 on follows the way of the film's own gallop (27e) |
+| 190 | would be V 0 |
+
+`TAKEOFF.pos` answers with her real place only while the scene asks (its light and grass); the clothes ask the opening's own, or the skirt is torn down by a fall of 60 m.
+
+Moments for the sound (pictures of `home`; the way and speed as functions: `GAMEHOME.her(f)`, f = 7310 + n): first point of sky 2, land to be seen from 12, sky and land whole 30; first sparks of her 36, she is whole 79; the hole closes 80-86; she shoots off at 78, fastest 95-125 (about 90 m a second), braking hard 125-150, hovers from 156. The cat pushes off 143, touches the ground 155, turns round 170-178. A few chips of straw and dew fly past at 135-150; trees and smoke move as at V 0; no birds.
+
+# Measured (640x360, unless said otherwise)
+
+- Join swirl to `home`: the last picture of miss_train and miss_plane is identical to `home` 0. Join `home` 189 to V 0: mean difference 11.8 of 255; before it 12.5 and 13.2, after it 10.6 and 10.8.
+- Flicker (`tools/look/flash.py`, at most 25 % of the picture with more than 3 changes a second), miss_train 44-83 followed by `home` 0-30: 13 %. With the faster turn of the first versions (up to commit 186040d) it was 44 %: clips drawn from those must be drawn again from the moment the throat shows (about the last 20 pictures).
