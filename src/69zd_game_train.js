@@ -61,7 +61,8 @@ const GAMETRAIN=(()=>{
  const SW={},swing=x=>{const k=Math.round(x*2)/2;if(SW[k])return SW[k];const w=.36,d=.045;let a=0,b=0;for(let i=0;i<70;i++){const u=k-i;if(u<1)break;const c=V.add(V.sub(pivot(u+1),V.mul(pivot(u),2)),pivot(u-1)),e=exp(-d*i*w*2)*sin(w*i)/w;a-=c[0]*e;b-=c[2]*e;}
   const q=g5(16,30,x)/.30;return SW[k]=[clamp(a*q,-.8,.8),clamp(b*q,-.8,.8)];};
  G.swing=swing;
- const S0=1.22,bagM=x=>{const s=S0*g5(1,11,x),[a,b]=swing(x),air=.20*g5(18,40,x)+.035*sin(x*.41)+.02*sin(x*.93+1),p=pivot(x),tw=-.30+.12*sin(x*.13)*g5(20,40,x);
+ // it starts at her chest, wholly behind her back, and comes down into the hand on the way out
+ const S0=1.22,bagM=x=>{const s=S0*g5(0,7,x),[a,b]=swing(x),air=.20*g5(18,40,x)+.035*sin(x*.41)+.02*sin(x*.93+1),p=V.add(pivot(x),[.05*(1-g5(5,20,x)),.27*(1-g5(5,21,x)),0]),tw=-.30+.12*sin(x*.13)*g5(20,40,x);
   return M.mul(M.tr(...p),M.mul(M.rx(-(b+air)),M.mul(M.rz(a),M.mul(M.ry(tw),M.sc(s,s,s)))));};
  G.bagM=bagM;
  const hookM=x=>{const o=g5(8,30,x),a=PI/2*(1-o);return M.mul(M.tr(HINGE[0]-.09*(1-g5(0,9,x)),HINGE[1],HINGE[2]),M.ry(-a));};
