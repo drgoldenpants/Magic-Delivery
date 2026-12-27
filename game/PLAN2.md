@@ -18,10 +18,11 @@ The owner, a little later: "If you run out of clicks you have to wait for the wh
 
 ## The clue: like the answer in a magic 8 ball
 The owner: "make the clue at the beginning look like a magic 8 ball effect with text only, no background. It appears after you start the game, small text at the bottom middle of the screen."
-- No letter, no strip, no paper, no button, no triangle: only words, small, white, at the bottom in the middle of the window, two or three short lines, above the safe area.
+- No letter, no strip, no paper, no button, no triangle: only words, small, white, at the bottom in the middle of the window, on one line where it fits, else two, above the safe area.
+- The owner: "The clue is always 1 sentence long and a few words." So one sentence of at most about 7 words (stage1.json `clue`), nothing else: no "To: ...", no hint line.
 - They rise out of the deep like the answer in the ball: at first dim, blurred, a little smaller and tilted, swaying as in thick liquid, then they come up to the glass and are sharp; after that they float almost not at all. Leaving: they sink back the same way. About 1.2 s up, 0.8 s down. Text only: transform, opacity, blur of the letters.
 - The first clue comes when the game has started (picture 12 or so of flight_1), and stays until its thing is delivered or gone by; then it sinks and the next one rises. A tap on the words does nothing special: it is a tap on the picture below.
-- Readable over a bright sky and over snow-white foam: only by a soft dark edge of the letters themselves, no plate. "To: ..." may stand above as a smaller line or fall away.
+- Readable over a bright sky and over snow-white foam: only by a soft dark edge of the letters themselves, no plate.
 
 ## Nothing lies over the flight, but two small things
 The owner: "There is no HUD in the game, just a little number shown on top right how many clicks you have left, and a symbol for the power up with the number of usages left."

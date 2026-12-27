@@ -12,7 +12,7 @@
    "from": 296,
    "B": 624,
    "to": "The iron dragon",
-   "clue": "I breathe white clouds, yet I am no dragon. I cross the valley on long iron legs.",
+   "clue": "I breathe clouds, but I'm no dragon.",
    "hint": "Listen for the wheels on the high bridge.",
    "found": "The steam train",
    "done": "The mail bag is on board!"
@@ -22,7 +22,7 @@
    "from": 1242,
    "B": 1440,
    "to": "The blanket on the hill",
-   "clue": "Nobody sewed this blanket. It is pink and white, and it lies on a hill for the bees.",
+   "clue": "I'm a pink blanket nobody sewed.",
    "hint": "Look down when you come out of the dark wood.",
    "found": "The flower bed",
    "done": "One blossom for the road!"
@@ -32,7 +32,7 @@
    "from": 1942,
    "B": 2123,
    "to": "The town that swims",
-   "clue": "A white town with a thousand windows. It has no streets, and tomorrow it will be somewhere else.",
+   "clue": "I'm a white town at sea.",
    "hint": "It lies behind the cliffs, on the blue water.",
    "found": "The white ship",
    "done": "The parcel is on deck!"
@@ -42,7 +42,7 @@
    "from": 3105,
    "B": 3262,
    "to": "The sleepers in the sky",
-   "clue": "My wings are wide, but they never flap. I carry hundreds of dreamers over the clouds.",
+   "clue": "My wings are wide but never flap.",
    "hint": "Up where the sun sets, something breaks out of the clouds.",
    "found": "The great airliner",
    "done": "Good evening up there!"
@@ -52,7 +52,7 @@
    "from": 4184,
    "B": 4480,
    "to": "The rider of the red horse",
-   "clue": "My red horse has four round feet and never eats hay. Bring me my letter, but do not ask me to stop!",
+   "clue": "My red horse has round feet.",
    "hint": "Follow the red lights through the city at night.",
    "found": "The racing driver",
    "done": "The letter has arrived!"
