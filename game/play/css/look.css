@@ -72,7 +72,7 @@ html,body{margin:0;height:100%;background:var(--night)}
 .strip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:38px;background:var(--fold);clip-path:polygon(0 0,100% 47%,100% 53%,0 100%);border-radius:4px 0 0 4px}
 .strip::after{content:"";position:absolute;left:12px;top:50%;width:32px;height:32px;margin-top:-16px;background:url(../img/seal.svg) center/contain no-repeat}
 .strip .to{font-size:1em}
-.strip .text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.strip .text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;text-wrap:pretty}
 
 /* ---------- the five stamps ---------- */
 .found{display:flex;gap:calc(var(--stamp)*.12)}
@@ -94,7 +94,7 @@ html,body{margin:0;height:100%;background:var(--night)}
 
 /* ---------- at the finger: sparks of gold; on the thing: a slow shimmer ---------- */
 .tapmark{position:absolute;z-index:12;width:0;height:0;pointer-events:none}
-.tapmark::before,.tapmark::after{content:"";position:absolute;width:170px;height:170px;left:-85px;top:-85px;background:url(../img/sparks_a.svg) center/contain no-repeat;opacity:0;animation:burst .9s cubic-bezier(.1,.7,.3,1) both}
+.tapmark::before,.tapmark::after{content:"";position:absolute;--w:clamp(170px,calc(var(--sw)*.16),250px);width:var(--w);height:var(--w);left:calc(var(--w)/-2);top:calc(var(--w)/-2);background:url(../img/sparks_a.svg) center/contain no-repeat;opacity:0;animation:burst .9s cubic-bezier(.1,.7,.3,1) both}
 .tapmark::after{background-image:url(../img/sparks_b.svg);animation-name:burst-2}
 .tapmark.miss::before{display:none}
 .tapmark.miss::after{width:96px;height:96px;left:-48px;top:-48px;animation-duration:.7s}
@@ -112,7 +112,7 @@ html,body{margin:0;height:100%;background:var(--night)}
 /* ---------- all five delivered: over the film's last picture, which is black ---------- */
 .screen.done{background:#000;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--vh)*2.6);padding:16px;box-sizing:border-box;text-align:center;animation:dawn 1s ease-out both}
 .crown{position:relative;width:min(92vw,calc(var(--vh)*112),1000px);margin-top:calc(var(--vh)*6)}
-.crown .cat{position:absolute}
+.crown .cat{position:absolute;left:86.09%;top:-13.24%;width:9.74%}   /* tools/game/look_cat.py: exactly where it sits in the film */
 .screen.done .line{color:var(--paper);font:700 clamp(20px,calc(var(--vh)*3.3),32px)/1.35 var(--hand);max-width:26em;text-wrap:balance;animation:dawn 1s .3s ease-out both}
 .screen.done .found{gap:clamp(6px,1.4vw,18px)}
 .screen.done .item{width:min(16.500vw,calc(var(--vh)*13),108px)}
@@ -127,9 +127,9 @@ html,body{margin:0;height:100%;background:var(--night)}
 }
 @media (max-height:480px) and (orientation:landscape){
   :root{--tool:46px;--stamp:46px}
-  .card.clue{width:min(330px,calc(var(--sw)*.425));padding:9px 12px 10px 56px}
-  .card.clue::before{width:44px}.card.clue::after{left:12px;width:40px;height:40px;margin-top:-20px}
-  .card .text{font-size:16px;line-height:1.36}.card .hint{font-size:15px}.card .to{font-size:17px;margin-bottom:.25em!important;padding-bottom:.2em}
+  .card.clue{width:min(330px,calc(var(--sw)*.425));padding:9px 12px 10px 52px}
+  .card.clue::before{width:40px}.card.clue::after{left:8px;width:38px;height:38px;margin-top:-19px}
+  .card .text{font-size:16px;line-height:1.36}.card .hint{font-size:15px}.card .to{font-size:16px;margin-bottom:.25em!important;padding-bottom:.2em}
   .card.clue .btn{margin-top:6px;font-size:18px;min-height:46px}
   .strip{max-width:min(280px,calc(var(--sw)*.4));font-size:14px;line-height:1.28;padding:5px 10px 6px 46px}.strip .text{-webkit-line-clamp:4}
   .btn.start{font-size:24px}.btn.fast{font-size:17px}
