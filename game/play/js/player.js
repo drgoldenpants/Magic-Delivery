@@ -10,7 +10,7 @@ Shell.Player = function (videos, o) {
   const joins = [];
   let front = null, wanted = [], commit = null, cut = null;
   let rate = 1, target = 1, rateAt = 0, paused = false, blocked = false;
-  let lead = 45, frame = 16.7, lastTick = 0, ended = false, waiting = 0;
+  let lead = 45, frame = 16.7, lastTick = 0, ended = false, waiting = 0, nudged = 0;
 
   const picOf = t => Math.floor(t * FPS + 0.5);
   const isFree = s => s !== front && !s.leaving && !(commit && commit.slot === s) && !(cut && cut.slot === s);
@@ -19,7 +19,7 @@ Shell.Player = function (videos, o) {
 
   function shown(s, run, now, meta) {
     if (s.run !== run) return;
-    s.pic = picOf(meta.mediaTime); s.disp = meta.expectedDisplayTime || now; s.count++;
+    s.pic = picOf(meta.mediaTime); s.disp = Math.abs(meta.expectedDisplayTime - now) < 500 ? meta.expectedDisplayTime : now; s.count++;
     if (!s.seeking) painted(s, true);
     if (s.learn && s.pic >= 1 && !paused) { // how late did the clip really begin?
       const off = s.disp - s.pic * PIC / rate - s.learn.end;
@@ -43,6 +43,7 @@ Shell.Player = function (videos, o) {
       const data = () => {
         if (!mine() || s.ready) return;
         s.ready = true;
+        const n = Math.round(v.duration * FPS); if (isFinite(n) && n !== o.len(name)) o.onlength && o.onlength(name, n);
         if (s.at) { v.currentTime = (s.at + 0.5) / FPS; v.addEventListener('seeked', () => { if (mine()) { s.seeking = false; painted(s, false); } }, { once: true }); return; }
         if (!hasRV) { painted(s, true); return; }
         // Some Safaris paint nothing before the first play or seek: a tiny seek helps
@@ -72,6 +73,7 @@ Shell.Player = function (videos, o) {
   }
 
   function play(s) {
+    s.disp = 0;
     s.v.playbackRate = rate;
     const p = s.v.play();
     p && p.catch(e => {
@@ -94,21 +96,23 @@ Shell.Player = function (videos, o) {
     s.log = log.first; if (s.pic >= 0) log.first.push([s.pic, Math.round(s.disp * 10) / 10]);
     s.learn = { end, log, steady: !!old && end > 0 && now - end < 30 };
     joins.push(log); if (joins.length > 60) joins.shift();
-    commit = cut = null; ended = false; waiting = 0;
+    commit = cut = null; ended = false; waiting = 0; nudged = now;
     if (old) { const run = old.run; const free = () => { if (old.run !== run || !old.leaving) return; if (front && (front.count < 3 && front.pic < 2)) { setTimeout(free, 60); return; } old.v.pause(); old.leaving = false; old.clip = null; prepare(wanted); }; setTimeout(free, 60); }
     o.onwait && o.onwait(null);
     o.onshow(s.clip, old && old.clip);
     if (s.pic >= 0) o.onpic(s.clip, s.pic);
   }
 
-  function start(now) { // time to start the next one
+  function start(now) { // the end is near: decide what comes next, start it `lead` ms before the end
     const name = o.pick();
     if (name === null) { if (!ended) { ended = true; o.onend(front.clip); } return; }
     let s = slots.find(x => x !== front && !x.leaving && x.clip === name && !x.at);
     if (!s) { prepare([name]); s = slots.find(x => x !== front && !x.leaving && x.clip === name && !x.at); if (!s) return; }
     if (!s.ready && s.v.readyState < 2) { stall(name, now); return; }
-    commit = { slot: s, played: now };
-    s.count = 0; play(s);
+    commit = { slot: s };
+    s.count = 0; s.disp = 0; // picture 0 was decoded long ago: when it is over is known from its next picture on
+    const run = s.run, go = () => { if (s.run === run && !paused) play(s); }, wait = endOf(front) - lead - now;
+    if (wait > 2) setTimeout(go, wait); else go();
   }
   function stall(name, now) {
     if (endOf(front) > now) return;
@@ -116,7 +120,6 @@ Shell.Player = function (videos, o) {
     if (now - waiting > 350) o.onwait && o.onwait(name);
   }
 
-  let timer = 0;
   function tick(now) {
     if (lastTick) { const d = now - lastTick; if (d > 4 && d < 40) frame += (d - frame) * 0.05; }
     lastTick = now;
@@ -134,18 +137,18 @@ Shell.Player = function (videos, o) {
       if (!waiting) waiting = now;
       if (now - waiting > 350) o.onwait && o.onwait(cut.slot.clip);
     } else if (front && !paused && !ended) {
-      const end = endOf(front), wait = end - lead - now;
-      if (!commit) {
-        if (wait <= 0) start(now);
-        else if (wait < frame && !timer) timer = setTimeout(() => { timer = 0; if (!commit && !cut && !paused && !ended && front) start(performance.now()); }, wait);
-      }
+      const end = endOf(front);
+      if (!commit && now >= end - Math.max(lead, 3 * frame) - frame) start(now);
       if (commit && !cut) {
         const s = commit.slot, over = front.v.ended || front.pic >= o.len(front.clip) - 2;
         const ready = s.sure ? true : hasRV ? s.count > 0 : s.v.currentTime > 0;
-        if (over && ready && now + frame >= end - frame / 2) show(s, end);
+        // what is changed now is on the screen two refreshes later (measured), a video picture is not held up like that
+        if (over && ready && now + 2 * frame >= end - frame / 2) show(s, end);
         else if (!ready && now > end + 350) o.onwait && o.onwait(s.clip);
       }
     }
+    // the system has stopped the film (a call, power saving): go on
+    if (front && !paused && !blocked && !ended && !cut && !commit && front.v.paused && !front.v.ended && now - nudged > 700) { nudged = now; play(front); }
     o.ontick && o.ontick(now);
     requestAnimationFrame(tick);
   }
@@ -153,6 +156,14 @@ Shell.Player = function (videos, o) {
 
   return {
     slots, joins, prepare,
+    holds: name => slots.some(s => s !== front && !s.leaving && s.clip === name && s.painted), // decoded and waiting
+    // the way was chosen a moment ago and is another one now: both are held ready, take the other
+    redecide() {
+      if (!commit || commit.slot.clip === o.pick()) return;
+      const s = commit.slot; commit = null; s.run++; s.v.pause(); s.clip = null;
+      start(performance.now());
+    },
+    get next() { return commit && commit.slot.clip; },
     // straight to a clip (the beginning, home button, tester): the old picture stays until the new one is there
     cut(name, at) {
       if (commit) { commit.slot.v.pause(); commit.slot.run++; commit.slot.clip = null; commit = null; }
@@ -166,7 +177,7 @@ Shell.Player = function (videos, o) {
     pause(p) {
       if (p === paused) return;
       paused = p;
-      for (const s of slots) if (s === front || (commit && commit.slot === s)) { if (p) s.v.pause(); else { if (!s.v.ended) { s.disp = 0; play(s); } } }
+      for (const s of slots) if (s === front || (commit && commit.slot === s)) { if (p) s.v.pause(); else { if (!s.v.ended) play(s); } }
     },
     // from a real tap: Safari in low power mode plays nothing before one
     unlock() {

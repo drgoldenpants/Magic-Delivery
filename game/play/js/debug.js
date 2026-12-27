@@ -7,7 +7,8 @@ Shell.debug = function (g) {
   g.stage.append(svg, text);
   let layer = false;
   const draw = () => {
-    text.textContent = layer ? `${MD.clip} ${MD.pic}  V ${MD.V}  x${MD.rate}\nround ${MD.round} ${MD.id} tapped ${MD.tapped} tries ${MD.tries}` : '';
+    const w = Object.entries(g.wrongLength).map(([n, x]) => `${n}: the file has ${x.file} pictures, stage1.json says ${x.stage1}\n`).join('');
+    text.textContent = w + (layer ? `${MD.clip} ${MD.pic}  V ${MD.V}  x${MD.rate}\nround ${MD.round} ${MD.id} tapped ${MD.tapped} tries ${MD.tries}` : '');
     let h = '';
     if (layer) {
       const v = g.V(), one = (l, c) => l.map(([x, y, rx, ry, a]) => `<ellipse cx="${+x * 1600}" cy="${+y * 900}" rx="${+rx * 1600}" ry="${+ry * 900}" transform="rotate(${+a || 0} ${+x * 1600} ${+y * 900})" fill="none" stroke="${c}" stroke-width="3"/>`).join('');
@@ -21,6 +22,7 @@ Shell.debug = function (g) {
     get round() { return g.save.round; }, get id() { return (g.S.rounds[g.save.round] || {}).id; }, get tapped() { return g.tapped; }, get tries() { return g.save.tries; }, get found() { return g.save.found.slice(); },
     get track() { const id = MD.id; return g.tracks.at(g.tracks.own[id], g.V()); }, get tracks() { return Object.keys(g.tracks.own); },
     get joins() { return g.P.joins; }, get loaded() { return g.loader.list(); }, get sound() { return { running: g.sound.running, off: g.sound.off }; },
+    get next() { return g.P.next; }, get wrongLengths() { return g.wrongLength; },
     start: g.begin, jump: (clip, n) => g.jump(clip, n), setRound: i => g.round(i),
     to(V) { const c = g.G.pieceAt(V); g.jump(c, V - g.S.clips[c].from); }, // a film picture
     tap: (x, y) => g.tap(x * g.W, y * g.H),                                 // shares of the picture
