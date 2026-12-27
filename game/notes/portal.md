@@ -22,3 +22,26 @@ What you must see to:
 - Do not wrap `drawRider` so that she is drawn a second time, and draw no own things over the finished picture during the portal.
 
 `GAMEPORTAL.st()` is null outside the portal; inside, `.f` runs from 5020 to 5127 (the clock of the film's own singularity).
+
+The hills, the flower hill and the cliff dive are laid beside each other by `38m_lay.js` and do not pass `JLIGHT.ground`; there the swirl goes in through the `over` step of `composite`, and the sun's glare over her (`post`) fades out while the portal opens. Tried on stills: train, plane, liner, flower hill, race. Not tried: wood, cliff dive, city by night.
+
+# The five `miss` branches
+
+84 pictures each, `from` 4, `P` 80, end of `src/69zb_game_portal.js`: the flight goes on as it is, only the portal is added. `at` is set for each scene.
+
+# The way home
+
+`src/69zba_game_home.js`, branch `home`, 190 pictures. Picture n is picture 8946+n of the leg Z (the landing at night); the farm, light, sky and clouds are those of the opening, with its clock running from V -190 to V 0.
+
+| pictures | what happens |
+|---|---|
+| 0 | the full swirl, the last picture of every portal |
+| 1-20 | the morning sky opens in the middle of the swirl (`GAMEPORTAL.out`) |
+| 30-79 | she comes out of the second singularity as sparks and is whole again (`SPELLBEND.out`) |
+| 80-136 | the dive to the lane, the clothes and pose of the night flight |
+| 112-170 | the eye goes over to its place at V 0, measured from her, not from the ground |
+| 136-184 | her place goes over to the hovering of V 0 |
+| 143-155 | the cat leaps off the straw to the left; it lands running, runs on ahead, turns round in front of her (170-178) and from 178 on follows the way of the film's own gallop (27e) |
+| 190 | would be V 0 |
+
+`TAKEOFF.pos` answers with her real place only while the scene asks (its light and grass); the clothes ask the opening's own, or the skirt is torn down by a fall of 60 m.
