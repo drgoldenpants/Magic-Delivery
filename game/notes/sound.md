@@ -32,7 +32,7 @@ Play them straight into `master` at gain 1, not through the filter for hurrying;
 - The mp3 carry 1152 samples of the real neighbours in front and behind, which the LAME head tells the player to leave out: so the coder's edges are outside the clip. `flight_2` to `6` were written anew for that, sound unchanged. The join film > miss_plane had a step of 2.4 times the usual before, now 0.3.
 
 `tools/game/sound_acts.py [name ...]`: `do_train` 184 (portal from 116), `do_flowers` 156 (86), `do_liner` 225 (150, portal not in its source yet: 75 pictures assumed), `do_plane` 222 (152). The moments are taken from the sources of 27 Dec (train 834354a, flowers 491d641, liner e309328, plane 8dd407e) and stand as TRAIN, FLOWERS, LINER, PLANE at the head. New numbers: change them there, run the script, a few seconds.
-`tools/game/sound_start.py`: `start_loop` 155 (a closed circle), `start_go` 90 pictures: **moments and length of start_go are guesses**, there is no picture yet.
+`tools/game/sound_start.py`: `start_loop` 240 (a closed circle, moments from claude/start 0cf6a1d), `start_go` 150 pictures: its moments are **guesses** until it is drawn. The stand-in on main has 155: take sound and picture of the start together.
 
 When a clip has another number of pictures than its sound, the sound must be made again: the end would be wrong.
 
