@@ -1,7 +1,7 @@
-// node tools/game/shell_check.mjs <folder of shell_join.py> [name of one check]: what the page does round the picture, on the tiny stage and the real one
+// node tools/game/shell_check.mjs <folder of shell_join.py> [part of a name, or 1/2, 2/2 for the halves]: what the page does round the picture, on the tiny stage and the real one
 import { createRequire } from 'node:module'; import assert from 'node:assert/strict'; import { serve } from './shell_serve.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const dir = process.argv[2], only = process.argv[3], b = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] });
+const dir = process.argv[2], only = process.argv[3] || '', half = /^[12]\/2$/.test(only) ? +only[0] : 0, b = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] });
 async function page(opt = {}, view = {}) {
   const s = await serve(opt), c = await b.newContext({ viewport: { width: 960, height: 540 }, ...view }), p = await c.newPage(), errors = [];
   p.on('pageerror', e => errors.push(e.message));
@@ -45,6 +45,50 @@ const tests = {
     await p.touchscreen.tap(bx.x + m[0] * bx.width, bx.y + bx.height + 12); assert.deepEqual(await p.evaluate(() => [MD.tapped, MD.round, document.querySelectorAll('.tapmark').length]), [true, 4, 1]);
     const v = await p.evaluate(() => { document.querySelector('video.is-front').pause(); return MD.V; }); await until(p, v => MD.V > v + 20, v); await end();
   },
+  async 'the end: reload in the finale, reload after it, home in it'() {
+    const { p, up, end } = await page(); await up(); await p.click('.btn.start'); await until(p, () => MD.clip === 'flight_1');
+    const finale = async () => { await p.evaluate(() => { MD.setRound(4); MD.to(4440); }); await until(p, () => MD.V > 4442); assert.equal(await p.evaluate(() => MD.tapThing()), 'right'); await until(p, () => MD.clip === 'flight_6' && MD.pic > 5); };
+    const anew = async why => { await up(); assert.equal(await p.locator('.btn.start').textContent(), 'Start', why); assert.deepEqual(await p.evaluate(() => [MD.round, MD.found.length]), [0, 0], why); };
+    await finale(); await p.reload(); await anew('reload in the finale');
+    await p.click('.btn.start'); await until(p, () => MD.clip === 'flight_1'); await finale(); await p.click('.btn.home'); await until(p, () => MD.state === 'start'); await anew('home in the finale');
+    await p.click('.btn.start'); await until(p, () => MD.clip === 'flight_1'); await finale(); await p.evaluate(() => MD.jump('flight_6', 1050)); await until(p, () => MD.state === 'done'); await p.reload(); await anew('reload after the end'); await end();
+  },
+  async 'letter at once with Start; the loop goes on until the flight is there'() {
+    const { p, up, end } = await page({ extra: dir, tracks: false }); await p.route('**/flight_1.mp4', async r => { await new Promise(z => setTimeout(z, 6000)); await r.continue(); }); await p.reload(); await up(); await p.click('.btn.start'); assert(await p.locator('.card').isVisible()); const t = Date.now();
+    const still = await p.evaluate(async () => { let a = -1, since = performance.now(), worst = 0; while (MD.clip === 'start_loop') { if (MD.pic !== a) { a = MD.pic; since = performance.now(); } worst = Math.max(worst, performance.now() - since); await new Promise(requestAnimationFrame); } return worst; });
+    assert(Date.now() - t > 2500, 'not slow enough to test'); assert(still < 250, 'stood still for ' + still); await until(p, () => MD.V > 3); assert(await p.locator('.card').isVisible(), 'letter still there'); await end();
+  },
+  async 'line gone for long, back by itself'() {
+    const { p, up, end } = await page({ extra: dir, tracks: false }); await p.addInitScript(() => { const f = fetch; window.gone = true; window.fetch = (u, o) => window.gone && /flight_1/.test(u) ? Promise.reject(new TypeError('no line')) : f(u, o); });
+    await p.reload(); await up(); await p.click('.btn.start'); await until(p, () => /connection is gone/.test(document.querySelector('.loading .label').textContent)); await p.waitForTimeout(6000); await p.evaluate(() => { window.gone = false; });
+    await until(p, () => MD.clip === 'flight_1' && MD.V > 3); assert(await p.locator('.loading').isHidden()); await end();
+  },
+  async 'letter: its time with Faster, closes when the thing comes, taps through it'() {
+    const { p, up, end } = await page({}, { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }); await up(); await p.tap('.btn.start'); await until(p, () => MD.clip === 'flight_1');
+    await p.evaluate(() => MD.to(590)); await until(p, () => MD.clip === 'home'); await until(p, () => !document.querySelector('.card').hidden); const t = Date.now();
+    assert(await p.locator('.btn.fast').isHidden(), 'Faster too early'); await until(p, () => !document.querySelector('.btn.fast').hidden); assert(Date.now() - t > 3500, 'Faster after ' + (Date.now() - t)); await p.tap('.btn.fast');
+    await until(p, () => document.querySelector('.card').hidden); const [ms, v] = [Date.now() - t, await p.evaluate(() => MD.V)]; assert(ms > 5000 && v >= 270 && v < 296, 'closed after ' + ms + ' ms at V ' + v);
+    await p.evaluate(() => MD.to(560)); await until(p, () => MD.V > 565); await p.tap('.strip'); assert(await p.locator('.card').isVisible()); await until(p, () => MD.V >= 602);
+    const q = await p.evaluate(() => { const c = document.querySelector('.card').getBoundingClientRect(), s = document.querySelector('.stage').getBoundingClientRect(); // a place on both, now
+      for (let x = c.left + 4; x < c.right - 4; x += 4) for (let y = c.top + 4; y < c.bottom - 4; y += 4) { const el = document.elementFromPoint(x, y); if (!el || el.closest('.btn') || !el.closest('.card')) continue;
+        if (MD.trackData.inside(MD.track, x - s.left, y - s.top, s.width, s.height, 0)) { el.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y, detail: 1 })); return MD.tapped; } } return null; });
+    if (q === null) console.log('      (the letter lies nowhere on the train: tap through it not tested)'); else assert.equal(q, true, 'tap through the letter'); await end();
+  },
+  async 'letter opened just before the thing: four seconds, then away'() {
+    const { p, up, end } = await page(); await up(); await p.click('.btn.start'); await until(p, () => MD.clip === 'flight_1'); await p.evaluate(() => MD.to(262)); await until(p, () => MD.V > 264);
+    await p.keyboard.press('c'); const t = Date.now(); assert(await p.locator('.card').isVisible()); await until(p, () => document.querySelector('.card').hidden); const ms = Date.now() - t; assert(ms > 3700 && ms < 5500, 'closed after ' + ms); await end();
+  },
+  async 'right tap after the way was chosen shows do_'() {
+    const { p, up, end } = await page({ extra: dir, tracks: false }); await up(); await p.click('.btn.start'); await until(p, () => MD.clip === 'flight_1');
+    const at = await p.evaluate(async () => { while (MD.next !== 'miss_train') await new Promise(requestAnimationFrame); return [MD.V, MD.tap(.5, .5)]; }); assert.equal(at[1], 'right');
+    await until(p, () => MD.clip !== 'flight_1'); assert.equal(await p.evaluate(() => MD.clip), 'do_train'); assert.equal(await p.evaluate(() => MD.round), 1);
+    await until(p, () => MD.pic > 8); const j = await p.evaluate(() => MD.joins[MD.joins.length - 1]); console.log('      tap at V ' + at[0] + ' of 119; do_train began ' + j.off + ' ms late, pictures ' + j.first.map(x => x[0])); await until(p, () => MD.clip === 'home'); await end();
+  },
+  async 'wrong n is told, stamps are there without a line'() {
+    const { p, up, end, c } = await page({ extra: dir, tracks: false }); await p.route('**/stage1.json', async r => { const j = await (await r.fetch()).json(); j.clips.start_go.n = 50; await r.fulfill({ json: j }); }); await p.reload(); await up(); await p.click('.btn.start');
+    await until(p, () => MD.clip === 'flight_1' && MD.V > 70); assert.deepEqual(await p.evaluate(() => MD.wrongLengths), { start_go: { file: 45, stage1: 50 } });
+    const asked = []; p.on('request', r => asked.push(r.url())); await c.setOffline(true); await p.evaluate(() => MD.tap(.5, .5)); await until(p, () => document.querySelector('.item.is-found')); await p.waitForTimeout(300); const shot = await p.locator('.item.is-found').screenshot({ path: process.env.SHOT }); assert(shot.length > 1500, 'the stamp looks empty: ' + shot.length); await end();
+  },
   async 'keyboard'() {
     const { p, up, end } = await page(); await up(); await p.keyboard.press('Enter'); await until(p, () => MD.clip === 'flight_1' && MD.V > 14);
     await p.keyboard.press('Enter'); assert(await p.locator('.card').isHidden()); await p.keyboard.press('c'); assert(await p.locator('.card').isVisible()); await p.keyboard.press('Escape');
@@ -81,6 +125,6 @@ const tests = {
     await p.reload(); await until(p, () => window.MD && MD.state === 'start'); await p.waitForTimeout(500); await p.click('.btn.start'); await until(p, () => MD.clip === 'flight_1' && MD.V > 5); await end();
   }
 };
-let bad = 0; const list = Object.keys(tests).filter(n => !only || n.includes(only));
+let bad = 0; const list = Object.keys(tests).filter((n, i) => half ? i % 2 === half - 1 : n.includes(only));
 await Promise.all([0, 1, 2].map(async () => { for (let n; (n = list.shift());) { const t = Date.now(); try { await tests[n](); console.log('ok  ', n, ((Date.now() - t) / 1000).toFixed(1) + ' s'); } catch (e) { bad++; console.log('FAIL', n, '\n     ', e.message.split('\n').slice(0, 14).join('\n      ')); } } }));
 await b.close(); process.exit(bad ? 1 : 0);

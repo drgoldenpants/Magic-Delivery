@@ -43,6 +43,7 @@ Shell.Player = function (videos, o) {
       const data = () => {
         if (!mine() || s.ready) return;
         s.ready = true;
+        const n = Math.round(v.duration * FPS); if (isFinite(n) && n !== o.len(name)) o.onlength && o.onlength(name, n);
         if (s.at) { v.currentTime = (s.at + 0.5) / FPS; v.addEventListener('seeked', () => { if (mine()) { s.seeking = false; painted(s, false); } }, { once: true }); return; }
         if (!hasRV) { painted(s, true); return; }
         // Some Safaris paint nothing before the first play or seek: a tiny seek helps
@@ -155,6 +156,14 @@ Shell.Player = function (videos, o) {
 
   return {
     slots, joins, prepare,
+    holds: name => slots.some(s => s !== front && !s.leaving && s.clip === name && s.painted), // decoded and waiting
+    // the way was chosen a moment ago and is another one now: both are held ready, take the other
+    redecide() {
+      if (!commit || commit.slot.clip === o.pick()) return;
+      const s = commit.slot; commit = null; s.run++; s.v.pause(); s.clip = null;
+      start(performance.now());
+    },
+    get next() { return commit && commit.slot.clip; },
     // straight to a clip (the beginning, home button, tester): the old picture stays until the new one is there
     cut(name, at) {
       if (commit) { commit.slot.v.pause(); commit.slot.run++; commit.slot.clip = null; commit = null; }

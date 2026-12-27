@@ -12,14 +12,16 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   const base = (debug && (location.hash.match(/media=([\w./-]+)/) || [])[1]) || ''; // tester: another folder with media/ and sound/
   const phone = matchMedia('(pointer:coarse)').matches;
   // what the player can do
-  const CARD_FROM = 12, CARD_TO = 300, FAST = 3, HURRY = 2, GROW = phone ? 32 : 24, LAST = 60 /* pictures with the glimmer before B */;
+  const CARD_FROM = 12, CARD_MS = 9600 /* the letter is open so long */, READ_MS = 4000 /* and so long at least before Faster, and when the thing comes */, FAST = 3, HURRY = 2, GROW = phone ? 32 : 24, LAST = 60 /* pictures with the glimmer before B */;
 
   // ---- progress
   const KEY = 'magic-delivery-1';
   const fresh = () => ({ round: 0, tries: 0, found: [], seen: 0, clips: [], sound: true });
   let save = fresh();
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.found) && Array.isArray(s.clips) && s.round >= 0) save = Object.assign(fresh(), s); } catch (e) {}
-  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+  let over = false; // the last parcel is delivered: whoever comes back now begins a new game (the list still shows the five)
+  const anew = () => Object.assign(fresh(), { sound: save.sound, done: save.done || 0, seen: save.seen, clips: save.clips });
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(over ? anew() : save)); } catch (e) {} };
 
   // ---- the parts
   let S;
@@ -42,24 +44,28 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   sound.set(save.sound);
 
   // ---- state
-  let state = 'load', go = false, tapped = false, wentBy = false, fast = false, clueShown = false, cardTill = 0, lineAt = 0, waitFor = null, doneSaid = null, lastSave = 0;
+  let state = 'load', go = false, tapped = false, wentBy = false, fast = false, clueShown = false, cardMs = 0, lineAt = 0, waitFor = null, doneSaid = null, lastSave = 0;
   const round = () => rounds[save.round];
   const V = () => G.isFlight(P.clip) ? G.clips[P.clip].from + P.pic : -1;
   const setState = s => { state = s; game.dataset.state = s; hide($('.screen.start'), s !== 'start'); hide($('.screen.done'), s !== 'done'); layout(); show(); };
 
   const P = Shell.Player([...stage.querySelectorAll('video')], {
     fps: S.fps, len: G.len, source: loader.source,
-    pick: () => P.clip === 'start_loop' && !go ? 'start_loop' : G.next(P.clip, save.round, tapped),
+    pick: () => P.clip === 'start_loop' && !(go && ready()) ? 'start_loop' : G.next(P.clip, save.round, tapped),
+    onlength: (name, n) => { wrongLength[name] = { file: n, stage1: G.len(name) }; if (debug) console.warn('wrong n in stage1.json: ' + name + ' has ' + n + ' pictures, not ' + G.len(name)); },
     onpic: pic, onshow, onend: finished, ontick: tick,
     onwait: n => { waitFor = n; },
     onblocked: () => {}
   });
   loader.hold(() => P.using());
 
+  const wrongLength = {};
+  const ready = () => P.holds(G.next('start_loop', 0, false)) && loader.ready(G.flights[0]); // can we leave the loop? start_go alone would end in a wait
+
   // Load, decode and hold ready what comes next
   function plan() {
     if (!P || !P.clip) return;
-    const loop = P.clip === 'start_loop' && !go;
+    const loop = P.clip === 'start_loop'; // also after Start: it goes on until the next clip is there
     const list = G.ahead(P.clip, save.round, tapped, loop);
     loader.order([P.clip, ...list]);
     const near = [];
@@ -80,17 +86,16 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
       if (tapped) { // delivered
         if (!save.found.includes(r.id)) save.found.push(r.id);
         doneSaid = { text: r.done, id: r.id, at: /^do_/.test(clip) ? 45 : 8 };
-        if (clip !== G.finale) save.round++;
+        if (clip !== G.finale) save.round++; else over = true;
         save.tries = 0;
       } else {
         save.tries++;
         toast('It flew past! Home we go, and once more.');
       }
-      tapped = false; keep();
+      tapped = clueShown = false; keep();
     }
     jumped = false;
-    if (clip === G.flights[0]) clueShown = P.pic > CARD_TO; // (later than that only the tester comes in)
-    if (!G.isFlight(clip)) closeCard();
+    if (!G.isFlight(clip) && !/^start_/.test(clip)) closeCard();
     if (!save.clips.includes(clip) && old && !G.isFlight(clip)) markSeen = clip;
     show(); plan();
   }
@@ -103,8 +108,8 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     if (markSeen === clip && n > G.len(clip) * 0.8) { save.clips.push(clip); markSeen = null; }
     if (v < 0 || state !== 'play') { hide(ui.glimmer, true); return; }
     if (v > save.seen) { save.seen = v; if (v - lastSave > 90 || v < lastSave) { lastSave = v; keep(); } }
-    if (!clueShown && v >= CARD_FROM && v < r.from - 60) { clueShown = true; openCard(); cardTill = Math.min(CARD_TO, r.from - 20); }
-    if (cardTill && v >= cardTill) closeCard();
+    if (go && !clueShown && v >= CARD_FROM && v < r.from - 60) { clueShown = true; openCard(); }
+    if (v >= r.from - 20 && cardMs >= READ_MS) closeCard(); // the thing comes
     // hint
     const list = v >= r.from && v < r.B && !tapped && (save.tries > 0 || v >= r.B - LAST) ? tracks.at(tracks.own[r.id], v) : [];
     const m = list.length ? tracks.middle(list) : null;
@@ -122,12 +127,12 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     if (state !== 'play') return false;
     const v = V();
     if (v < 0) return save.clips.includes(P.clip) && (P.clip === 'home' || P.clip === 'start_go') && P.pic < G.len(P.clip) - 20;
-    if (tapped) return false;
+    if (tapped || (!ui.card.hidden && cardMs < READ_MS)) return false; // first the letter
     return v < Math.min(save.seen, round().from - 25) - (fast ? 0 : 40);
   }
   let hurry = false;
   function speed() {
-    if (P.clip === 'start_loop') return go && G.len('start_loop') - P.pic > 20 ? HURRY : 1;
+    if (P.clip === 'start_loop') return go && ready() && G.len('start_loop') - P.pic > 20 ? FAST : 1;
     const v = V();
     if (tapped && v >= 0) {
       const rest = round().B - v;
@@ -139,7 +144,13 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   }
 
   // ---- every frame
+  let last = 0;
   function tick(now) {
+    if (!ui.card.hidden && !P.paused) { // the letter goes by time, whatever the speed
+      cardMs += Math.min(100, now - last);
+      if (cardMs > CARD_MS && P.clip !== 'start_loop') closeCard();
+    }
+    last = now;
     // decoding begins with this very tap: a start sound that comes too late is left out
     if (pressed && now - pressed > 300) pressed = 0;
     if (pressed && sound.has('start') && sound.running) { pressed = 0; sound.ui('start'); }
@@ -177,12 +188,12 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     toastTill = performance.now() + Math.max(2200, 1200 + text.length * 45);
   }
   function openCard() {
-    const r = round();
+    const r = round(); cardMs = 0; clueShown = true;
     put(ui.card, '.to', r.to); put(ui.card, '.text', r.clue); put(ui.card, '.hint', r.hint || '');
     hide(ui.card.querySelector('.hint'), !(save.tries > 0 && r.hint));
     hide(ui.card, false); hide(ui.toast, true); show(); sound.ui('card');
   }
-  function closeCard() { cardTill = 0; if (ui.card.hidden) return; hide(ui.card, true); show(); }
+  function closeCard() { if (ui.card.hidden) return; hide(ui.card, true); show(); }
   function setFast(f) { fast = f; ui.fast.classList.toggle('is-on', f); ui.fast.setAttribute('aria-pressed', f); }
 
   for (const r of rounds) {
@@ -225,7 +236,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     const right = v >= r.from && v < r.B && (tracks.has(r.id) ? tracks.hit(r.id, v, back, x, y, W, H, GROW) : true);
     if (right || tapped) {
       mark(x, y, 'is-right');
-      if (!tapped) { tapped = true; closeCard(); setFast(false); sound.ui('right'); toast('Yes, that is it!', true); hide(ui.glimmer, true); plan(); try { navigator.vibrate && phone && navigator.vibrate(30); } catch (e) {} }
+      if (!tapped) { tapped = true; P.redecide(); closeCard(); setFast(false); sound.ui('right'); toast('Yes, that is it!', true); hide(ui.glimmer, true); plan(); try { navigator.vibrate && phone && navigator.vibrate(30); } catch (e) {} }
       return 'right';
     }
     mark(x, y, 'is-wrong'); sound.ui('wrong');
@@ -251,17 +262,22 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   function begin() {
     if (go) return;
     go = true; wake(); pressed = performance.now(); hide($('.screen.start'), true); stage.focus({ preventScroll: true });
-    plan();
+    openCard(); plan();
   }
-  function restart() { const s = save.sound; save = fresh(); save.sound = s; keep(); tapped = false; doneSaid = null; show(); }
-  function toStart() { go = false; tapped = false; setFast(false); closeCard(); jumped = true; doneSaid = null; loader.order(['start_loop', ...G.ahead('start_loop', save.round, false, false)]); P.cut('start_loop'); }
+  function restart() { save = anew(); over = tapped = clueShown = false; doneSaid = null; keep(); show(); }
+  function toStart() { if (over) restart(); go = tapped = clueShown = false; setFast(false); closeCard(); jumped = true; doneSaid = null; loader.order(['start_loop', ...G.ahead('start_loop', save.round, false, false)]); P.cut('start_loop'); }
   ui.start.addEventListener('click', begin);
   ui.again.addEventListener('click', () => { restart(); begin(); });
   ui.replay.addEventListener('click', () => { restart(); wake(); sound.ui('start'); go = true; jumped = true; P.cut(G.next('start_loop', 0, false)); });
   ui.home.addEventListener('click', toStart);
-  ui.card.addEventListener('click', () => { closeCard(); stage.focus({ preventScroll: true }); });
+  ui.card.addEventListener('click', e => {
+    const b = stage.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * H, v = V(), r = round();
+    // the letter lies on the thing: a tap there is meant for the thing (not on its button)
+    if (e.detail && !e.target.closest('.btn') && state === 'play' && v >= r.from && v < r.B && x >= 0 && x <= W && y >= 0 && y <= H && tracks.hit(r.id, v, [0, 3], x, y, W, H, 0)) tap(x, y);
+    closeCard(); stage.focus({ preventScroll: true });
+  });
   let tapAt = 0;
-  ui.strip.addEventListener('click', e => { if (e.detail && performance.now() - tapAt < 400) return; openCard(); const c = V() + 270; cardTill = c; });
+  ui.strip.addEventListener('click', e => { if (e.detail && performance.now() - tapAt < 400) return; openCard(); });
   ui.fast.addEventListener('click', () => { if (mayFast() || fast) { setFast(!fast); if (fast) sound.ui('fast'); } });
   ui.sound.addEventListener('click', () => { save.sound = !save.sound; sound.set(save.sound); keep(); show(); });
   ui.retry.addEventListener('click', () => loader.retry());
@@ -288,7 +304,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     } else if ((k === 'Enter' || k === ' ') && !onButton) {
       e.preventDefault(); if (e.repeat) return;
       if (state === 'start') begin(); else if (state === 'done') ui.replay.click();
-      else if (!ui.reticle.hidden) tap(kx * W, ky * H); else if (!ui.card.hidden) closeCard();
+      else if (!ui.card.hidden) closeCard(); else if (!ui.reticle.hidden) tap(kx * W, ky * H);
     } else if (e.repeat) return;
     else if (k === 'Escape') closeCard();
     else if (k === 'f' || k === 'F') { if (!ui.fast.hidden) ui.fast.click(); }
@@ -303,13 +319,22 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
 
   // ---- the end
   function finished() {
-    save.done = (save.done || 0) + 1; const d = save.done, f = save.found.slice();
+    save.done = (save.done || 0) + 1; over = true; keep();
     setState('done'); sound.ui('done');
-    // a reload from here begins a new game; the list still shows the five until then
-    const s = save.sound; try { localStorage.setItem(KEY, JSON.stringify(Object.assign(fresh(), { sound: s, done: d, seen: save.seen, clips: save.clips }))); } catch (e) {}
     loader.order([G.next('start_loop', 0, false), ...G.ahead('start_loop', 0, false, false)]);
-    save.found = f;
   }
+
+  // ---- the pictures of the look, all at the beginning: a stamp that is won when the line is gone must not be empty
+  const pictures = [];
+  function fetchPictures() {
+    const seen = new Set();
+    for (const sheet of document.styleSheets) {
+      let rules; try { rules = sheet.cssRules; } catch (e) { continue; }
+      for (const rule of rules) for (const m of (rule.cssText || '').matchAll(/url\("?([^")]+\.(?:svg|webp|png|jpg))"?\)/g)) seen.add(new URL(m[1], sheet.href || location.href).href);
+    }
+    for (const src of seen) { const im = new Image(); im.src = src; pictures.push(im); }
+  }
+  if (document.readyState === 'complete') fetchPictures(); else addEventListener('load', fetchPictures, { once: true });
 
   // ---- begin
   layout(); show();
@@ -318,7 +343,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   P.cut(G.has('start_loop') ? 'start_loop' : G.flights[0]);
 
   Shell.debug && debug && Shell.debug({ S, G, P, loader, tracks, sound, tap, plan, begin, stage,
-    get W() { return W; }, get H() { return H; }, V, get save() { return save; }, get tapped() { return tapped; }, get fast() { return fast; }, get state() { return state; }, get go() { return go; },
-    jump(clip, n) { jumped = true; go = true; tapped = false; clueShown = true; wake(); P.cut(clip, n || 0); },
+    wrongLength, get W() { return W; }, get H() { return H; }, V, get save() { return save; }, get tapped() { return tapped; }, get fast() { return fast; }, get state() { return state; }, get go() { return go; },
+    jump(clip, n) { jumped = true; go = true; tapped = false; clueShown = true; closeCard(); wake(); P.cut(clip, n || 0); },
     round(i) { save.round = i; save.tries = 0; tapped = false; show(); plan(); } });
 })();
