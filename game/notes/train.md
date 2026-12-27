@@ -33,3 +33,7 @@
 - The last picture against picture 0 of the final `home`: there was only the stand-in.
 
 Made with `tools/game/draw.mjs`, CRF 25 in place of 20 (at 20 the file has 10.9 MB).
+
+## miss_train
+
+`game/play/media/miss_train.mp4` (84 pictures, 2.8 s, coded as do_train), drawn from claude/portal 5644c70. Picture 0 = film picture 624, picture 83 = the last picture of do_train (difference 0 each, at 1920x1080); no jump; flicker 8 %; hem over the knees on the stills. Not seen in motion.
