@@ -1,3 +1,34 @@
+# Test report 2: main 0748a33
+
+Same machine and names as in report 1 below: P = 390x844, p = 360x640, L = 844x390, T = 820x1180, D = 1440x900, W = 1920x1080. Chromium only.
+
+## What fails
+
+1. **After a wait the new clip stands still once more, 0.7 s.** P, 5 of 5 times. Hold `do_train` back until after B (`test_ways.mjs linehold`, `linecut`, `lineonline`): "One moment", the clip arrives, its first picture comes, stays 700 to 717 ms, then it runs. Expected: runs at once. *Shell*, player.js; the time fits the net that starts a stopped film after 700 ms, so perhaps the first play() is lost (a guess). Not seen when the clip is there in time.
+2. **Tap on the letter gives the flowers away, most of all in wide windows.** D, W: on the mean 67 % and 62 % of the letter (without its button) counts as a right tap while the flowers are there, at V 1308 all of it. L: 10 %, at most 42 %. P: never. Tried with a real tap on the words at V 1330: D right, L only closes. Other things: train 6 % on the mean but everything at V 614 (L, D, W), plane 8 to 9 % (D, W), liner and driver 0.
+   How often: only if the clue is read again from about V 1100 on (before that the letter is gone before the flowers come) and closed by a tap on the paper, not on "Let's go". So seldom, but then at D and W two times out of three, and just for the child who does not know the answer. I would let a tap on the letter only close it: what lies under the paper nobody can aim at. *Shell.*
+3. **Line back, but up to 15 s nothing happens.** P. Line cut while `do_train` loads, back 5.5 s after B without the browser's "online" signal: goes on 25 s later (15 s pause, then 6 s loading from the beginning). With the signal, or with "Try again": at once, plus loading. Expected: short pauses as long as the player is waiting for this clip. *Shell*, loader.js.
+4. **Strip over the train, on its side.** L, V 448: the strip in the upper left corner covers 30 % of the train and takes taps there; short (2 % on the mean). The notes of the look say under 2 % of anything. *Look.*
+5. **Letter over the train, on its side.** L, read again at the end of the round: 63 %, with hint 68 % (V 612), for 5 % of the time. Known to the look. D 39 %.
+6. **Small.** For the first 1.5 s of `do_train` the train's stamp is empty and the gold edge is already on the next one: looks as if the first parcel were lost. *Shell* (`now` goes on with the round, the stamp comes at picture 45).
+
+## The questions of the lead
+
+- **Old list:** 0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 12 repaired (7: see 3 above; of 12 the wrong taps under an open letter get words only for named things). 8 and 10: upright gone, on its side and wide see 4, 5.
+- **Whole plays in real time:** P, 7 minutes, two misses, wrong taps, Faster, all five, finale, "Play again": no page error, no standstill but the last picture (one of 0.2 s on the start page and 7 pictures over 100 ms while other tests ran beside it; Start pressed 8 times alone: longest 66 ms). D: still running.
+- **Join `flight_1` > `do_train`:** picture: last picture 623, then 0, 1, 2; difference across the join 14.0, its neighbours 13.2 and 13.7: no cut. Sound: recorded what the page sends out: no silence, no click, 10 to 29 ms beside the picture afterwards. After an early tap the flight is still a little quiet from the 2x just before the join (about 4 dB, back within half a second). `do_train` > `home` jumps, known.
+- **Slow line:** `--rate 700` and `2000` (for each file, a real line is shared): the start loop goes on under the letter, no standstill; `do_train` is asked for before the flight begins and was there in time.
+- **Wrong taps:** 27 real taps on the ten named things, three places each where possible: always the right line. 350 wild taps in 6 s: no harm.
+- **Letter:** first 9.5 s (from Start on), with Faster 9.6 s; Faster is offered after 4.0 s; read again at V 262 it stays 4.1 s, at V 420 4.0 s.
+
+Good also: first picture of each thing, last pictures before B (train, driver), girl in front, hidden tab, turning, no localStorage, keyboard, reduced motion, sound button, all six sizes (nothing too small, outside, cut off or one over the other).
+
+**Not tested:** as in report 1: Safari, Firefox, a real phone, the ear, motion by eye, phone memory.
+
+New tools: `test_ways.mjs linehold|linecut|lineonline|letter|letter2|others|away|awaytap`, `test_sound.mjs <out> [clip picture tap next]` (records the sound of the page round a join).
+
+---
+
 # Test report 1: main 8b46d8c, some of it again on main d81ff66 (second shell)
 
 Chromium without a window, on a small computer. Sizes: P = 390x844, p = 360x640 (both upright, touch), L = 844x390 (on its side, touch), T = 820x1180, D = 1440x900, W = 1920x1080.
