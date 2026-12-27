@@ -18,7 +18,7 @@ def moon(r, sky):   # a circle in the plane of the picture round uMd.xy with the
 CATS = ('R rcat', 'R catg')
 # name: (programs, how many ellipses, smallest number of points of the 320x180 that counts)
 KIND = {'girl': (lambda k: k.startswith('R ') and not k.startswith(CATS) and k != 'R air', 3, 10), 'cat': (lambda k: k.startswith(CATS), 2, 12), 'house': (None, 2, 20), 'windmill': (None, 2, 15), 'waterfall': (lambda k: k.startswith('cfall'), 3, 15),
- 'boxship': (lambda k: k.startswith('fleet L200') and 'mirror' not in k, 3, 15), 'tanker': (lambda k: k.startswith('fleet L166') and 'mirror' not in k, 3, 12), 'balloons': (lambda k: k in ('life balloon', 'life hot'), 4, 6), 'gull': (lambda k: k.startswith(('life gull', 'bird')), 4, 5), 'moon': (None, 1, 25)}
+ 'boxship': (lambda k: k.startswith('fleet L200') and 'mirror' not in k, 4, 15), 'tanker': (lambda k: k.startswith('fleet L166') and 'mirror' not in k, 4, 12), 'balloons': (lambda k: k.startswith(('life balloon', 'life hot')), 4, 6), 'gull': (lambda k: k.startswith(('life gull', 'bird')), 4, 5), 'moon': (None, 1, 25)}
 def masks():
     M = {n: [] for n in KIND}
     for v in range(0, END + 1, ST):
@@ -31,8 +31,22 @@ def masks():
             elif n == 'moon': m = moon(r, (sc == 0).astype(np.uint8)) if r.get('moon') else np.zeros((H, W), np.uint8)
             else: m = np.isin(rd if n in ('girl', 'cat') else sc, [int(i) for i, k in r['keys'].items() if sel(k)]).astype(np.uint8)
             if n not in ('girl', 'cat'): m[rd > 0] = 0
+            if n == 'gull' and v < 1440: m[:] = 0   # the birds over the wood are no gulls
+            if n in ('house', 'windmill') and v > 208: m[:] = 0   # behind the wall of dust
+            if n in ('girl', 'cat') and 3936 <= v <= 4020 and m.any():   # her image in the glass front is hardly seen: only she herself, on the right
+                _, lab = cv2.connectedComponents(cv2.dilate((rd > 0).astype(np.uint8), np.ones((3, 3), np.uint8))); x = np.nonzero(rd)[1].max(); m[lab != lab[:, x].max()] = 0
             M[n].append(m if m.sum() >= least else None)
     return M
+def pieces(M, K):   # things that stand apart (balloons, gulls): an ellipse for each piece, the largest K
+    out = []
+    for m in M:
+        E = []
+        if m is not None:
+            n, lab, st, _ = cv2.connectedComponentsWithStats(cv2.dilate(m, np.ones((3, 3), np.uint8)))
+            for i in sorted(range(1, n), key=lambda i: -st[i, 4])[:K]:
+                y, x = np.nonzero(m * (lab == i)); E.append(ell(np.array([x.mean() + .5, y.mean() + .5]), (np.cov(np.stack([x, y])) if len(x) > 2 else 0) + np.eye(2) * .25))
+        out.append(E)
+    return out
 def follow(M, K):
     out = []; last = None; S = []
     for m in M:
@@ -42,17 +56,17 @@ def follow(M, K):
         if last is None: last = em(P, *start(P, k), 25) if k > 1 else (np.ones(1), P.mean(0)[None], np.cov(P.T)[None])
         else: w, mu, C = last; last = em(P, np.maximum(w, .05) / np.maximum(w, .05).sum(), mu, C + np.eye(2) * .5, 8)
         S.append(last)
-    for s, m in zip(S, M): out.append([] if s is None else T.trim([ell(s[1][k], s[2][k]) for k in range(len(s[0])) if s[0][k] > .02], m))
+    for s, m in zip(S, M): out.append([] if s is None else [e for e in (ell(s[1][k], s[2][k]) for k in range(len(s[0])) if s[0][k] > .02) if (paint([e]) & m).sum() >= .12 * paint([e]).sum()])
     return out
 if __name__ == '__main__':
     M = masks(); R = {}
     for n, (_, K, _) in KIND.items():
-        E = follow(M[n], K); on = [i for i, e in enumerate(E) if e]
+        E = (pieces if n in ('balloons', 'gull') else follow)(M[n], K); on = [i for i, e in enumerate(E) if e]
         if not on: print(n, 'never in sight'); continue
-        a, b = on[0], on[-1]; cov = [(paint(E[i]) & M[n][i]).sum() / M[n][i].sum() for i in on]; ov = [(paint(E[i]) & (1 - M[n][i])).sum() / max(1, paint(E[i]).sum()) for i in on]
+        a, b = on[0], on[-1]; cov = [(paint(E[i]) & M[n][i]).sum() / M[n][i].sum() for i in on]; low = sorted((c, i * ST) for c, i in zip(cov, on))[:4]; ov = [(paint(E[i]) & (1 - M[n][i])).sum() / max(1, paint(E[i]).sum()) for i in on]
         run = []; s = on[0]
         for i, j in zip(on, on[1:] + [10 ** 9]):
             if j - i > 5: run.append(f'{s * ST}-{i * ST}'); s = j
         R[n] = {'id': n, 'from': a * ST, 'to': min(b * ST + ST // 2, END), 'step': ST, 'shapes': [[[round(e[0] / W, 3), round(e[1] / H, 3), round(max(e[2], 1) / W, 3), round(max(e[3], 1) / H, 3), round(e[4])] for e in q] for q in E[a:b + 1]]}
-        print(n, 'in sight', ' '.join(run), '| covered min %.2f mean %.2f, outside mean %.2f' % (min(cov), np.mean(cov), np.mean(ov)))
+        print(n, 'in sight', ' '.join(run), '| covered min %.2f mean %.2f, outside mean %.2f' % (min(cov), np.mean(cov), np.mean(ov)), 'worst', [(i, round(float(c), 2)) for c, i in low])
     json.dump(R, open(OUT, 'w'), separators=(',', ':')); print(os.path.getsize(OUT), 'bytes')
