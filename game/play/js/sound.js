@@ -4,17 +4,18 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
 Shell.Sound = function (url) {
   const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
   const files = new Map(), buffers = new Map();
+  const small = new Map(), UI = ['start', 'card', 'right', 'wrong', 'hint', 'stamp', 'done', 'fast'];
   let ctx = null, master, music, soft, on = true, voice = null, want = [], bad = 0;
 
   function file(name) {
     if (!files.has(name)) files.set(name, fetch(url(name)).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
     return files.get(name);
   }
+  const open = name => file(name).then(a => a && new Promise((ok, no) => { const p = ctx.decodeAudioData(a.slice(0), ok, no); p && p.catch && p.catch(no); }));
   function decode(name) {
     if (!ctx || buffers.has(name)) return;
     buffers.set(name, null);
-    file(name).then(a => a && new Promise((ok, no) => { const p = ctx.decodeAudioData(a.slice(0), ok, no); p && p.catch && p.catch(no); }))
-      .then(b => { if (b && buffers.has(name)) buffers.set(name, b); }).catch(() => {});
+    open(name).then(b => { if (b && buffers.has(name)) buffers.set(name, b); }).catch(() => {});
   }
   function stop(v, sec) {
     if (!v) return;
@@ -37,10 +38,13 @@ Shell.Sound = function (url) {
           soft = ctx.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 20000; soft.connect(master);
           music = ctx.createGain(); music.connect(soft);
           want.forEach(decode);
+          UI.forEach(n => open('ui_' + n).then(b => b && small.set(n, b)).catch(() => {}));
         }
         if (ctx.state !== 'running') { const p = ctx.resume(); p && p.catch(() => {}); }
       } catch (e) { ctx = null; }
     },
+    has: n => small.has(n),
+    preload() { UI.forEach(n => file('ui_' + n)); },
     set(v) { on = v; if (ctx) master.gain.setTargetAtTime(v ? 1 : 0, ctx.currentTime, 0.03); },
     sleep(s) { if (ctx) { const p = s ? ctx.suspend() : ctx.resume(); p && p.catch(() => {}); } },
     // the sounds of the next clips; the others are let go (a decoded minute is 23 MB)
@@ -74,17 +78,12 @@ Shell.Sound = function (url) {
       src.start(t, Math.max(0, sec + late));
       voice = { key, src, gain, pos: sec + late, t, rate, off: 0 };
     },
-    // small sounds of the page itself
-    ding(kind) {
+    // the sounds of the page itself, sound/ui_<name>.mp3: beside the film, not dulled while hurrying
+    ui(name) {
       if (!ctx || ctx.state !== 'running' || !on) return;
-      const t = ctx.currentTime;
-      const notes = kind === 'right' ? [[1318.5, 0, .16], [1760, .09, .14], [2637, .18, .1]] : [[392, 0, .07], [349.2, .07, .05]];
-      for (const [f, at, g] of notes) {
-        const s = ctx.createOscillator(), a = ctx.createGain(), len = kind === 'right' ? 1.1 : 0.22;
-        s.type = 'sine'; s.frequency.value = f; s.connect(a); a.connect(master);
-        a.gain.setValueAtTime(0, t + at); a.gain.linearRampToValueAtTime(g, t + at + 0.008); a.gain.exponentialRampToValueAtTime(0.0001, t + at + len);
-        s.start(t + at); s.stop(t + at + len + 0.05);
-      }
+      const b = small.get(name);
+      if (!b) return;
+      const s = ctx.createBufferSource(); s.buffer = b; s.connect(master); s.start();
     }
   };
 };

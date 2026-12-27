@@ -22,6 +22,9 @@ html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read
 .game{background:var(--night) url(../img/night.svg) 50% 0/420px auto;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 .stage{left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);transform:none;background:var(--night)}
 
+/* pictures that are needed later are fetched at the beginning, so that none is missing if the line drops during the flight */
+.game::after{content:"";position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;background-image:url(../img/stamp_empty.svg),url(../img/stamp_now.svg),url(../img/stamp_train.svg),url(../img/stamp_flowers.svg),url(../img/stamp_liner.svg),url(../img/stamp_plane.svg),url(../img/stamp_driver.svg),url(../img/i_fast.svg),url(../img/i_mute.svg),url(../img/i_home.svg),url(../img/i_full.svg),url(../img/seal.svg),url(../img/sparks_a.svg),url(../img/sparks_b.svg),url(../img/dust.svg),url(../img/cat.webp)}
+
 /* ---------- buttons ---------- */
 .btn{position:relative;min-width:46px;min-height:46px;padding:0;border:0;font:700 18px/1.1 var(--hand);transition:transform .18s ease-out,filter .18s}
 .btn:active{transform:translateY(2px) scale(.97)}
@@ -100,8 +103,8 @@ html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read
 .is-found[data-id=plane] .pic{background-image:url(../img/stamp_plane.svg)}
 .is-found[data-id=driver] .pic{background-image:url(../img/stamp_driver.svg)}
 
-/* ---------- a line said in passing: a slip of paper ---------- */
-.toast{z-index:8;top:var(--t);bottom:auto;transform:translateX(-50%) rotate(-1deg);width:max-content;max-width:min(calc(var(--sw) - 28px),500px);padding:9px 18px 11px;text-align:center;text-wrap:balance;color:var(--ink);background:var(--paper);font:700 clamp(18px,calc(var(--sw)*.016),23px)/1.3 var(--hand);
+/* ---------- a line said in passing: a slip of paper. It lies under the stamps: there none of the five things ever comes (tools/game/look_place.py) ---------- */
+.toast{z-index:8;left:var(--l);right:auto;top:calc(var(--t) + var(--stamp)*1.167 + 12px);bottom:auto;transform:rotate(-1deg);transform-origin:0 50%;width:max-content;max-width:calc(var(--sw)*.32);padding:7px 16px 9px;text-align:center;text-wrap:balance;color:var(--ink);background:var(--paper);font:700 clamp(17px,calc(var(--sw)*.0145),23px)/1.25 var(--hand);
   border-radius:3px;box-shadow:inset 0 0 0 1px var(--edge),var(--lift);animation:slip .45s ease-out both}
 .toast.is-good{color:var(--ink);background:var(--gold-paper)}
 
@@ -135,6 +138,7 @@ html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read
 .screen.done{--foot:calc(var(--vh)*9);--bh:clamp(56px,calc(var(--vh)*8.4),76px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:0;text-align:center;background:#000;pointer-events:auto;padding:12px 14px var(--foot)}
 .game[data-state=done]{--stamp:min(16.5vw,calc(var(--vh)*13.5),112px);background:#000}
 .game[data-state=done] .stage{background:#000}
+.game[data-state=done] .toast{display:none}   /* a last line may still hang; this page says it */
 .screen.done::before{content:"";width:min(calc(100vw - 24px),calc(var(--vh)*122),calc(var(--vh)*208 - 390px),1040px);aspect-ratio:1146/381;margin:auto;background:url(../img/cat.webp) 95.38% 0/9.74% auto no-repeat,url(../img/title.svg) 50% 100%/100% auto no-repeat}   /* the cat: exactly where it sits in the film, tools/game/look_cat.py */
 .screen.done .title{color:var(--paper);font:700 clamp(22px,calc(var(--vh)*4.4),38px)/1.2 var(--hand)}
 .screen.done .lead{margin-top:.3em;font-size:clamp(16px,calc(var(--vh)*2.5),21px);max-width:30em;text-wrap:balance}
@@ -147,22 +151,32 @@ html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read
 @media (min-aspect-ratio:2/1){
   .found{flex-direction:column;left:calc((var(--sx) - var(--stamp))/2);top:50%;transform:translateY(-50%);gap:calc(var(--vh)*1.6)}
   .tools{flex-direction:column;align-items:flex-end;justify-content:flex-start;right:calc((var(--sx) - var(--tool))/2)}
-  .tools .fast{right:calc(var(--sx)/2 + var(--tool)/2 + var(--m))}
+  /* Faster: in the dark edge too, the word under the arrows */
+  .tools .fast{right:50%;translate:50% 0;flex-direction:column;justify-content:center;gap:1px;width:66px;height:58px;padding:0 0 3px;border-radius:20px;font-size:15px}
+  .tools .fast::before{width:22px;height:20px}
+  /* the strip and the letter in the upper left corner, where nothing passes but the train; in the round of the train the letter lies below. What is said in passing lies lower left */
+  .strip{top:var(--t);bottom:auto}
+  .card.clue{top:var(--t);bottom:auto}
+  .game:has(.is-now[data-id=train]) .card.clue{top:auto;bottom:var(--b)}
+  .toast{top:auto;bottom:var(--b)}
+  .game:has(.is-now[data-id=train]):has(.card.clue:not([hidden])) .toast{top:var(--t);bottom:auto}
 }
 @media (max-height:520px) and (min-aspect-ratio:1/1){
   :root{--tool:46px;--stamp:46px}
   .card.clue{width:min(330px,calc(var(--sw)*.425));padding:9px 12px 10px 52px}
   .card.clue::before{width:40px}.card.clue::after{left:8px;width:38px;height:38px;margin-top:-19px}
   .card .text{font-size:16px;line-height:1.36}.card.clue .hint{font-size:15px}.card .to{font-size:16px;margin-bottom:.25em;padding-bottom:.2em}
-  .card.clue .btn.ok{margin-top:6px;font-size:18px;min-height:46px}
-  .strip{max-width:min(280px,calc(var(--sw)*.4));font-size:14px;line-height:1.28;padding:5px 10px 6px 46px}
-  .btn.start{font-size:24px;padding:.4em 1.4em .54em}.btn.fast{font-size:17px}
+  .card.clue{display:grid;grid-template-columns:1fr auto;column-gap:10px}.card .to,.card .text{grid-column:1/-1}   /* the hint beside the button: a low letter */
+  .card.clue .btn.ok{grid-column:2;align-self:end;margin-top:6px;font-size:18px;min-height:46px}
+  .strip{max-width:min(272px,calc(var(--sw)*.39));font-size:14px;line-height:1.28;padding:5px 10px 6px 50px}
+  .btn.start{font-size:24px;padding:.4em 1.4em .54em}.btn.fast{font-size:17px}.toast{max-width:calc(var(--sw)*.42)}
   .btn.replay{font-size:24px}
+  .loading.is-wait{left:calc(var(--sx) + var(--sw)*.68)}   /* beside the letter */
   .screen.start .lead{width:1px;height:1px;padding:0;rotate:none;overflow:hidden;clip-path:inset(50%)}   /* no room beside her: the first letter tells it */
   .screen.start .btn.start{bottom:calc(var(--sy) + var(--sh)*.09)}.screen.start .btn.again{bottom:calc(var(--sy) + var(--sh)*.09 + 64px)}
 }
 @media (max-height:520px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:199/100){
-  :root{--stamp:36px}.toast{top:calc(var(--t) + 52px)}.tools{gap:6px}
+  :root{--stamp:36px}.tools{gap:6px}.strip{max-width:calc(var(--sw)*.47)}.card.clue{width:calc(var(--sw)*.48)}.card .to{font-size:15px}.card .text{font-size:15px;line-height:1.32}.card.clue .hint{font-size:14px;line-height:1.32}
 }
 /* ---------- a window higher than wide: title above the picture, letter below it, the picture stays free ---------- */
 @media (max-aspect-ratio:1/1){
@@ -174,7 +188,7 @@ html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read
   .game[data-state=start] .loading{left:50%;right:auto;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom,0px));padding:0;background:none;box-shadow:none;color:var(--paper)}
   .game[data-state=start] .loading .bar{background:rgba(251,243,224,.24)}.game[data-state=start] .loading .bar i{background:var(--gold)}
   .tools{inset:max(12px,env(safe-area-inset-top,0px)) 14px max(calc(var(--vh)*4),22px,env(safe-area-inset-bottom,0px)) 14px}
-  .tools .fast{right:50%;translate:50% 0;height:52px;font-size:20px}
+  .tools .fast{right:auto;left:0;bottom:auto;top:0}   /* upper left, so that the letter never lies on it */
   .found{left:0;right:0;justify-content:center;top:calc(var(--sy) - var(--stamp)*1.167 - 20px)}
   .card.clue{top:calc(var(--under) + 20px);bottom:auto;width:var(--cw);padding:66px 22px 20px;transform-origin:50% 0}
   .card.clue::before{width:auto;right:0;bottom:auto;height:50px;clip-path:polygon(0 0,100% 0,53% 100%,47% 100%);border-radius:5px 5px 0 0}
@@ -183,7 +197,9 @@ html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read
   .card.clue .btn.ok{margin:16px auto 0;font-size:22px;min-height:52px}
   .strip{top:calc(var(--under) + 16px);bottom:auto;width:var(--cw);max-width:none;font-size:17px;line-height:1.38;padding:10px 16px 12px 58px}
   .strip::after{width:36px;height:36px;margin-top:-18px}
-  .toast{top:calc(var(--sy) + 12px)}
+  /* what is said in passing: below the strip; while the letter lies open, above the picture */
+  .toast{left:0;right:0;margin:0 auto;max-width:var(--cw);top:calc(var(--under) + 160px);font-size:19px;transform-origin:50% 50%}
+  .game:has(.card.clue:not([hidden])) .toast{top:auto;bottom:calc(var(--vh)*100 - var(--sy) + 14px)}
   .screen.done{--foot:calc(var(--vh)*13)}
   .screen.done::before{margin:auto auto calc(var(--vh)*5)}
   .game[data-state=done] .found{bottom:calc(var(--vh)*15.8 + clamp(56px,var(--vh)*8.4,76px))}
@@ -191,14 +207,19 @@ html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read
 
 @media (max-aspect-ratio:1/1) and (max-height:760px){   /* a short phone: the letter may touch the foot of the picture */
   .screen.start .btn.start{top:calc(var(--under) + 18px)}.screen.start .lead{top:calc(var(--under) + 92px);font-size:16px}.screen.start .btn.again{top:calc(var(--under) + 152px)}
-  .card.clue{top:auto;bottom:10px;padding:58px 18px 14px}.card.clue::before{height:42px}.card.clue::after{top:8px}.card .text{font-size:17px}.card.clue .btn.ok{margin-top:10px;font-size:20px;min-height:48px}
+  /* the flap at the side again and the hint beside the button: so the letter stays below the picture */
+  .card.clue{top:calc(var(--under) + 12px);display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:12px 14px 12px 56px}
+  .card.clue::before{right:auto;bottom:0;width:42px;height:auto;clip-path:polygon(0 0,100% 47%,100% 53%,0 100%);border-radius:5px 0 0 5px}
+  .card.clue::after{left:9px;top:50%;width:40px;height:40px;margin:-20px 0 0}
+  .card .to,.card .text{grid-column:1/-1;text-align:left}.card .to{font-size:18px}.card .text{font-size:17px;line-height:1.36}.card.clue .hint{font-size:16px;line-height:1.32}
+  .card.clue .btn.ok{grid-column:2;align-self:end;margin:8px 0 0;font-size:19px;min-height:48px}
 }
 
 /* ---------- movements: small, once, nothing flickers ---------- */
 @keyframes dawn{from{opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 @keyframes post{from{opacity:0;transform:translate(-18px,34px) rotate(-5deg)}}
-@keyframes slip{from{opacity:0;transform:translate(-50%,-14px) rotate(1.5deg)}}
+@keyframes slip{from{opacity:0;transform:translateY(-12px) rotate(1.5deg)}}
 @keyframes stamp{0%{opacity:0;transform:scale(1.9) rotate(9deg)}55%{opacity:1;transform:scale(.93) rotate(var(--turn,-3deg))}78%{transform:scale(1.04) rotate(var(--turn,-3deg))}100%{opacity:1;transform:rotate(var(--turn,-3deg))}}
 @keyframes burst{0%{opacity:0;transform:scale(.12)}12%{opacity:1}55%{opacity:1}100%{opacity:0;transform:scale(1)}}
 @keyframes burst-2{0%{opacity:0;transform:scale(.1) rotate(-14deg)}15%{opacity:1}60%{opacity:.9}100%{opacity:0;transform:translateY(16px) scale(.92) rotate(10deg)}}
