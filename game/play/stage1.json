@@ -9,7 +9,7 @@
  "rounds": [
   {
    "id": "train",
-   "from": 330,
+   "from": 296,
    "B": 624,
    "to": "The iron dragon",
    "clue": "I breathe white clouds, yet I am no dragon. I cross the valley on long iron legs.",
@@ -19,7 +19,7 @@
   },
   {
    "id": "flowers",
-   "from": 1262,
+   "from": 1242,
    "B": 1440,
    "to": "The blanket on the hill",
    "clue": "Nobody sewed this blanket. It is pink and white, and it lies on a hill for the bees.",
@@ -29,7 +29,7 @@
   },
   {
    "id": "liner",
-   "from": 1975,
+   "from": 1942,
    "B": 2123,
    "to": "The town that swims",
    "clue": "A white town with a thousand windows. It has no streets, and tomorrow it will be somewhere else.",
@@ -49,7 +49,7 @@
   },
   {
    "id": "driver",
-   "from": 4170,
+   "from": 4184,
    "B": 4480,
    "to": "The rider of the red horse",
    "clue": "My red horse has four round feet and never eats hay. Bring me my letter, but do not ask me to stop!",
@@ -103,6 +103,9 @@
   "flight_6": {
    "from": 4480,
    "n": 1082
+  },
+  "do_train": {
+   "n": 184
   },
   "home": {
    "n": 137,
