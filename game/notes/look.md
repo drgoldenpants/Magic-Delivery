@@ -29,3 +29,11 @@ The only repeated change of light is the glimmer: one soft swell in 2.8 s. With 
 - Run with main c2de0b9 (shell, tracks) and the real clips in Chromium, 1440x900, and 844x390 and 390x844 with touch: start, letter, strip, glimmer, wrong tap, right tap, stamp, last screen, play again; no errors, looked at on stills. Not seen in motion, not on a real phone, not in Safari or Firefox.
 - The start picture is the first still of claude/start; if she moves to another place, the title (left 52 % of the picture) and the button (left, middle at 21 %) may have to follow.
 - On a phone lying on its side the line "Read the clue ..." is left out (for screen readers it is there): no room beside her.
+
+## Where things lie, after the tester's first report (items 4, 6, 8, 10, 11)
+Measured with `node tools/game/test_cover.mjs`; free places found with `python3 tools/game/look_place.py` (map of the picture, or one rectangle, against the click tracks).
+- Upright (390x844, 360x640, 820x1180): nothing lies over any of the five things any more. Faster stands upper left beside the round buttons; what is said in passing lies below the strip, and above the picture while the letter is open; on short phones the letter has its flap at the side and the hint beside the button and stays below the picture.
+- Phone on its side: strip and letter lie in the upper left corner of the picture (strip: under 2 % of anything), Faster in the dark right edge, passing lines lower left (at most 25 % of the train, 19 % of the plane, 2.5 seconds). In the round of the train the letter lies lower left instead (`:has(.is-now[data-id=train])`): the train comes through the upper corner. Reopened just before the train has gone it still covers 63 % (68 % with hint) of it, for 5 % of the round.
+- Wide windows: passing lines lie under the stamps (2 % of the train at most, before up to 32 %). Letter and strip unchanged, lower left.
+- A new thing needs a look at these places again: run both tools. If it passes the upper left corner, name it beside the train in look.css.
+- All pictures needed later are fetched with the start page (`.game::after`), about 100 KB.
