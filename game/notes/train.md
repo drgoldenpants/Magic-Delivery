@@ -1,0 +1,35 @@
+# do_train: the mail bag on the hook
+
+`src/69zd_game_train.js`, clip `game/play/media/do_train.mp4` (1280x720, 30/s, 184 pictures, 6.1 s, no sound); still of the moment: `train.jpg` (branch picture 60). B 624, portal from 116, 68 pictures long.
+
+| picture | second | what happens |
+|---|---|---|
+| 0-46 | 0-1.5 | she slows down to the speed of the train and comes in beside the cab; from 13 the bag slides out from behind her, from about 18 an iron hook is seen turning out of the cab wall |
+| 54 | 1.80 | the strap goes over the hook |
+| 58 | 1.93 | the fingers open; the bag swings and stays with the train |
+| 84-90 | 2.8-3.0 | she leaves the cab behind, the bag goes out of the picture |
+| 116-183 | 3.87-6.1 | the portal opens in the middle of the ring; she is drawn in from about 150, the full swirl fills the picture from about 178 |
+
+## For the sound (picture, second in the clip)
+
+- **54** (1.80): bag on the hook: leather and a small iron clink; a soft creak while it swings, to about 84
+- **74-79** (2.47-2.63): whistle, short
+- **85-106** (2.83-3.53): whistle, long; the steam is weaker from 100 on
+- **92** (3.07): the ring leaves the chimney: one deep soft puff; it stands upright at about 128 (4.27)
+- **116** (3.87): the portal begins
+- the train runs under all of it; the chimney is quiet from about 80 to 118
+
+## Checked
+
+- Picture 0 against film picture 624, both drawn at 1920x1080 from the same page: difference 0 in every pixel. In the videos the step from `flight_1` into the clip is as large as the film's own steps before and after it.
+- `tools/look/jumps.py` over all 184 pictures of the video: no jump, no stand-still.
+- Drawn with the portal of 5644c70 (calmer swirl, nothing mirrored at the rim); pictures 0-115 are those of the first version.
+- Flicker (`tools/look/flash.py`, limit 25 % of the picture with more than 3 changes a second): 24 % at picture 181, close to the limit; the first version had 34 %.
+- Stills by eye: nobody in the cab, hem over the knees, bag not in sight up to picture 11 (it then comes from behind her at full size).
+
+## Not checked
+
+- Nobody has seen the clip in motion or on a phone; all of this is from stills and measurements.
+- The last picture against picture 0 of the final `home`: there was only the stand-in.
+
+Made with `tools/game/draw.mjs`, CRF 25 in place of 20 (at 20 the file has 10.9 MB).
