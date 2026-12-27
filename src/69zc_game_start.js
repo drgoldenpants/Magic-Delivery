@@ -52,7 +52,7 @@ const lp=()=>!on?[0,0,0,0]:[N/FPS,on.s,(F0+still())/FPS,on.n==null?1-g5(60,GO,on
  ALP.air=(f,fp,...r)=>{if(!on)return a(f,fp,...r);const q=F0+still();return a(q,q-.45*rate(),...r);};
  CROSS.draw=function(f,...r){return c.call(this,on?F0+still():f,...r);};}
 // ---- she. Her pose is that of the goodbye at the end of the film (NIGHTFALL 27z, WAVE 27zz), told by a clock X (pictures since WAVE.at) that goes to and fro: from the wave the arm sinks, she rests, and the same way back it rises again
-const KX=[[0,92],[30,122],[62,154],[92,184],[114,202],[126,205],[166,205],[178,196],[200,152],[214,118],[226,95],[232,88],[236,88.6],[240,92]];
+const KX=[[0,92],[30,122],[62,154],[92,184],[114,202],[126,205],[158,205],[168,196],[182,164],[204,142],[214,118],[226,95],[232,88],[236,88.6],[240,92]];
 let XT=null;const X_=n=>{if(!XT){const raw=q=>{q=((q%N)+N)%N;let i=0;while(KX[i+1][0]<q)i++;const[a,x]=KX[i],[b,y]=KX[i+1];return mix(x,y,(q-a)/(b-a));};XT=[];for(let i=0;i<=2*N;i++){let s=0,w=0;for(let k=-24;k<=24;k++){const e=Math.exp(-.5*(k/9)**2);s+=e*raw((i+k)/2);w+=e;}XT.push(s/w);}}
  const x=(((n%N)+N)%N)*2,i=floor(x),u=x-i,q=k=>XT[((i+k)%(2*N)+2*N)%(2*N)],a=q(-1),b=q(0),c=q(1),d=q(2);return b+.5*u*(c-a+u*(2*a-5*b+4*c-d+u*(3*(b-c)+d-a)));};
 const hump=(a,b,c,d,x)=>g5(a,b,x)*(1-g5(c,d,x)),bell=(c,w,x)=>Math.exp(-(((x-c)/w)**2)),TA=1/FPS/(TAU*2/N);
