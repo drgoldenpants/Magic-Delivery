@@ -4,15 +4,17 @@
 {const ID='do_flowers',B=1440,M0=1730,F0=306,g5=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*t*(t*(t*6-15)+10);},hump=(a,b,c,d,x)=>g5(a,b,x)*(1-g5(c,d,x)),
  hs=(i,s)=>{const q=Math.sin(i*127.1+s*311.7+5.7)*43758.5453;return q-Math.floor(q);},I4=M.id(),lin3=c=>c.map(v=>Math.pow(v/255,2.2));
  const G=globalThis.GAMEFLOWERS=globalThis.GAMEFLOWERS||{};
- const T=G.T={N:156,GO:86,IN:33,PICK:58,OUT:62,UP:82};   // hand in the flowers from-to, the blossom is hers, held up
+ const T=G.T={N:144,END:101,REL:110,IN:33,PICK:58,OUT:62,UP:82};   // hand in the flowers from-to, the blossom is hers, held up, let go; END: film pictures from the join to the last picture
  // ---- the clock: pictures of the film gone by at branch picture n, and back
- const LOW=.615,rate=n=>1-(1-LOW)*g5(3,34,n),TAB=[0];for(let i=0;i<260*8;i++)TAB.push(TAB[i]+rate((i+.5)/8)/8);
+ const LOW=.615;let RS=100;const rate=n=>1-(1-LOW)*g5(3,34,n)*(1-g5(RS,T.N-3,n)),TAB=[0],tab=()=>{for(let i=0;i<260*8;i++)TAB[i+1]=TAB[i]+rate((i+.5)/8)/8;};
+ {let a=86,b=T.N-12;for(let i=0;i<50;i++){RS=(a+b)/2;tab();TAB[(T.N-1)*8]>T.END?a=RS:b=RS;}}   // it runs at full speed again so early that the last picture is a whole one of the film
  const X=n=>n<=0?n:(i=>{const k=Math.min(Math.floor(i),TAB.length-2);return mix(TAB[k],TAB[k+1],i-k);})(n*8),inv=x=>{if(x<=0)return x;let a=0,b=TAB.length-1;while(b-a>1){const c=(a+b)>>1;TAB[c]<=x?a=c:b=c;}return(a+(x-TAB[a])/(TAB[b]-TAB[a]))/8;};
  Object.assign(G,{X,inv,g5});
- GAME.add(ID,{B,N:T.N,v:n=>B+X(n)});G.port=GAMEPORTAL.on(ID,{from:T.GO,P:T.N-T.GO,at:G.at||[.31,.42]});
- const on=()=>GAME.at(ID)!=null;
+ GAME.add(ID,{B,N:T.N,join:B+T.END+1,v:n=>B+(n===T.N-1?T.END:X(n))});
+ const on=()=>{const n=GAME.at(ID);return n!=null&&n<T.N-1;};   // the last picture is the film's own
+ const away=(a,n)=>1-g5(a,T.N-3,n);   // everything that was added goes back to nothing
  // ---- her place: nearer to the eye, and lower
- const near=n=>1+.44*g5(4,46,n)*(1-.5*g5(100,140,n)),sink=n=>.27*hump(6,34,60,88,n);
+ const near=n=>1+.44*g5(4,46,n)*away(98,n),sink=n=>.27*hump(6,34,60,88,n);
  G.near=near;
  const pose0=G.pose0||=riderPose,par0=G.par0||=riderParams,item0=G.item0||=riderItem,draw0=G.draw0||=drawRider,pet0=G.pet0||=PETALS.draw;
  riderPose=function(f){const q=pose0(f);if(!on()||q.k!=='C'||f<=F0)return q;const n=inv(f-F0),s=near(n),w=LAY.own('C',f).w,d=sink(n);return{...q,p:[0,1,2].map(i=>q.p[i]/s-w[4*i+1]*d)};};
@@ -20,17 +22,17 @@
  // upwards in the world, seen from her
  const upOf=(f,q)=>M.dir(M.invRigid(M.mul([...LAY.own('C',f).w.slice(0,12),0,0,0,1],poseM({...q,p:[0,0,0]}))),[0,1,0]);
  const FX={stick:[58,58,26,0,60,60,28,0,62,62,30,0,64,60,30,0,30,18,8,14,10],open:[8,10,6,5,11,13,7,1,15,17,9,-3,20,20,11,-7,-6,-6,3,5,0],ease:[18,20,12,2,24,25,14,0,30,29,15,-1,36,33,17,-2,6,8,6,8,3],pinch:[40,40,15,2,50,46,18,0,56,52,20,-1,60,54,22,-2,14,10,9,15,15]};
- const FK=[[0,'stick'],[13,'stick'],[21,'ease'],[30,'open'],[T.PICK-6,'open'],[T.PICK+1,'pinch'],[400,'pinch']];
+ const FK=[[0,'stick'],[13,'stick'],[21,'ease'],[30,'open'],[T.PICK-6,'open'],[T.PICK+1,'pinch'],[T.REL-2,'pinch'],[T.REL+4,'open'],[T.REL+14,'ease'],[T.N-6,'stick'],[400,'stick']];
  const fingers=n=>{let i=0;while(i<FK.length-2&&FK[i+1][0]<=n)i++;const a=FX[FK[i][1]],b=FX[FK[i+1][1]],u=(n-FK[i][0])/(FK[i+1][0]-FK[i][0]);return a.map((v,k)=>{const q=k<16?k>>2:4,t=clamp(u*1.24-.08*(q===4?0:3-q));return mix(v,b[k],t*t*(3-2*t));});};
  // way of the wrist from the shoulder: [picture, share of 'down in the world', direction in her space, distance, fingers (down share, own), palm]
- G.arm=(P,f,q,n)=>{const w=g5(9,28,n);if(w<=0)return;const u=upOf(f,q),dn=V.mul(u,-1),J=RIGDATA,O=RIG.pose({...P,handL:null,handR:null}),sh=M.pt(O[1],J.shL),nv=V.norm,m=O[BONE.haL],h=J.haL,
+ G.arm=(P,f,q,n)=>{const w=g5(9,28,n)*(1-g5(T.REL+5,T.N-4,n));if(w<=0)return;const u=upOf(f,q),dn=V.mul(u,-1),J=RIGDATA,O=RIG.pose({...P,handL:null,handR:null}),sh=M.pt(O[1],J.shL),nv=V.norm,m=O[BONE.haL],h=J.haL,
    up=g5(T.OUT-3,T.UP,n),jit=(1-up)*g5(T.IN-6,T.IN,n),
    d1=nv(V.add(V.mul(dn,1),[.02*Math.sin(n*.5)*jit,0,-.16+.03*Math.sin(n*.8+1)*jit])),d2=nv([-.36,.80,-.52]),mid=nv([-.80,.10,-.60]),d=nv(V.mix(V.mix(d1,mid,up),V.mix(mid,d2,up),up)),r=mix(.425,.395,up)-.03*Math.sin(PI*up),
    a1=nv(V.add(V.mul(dn,.86),[0,0,.42])),b1=nv([.35,.15,-.9]),a2=nv([-.20,.62,-.76]),b2=nv([.90,.20,.10]);
   let p=V.mad(sh,d,r),a=nv(V.mix(a1,a2,up)),b=nv(V.mix(b1,b2,up));
   if(w<1){const x=M.pt(m,J.wrL);p=V.mix(x,p,w);p[0]-=.07*Math.sin(PI*w);p[1]+=.02*Math.sin(PI*w);a=nv(V.mix(M.dir(m,h.slice(0,3)),a,w));b=nv(V.mix(M.dir(m,h.slice(4,7)),b,w));}
   P.handL={p,a,b,w,fx:{k:fingers(n)}};P.liftL=1;P.poleL=nv(V.mix([-.75,-.10,.55],nv(V.add([-.35,-.25,.75],V.mul(u,.15))),w));};
- riderParams=function(f,q){q=q||riderPose(f);const P=par0(f,q);if(!on()||q.k!=='C'||f<=F0)return P;const n=inv(f-F0),l=hump(4,26,T.OUT,T.UP+6,n),h=g5(T.OUT+2,T.UP+4,n);
+ riderParams=function(f,q){q=q||riderPose(f);const P=par0(f,q);if(!on()||q.k!=='C'||f<=F0)return P;const n=inv(f-F0),l=hump(4,26,T.OUT,T.UP+6,n),h=g5(T.OUT+2,T.UP+4,n)*away(T.REL,n);
   if(P.hpitch==null)P.hpitch=P.lean*.62;P.side=(P.side||0)-.13*l;P.twist=(P.twist||0)-.05*l;P.hyaw=(P.hyaw||0)-.42*l-.12*h;P.hpitch+=-.10*l+.05*h;P.hroll=(P.hroll||0)-.05*l;G.arm(P,f,q,n);return P;};
  // ---- the cat: one petal dances before its nose; it looks up, swats at it, misses, and hits it with the second stroke. PET: the petal in her space
  const PET=[[66,-.40,1.00,-1.6],[76,-.28,.64,-.40],[84,-.19,.42,.32],[90,-.125,.300,.590],[93,-.115,.280,.612],[96,-.170,.390,.520],[99.5,-.110,.262,.622],[102,-.085,.208,.648],[104,-.15,.29,.63],[108,-.32,.42,.90],[114,-.62,.52,1.75]],PAWK=[[84,-.30,.40,-.70],[90,-.40,.88,-.25],[92,-.40,.90,-.20],[94,-.55,.20,-.80],[97.5,-.40,.90,-.20],[100,-.42,.88,-.22],[102,-.52,.48,-.70],[106,-.55,.10,-.78],[112,-.30,.05,-.80]];
@@ -58,14 +60,18 @@
  G.R=.088;
  // frame in her space at picture n: in the bed it stands upright, in her hand it leans back in the wind
  G.held=(it,P,n)=>{const g=G.grip(P),t=n,u=g5(T.PICK-1.5,T.PICK+8,n);{const up=V.norm(M.dir(M.invRigid(it.m),[0,1,0]));if(u<1)g.c=V.norm(V.mix(up,g.c,u));if(n<T.PICK){const q=pl(X(n)),w=stand(),z=M.pt(q.view,w);z[2]/=q.kz;g.p=M.pt(M.invRigid(poseM(it.q)),z);}}const k=g5(T.PICK,T.PICK+9,n),wob=.010*Math.sin(n*1.3)+.007*Math.sin(n*2.2+1);return{base:g.p,dir:V.norm(V.mad(g.c,g.a,.10)),L0:.10,L1:.165,bend:[wob,.004,mix(.0,.055,k)+wob*.6],t,face:null,g};};
- // drawn together with her hair, so that the portal, which bends her inside her own drawing, takes it along
+ // the wind takes the blossom: from its place in her hand it stays behind, rises a little, turns and goes past the eye
+ const gripW=n=>{const x=X(n),f=F0+x,q=flyPose(f);return pl(x).to(M.pt(poseM(q),G.grip(riderParams(f,q)).p));};let loose_=null;
+ const loose=x=>{const L=loose_||=(()=>{const x0=X(T.REL),o=way(x0),l=V.sub(gripW(T.REL),o.p);return{x0,a:V.dot(l,o.r),b:V.dot(l,o.u),c:V.dot(l,o.d)};})(),d=Math.max(0,x-L.x0),o=way(x),e=d-7*(1-Math.exp(-d/7));return V.mad(V.mad(V.mad(o.p,o.r,L.a-.03*e),o.u,L.b+.16*e*Math.exp(-d/16)),o.d,L.c-.62*e);};G.loose=loose;
+ // drawn together with her hair
  let she=null;drawRider=function(...a){const k=she;she=on()&&a[0].kind==='rider2'&&!(typeof NORIDER!=='undefined'&&NORIDER)&&a[0].q&&a[0].q.k==='C'?a:null;try{return draw0(...a);}finally{she=k;}};
- const hair0=G.hair0||=drawHair;drawHair=function(...a){hair0(...a);if(!she)return;const[it,cam,,L]=she,n=inv(it.f-F0);if(n<T.PICK-1.5||!it.P.handL)return;
-  const o=G.held(it,it.P,n),c=M.pt(M.invRigid(it.m),cam.pos),hd=V.mad(o.base,o.dir,o.L1);o.face=V.norm(V.add(V.mul(o.dir,.62),V.mul(V.norm(V.sub(c,hd)),.85)));const mk=new T1.tools.Mk();mk.m=it.m;flower(mk,o,G.R);T1.tools.paint(mk,cam,riderLight(it,L),{uGlos:.02,uAlb:.80});};
+ const hair0=G.hair0||=drawHair;drawHair=function(...a){hair0(...a);if(!she)return;const[it,cam,,L]=she,n=inv(it.f-F0);if(n<T.PICK-1.5||n>T.REL+26||!it.P.handL)return;
+  const o=G.held(it,it.P,n);if(n>T.REL){const x=X(n),v=pl(x),z=M.pt(v.view,loose(x));z[2]/=v.kz;if(z[2]>-.35)return;o.base=M.pt(M.invRigid(poseM(it.q)),z);const e=(x-X(T.REL)),s=.55*e*e/(e+8);o.dir=V.norm(V.add(V.mul(o.dir,Math.cos(s)),V.mul(V.norm(V.cross(o.dir,[.3,.2,-1])),Math.sin(s))));}
+  const c=M.pt(M.invRigid(it.m),cam.pos),hd=V.mad(o.base,o.dir,o.L1);o.face=V.norm(V.add(V.mul(o.dir,.62),V.mul(V.norm(V.sub(c,hd)),.85)));const mk=new T1.tools.Mk();mk.m=it.m;flower(mk,o,G.R);T1.tools.paint(mk,cam,riderLight(it,L),{uGlos:.02,uAlb:.80});};
  // she comes to stand right before the sun: its glare then stays on the outline, the cat stays black and her dress blue
- const comp0=G.comp0||=composite;composite=function(env,fg,o={}){if(!on()||JOURNEY||JONLY||GAME.at(ID)<=0||!o.post)return comp0(env,fg,o);const po=o.post,p=SCENES.C.pgl,k=g5(8,52,GAME.at(ID));
+ const comp0=G.comp0||=composite;composite=function(env,fg,o={}){if(!on()||JOURNEY||JONLY||!o.post)return comp0(env,fg,o);const po=o.post,p=SCENES.C.pgl,k=g5(8,52,GAME.at(ID))*away(106,GAME.at(ID));
   return comp0(env,fg,{...o,post:c=>{const u=p.use;p.use=function(v){return u.call(this,{...v,uRim:mix(v.uRim,1,k),uG:v.uG.map((x,i)=>i&1?x:x*mix(1,.2,k))});};try{po(c);}finally{delete p.use;}}});};
- const ph0=G.ph0||=PHOTO.draw;PHOTO.draw=function(...a){const r=ph0.apply(this,a);if(on()&&GAME.at(ID)>0&&r&&r.grade&&a[0]==='C')r.grade={...r.grade,bloom:r.grade.bloom*mix(1,.25,g5(30,84,GAME.at(ID))*(1-g5(122,146,GAME.at(ID))))};return r;};
+ const ph0=G.ph0||=PHOTO.draw;PHOTO.draw=function(...a){const r=ph0.apply(this,a);if(on()&&GAME.at(ID)>0&&r&&r.grade&&a[0]==='C')r.grade={...r.grade,bloom:r.grade.bloom*mix(1,.25,g5(30,84,GAME.at(ID))*away(106,GAME.at(ID)))};return r;};
  // ---- places in the land at picture x of the film after the join, in the wide lens: her (p), the frame of her way (r right, u up, d ahead), the ground
  let memo=null;const pl=x=>{memo||=new Map();const k=Math.round(x*64);let o=memo.get(k);if(o)return o;const m=M0+k/64,E=LAY.eye(m),R=[...E.w.slice(0,12),0,0,0,1],Fr=focal('C'),kz=E.F/Fr,h=V.sub(M.dir(M.invRigid(R),V.sub(LAY.herAt(m).p,E.p)),[0,.05,.10]);
   const to=q=>V.add(E.p,M.dir(R,[q[0],q[1],q[2]*kz]));o={E,R,kz,to,h,p:to(V.add(h,[0,.12,.05])),view:M.invRigid([...R.slice(0,12),...E.p,1])};o.vp=M.mul(M.persp(Fr,ASP,.05,2e5),M.mul([1,0,0,0,0,1,0,0,0,0,1/kz,0,0,0,0,1],o.view));memo.set(k,o);return o;};
@@ -75,7 +81,7 @@
  const gnd=(X_,Z)=>{const c=LAY.toOwn('C',I4,[X_,0,Z]).p;return SCENES.C.fx.at(c[0],c[2])+LAY.place('C').o[1];};
  // where her hand is: middle of the fingers
  const hands=new Map(),hand=x=>{const k=Math.round(x*8);let o=hands.get(k);if(o)return o;const f=F0+k/8,q=flyPose(f),P=riderParams(f,q),O=RIG.pose(P),J=RIGDATA,h=J.haL,m=O[BONE.haL],p=V.mad(M.pt(m,J.wrL),V.norm(M.dir(m,h.slice(0,3))),.095);o=pl(k/8).to(M.pt(poseM(q),p));hands.set(k,o);return o;};
- G.hand=hand;G.pl=pl;G.way=way;G.gnd=gnd;G.fresh=()=>{memo=null;ways.clear();hands.clear();bed_=null;stand_=null;};
+ G.hand=hand;G.pl=pl;G.way=way;G.gnd=gnd;G.fresh=()=>{memo=null;ways.clear();hands.clear();bed_=null;stand_=null;loose_=null;};
  // where the one blossom stands that she will pick: the place of her grip at that moment
  let stand_=null;const stand=()=>stand_||=(()=>{const x=X(T.PICK),f=F0+x,q=flyPose(f);return pl(x).to(M.pt(poseM(q),G.grip(riderParams(f,q)).p));})();
  const X0=X(T.IN),X1=X(T.OUT);
@@ -88,17 +94,16 @@
  // how far a stalk is pushed over at picture x: the hand passes it at q.x; behind it the furrow stays open for a while
  const head=(q,x)=>{const a=x-q.x,near_=Math.exp(-((q.la/.24)**2)),k=a<0?sstep(-.7,.1,a):.42+.58*Math.exp(-a/8)*Math.cos(a*.55),in_=sstep(X0-1.5,X0+.5,q.x)*sstep(X1+1.5,X1-.5,q.x),t=1.15*k*near_*in_,sd=q.la<0?-1:1,w=.05*Math.sin(x*.31+q.a*3),D_=V.add(V.add(V.mul(q.r,sd*.80*t+Math.cos(q.a)*q.le+w),V.mul(q.v,.62*t+Math.sin(q.a)*q.le)),[0,1,0]),n=V.norm(D_);return{p:V.mad(q.b,n,q.h),n};};
  // ---- petals: torn off by the hand, later drawn up by the whirl itself. A share of them falls back past the eye, the others are carried along and turn round her way, ever wider and farther ahead
- const PER=42,E0=X0+.5,E1=X(124),W=G.W={om:.225,R:1.55};
+ const PER=42,E0=X0+.5,E1=X(108),W=G.W={om:.225,R:1.55};
  const petal=(i,x)=>{const te=E0+i/PER,a=x-te;if(a<0)return null;const h=s=>hs(i+9000,s),late=g5(X1-2,X1+6,te);if(late>0&&h(20)<.35*late)return null;const back=h(1)<.30*(1-.7*late);if(back&&a>16)return null;
   const o=way(te),H=te<=X1?hand(te):(p=>V.add(p,V.sub(hand(X1),pl(X1).p)))(pl(te).p),l0=V.sub(H,o.p),x0=V.dot(l0,o.r)+(h(2)-.5)*.30,y0=V.dot(l0,o.u)+(h(3)-.5)*.24-.30*late,r0=Math.hypot(x0,y0),f0=Math.atan2(-x0,-y0);
   const lag=-(1.0+1.1*h(4))*(1-Math.exp(-a/5));let la,r,f;
   if(back){la=lag-.17*a-.012*a*a;r=r0+.055*a*(.3+h(5));f=f0+(.05+.06*h(6))*a;}
   else{const w=g5(0,24,a),go=g5(8,62,a);la=lag*(1-go)+go*(1.6+7.5*h(7)**1.15)+.03*a*go;r=mix(r0,W.R*(.80+.42*h(8))+.13*Math.max(0,la),w)+.10*Math.sin(a*.23+h(9)*9)*w;f=f0+W.om*a*(1.20-.40*h(8))*(.88+.24*h(10))+(.7*(h(11)-.5)+.30*Math.sin(a*(.05+.06*h(13))+h(14)*6.3))*w;r+=.20*Math.sin(a*(.04+.05*h(15))+h(16)*6.3)*w;}
+  // from a certain moment on nothing carries them any more: they stay hanging in the air, sink slowly, and she flies on out of the whirl
+  const s=back?0:x-(X(114)-9*sstep(1,10,la)+7*h(12)*sstep(8,2,la)),out=s>0?s-5*(1-Math.exp(-s/5)):0;la-=out*1.02;r+=.05*out;
   const q=way(x+la),lift=.45*g5(4,40,a)+.09*Math.max(0,la),p=V.mad(V.mad(q.p,q.r,-Math.sin(f)*r),q.u,lift),dn=Math.cos(f)*r,hh=Math.max(.35,p[1]-gnd(p[0],p[2])-.22);p[1]-=dn>0?hh*Math.tanh(dn/hh):dn;
-  // the portal opens in the middle of the turning petals and draws them in, one after the other
-  const s=(inv(x)-T.GO)/(T.N-T.GO)-.24*h(12),k=back?0:g5(.10,.68,s);if(k>0){if(k>.985)return null;const v=pl(x),z=M.pt(v.view,q.p),c=G.port.at_(max(.01,inv(x)-T.GO)).c,D=mix(max(1.5,-z[2]/v.kz),16,k),m=v.to([c[0]*ASP/focal('C')*D,c[1]/focal('C')*D,-D]),
-   d=V.sub(p,q.p),w=2.6*k*k,j=(1-k)**1.15,a_=V.dot(d,q.r),b_=V.dot(d,q.u),e_=V.dot(d,q.d),ca=Math.cos(w),sa=Math.sin(w);for(let i=0;i<3;i++)p[i]=mix(q.p[i],m[i],k)+j*(q.r[i]*(a_*ca+b_*sa)+q.u[i]*(b_*ca-a_*sa)+q.d[i]*e_);}
-  return{p,a,h,la,al:back?1-sstep(9,16,a):1};};
+  return{p,a,h,la,al:(back?1-sstep(9,16,a):1)*(1-sstep(T.END-13,T.END-1.5,x+8*(h(17)-.5)*sstep(T.END-1,T.END-9,x)))};};
  // ---- drawing: [place, size | place one shutter earlier, kind | direction or turns, seed | colour, share]. Kinds: 0 petal, 1 open blossom (xyz: where it looks), 2 stalk (xyz: down to its foot), 3 shade in the furrow
  let prog=null,vao=null,buf=null;const VS=`#version 300 es
 precision highp float;layout(location=0)in vec4 iP;layout(location=1)in vec4 iQ;layout(location=2)in vec4 iA;layout(location=3)in vec4 iC;uniform mat4 uVP,uPVP;uniform vec3 uEye;uniform vec2 uRes;out vec2 q;out vec3 vN,vW;flat out vec4 vC;flat out vec2 vK;out float vF;
@@ -126,7 +131,7 @@ void main(){float a;vec3 c=vC.rgb;if(vK.x<.5){float w=pow(sin(3.1416*clamp(.10+q
   for(let i=0,n=Math.floor((Math.min(x,E1)-E0)*PER);i<=n;i++){const a=petal(i,x);if(!a)continue;const b=petal(i,Math.max(E0+i/PER,x-SP)),h=a.h,s=a.a/FPS,w=mix(4,11,h(12));put(a.p,mix(.028,.050,h(15))*(1+.13*Math.max(0,a.la))*sstep(0,2.5,a.a),V.add(b.p,V.sub(E0_.E.p,pl(x-SP).E.p)),0,[TAU*h(16)+s*w,TAU*h(17)+s*w*.7,s*w*.4],h(18),V.mul(COS[h(14)<.40?0:h(14)<.66?1:h(14)<.80?2:h(14)<.92?3:4],1),a.al);}
   {const n=inv(x),n1=inv(x-SP);if(n>66&&n<114){const w=(n,x)=>pl(x).to(M.pt(poseM(flyPose(F0+x)),petAt(n))),b=V.add(w(n1,x-SP),V.sub(E0_.E.p,pl(x-SP).E.p));put(w(n,x),.058*sstep(66,72,n),b,0,[.9+n*.11,n*.07,.6+n*.05],.3,COS[0],1-sstep(110,114,n));}}
   return L.sort((a,b)=>b[0]-a[0]);};
- PETALS.draw=function(k,S,m,cam,pc,rt,over){pet0(k,S,m,cam,pc,rt,over);const n=GAME.at(ID);if(n==null||n<=0||k!=='C')return;const x=X(n),L=G.list(x),E=pl(x),E1_=pl(x-SH),g=gl;if(!L.length)return;const A=new Float32Array(L.length*16);L.forEach((r,i)=>A.set(r.slice(1),i*16));
+ PETALS.draw=function(k,S,m,cam,pc,rt,over){pet0(k,S,m,cam,pc,rt,over);const n=GAME.at(ID);if(n==null||n<=0||n>=T.N-1||k!=='C')return;const x=X(n),L=G.list(x),E=pl(x),E1_=pl(x-SH),g=gl;if(!L.length)return;const A=new Float32Array(L.length*16);L.forEach((r,i)=>A.set(r.slice(1),i*16));
   prog||=new Prog('gflowers',FS,VS);if(!vao){vao=g.createVertexArray();buf=g.createBuffer();g.bindVertexArray(vao);g.bindBuffer(g.ARRAY_BUFFER,buf);for(let i=0;i<4;i++){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,4,g.FLOAT,false,64,i*16);g.vertexAttribDivisor(i,1);}g.bindVertexArray(null);}
   rt.bind();g.drawBuffers(rt.at.map((a,i)=>i?g.NONE:a));g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.depthMask(false);g.disable(g.CULL_FACE);g.enable(g.BLEND);g.blendEquation(g.FUNC_ADD);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
   prog.use({uVP:E.vp,uPVP:E1_.vp,uEye:E.E.p,uRes:[rt.w/2,rt.h/2],uL:M.dir(M.ry(-rad(LAY.place('C').y)),azel(53,36))});g.bindVertexArray(vao);g.bindBuffer(g.ARRAY_BUFFER,buf);g.bufferData(g.ARRAY_BUFFER,A,g.DYNAMIC_DRAW);g.drawArraysInstanced(g.TRIANGLES,0,24,L.length);g.bindVertexArray(null);g.drawBuffers(rt.at);g.depthMask(true);g.disable(g.BLEND);};
