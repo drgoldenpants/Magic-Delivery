@@ -7,7 +7,7 @@ import part_sea as SEA, part_sky as SKY
 TRAIN=dict(B=624,PORT=116,P=68,BAG=(13,34),ARM=(18,36),SWINGS=(68,82),QUIET=(80,118),HOOK=54,LET=58,W1=(74,79),W2=(85,106),RING=92,
  EYE=((20,4.05,5.25,4.5),(40,2.92,4.56,1.86),(54,2.66,4.46,1.42),(74,2.68,4.48,1.27),(94,2.80,5.05,-.55),(118,2.72,6.3,-6.05),(150,2.44,7.5,-12.75),(186,2.41,7.8,-17.6)))      # the eye on the train: metres right of the rails, above them, behind the back wall of the cab
 FLOWERS=dict(B=1440,PORT=86,P=70,IN=33,PICK=58,OUT=62,UP=82,PETALS=36,SWAT=(94,102))
-LINER=dict(B=2123,PORT=130,P=72,TURN=(6,56),GRAB=46,BACK=63,LET=70,LAND=100,BOUNCE=(109,114),PAPER=105,HORN=(104,136),WAVE=(116,143),EVERY=11)
+LINER=dict(B=2123,PORT=130,P=72,TURN=(6,80),GRAB=46,BACK=63,LET=70,LAND=100,BOUNCE=(109,114),PAPER=105,HORN=(104,136),WAVE=(116,143),EVERY=11)
 PLANE=dict(B=3262,PORT=125,P=75,SLIDE=(0,38),KNOCK=(43,50,57),LIGHT=64,BLINDS=(68,71,74,77,79,81,122),MEOW=84,LAMPS=(108,122,136),HOP=((70,81),(97,108)),OUT=(78,130),ROCK=(103,123,143),WAVE=(112,144),EVERY=16)
 class Act(Sheet):                                              # D: dry, near her; W: in the open air. Levels are those of the finished film
     def __init__(s,M,air,share): s.M=M; s.N=M['PORT']+M['P']; super().__init__(s.N/FPS); s.W=Sheet(s.sec); s.air=(air,share); s.r=np.random.default_rng(M['B'])
