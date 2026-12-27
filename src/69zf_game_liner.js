@@ -2,13 +2,13 @@
 // x: pictures since B (scene picture - 6948), also between two pictures. Places "on the ship": x forward, y up from the water, z to starboard, units of 2 m (38n_d_liner.js); they go with the ship.
 // She flew past the funnel at B: so she brakes in a climb, and the way bends to the right round over the deck. Everything grows from nothing after x = 0; the eye goes with her and comes closer.
 const GAMELINER=(()=>{const F0=6948,g5=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*t*(t*(t*6-15)+10);},hump=(a,b,c,d,x)=>g5(a,b,x)*(1-g5(c,d,x)),key=(K,x)=>spline(K,x),bell=(c,w,x)=>exp(-(((x-c)/w)**2));
- const S={B:2123,N:150,F0,g5,hump,key,
-  T:{grab:46,out:56,back:63,let:70,land:97,horn:[104,136],paper:102,wave:[116,146]},
+ const S={B:2123,N:202,F0,g5,hump,key,
+  T:{grab:46,out:56,back:63,let:70,land:100,horn:[104,136],paper:105,wave:[116,143]},
   // where the parcel comes to lie (on the roof before the funnel), half its height above the roof
-  SPOT:[-20.6,28.84,-6.4],
+  SPOT:[-23.4,28.95,-7.2],
   // the eye on the ship: place | heading against the ship, up, roll, lens
-  EYE:[[0,-38,8.6,-25.9],[14,-19.5,12.6,-28.2],[28,-10.0,21.6,-30.0],[42,-6.6,29.8,-28.0],[56,-7.6,32.9,-22.8],[70,-9.9,33.1,-18.2],[90,-11.8,32.5,-15.5],[110,-12.8,33.0,-13.9],[130,-14.6,35.2,-10.4],[150,-18.0,37.6,-2.5],[170,-21.5,38.6,9],[190,-25,39,21],[220,-30,39,40]],
-  LOOK:[[0,-3,-3.2,0],[14,8,1,-2],[28,44,3,-7],[42,91,-3,-9],[56,126,-9,-4],[70,140,-9.5,0],[90,143,-9,0],[110,142,-6,0],[130,132,-4,1.5],[150,119,-4,1],[170,113,-4,0],[220,112,-4,0]],
+  EYE:[[0,-38,8.6,-25.9],[14,-19.5,12.6,-28.2],[28,-10.0,21.6,-30.0],[42,-6.6,29.8,-28.4],[56,-7.4,32.9,-23.8],[70,-9.4,33.4,-20.0],[90,-11.0,33.3,-18.2],[108,-12.2,34.0,-16.9],[126,-14.6,35.7,-13.6],[142,-17.4,37.3,-7.6],[158,-20.6,38.4,.6],[176,-24.4,39.2,11.5],[196,-28.6,39.8,24.5],[220,-34,40,40]],
+ LOOK:[[0,-3,-3.2,0],[14,8,1,-2],[28,44,3,-7],[42,91,-3,-9],[56,126,-9,-4],[70,140,-9.5,0],[90,143,-9,0],[110,142,-6,0],[130,132,-4,1.5],[150,119,-4,1],[170,113,-4,0],[220,112,-4,0]],
   // she before the eye: right, up, away | turned to the right, nose up, bank to the right (degrees, level axes)
   HER:[[0,-1.1,-.56,-4.35,3,8,0],[14,-1.0,-.50,-4.0,6,22,8],[28,-.78,-.42,-3.4,16,24,30],[42,-.62,-.42,-3.0,15,10,30],[56,-.62,-.46,-2.75,5,3,9],[70,-.62,-.46,-2.65,0,4,-3],[90,-.60,-.42,-2.65,-4,5,1],[110,-.58,-.42,-2.7,-6,6,0],[130,-.50,-.46,-2.9,-6,9,-7],[150,-.40,-.42,-3.1,-3,8,-3],[220,-.30,-.40,-3.2,0,6,0]]};
  const soft=(K,s,a=0)=>{const M_=new Map();return x=>{let v=M_.get(x);if(v)return v;let n=0;const w0=s*Math.min(1,Math.max(.15,(x-a)/18));for(let i=-8;i<=8;i++){const w=exp(-i*i/12.5),q=key(K,x+i*w0/2.5);n+=w;v=v?v.map((o,k)=>o+w*q[k]):q.map(o=>o*w);}v=v.map(o=>o/n);if(M_.size>3e3)M_.clear();M_.set(x,v);return v;};};
@@ -55,12 +55,12 @@ const GAMELINER=(()=>{const F0=6948,g5=(a,b,x)=>{const t=clamp((x-a)/(b-a));retu
   const k=cam.F/S.eye(F0+x).F,C=camOf(x),f=F0+x,L=S.Lt||=(()=>{const q=pure(T.let),c=camOf(T.let),r=M.mul(q.m,q.h),p=[r[12],r[13],r[14]/k];return{p,s:toS(T.let,M.pt(c,p)),r:quat(M.mul(M.invRigid(M.mul(M.ry(0),mat(T.let))),M.mul([...c.slice(0,12),0,0,0,1],[...r.slice(0,12),0,0,0,1])))};})();
   // drawn her: a little farther from the eye and tilted by the ride (69g, 27f)
   const R=M.mul(M.invRigid(cam.w),m),Q=S.her(f),D=M.mul(R,M.invRigid(Q)),pl=pure(T.let),r=M.mul(pl.m,pl.h),d=M.pt(D,[r[12],r[13],r[14]]),s0=toS(T.let,M.pt(camOf(T.let),[d[0],d[1],d[2]/k]));
-  const u=(x-T.let)/(T.land-T.let);let p,roll,yaw=0;if(u<1){p=V.mix(s0,S.SPOT,u);p[1]+=4*5.2*u*(1-u);roll=u;}else{const z=x-T.land,b=z<9?.55*4*(z/9)*(1-z/9):z<14?.14*4*((z-9)/5)*(1-(z-9)/5):0;p=V.add(S.SPOT,[-.75*(1-exp(-z/6)),b,.65*(1-exp(-z/6))]);roll=1;yaw=.25*(1-exp(-z/6));}
+  const u=(x-T.let)/(T.land-T.let);let p,roll,yaw=0;if(u<1){p=V.mix(s0,S.SPOT,u);p[1]+=4*2.9*u*(1-u);roll=u;}else{const z=x-T.land,b=z<9?.55*4*(z/9)*(1-z/9):z<14?.14*4*((z-9)/5)*(1-(z-9)/5):0;p=V.add(S.SPOT,[-.75*(1-exp(-z/6)),b,.65*(1-exp(-z/6))]);roll=1;yaw=.25*(1-exp(-z/6));}
   const v=M.pt(M.invRigid(C),toW(x,p)),A=[...M.invRigid([...C.slice(0,12),0,0,0,1])],B=(()=>{const q=mat(x);return[q[0],q[1],q[2],0,q[4],q[5],q[6],0,q[8],q[9],q[10],0,0,0,0,1];})();
   // it turns over forward once and a half while it flies, and lies flat, askew on the roof
   const t0=M.mul(M.invRigid([...B]),M.mul([...C.slice(0,12),0,0,0,1],[...r.slice(0,12),0,0,0,1])),end=M.ry(-.9-yaw),q=roll>=1?end:M.mul(M.mul(end,unquat(slerp([0,0,0,1],quat(M.mul(M.invRigid(end),t0)),1-g5(0,1,roll)),[0,0,0])),M.rx(-TAU*roll));
-  const o=M.mul(M.mul(A,B),q);o[12]=v[0];o[13]=v[1];o[14]=v[2]*k;return M.mul(cam.w,o);};
- let pm=null;const mesh=()=>{if(pm)return pm;const v=[],ix=[],W=.165,H=.105,D=.125,PA=[186,136,84],RE=[206,30,34];let n=0;const quad=(a,b,c,d,col,nn)=>{const N_=nn||V.norm(V.cross(V.sub(b,a),V.sub(d,a)));for(const p of[a,b,c,d])v.push(...p,...N_,...col.map(q=>q/255));ix.push(n,n+1,n+2,n,n+2,n+3);n+=4;};
+  const o=M.mul(M.mul(A,B),q);o[12]=v[0];o[13]=v[1];o[14]=v[2]*k;/* so far off it would be a speck on a small screen: it grows a little on its way */const g=1+1.0*g5(0,1,u);for(let i=0;i<12;i++)o[i]*=g;return M.mul(cam.w,o);};
+ let pm=null;const mesh=()=>{if(pm)return pm;const v=[],ix=[],W=.165,H=.105,D=.125,PA=[150,100,56],RE=[200,24,30];let n=0;const quad=(a,b,c,d,col,nn)=>{const N_=nn||V.norm(V.cross(V.sub(b,a),V.sub(d,a)));for(const p of[a,b,c,d])v.push(...p,...N_,...col.map(q=>q/255));ix.push(n,n+1,n+2,n,n+2,n+3);n+=4;};
   // a box with softened edges: three crossed slabs
   const box=(w,h,d,c,o=[0,0,0])=>{const e=[w,h,d];for(let i=0;i<3;i++)for(const s of[1,-1]){const j=(i+1)%3,k=(i+2)%3,p=(a,b)=>{const q=[0,0,0];q[i]=s*e[i];q[j]=a*e[j];q[k]=b*e[k];return V.add(q,o);},N_=[0,0,0];N_[i]=s;s>0?quad(p(-1,-1),p(1,-1),p(1,1),p(-1,1),c,N_):quad(p(-1,-1),p(-1,1),p(1,1),p(1,-1),c,N_);}};
   const b=.008;box(W,H-b,D-b,PA);box(W-b,H,D-b,PA);box(W-b,H-b,D,PA);
@@ -82,7 +82,7 @@ const GAMELINER=(()=>{const F0=6948,g5=(a,b,x)=>{const t=clamp((x-a)/(b-a));retu
  const cols=[[222,40,44],[250,190,40],[30,150,190],[244,240,228],[236,110,150],[70,170,90],[120,84,180],[246,130,40]].map(c=>D(...c));
  let rib=null,conf=null,pr=null,pc=null,ps=null,puff=null;
  const launch=()=>{const R=rng(4711),L=[],line=(n,a,b,z,y,v)=>{for(let i=0;i<n;i++){const x=mix(a,b,(i+.15+.7*R())/n);L.push([x,y,z,v]);}};line(34,-46,4,-11.7,27,-1);line(26,-57,-19,-9.2,29.3,-1);line(22,-49,-27,-6.6,32.1,-1);line(16,-24,4,11.7,27,1);line(18,-57,-19,9.2,29.3,1);
-  const I=[];L.forEach(([x,y,z,s],i)=>{const t0=T.paper+22*R()*(.4+.6*R())+(z>0?4:0),vy=1.25+.65*R(),vz=s*(.35+.55*R())*(z>0?.5:1),vx=(R()-.5)*.8;I.push(x,y,z,t0,vx,vy,vz,7+8*R(),i%8,R(),R(),.8+.5*R());});return I;};
+  const I=[];L.forEach(([x,y,z,s],i)=>{const t0=T.paper+22*R()*(.4+.6*R())+(z>0?4:0),vy=1.25+.65*R(),vz=s*(.35+.55*R())*(z>0?.5:1),vx=(R()-.5)*.8;I.push(x,y,z,t0,vx,vy,vz,9+9*R(),i%8,R(),R(),.8+.5*R());});return I;};
  const wind=x=>({uT_:x,uW_:S.WIND,uShip:mat(x),uShipP:mat(x-.5)});
  S.paper=(U,x,near)=>{if(x<T.paper)return;const g=gl;if(!rib){const n=72,v=[],ix=[];for(let i=0;i<=n;i++)v.push(i/n,-1,i/n,1);for(let i=0;i<n;i++)ix.push(2*i,2*i+1,2*i+2,2*i+1,2*i+3,2*i+2);rib=new Mesh(new Float32Array(v),[2],ix,launch(),[4,4,4]);
    const R=rng(99),c=[];for(let i=0;i<2600;i++){const s=R()<.72?-1:1,h=R();const[z,y,a,b]=h<.5?[11.7,27,-46,4]:h<.8?[9.2,29.3,-57,-19]:[6.6,32.1,-49,-27];c.push(mix(a,b,R()),y,s*z,T.paper+26*R()*R()+3,(R()-.5)*1.1,.9+1.3*R(),s*(.2+.9*R())*(s>0?.5:1),R(),Math.floor(R()*8),R(),R(),R());}conf=new Mesh(new Float32Array([-1,-1,1,-1,1,1,-1,1]),[2],[0,1,2,0,2,3],c,[4,4,4]);
@@ -102,7 +102,7 @@ const GAMELINER=(()=>{const F0=6948,g5=(a,b,x)=>{const t=clamp((x-a)/(b-a));retu
 const VS_GPARCEL=`#version 300 es
 layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec3 aC;uniform mat4 uM,uPM,uVPo,uPVPo;out vec3 vP,vN,vC,vL;out vec4 vS,vV;void main(){vec4 w=uM*vec4(aP,1.);vP=w.xyz;vL=aP;vN=mat3(uM)*aN;vC=aC;vS=uVPo*w;vV=uPVPo*(uPM*vec4(aP,1.));gl_Position=vS;}`;
 const FS_GPARCEL=G_NOISE+`in vec3 vP,vN,vC,vL;in vec4 vS,vV;uniform vec3 uEyeO,uSky,uHor,uGnd,uSun,uSunC,uL2,uL2C;layout(location=0)out vec4 oC;layout(location=1)out vec4 oV;
-void main(){vec3 v=normalize(uEyeO-vP),N=normalize(vN);if(dot(N,v)<0.)N=-N;vec3 a=pow(vC,vec3(2.2));float red=step(.45,vC.r-vC.g);a*=.88+.2*n3(vL*38.)+.08*n3(vL*vec3(9.,160.,9.));vec3 c=a*mix(mix(uHor,uSky,clamp(N.y,0.,1.)),uGnd,clamp(-N.y,0.,1.));
+void main(){vec3 v=normalize(uEyeO-vP),N=normalize(vN);if(dot(N,v)<0.)N=-N;vec3 a=pow(vC,vec3(2.2));float red=step(.45,vC.r-vC.g);a*=.88+.2*n3(vL*38.)+.08*n3(vL*vec3(9.,160.,9.));vec3 c=a*mix(mix(uHor,uSky,clamp(N.y,0.,1.)),uGnd,clamp(-N.y,0.,1.)*.35);
  c+=a*.318*uSunC*max(dot(N,uSun)*.92+.08,0.)+a*.318*uL2C*max(dot(N,uL2),0.);vec3 h=normalize(uSun+v);c+=uSunC*.02*pow(max(dot(N,h),0.),24.)*(1.+3.*red);oC=vec4(min(c,vec3(6.)),1.);oV=vec4((vS.xy/vS.w-vV.xy/vV.w)*.5,length(uEyeO-vP),0.);}`;
 // the way of a piece of paper that left the rail t pictures ago with the speed v: the air stops it, the wind takes it, it sinks slowly
 const G_GAIR=`uniform float uT_,uNear;uniform vec3 uW_,uEye,uPEye;uniform mat4 uVP,uPVP,uShip,uShipP,uCamM;uniform vec3 uCols[8];
@@ -112,12 +112,12 @@ const VS_GSTREAM=`#version 300 es
 precision highp float;layout(location=0)in vec2 aQ;layout(location=1)in vec4 aA;layout(location=2)in vec4 aB;layout(location=3)in vec4 aC;`+G_GAIR+`out vec3 vN,vC,vP;out vec4 vS,vV;out float vF;
 vec3 at(float s,float T,out vec3 ax){float t=T-aA.w-s*aB.w,k=.085;vec3 p=way(aA.xyz,aB.xyz,t,k,1.),q=way(aA.xyz,aB.xyz,t+1.5,k,1.);ax=normalize(q-p+vec3(1e-4,2e-4,0.));float g=smoothstep(2.,26.,t);
  p+=g*(vec3(.9,.5,.7)*sin(vec3(1.7,2.3,1.9)*(s*3.1+aC.y*6.)+T*vec3(.09,.12,.10)+aC.z*20.));vec3 u=normalize(cross(ax,vec3(.31,.2,.93))),w=cross(ax,u);float h=s*(26.+16.*aC.z)+aC.y*6.3+T*.05,r=(.10+.24*g)*smoothstep(0.,3.,t)*aC.w;return p+r*(u*cos(h)+w*sin(h));}
-void main(){vec3 ax,a2,a3;float s=aQ.x;vec3 p=at(s,uT_,ax),q=at(s+.004,uT_,a2),o=at(s,uT_-.5,a3);float w=.075*aC.w*smoothstep(-.2,.6,uT_-aA.w-s*aB.w);vec3 tn=normalize(q-p+1e-5),sd=normalize(ax*.8+cross(tn,vec3(.2,.9,.3))*.35);vN=mat3(uShip)*normalize(cross(tn,sd));vec4 W=uShip*vec4(p+sd*w*aQ.y,1.);vP=W.xyz;vC=uCols[int(aC.x+.5)];vF=1.;vS=uVP*W;vV=uPVP*(uShipP*vec4(o+sd*w*aQ.y,1.));gl_Position=vS;}`;
+void main(){vec3 ax,a2,a3;float s=aQ.x;vec3 p=at(s,uT_,ax),q=at(s+.004,uT_,a2),o=at(s,uT_-.5,a3);float w=.10*aC.w*smoothstep(-.2,.6,uT_-aA.w-s*aB.w)*smoothstep(1.2,6.,distance((uShip*vec4(p,1.)).xyz,uEye));vec3 tn=normalize(q-p+1e-5),sd=normalize(ax*.8+cross(tn,vec3(.2,.9,.3))*.35);vN=mat3(uShip)*normalize(cross(tn,sd));vec4 W=uShip*vec4(p+sd*w*aQ.y,1.);vP=W.xyz;vC=uCols[int(aC.x+.5)];vF=1.;vS=uVP*W;vV=uPVP*(uShipP*vec4(o+sd*w*aQ.y,1.));gl_Position=vS;}`;
 const VS_GCONF=`#version 300 es
 precision highp float;layout(location=0)in vec2 aQ;layout(location=1)in vec4 aA;layout(location=2)in vec4 aB;layout(location=3)in vec4 aC;`+G_GAIR+`out vec3 vN,vC,vP;out vec4 vS,vV;out float vF;
 mat3 rot(vec3 a,float t){float c=cos(t),s=sin(t);return mat3(c+a.x*a.x*(1.-c),a.x*a.y*(1.-c)+a.z*s,a.x*a.z*(1.-c)-a.y*s,a.x*a.y*(1.-c)-a.z*s,c+a.y*a.y*(1.-c),a.y*a.z*(1.-c)+a.x*s,a.x*a.z*(1.-c)+a.y*s,a.y*a.z*(1.-c)-a.x*s,c+a.z*a.z*(1.-c));}
 vec3 at(float T,out mat3 R){float t=T-aA.w,k=.10+.05*aB.w;vec3 p=way(aA.xyz,aB.xyz,t,k,.7+aC.y);p+=smoothstep(2.,20.,t)*.35*sin(vec3(.21,.17,.24)*T+aC.yzw*40.);R=rot(normalize(aC.yzw-.5+1e-3),T*(.25+.45*aB.w)+aC.z*9.);return p;}
-void main(){mat3 R,Q;vec3 p=at(uT_,R),o=at(uT_-.5,Q);float w=(.055+.05*aC.w)*step(0.,uT_-aA.w);vec3 e=vec3(aQ.x*w,aQ.y*w*.62,0.);vN=mat3(uShip)*R[2];vec4 W=uShip*vec4(p+R*e,1.);vP=W.xyz;vC=uCols[int(aC.x+.5)];vF=1.;vS=uVP*W;vV=uPVP*(uShipP*vec4(o+Q*e,1.));gl_Position=vS;}`;
+void main(){mat3 R,Q;vec3 p=at(uT_,R),o=at(uT_-.5,Q);float w=(.055+.05*aC.w)*step(0.,uT_-aA.w)*smoothstep(1.2,6.,distance((uShip*vec4(p,1.)).xyz,uEye));/* nothing right before the eye */vec3 e=vec3(aQ.x*w,aQ.y*w*.62,0.);vN=mat3(uShip)*R[2];vec4 W=uShip*vec4(p+R*e,1.);vP=W.xyz;vC=uCols[int(aC.x+.5)];vF=1.;vS=uVP*W;vV=uPVP*(uShipP*vec4(o+Q*e,1.));gl_Position=vS;}`;
 const FS_GPAPER=`in vec3 vN,vC,vP;in vec4 vS,vV;in float vF;uniform vec3 uEye,uSun,uSunD;uniform mat4 uCamM;uniform float uNear;layout(location=0)out vec4 oC;layout(location=1)out vec4 oV;
 void main(){vec3 e=vP-uEye;float z=dot(e,-uCamM[2].xyz);if(uNear>0.&&z>uNear)discard;if(z<.5)discard;vec3 N=normalize(vN),V=-normalize(e);if(dot(N,V)<0.)N=-N;const vec3 L=vec3(-.21,.74,-.64);float d=dot(N,L);vec3 c=vC*(vec3(.50,.56,.66)*(.75+.25*N.y)+vec3(.95,.86,.70)*(max(d,0.)+.55*max(-d,0.)));
  oC=vec4(c,1.);oV=vec4((vS.xy/vS.w-vV.xy/vV.w)*.5,length(e),uNear>0.?0.:1.);}`;
@@ -125,7 +125,18 @@ const VS_GSTEAM=`#version 300 es
 precision highp float;layout(location=0)in vec2 aQ;layout(location=1)in vec4 aA;layout(location=2)in vec4 aB;uniform mat4 uVP,uCamM,uShip;uniform vec3 uEye;out vec2 vQ;out vec3 vC,vX,vY,vZ;flat out vec4 vA;flat out vec4 vB;
 void main(){vec3 c=(uShip*vec4(aA.xyz,1.)).xyz;vZ=normalize(uEye-c);vX=normalize(cross(vec3(0.,1.,0.),vZ));vY=cross(vZ,vX);vQ=aQ*1.25;vC=c;vA=aA;vB=aB;gl_Position=uVP*vec4(c+(vX*vQ.x+vY*vQ.y)*aA.w,1.);}`;
 const FS_GSTEAM=G_D+`in vec2 vQ;in vec3 vC,vX,vY,vZ;flat in vec4 vA,vB;uniform highp sampler3D uBil;uniform vec3 uSunD,uEye;uniform float uT_;layout(location=0)out vec4 oC;layout(location=1)out vec4 oV;
-void main(){float r=length(vQ);float z=sqrt(max(0.,1.-min(r,1.)*min(r,1.)));vec3 N=vX*vQ.x+vY*vQ.y+vZ*z,q=N*vA.w;float s=vB.x*17.;vec4 a=textureLod(uBil,q/(2.2+vA.w*.55)+vec3(s,s*1.7-vB.z*.006,s*.6),1.),b=textureLod(uBil,q.zxy/(.8+vA.w*.22)+vec3(s*2.1,vB.z*.010,s),1.);
- float d=1.-r+.55*(a.r-.5)+.26*(b.r-.5),al=smoothstep(.02,.34+.30*smoothstep(8.,50.,vB.z),d-.10)*vB.y;if(al<.004)discard;vec3 n=normalize(N-.9*(a.gba-.5)-.55*(b.gba-.5).yzx);float l=dot(n,uSunD)*.5+.5,h=.5+.5*n.y;
+void main(){float r=length(vQ);float z=sqrt(max(0.,1.-min(r,1.)*min(r,1.)));vec3 N=vX*vQ.x+vY*vQ.y+vZ*z,q=N*vA.w;float s=vB.x*17.;vec4 a=textureLod(uBil,q/(2.2+vA.w*.55)+vec3(s,s*1.7-vB.z*.006,s*.6),1.),b=textureLod(uBil,q.zxy/(1.3+vA.w*.34)+vec3(s*2.1,vB.z*.010,s),1.);
+ float d=1.-r+.60*(a.r-.5)+.16*(b.r-.5),al=smoothstep(.02,.34+.30*smoothstep(8.,50.,vB.z),d-.10)*vB.y;if(al<.004)discard;vec3 n=normalize(N-.95*(a.gba-.5)-.26*(b.gba-.5).yzx);float l=dot(n,uSunD)*.5+.5,h=.5+.5*n.y;
  vec3 c=mix(D(158.,176.,204.),D(255.,252.,246.),smoothstep(.10,.80,l*.75+h*.25+.35*(a.r-.5)))*1.02;al*=.80;oC=vec4(c*al,al);oV=vec4(0.);}`;
-GAME.add('do_liner',{B:2123,N:150});
+// The storm of the film hangs on the picture of the one flight and would be over her in a few seconds. Here that clock (storm, light of the evening, clouds) softly almost stands still, ship, sea, birds and she go on:
+// what is added in pictures of the flight is taken off again where they become pictures of the scene
+GAMELINER.clock=n=>{if(n<=0)return n;let v=0;const m=40;for(let i=0;i<m;i++){const u=(i+.5)/m*Math.min(n,28);v+=1-.98*GAMELINER.g5(0,28,u);}return v*Math.min(n,28)/m+.02*Math.max(0,n-28);};
+// The clear blue of the sky is a small table over the azimuth, whose two ends meet in the south, where the film never looks: here she does. So its ends are led into each other
+{const own=LIVESKY.uni;let P=null;LIVESKY.uni=function(id,c,n){const r=own.call(this,id,c,n),k=GAME.at('do_liner');if(k==null||k<=0||id!=='D'||!r.uLvP||r.uLvP===POST.black||Object.prototype.hasOwnProperty.call(gl,'drawArrays'))return r;const g=gl,[a,b]=r.uLvB,N=91;
+  if(!P||P.src!==r.uLvP){const fb=g.getParameter(g.FRAMEBUFFER_BINDING),f=g.createFramebuffer();g.bindTexture(g.TEXTURE_2D,r.uLvP);const h=14;g.bindFramebuffer(g.FRAMEBUFFER,f);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,r.uLvP,0);const d=new Float32Array(6*h*4);g.readPixels(0,0,6,h,g.RGBA,g.FLOAT,d);g.bindFramebuffer(g.FRAMEBUFFER,fb);g.deleteFramebuffer(f);P={src:r.uLvP,d,h,t:tex2D(N,h,g.RGBA16F),k:-1};}
+  if(P.k!==k){P.k=k;const h=P.h,o=new Float32Array(N*h*4),w=GAMELINER.g5(2,34,k),at=(az,y,c)=>{const q=clamp((az-a)/(b-a))*5,i=floor(q),f=q-i,v=j=>P.d[(y*6+clamp(i+j,0,5))*4+c];return((1-f)**3*v(-1)+(3*f*f*f-6*f*f+4)*v(0)+(-3*f*f*f+3*f*f+3*f+1)*v(1)+f*f*f*v(2))/6;};
+   for(let y=0;y<h;y++)for(let i=0;i<N;i++){const az=-180+360*i/(N-1),m=w*.5*GAMELINER.g5(100,180,abs(az));for(let c=0;c<3;c++)o[(y*N+i)*4+c]=mix(at(az,y,c),at(-az,y,c),m);o[(y*N+i)*4+3]=1;}g.bindTexture(g.TEXTURE_2D,P.t);g.texSubImage2D(g.TEXTURE_2D,0,0,0,N,h,g.RGBA,g.FLOAT,o);}
+  return{...r,uLvP:P.t,uLvB:[-180,180,r.uLvB[2],r.uLvB[3]]};};}
+GAME.add('do_liner',{B:GAMELINER.B,N:GAMELINER.N,v:n=>GAMELINER.B+GAMELINER.clock(n)});
+{const own=journeyAt;journeyAt=function(n){const s=own(n),k=GAME.at('do_liner');if(k==null)return s;const d=k-GAMELINER.clock(k);if(!(d>1e-9))return s;const f=s.f;return{...s,f:(j,m=n)=>f(j,m+d)};};}
+GAMEPORTAL.on('do_liner',{from:GAMELINER.N-72,P:72,at:[.46,.385]});
