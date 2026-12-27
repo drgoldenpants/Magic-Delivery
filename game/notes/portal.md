@@ -11,7 +11,7 @@ From branch picture `from` on (there the picture is still exactly yours) a point
 |---|---|---|
 | `from`, `P` | 0, 75 | first picture and length; P 60 to 80 |
 | `at` | `[.5,.42]` | where it opens on the picture, shares of width and height, 0,0 = top left. Put it a little above and beside her head, on the way she flies, not behind a near thing. It goes to the middle of the picture by itself while the eye is drawn in |
-| `size` | 1 | how large the dark middle is |
+| `size` | 1.35 | how large the dark middle is |
 | `light` | 1 | how strong disc and dust are |
 | `dim` | .35 | how much light the scene loses round the middle (helps by day) |
 | `pal` | gold | three colours of the disc `[[r,g,b],[r,g,b],[r,g,b]]`: deep, middle, bright |
