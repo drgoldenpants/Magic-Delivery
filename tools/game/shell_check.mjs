@@ -39,6 +39,12 @@ const tests = {
     const m = await p.evaluate(() => MD.track[0]); await p.touchscreen.tap(bx.x + m[0] * bx.width, bx.y + m[1] * bx.height); assert.equal(await p.evaluate(() => MD.tapped), true);
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390); await end();
   },
+  async 'a tap just below the picture; the system stops the film'() {
+    const { p, up, end } = await page({}, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await up(); await p.tap('.btn.start'); await until(p, () => MD.clip === 'flight_1');
+    await p.evaluate(() => { MD.setRound(4); MD.to(4360); }); await until(p, () => MD.V > 4372); const bx = await p.locator('.stage').boundingBox(), m = await p.evaluate(() => MD.track[0]);
+    await p.touchscreen.tap(bx.x + m[0] * bx.width, bx.y + bx.height + 12); assert.deepEqual(await p.evaluate(() => [MD.tapped, MD.round, document.querySelectorAll('.tapmark').length]), [true, 4, 1]);
+    const v = await p.evaluate(() => { document.querySelector('video.is-front').pause(); return MD.V; }); await until(p, v => MD.V > v + 20, v); await end();
+  },
   async 'keyboard'() {
     const { p, up, end } = await page(); await up(); await p.keyboard.press('Enter'); await until(p, () => MD.clip === 'flight_1' && MD.V > 14);
     await p.keyboard.press('Enter'); assert(await p.locator('.card').isHidden()); await p.keyboard.press('c'); assert(await p.locator('.card').isVisible()); await p.keyboard.press('Escape');
@@ -76,5 +82,5 @@ const tests = {
   }
 };
 let bad = 0; const list = Object.keys(tests).filter(n => !only || n.includes(only));
-await Promise.all([0, 1, 2].map(async () => { for (let n; (n = list.shift());) { const t = Date.now(); try { await tests[n](); console.log('ok  ', n, ((Date.now() - t) / 1000).toFixed(1) + ' s'); } catch (e) { bad++; console.log('FAIL', n, '\n     ', e.message.split('\n').slice(0, 4).join('\n      ')); } } }));
+await Promise.all([0, 1, 2].map(async () => { for (let n; (n = list.shift());) { const t = Date.now(); try { await tests[n](); console.log('ok  ', n, ((Date.now() - t) / 1000).toFixed(1) + ' s'); } catch (e) { bad++; console.log('FAIL', n, '\n     ', e.message.split('\n').slice(0, 14).join('\n      ')); } } }));
 await b.close(); process.exit(bad ? 1 : 0);

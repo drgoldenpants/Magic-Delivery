@@ -10,7 +10,7 @@ Shell.Player = function (videos, o) {
   const joins = [];
   let front = null, wanted = [], commit = null, cut = null;
   let rate = 1, target = 1, rateAt = 0, paused = false, blocked = false;
-  let lead = 45, frame = 16.7, lastTick = 0, ended = false, waiting = 0;
+  let lead = 45, frame = 16.7, lastTick = 0, ended = false, waiting = 0, nudged = 0;
 
   const picOf = t => Math.floor(t * FPS + 0.5);
   const isFree = s => s !== front && !s.leaving && !(commit && commit.slot === s) && !(cut && cut.slot === s);
@@ -19,7 +19,7 @@ Shell.Player = function (videos, o) {
 
   function shown(s, run, now, meta) {
     if (s.run !== run) return;
-    s.pic = picOf(meta.mediaTime); s.disp = meta.expectedDisplayTime || now; s.count++;
+    s.pic = picOf(meta.mediaTime); s.disp = Math.abs(meta.expectedDisplayTime - now) < 500 ? meta.expectedDisplayTime : now; s.count++;
     if (!s.seeking) painted(s, true);
     if (s.learn && s.pic >= 1 && !paused) { // how late did the clip really begin?
       const off = s.disp - s.pic * PIC / rate - s.learn.end;
@@ -95,7 +95,7 @@ Shell.Player = function (videos, o) {
     s.log = log.first; if (s.pic >= 0) log.first.push([s.pic, Math.round(s.disp * 10) / 10]);
     s.learn = { end, log, steady: !!old && end > 0 && now - end < 30 };
     joins.push(log); if (joins.length > 60) joins.shift();
-    commit = cut = null; ended = false; waiting = 0;
+    commit = cut = null; ended = false; waiting = 0; nudged = now;
     if (old) { const run = old.run; const free = () => { if (old.run !== run || !old.leaving) return; if (front && (front.count < 3 && front.pic < 2)) { setTimeout(free, 60); return; } old.v.pause(); old.leaving = false; old.clip = null; prepare(wanted); }; setTimeout(free, 60); }
     o.onwait && o.onwait(null);
     o.onshow(s.clip, old && old.clip);
@@ -146,6 +146,8 @@ Shell.Player = function (videos, o) {
         else if (!ready && now > end + 350) o.onwait && o.onwait(s.clip);
       }
     }
+    // the system has stopped the film (a call, power saving): go on
+    if (front && !paused && !blocked && !ended && !cut && !commit && front.v.paused && !front.v.ended && now - nudged > 700) { nudged = now; play(front); }
     o.ontick && o.ontick(now);
     requestAnimationFrame(tick);
   }

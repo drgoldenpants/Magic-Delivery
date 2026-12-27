@@ -94,12 +94,12 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     if (!save.clips.includes(clip) && old && !G.isFlight(clip)) markSeen = clip;
     show(); plan();
   }
-  let jumped = false, markSeen = null;
+  let jumped = false, markSeen = null, pressed = false;
 
   // ---- a new picture is on the screen
   function pic(clip, n) {
     const v = V(), r = round();
-    if (doneSaid && n >= doneSaid.at) { toast(doneSaid.text, true); doneSaid = null; show(); }
+    if (doneSaid && n >= doneSaid.at) { toast(doneSaid.text, true); doneSaid = null; sound.ui('stamp'); show(); }
     if (markSeen === clip && n > G.len(clip) * 0.8) { save.clips.push(clip); markSeen = null; }
     if (v < 0 || state !== 'play') { hide(ui.glimmer, true); return; }
     if (v > save.seen) { save.seen = v; if (v - lastSave > 90 || v < lastSave) { lastSave = v; keep(); } }
@@ -108,6 +108,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     // hint
     const list = v >= r.from && v < r.B && !tapped && (save.tries > 0 || v >= r.B - LAST) ? tracks.at(tracks.own[r.id], v) : [];
     const m = list.length ? tracks.middle(list) : null;
+    if (m && ui.glimmer.hidden) sound.ui('hint');
     hide(ui.glimmer, !m);
     if (m) {
       const st = ui.glimmer.style;
@@ -139,6 +140,8 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
 
   // ---- every frame
   function tick(now) {
+    if (pressed && sound.has('start')) { pressed = false; sound.ui('start'); }
+    else if (pressed && P.clip !== 'start_loop') pressed = false;
     if (P.clip) {
       const may = mayFast();
       if (fast && !may) setFast(false);
@@ -155,6 +158,8 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     if (state === 'load') { names = ['start_loop']; text = 'Loading'; }
     else if (state === 'start') { names = [G.has('start_go') ? 'start_go' : null, G.flights[0]].filter(Boolean); text = go ? 'Almost there' : 'Packing the parcels'; }
     else if (waitFor) { names = [waitFor]; text = 'One moment'; }
+    if (state === 'play' && P.blocked) { hide(ui.loading, false); ui.loading.classList.add('is-wait'); put(ui.loading, '.label', 'Tap to fly on'); hide(ui.loading.querySelector('.bar'), true); return; }
+    hide(ui.loading.querySelector('.bar'), false);
     const p = names && loader.progress(names), busy = !!p && (state === 'load' || (waitFor && state === 'play') || !names.every(loader.ready)) && !(state === 'start' && !p.got && !go);
     hide(ui.loading, !busy);
     if (!busy) return;
@@ -174,7 +179,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     const r = round();
     put(ui.card, '.to', r.to); put(ui.card, '.text', r.clue); put(ui.card, '.hint', r.hint || '');
     hide(ui.card.querySelector('.hint'), !(save.tries > 0 && r.hint));
-    hide(ui.card, false); hide(ui.toast, true); show();
+    hide(ui.card, false); hide(ui.toast, true); show(); sound.ui('card');
   }
   function closeCard() { cardTill = 0; if (ui.card.hidden) return; hide(ui.card, true); show(); }
   function setFast(f) { fast = f; ui.fast.classList.toggle('is-on', f); ui.fast.setAttribute('aria-pressed', f); }
@@ -211,6 +216,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     while (ui.marks.children.length > 6) ui.marks.firstChild.remove();
   }
   function tap(x, y) { // px of the picture
+    x = Math.max(0, Math.min(W, x)); y = Math.max(0, Math.min(H, y));
     if (state !== 'play' || P.paused) return;
     const v = V(), r = round(), now = performance.now(), k = P.now;
     if (v < 0 || P.clip === G.finale) { mark(x, y, 'is-soft'); return 'soft'; }
@@ -218,20 +224,22 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     const right = v >= r.from && v < r.B && (tracks.has(r.id) ? tracks.hit(r.id, v, back, x, y, W, H, GROW) : true);
     if (right || tapped) {
       mark(x, y, 'is-right');
-      if (!tapped) { tapped = true; closeCard(); setFast(false); sound.ding('right'); toast('Yes, that is it!', true); hide(ui.glimmer, true); plan(); try { navigator.vibrate && phone && navigator.vibrate(30); } catch (e) {} }
+      if (!tapped) { tapped = true; closeCard(); setFast(false); sound.ui('right'); toast('Yes, that is it!', true); hide(ui.glimmer, true); plan(); try { navigator.vibrate && phone && navigator.vibrate(30); } catch (e) {} }
       return 'right';
     }
-    mark(x, y, 'is-wrong'); sound.ding('wrong');
+    mark(x, y, 'is-wrong'); sound.ui('wrong');
     const who = tracks.who(v, x, y, W, H, 8), line = S.others[who];
     if (!line && !ui.card.hidden) return 'wrong';
     if (line || now - lineAt > 2500) { toast(line || S.wrong[Math.floor(Math.random() * S.wrong.length)]); lineAt = now; }
     return 'wrong';
   }
   const wake = () => { sound.unlock(); P.unlock(); };
-  stage.addEventListener('pointerdown', e => {
-    if (e.button > 0) return;
-    const b = stage.getBoundingClientRect();
-    hide(ui.reticle, true);
+  game.addEventListener('pointerdown', e => {
+    const at = document.elementFromPoint(e.clientX, e.clientY); // not e.target: Chrome moves a touch to a button near by
+    if (e.button > 0 || (at !== game && !stage.contains(at))) return;
+    const b = stage.getBoundingClientRect(), near = 44; // a little beside the picture counts too
+    if (e.clientX < b.left - near || e.clientX > b.right + near || e.clientY < b.top - near || e.clientY > b.bottom + near) return;
+    hide(ui.reticle, true); tapAt = performance.now();
     tap((e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H);
   });
   // sound needs a finished tap on some browsers, not a finger going down
@@ -241,18 +249,19 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   // ---- buttons
   function begin() {
     if (go) return;
-    go = true; wake(); hide($('.screen.start'), true); stage.focus({ preventScroll: true });
+    go = true; wake(); pressed = true; hide($('.screen.start'), true); stage.focus({ preventScroll: true });
     plan();
   }
   function restart() { const s = save.sound; save = fresh(); save.sound = s; keep(); tapped = false; doneSaid = null; show(); }
   function toStart() { go = false; tapped = false; setFast(false); closeCard(); jumped = true; doneSaid = null; loader.order(['start_loop', ...G.ahead('start_loop', save.round, false, false)]); P.cut('start_loop'); }
   ui.start.addEventListener('click', begin);
   ui.again.addEventListener('click', () => { restart(); begin(); });
-  ui.replay.addEventListener('click', () => { restart(); wake(); go = true; jumped = true; P.cut(G.next('start_loop', 0, false)); });
+  ui.replay.addEventListener('click', () => { restart(); wake(); sound.ui('start'); go = true; jumped = true; P.cut(G.next('start_loop', 0, false)); });
   ui.home.addEventListener('click', toStart);
   ui.card.addEventListener('click', () => { closeCard(); stage.focus({ preventScroll: true }); });
-  ui.strip.addEventListener('click', () => { openCard(); const c = V() + 270; cardTill = c; });
-  ui.fast.addEventListener('click', () => { if (mayFast() || fast) setFast(!fast); });
+  let tapAt = 0;
+  ui.strip.addEventListener('click', e => { if (e.detail && performance.now() - tapAt < 400) return; openCard(); const c = V() + 270; cardTill = c; });
+  ui.fast.addEventListener('click', () => { if (mayFast() || fast) { setFast(!fast); if (fast) sound.ui('fast'); } });
   ui.sound.addEventListener('click', () => { save.sound = !save.sound; sound.set(save.sound); keep(); show(); });
   ui.retry.addEventListener('click', () => loader.retry());
   const full = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
@@ -294,7 +303,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   // ---- the end
   function finished() {
     save.done = (save.done || 0) + 1; const d = save.done, f = save.found.slice();
-    setState('done');
+    setState('done'); sound.ui('done');
     // a reload from here begins a new game; the list still shows the five until then
     const s = save.sound; try { localStorage.setItem(KEY, JSON.stringify(Object.assign(fresh(), { sound: s, done: d, seen: save.seen, clips: save.clips }))); } catch (e) {}
     loader.order([G.next('start_loop', 0, false), ...G.ahead('start_loop', 0, false, false)]);
@@ -304,6 +313,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   // ---- begin
   layout(); show();
   loader.order(['start_loop', ...G.ahead('start_loop', save.round, false, false)]);
+  sound.preload();
   P.cut(G.has('start_loop') ? 'start_loop' : G.flights[0]);
 
   Shell.debug && debug && Shell.debug({ S, G, P, loader, tracks, sound, tap, plan, begin, stage,
