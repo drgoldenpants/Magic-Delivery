@@ -6,7 +6,7 @@ from sound_portal import *
 import part_sea as SEA, part_sky as SKY
 TRAIN=dict(B=624,PORT=116,P=68,BAG=(8,34),ARM=(24,40),HOOK=54,LET=58,W1=(74,79),W2=(85,106),RING=92,
  EYE=((20,4.05,5.25,4.5),(40,2.92,4.56,1.86),(54,2.66,4.46,1.42),(74,2.68,4.48,1.27),(94,2.80,5.05,-.55),(118,2.72,6.3,-6.05),(150,2.44,7.5,-12.75),(186,2.41,7.8,-17.6)))      # the eye on the train: metres right of the rails, above them, behind the back wall of the cab
-FLOWERS=dict(B=1440,PORT=86,P=70,IN=33,PICK=58,OUT=62,UP=82)
+FLOWERS=dict(B=1440,PORT=86,P=70,IN=33,PICK=58,OUT=62,UP=82,PETALS=36,SWAT=(94,102))
 LINER=dict(B=2123,PORT=130,P=72,TURN=(6,56),GRAB=46,BACK=63,LET=70,LAND=100,BOUNCE=(109,114),PAPER=105,HORN=(104,136),WAVE=(116,143),EVERY=11)
 PLANE=dict(B=3262,PORT=147,P=75,SLIDE=(0,38),KNOCK=(43,50,57),LIGHT=64,HOP=((70,81),(106,117)),OUT=(84,142),ROCK=(116,136,156),WAVE=(129,165),EVERY=20)
 class Act(Sheet):                                              # D: dry, near her; W: in the open air. Levels are those of the finished film
@@ -46,12 +46,15 @@ def do_flowers():
     bed=shade(1425,1500,A.sec,61,.35)*db(A.curve([(0,1.5),(26,-1),(40,-3.5),(200,-3.5)]))[:,None]
     A.near(SEA.swing(1.7,62,170,800,.5),2,-28,-.25); A.near(swish(.8,300,1700,63,.4),I-16,-29,-.2)                                           # she sinks into the turn, the sleeve hangs down
     # the hand draws its furrow: stalks and blossoms brush by, denser and thinner, on the left below
-    g=np.interp(f,[I-3,I+3,M['PICK'],O,O+6],[0,1,.9,.5,0])*(.45+.55*wander(n,7,64)); x=petals(n,65,g,500,3000,5200).mean(1); A.y+=place(x/loudest(x),-.42)*db(-21); x=band(np.random.default_rng(66).standard_normal(n),260,1500)*g**1.5*wander(n,19,67,.3,1); A.y+=place(x/loudest(x),-.42)*db(-25)
+    g=np.interp(f,[I-3,I+4,M['PICK'],O,O+6],[0,.6,1,.5,0])*(.45+.55*wander(n,7,64)); x=petals(n,65,g,500,3000,5200).mean(1); A.y+=place(x/loudest(x),-.42)*db(-21); x=band(np.random.default_rng(66).standard_normal(n),260,1500)*g**1.5*wander(n,19,67,.3,1); A.y+=place(x/loudest(x),-.42)*db(-25)
     for i in range(16): p=I+(O-I)*(i+r.random())/16; A.near(OPEN.creak(r,.05,120,260,(900,1700,2900)) if i%3==0 else burst_(r,.06,400,2600,.002,.012),p,-29+r.uniform(-4,2),-.42+r.uniform(-.15,.15))
     A.near(burst_(r,.05,700,3800,.0008,.006),M['PICK'],-16.5,-.4); A.near(burst_(r,.09,300,1300,.002,.02),M['PICK']+.4,-20,-.4); A.near(bell(SCALE[1]*3,.5,68,.02),M['PICK']+3,-23.5,-.35)            # the stalk gives way; a little light in it
     A.near(swish(.75,350,2100,69,.45),O,-25,-.25)                                                                                                                            # she lifts it up
+    # the cat swats at a petal: a paw through the air, past it; the second time it has it, a leaf of silk under the pad
+    for i,p in enumerate(M['SWAT']): A.near(swish(.17,900,4200,75+i,.6),p-3,-21.5,.12); A.near(thump(230,150,.02,77+i,.8),p,-25 if i else -33,.12)
+    A.near(petals(int(.18*SR),79,np.linspace(1,0,int(.18*SR))**2,1500,6000,9000),M['SWAT'][1],-24,.1)
     # the petals rise after her and wind round her in one wide spiral: silk, thousands of small touches, that goes round the listener
-    z=np.clip((f-(I+8))/(M['PORT']+40-I-8),0,1); e=np.sin(np.pi*np.clip((f-(I+8))/(M['PORT']+60-I-8),0,1))**1.2; ph=2*np.pi*np.cumsum(.45+.75*z)/SR-1.9
+    z=np.clip((f-M['PETALS'])/(M['PORT']+40-M['PETALS']),0,1); e=np.sin(np.pi*np.clip((f-M['PETALS'])/(M['PORT']+62-M['PETALS']),0,1))**1.2; ph=2*np.pi*np.cumsum(.45+.75*z)/SR-1.9
     x=petals(n,70,e*(.5+.5*wander(n,3,71)),1100,5200,9000).mean(1); x=x/loudest(x)*(.68+.32*np.cos(ph)); A.y+=place(x,.85*np.sin(ph))*db(-22); x=sweep(np.random.default_rng(72).standard_normal(n),500+900*z,1.5)*e*(.6+.4*np.cos(ph)); A.y+=place(x/loudest(x),.8*np.sin(ph))*db(-25)
     for i in range(22): q=(i+.5)/22; p=I+12+q*(M['PORT']+34-I-12); a=np.interp(p,f,ph); A.wide(bell(SCALE[(i*2)%5]*2**(1+i%3),.12+.14*q,80+i,0.),p,-37+3*np.sin(np.pi*q),.8*np.sin(a))
     for p,s,at,l in ((14,1.9,.8,-31),(74,1.8,1.,-33)): b=OPEN.bee(r,s,at); A.near(b if p<50 else b[:,::-1],p,l)                                                             # the bees of the blanket
