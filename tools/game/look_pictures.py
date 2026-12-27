@@ -80,7 +80,8 @@ stamp('driver',f'''<path d="M0 0h120v140H0z" fill="#232250"/><path d="M0 60V34h1
 # --- the bow (of the seal): two loops, two ends, a knot
 BOW='M0 0C-10-15-33-22-37-13C-41-3-38 9-31 11C-20 13-8 8 0 0C10-15 33-22 37-13C41-3 38 9 31 11C20 13 8 8 0 0zM-3 5L-19 34L-10 32L-7 39L4 8zM3 5L19 34L10 32L7 39L-4 8z'
 KNOT='<ellipse cx="0" cy="1" rx="7.500" ry="8.500"/>'
-open(f'{OUT}/stamp_empty.svg','w').write(f'<svg {NS} viewBox="0 0 120 140" width="240" height="280"><g transform="translate(60 70) scale(.945) translate(-60 -70)"><path d="{perf()}" fill="#161436" fill-opacity=".34" stroke="#161436" stroke-opacity=".5" stroke-width="5"/><path d="{perf()}" fill="none" stroke="#fbf3e0" stroke-width="2.400" stroke-opacity=".92"/><g transform="translate(60 66) scale(.72)" fill="none" stroke="#fbf3e0" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round"><path d="{BOW}"/></g></g></svg>')
+for name,c,w in(('empty','#fbf3e0',2.4),('now','#ffc558',4)):   # not found yet; the one she is looking for
+    open(f'{OUT}/stamp_{name}.svg','w').write(f'<svg {NS} viewBox="0 0 120 140" width="240" height="280"><g transform="translate(60 70) scale(.945) translate(-60 -70)"><path d="{perf()}" fill="#161436" fill-opacity=".34" stroke="#161436" stroke-opacity=".5" stroke-width="{w+2.6}"/><path d="{perf()}" fill="none" stroke="{c}" stroke-width="{w}" stroke-opacity=".95"/><g transform="translate(60 66) scale(.72)" fill="none" stroke="{c}" stroke-opacity=".7" stroke-width="3" stroke-linejoin="round"><path d="{BOW}"/></g></g></svg>')
 # --- wax seal
 r=rng(11);n=26;pt=[(50+(44+2.6*math.sin(i*1.9)+2.4*math.sin(i*.75+1))*math.cos(2*math.pi*i/n),50+(44+2.6*math.sin(i*1.9)+2.4*math.sin(i*.75+1))*math.sin(2*math.pi*i/n)) for i in range(n)]
 def closed(P):
@@ -107,6 +108,7 @@ icon('i_mute',f'<path d="M8 19.500v9h6.500L23 36V12l-8.500 7.500z" fill="#24305f
 icon('i_home','<path d="M7 24L24 9.500 41 24"/><path d="M12 21v17.500h24V21"/><path d="M20.500 38v-9.500h7V38" fill="#24305f"/><path d="M33 12.500V9"/>')
 icon('i_fast','<path d="M8 13l12 11L8 35zM24 13l12 11-12 11z" fill="#24305f"/><path d="M42 14v20"/>'.replace('<path d="M42 14v20"/>',''))
 
+icon('i_full','<path d="M9 18V9h9M30 9h9v9M39 30v9h-9M18 39H9v-9"/>')
 # --- the night round the picture: small, dim, standing still
 r=rng(5);s=''.join(f'<circle cx="{420*r():.0f}" cy="{420*r():.0f}" r="{.6+1.1*r()**2:.1f}" fill="{["#fbf3e0","#ffd98a","#b9c4ff"][int(r()*3)]}" opacity="{.18+.42*r()**2:.2f}"/>' for _ in range(46))
 open(f'{OUT}/night.svg','w').write(f'<svg {NS} viewBox="0 0 420 420" width="420" height="420">{s}</svg>')
