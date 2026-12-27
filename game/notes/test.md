@@ -1,9 +1,13 @@
-# Test report 1: main 8b46d8c
+# Test report 1: main 8b46d8c, some of it again on main d81ff66 (second shell)
 
 Chromium without a window, on a small computer. Sizes: P = 390x844, p = 360x640 (both upright, touch), L = 844x390 (on its side, touch), T = 820x1180, D = 1440x900, W = 1920x1080.
 "Whose" is a guess from reading the code. Known gaps (do_*, miss_*, start_go, stand-ins home and start_loop) are not listed.
 
+**State on d81ff66:** 0 and 1 gone. 2 and 7 still there, 9 half (the first letter still 3.4 s with Faster; read again not measured with Faster). 3 to 6, 8, 10 to 12 not tried again. No whole play in real time on the new version yet.
+
 ## Faults, worst first
+
+0. **Now and then the whole finale is left out.** D. The driver found, and 17 ms after `flight_6` begins "Stage complete" lies over it: letter, thumbs up, fireworks, way home, all unseen (it runs on behind the end screen, with its sound). It happened in one of the two whole plays in real time and in 1 of 72 repeats of that join (`test_often.mjs finale`), so easily overlooked. *Shell:* player.js, a `setTimeout` from the end of the old clip fired after the change and asked for "what comes next" once more; the call was seen coming out of that timer. The second shell has no such timer; there 0 of 44. That count alone proves little at such a rate, the missing timer does more.
 
 1. **Home button: a dead end.** P, D. Start, a few seconds of flight, press Home. The night picture with the waving girl comes and stays, with stamps and Home button, **without title and Start button**. Nothing goes on; only a reload helps. The same from the finale. Expected: the start page with "Fly on". *Shell:* `onshow` in game.js never sets the state from `play` back to `start`.
 2. **Reload at the end does not begin a new game.** P, D. "Stage complete", reload (closing the page should do the same). The start page offers "Fly on" and leads into round 5 again, driver's stamp already there, no stamp marked in gold. Expected: "Start", empty stamps. *Shell:* `finished()` saves the fresh game correctly, then `pagehide` -> `keep()` writes the old one over it (seen in localStorage before and after).
@@ -20,7 +24,7 @@ Chromium without a window, on a small computer. Sizes: P = 390x844, p = 360x640 
 
 ## Good
 
-- Played once in real time without MD at P, real taps, 7 minutes: two misses, wrong taps, Faster, all five, finale, "Play again". No page error, never standing still (only the last picture), at normal speed no picture longer than 66 ms.
+- Played twice in real time without MD, real taps: P, 7 minutes, two misses, wrong taps, Faster, all five, finale, "Play again"; D, 5 minutes, all five at once, finale lost (0). No page error, never standing still (only the last picture), at normal speed no picture longer than 67 ms (other tests ran at the same time during the first).
 - Joins: the five flight joins show no cut, in the files and on the screen (difference to the next picture like that of its neighbours). At 3x some pictures are left out at a join, as elsewhere at 3x. Cuts only at the stand-ins `home` and `start_loop`.
 - Tap in the first picture of each thing counts. Tap at B-12 to B-1 (train, driver) counts and leads the right way.
 - Tap on the girl in front of train, plane, flowers counts for the thing. 265 wild taps in 6 s: no harm.
@@ -39,4 +43,5 @@ Safari, Firefox, a real phone, the ear (nothing was heard), motion seen by an ey
     node tools/game/test_ways.mjs <out> [case,...]                the special ways: home, endreload, reload, retry, slow, last4_1 ...
     node tools/game/test_cover.mjs; node tools/game/test_shots.mjs <out>     what lies over the thing, numbers and pictures
     node tools/game/test_layout.mjs <out>                         every screen on every size (toast, Faster and "One moment" are put there by the tool)
+    node tools/game/test_often.mjs finale 22 d1440                the same join many times, for faults that come and go
     python3 tools/game/test_joins.py                              the joins in the files
