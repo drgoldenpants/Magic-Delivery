@@ -20,3 +20,13 @@ Play them straight into `master` at gain 1, not through the filter for hurrying;
 ## Exact lengths
 
 48 kHz, LAME head. `tools/game/sound_decode.mjs` shows what `decodeAudioData` in Chromium gives: exactly pictures x 1600 samples, no delay at the front (also for the pieces of the film: `home` and `start_loop` were found again in the film at exactly their picture). Safari and Firefox not tried.
+
+## Clips
+
+`tools/game/sound_portal.py [name ...]`: `miss_*`, `home`, `flight_1` (5 seconds for all). Moments as named numbers at the head.
+- The sound of a clip begins with the film's own at B (cut out of `flight_540p.mp4`), then the place goes on. The portal is the singularity of the film on the portal's clock.
+- Portal, last picture of every `do_`/`miss_` and beginning of `home` are one unbroken piece (`MASTER`), whatever length a portal has: its last 6 pictures are the same samples everywhere.
+- `flight_1.mp3` is new: the film begins out of silence (0.12 s), that would be a hole behind `home`. Now the morning is already there and goes over into the film within 1.1 s; everything after that is the film as before. **When the pieces of the flight are cut again, make `flight_1` again with `sound_portal.py flight_1`.**
+- `home` has guessed moments (first light 14, she is whole 44, the hole closes 50, fast way down 46-118 of 137) until its picture exists.
+
+Joins: `sound_decode.mjs` then `sound_joins.py`: step of the wave, high band and loudness 0.1 s before and behind, on what Chromium decodes.
