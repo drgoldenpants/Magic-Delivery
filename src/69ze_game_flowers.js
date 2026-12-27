@@ -9,7 +9,7 @@
  const LOW=.615,rate=n=>1-(1-LOW)*g5(3,34,n),TAB=[0];for(let i=0;i<260*8;i++)TAB.push(TAB[i]+rate((i+.5)/8)/8);
  const X=n=>n<=0?n:(i=>{const k=Math.min(Math.floor(i),TAB.length-2);return mix(TAB[k],TAB[k+1],i-k);})(n*8),inv=x=>{if(x<=0)return x;let a=0,b=TAB.length-1;while(b-a>1){const c=(a+b)>>1;TAB[c]<=x?a=c:b=c;}return(a+(x-TAB[a])/(TAB[b]-TAB[a]))/8;};
  Object.assign(G,{X,inv,g5});
- GAME.add(ID,{B,N:T.N,v:n=>B+X(n)});if(typeof GAMEPORTAL!=='undefined')GAMEPORTAL.on(ID,{from:T.GO,P:T.N-T.GO,at:G.at||[.36,.34]});
+ GAME.add(ID,{B,N:T.N,v:n=>B+X(n)});G.port=GAMEPORTAL.on(ID,{from:T.GO,P:T.N-T.GO,at:G.at||[.31,.42]});
  const on=()=>GAME.at(ID)!=null;
  // ---- her place: nearer to the eye, and lower
  const near=n=>1+.44*g5(4,46,n)*(1-.5*g5(100,140,n)),sink=n=>.27*hump(6,34,60,88,n);
@@ -62,6 +62,9 @@
  let she=null;drawRider=function(...a){const k=she;she=on()&&a[0].kind==='rider2'&&!(typeof NORIDER!=='undefined'&&NORIDER)&&a[0].q&&a[0].q.k==='C'?a:null;try{return draw0(...a);}finally{she=k;}};
  const hair0=G.hair0||=drawHair;drawHair=function(...a){hair0(...a);if(!she)return;const[it,cam,,L]=she,n=inv(it.f-F0);if(n<T.PICK-1.5||!it.P.handL)return;
   const o=G.held(it,it.P,n),c=M.pt(M.invRigid(it.m),cam.pos),hd=V.mad(o.base,o.dir,o.L1);o.face=V.norm(V.add(V.mul(o.dir,.62),V.mul(V.norm(V.sub(c,hd)),.85)));const mk=new T1.tools.Mk();mk.m=it.m;flower(mk,o,G.R);T1.tools.paint(mk,cam,riderLight(it,L),{uGlos:.02,uAlb:.80});};
+ // the portal behind her: it hangs on JLIGHT.ground, which the journey calls before her layer; this scene has no such call, so it gets one at the same point
+ const comp0=G.comp0||=composite;composite=function(env,fg,o={}){if(!on()||JOURNEY||JONLY||!GAMEPORTAL.st())return comp0(env,fg,o);const ov=o.over;return comp0(env,fg,{...o,over:c=>{if(ov)ov(c);const P=POST,[r]=JLIGHT.ground(c,c===P.a?P.b:P.a);
+  if(r!==c){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,r.fb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,c.fb);gl.blitFramebuffer(0,0,r.w,r.h,0,0,c.w,c.h,gl.COLOR_BUFFER_BIT,gl.NEAREST);}c.bind();gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);}});};
  // ---- places in the land at picture x of the film after the join, in the wide lens: her (p), the frame of her way (r right, u up, d ahead), the ground
  let memo=null;const pl=x=>{memo||=new Map();const k=Math.round(x*64);let o=memo.get(k);if(o)return o;const m=M0+k/64,E=LAY.eye(m),R=[...E.w.slice(0,12),0,0,0,1],Fr=focal('C'),kz=E.F/Fr,h=V.sub(M.dir(M.invRigid(R),V.sub(LAY.herAt(m).p,E.p)),[0,.05,.10]);
   const to=q=>V.add(E.p,M.dir(R,[q[0],q[1],q[2]*kz]));o={E,R,kz,to,h,p:to(V.add(h,[0,.12,.05])),view:M.invRigid([...R.slice(0,12),...E.p,1])};o.vp=M.mul(M.persp(Fr,ASP,.05,2e5),M.mul([1,0,0,0,0,1,0,0,0,0,1/kz,0,0,0,0,1],o.view));memo.set(k,o);return o;};
@@ -84,13 +87,16 @@
  // how far a stalk is pushed over at picture x: the hand passes it at q.x; behind it the furrow stays open for a while
  const head=(q,x)=>{const a=x-q.x,near_=Math.exp(-((q.la/.24)**2)),k=a<0?sstep(-.7,.1,a):.42+.58*Math.exp(-a/8)*Math.cos(a*.55),in_=sstep(X0-1.5,X0+.5,q.x)*sstep(X1+1.5,X1-.5,q.x),t=1.15*k*near_*in_,sd=q.la<0?-1:1,w=.05*Math.sin(x*.31+q.a*3),D_=V.add(V.add(V.mul(q.r,sd*.80*t+Math.cos(q.a)*q.le+w),V.mul(q.v,.62*t+Math.sin(q.a)*q.le)),[0,1,0]),n=V.norm(D_);return{p:V.mad(q.b,n,q.h),n};};
  // ---- petals: torn off by the hand, later drawn up by the whirl itself. A share of them falls back past the eye, the others are carried along and turn round her way, ever wider and farther ahead
- const PER=42,E0=X0+.5,E1=X(130),W=G.W={om:.225,R:1.55};
+ const PER=42,E0=X0+.5,E1=X(124),W=G.W={om:.225,R:1.55};
  const petal=(i,x)=>{const te=E0+i/PER,a=x-te;if(a<0)return null;const h=s=>hs(i+9000,s),late=g5(X1-2,X1+6,te);if(late>0&&h(20)<.35*late)return null;const back=h(1)<.30*(1-.7*late);if(back&&a>16)return null;
   const o=way(te),H=te<=X1?hand(te):(p=>V.add(p,V.sub(hand(X1),pl(X1).p)))(pl(te).p),l0=V.sub(H,o.p),x0=V.dot(l0,o.r)+(h(2)-.5)*.30,y0=V.dot(l0,o.u)+(h(3)-.5)*.24-.30*late,r0=Math.hypot(x0,y0),f0=Math.atan2(-x0,-y0);
   const lag=-(1.0+1.1*h(4))*(1-Math.exp(-a/5));let la,r,f;
   if(back){la=lag-.17*a-.012*a*a;r=r0+.055*a*(.3+h(5));f=f0+(.05+.06*h(6))*a;}
   else{const w=g5(0,24,a),go=g5(8,62,a);la=lag*(1-go)+go*(1.6+7.5*h(7)**1.15)+.03*a*go;r=mix(r0,W.R*(.80+.42*h(8))+.13*Math.max(0,la),w)+.10*Math.sin(a*.23+h(9)*9)*w;f=f0+W.om*a*(.93+.14*h(10))+.55*(h(11)-.5)*w;}
   const q=way(x+la),lift=.45*g5(4,40,a)+.09*Math.max(0,la),p=V.mad(V.mad(q.p,q.r,-Math.sin(f)*r),q.u,lift),dn=Math.cos(f)*r,hh=Math.max(.35,p[1]-gnd(p[0],p[2])-.22);p[1]-=dn>0?hh*Math.tanh(dn/hh):dn;
+  // the portal opens in the middle of the turning petals and draws them in, one after the other
+  const s=(inv(x)-T.GO)/(T.N-T.GO)-.24*h(12),k=back?0:g5(.10,.68,s);if(k>0){if(k>.985)return null;const v=pl(x),z=M.pt(v.view,q.p),c=G.port.at_(max(.01,inv(x)-T.GO)).c,D=mix(max(1.5,-z[2]/v.kz),16,k),m=v.to([c[0]*ASP/focal('C')*D,c[1]/focal('C')*D,-D]),
+   d=V.sub(p,q.p),w=2.6*k*k,j=(1-k)**1.15,a_=V.dot(d,q.r),b_=V.dot(d,q.u),e_=V.dot(d,q.d),ca=Math.cos(w),sa=Math.sin(w);for(let i=0;i<3;i++)p[i]=mix(q.p[i],m[i],k)+j*(q.r[i]*(a_*ca+b_*sa)+q.u[i]*(b_*ca-a_*sa)+q.d[i]*e_);}
   return{p,a,h,la,al:back?1-sstep(9,16,a):1};};
  // ---- drawing: [place, size | place one shutter earlier, kind | direction or turns, seed | colour, share]. Kinds: 0 petal, 1 open blossom (xyz: where it looks), 2 stalk (xyz: down to its foot), 3 shade in the furrow
  let prog=null,vao=null,buf=null;const VS=`#version 300 es
