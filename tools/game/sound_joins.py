@@ -15,3 +15,18 @@ def join(a,b):
 B={'train':'flight_1','flowers':'flight_2','liner':'flight_3','plane':'flight_4','driver':'flight_5'}
 for k,f in B.items(): join(f,'miss_'+k); join(f,'do_'+k); join('miss_'+k,'home'); join('do_'+k,'home')
 join('home','flight_1'); join('start_loop','start_loop'); join('start_loop','start_go'); join('start_go','flight_1')
+# does what happens stand out? For every named moment of the interactions: the band in which it rises most over the 0.4 s before it, and by how much
+if any(n.startswith('do_') for n in C):
+    from sound_acts import MOM
+    Q=((60,250),(250,700),(700,1600),(1600,3200),(3200,7000))
+    for n,M in MOM.items():
+        if n not in C: continue
+        E=[(band(C[n],*q,)**2).mean(1) for q in Q]; o=[]
+        for k,v in M.items():
+            if k in ('B','P','EYE','EVERY'): continue
+            for p in (v if isinstance(v,tuple) else (v,)):
+                i=int(p*1600); g=[]
+                for e in E:
+                    a=e[max(0,i-19200):max(1,i-3200)]; h=e[max(0,i-1600):i+12800]; w=1920; c=np.cumsum(np.concatenate([[0],h])); g.append(10*np.log10((c[w:]-c[:-w]).max()/w/(a.mean()+1e-12)) if i>19200 and len(h)>w else 0)
+                j=int(np.argmax(g)); o.append('%s %d: %+.0f dB (%d-%d Hz)'%(k,p,g[j],*Q[j]))
+        print(n,'|',' | '.join(o))
