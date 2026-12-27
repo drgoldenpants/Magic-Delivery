@@ -25,7 +25,7 @@
  // way of the wrist from the shoulder: [picture, share of 'down in the world', direction in her space, distance, fingers (down share, own), palm]
  G.arm=(P,f,q,n)=>{const w=g5(9,28,n);if(w<=0)return;const u=upOf(f,q),dn=V.mul(u,-1),J=RIGDATA,O=RIG.pose({...P,handL:null,handR:null}),sh=M.pt(O[1],J.shL),nv=V.norm,m=O[BONE.haL],h=J.haL,
    up=g5(T.OUT-3,T.UP,n),jit=(1-up)*g5(T.IN-6,T.IN,n),
-   d1=nv(V.add(V.mul(dn,1),[.02*Math.sin(n*.9)*jit,0,-.16+.03*Math.sin(n*1.7)*jit])),d2=nv([-.36,.80,-.52]),mid=nv([-.80,.10,-.60]),d=nv(V.mix(V.mix(d1,mid,up),V.mix(mid,d2,up),up)),r=mix(.425,.395,up)-.03*Math.sin(PI*up),
+   d1=nv(V.add(V.mul(dn,1),[.02*Math.sin(n*.5)*jit,0,-.16+.03*Math.sin(n*.8+1)*jit])),d2=nv([-.36,.80,-.52]),mid=nv([-.80,.10,-.60]),d=nv(V.mix(V.mix(d1,mid,up),V.mix(mid,d2,up),up)),r=mix(.425,.395,up)-.03*Math.sin(PI*up),
    a1=nv(V.add(V.mul(dn,.86),[0,0,.42])),b1=nv([.35,.15,-.9]),a2=nv([-.20,.62,-.76]),b2=nv([.90,.20,.10]);
   let p=V.mad(sh,d,r),a=nv(V.mix(a1,a2,up)),b=nv(V.mix(b1,b2,up));
   if(w<1){const x=M.pt(m,J.wrL);p=V.mix(x,p,w);p[0]-=.07*Math.sin(PI*w);p[1]+=.02*Math.sin(PI*w);a=nv(V.mix(M.dir(m,h.slice(0,3)),a,w));b=nv(V.mix(M.dir(m,h.slice(4,7)),b,w));}
@@ -118,7 +118,7 @@ void main(){float a;vec3 c=vC.rgb;if(vK.x<.5){float w=pow(sin(3.1416*clamp(.10+q
  else{float x=length(vec2(q.x,q.y*2.-1.));a=pow(max(1.-x*x,0.),1.5);}
  if(a<.02)discard;vec3 n=normalize(vN),v=normalize(uEye-vW);if(dot(n,v)<0.)n=-n;float l=dot(n,uL),lt=vK.x>1.5?.95:.74+.46*max(l,0.)+.36*max(-l,0.);a*=vF*vC.a;o=vec4(c*lt,1.)*a;}`;
  const SH=.30,SP=.13;
- G.list=x=>{const L=[],xs=x-SH,E=pl(x),E0_=pl(x-SH),put=(p,z,o,k,a,s,c,al)=>{const d=-M.pt(E.view,p)[2];if(d>.3&&z>0)L.push([d,...p,z,...o,k,...a,s,...c,al]);},grow=sstep(0,9,x);
+ G.petal=petal;G.list=x=>{const L=[],xs=x-SH,E=pl(x),E0_=pl(x-SH),put=(p,z,o,k,a,s,c,al)=>{const d=-M.pt(E.view,p)[2];if(d>.3&&z>0)L.push([d,...p,z,...o,k,...a,s,...c,al]);},grow=sstep(0,9,x);
   if(grow>0)for(const q of bed()){const d=q.x-x;if(d<-7||d>70)continue;const a=head(q,x),b=head(q,xs),dst=V.len(V.sub(a.p,E.E.p)),k=grow*sstep(-6.5,-3,d);if(k<=0)continue;const fd=1-sstep(26,52,dst);if(fd<=0)continue;for(let j=0;j<4;j++){const e=x-j*.16,c=head(q,e).p,v=V.sub(pl(e).E.p,E.E.p);put(V.sub(c,v),1,V.sub(c,v),2,V.sub(q.b,c),q.k,V.mul(GRN,.9+.5*q.c),fd*k*.30);}put(a.p,q.z*k,b.p,1,V.norm(V.add(V.mad(a.n,V.norm(V.sub(E.E.p,a.p)),.75),[.4*Math.cos(q.a*2),.1,.4*Math.sin(q.a*2)])),q.k,V.mul(cosOf(q.c),.86+.24*q.k),fd);}
   if(grow>0&&inv(x)<T.PICK-1.5){const w=stand(),h=V.add(w,[0,.165,0]),g=[w[0],gnd(w[0],w[2]),w[2]],k=grow*(1-sstep(26,50,V.len(V.sub(w,E.E.p))));put(h,1,h,2,V.sub(g,h),.4,GRN,k*.8);put(h,G.R*k,h,1,V.norm(V.add(V.mul(V.norm(V.sub(E.E.p,h)),.85),[0,.6,0])),.2,COS[0],1);}
   for(let i=Math.ceil(X0*2.5);i<=Math.min(x,X1)*2.5;i++){const u=i/2.5,p=hand(u),n=hand(u+.5),g=gnd(p[0],p[2]);put([p[0],mix(g,p[1],.45),p[2]],.20,[p[0],mix(g,p[1],.45),p[2]],3,V.norm(V.sub(n,p)),0,V.mul(GRN2,.55),.62*sstep(0,1.2,x-u)*(1-sstep(5,8,x-u)));}
