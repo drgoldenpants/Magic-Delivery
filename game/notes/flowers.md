@@ -19,6 +19,6 @@
 - In that turn she lies on her left side, so the left arm hangs into the flowers in full view. Her clock runs slower while the hand is down (`rate`, lowest .615). The act must not run past film picture 1543: after that the film changes to its next leg and she would lose the flower.
 - The furrow's cosmos stand along the way of the hand from the beginning. Every petal is a pure function of the picture, drawn with her layer, so she and the petals cover each other rightly.
 - The flower is drawn inside `drawHair`, so that the portal bends it together with her.
-- The meadow scene does not call `JLIGHT.ground`, on which the portal hangs (only the journey's own scenes do). This file calls it at the same point, in its wrapper of `composite`. Any other clip in the meadow or on the hills needs the same.
+- She stands right before the sun from about 75 on. The glare over her and the bloom are softened there (wrappers of `composite` and `PHOTO.draw`), so that the cat stays black and the dress blue.
 
 `node tools/game/draw.mjs <folder> do_flowers:0-156 --size 1920x1080 --mp4 game/play/media/do_flowers.mp4`

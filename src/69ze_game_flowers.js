@@ -62,11 +62,9 @@
  let she=null;drawRider=function(...a){const k=she;she=on()&&a[0].kind==='rider2'&&!(typeof NORIDER!=='undefined'&&NORIDER)&&a[0].q&&a[0].q.k==='C'?a:null;try{return draw0(...a);}finally{she=k;}};
  const hair0=G.hair0||=drawHair;drawHair=function(...a){hair0(...a);if(!she)return;const[it,cam,,L]=she,n=inv(it.f-F0);if(n<T.PICK-1.5||!it.P.handL)return;
   const o=G.held(it,it.P,n),c=M.pt(M.invRigid(it.m),cam.pos),hd=V.mad(o.base,o.dir,o.L1);o.face=V.norm(V.add(V.mul(o.dir,.62),V.mul(V.norm(V.sub(c,hd)),.85)));const mk=new T1.tools.Mk();mk.m=it.m;flower(mk,o,G.R);T1.tools.paint(mk,cam,riderLight(it,L),{uGlos:.02,uAlb:.80});};
- // the portal behind her: it hangs on JLIGHT.ground, which the journey calls before her layer; this scene has no such call, so it gets one at the same point
- const comp0=G.comp0||=composite;composite=function(env,fg,o={}){if(!on()||JOURNEY||JONLY||GAME.at(ID)<=0)return comp0(env,fg,o);const ov=o.over,po=o.post,p=SCENES.C.pgl,k=g5(8,52,GAME.at(ID));
-  // she comes to stand right before the sun: its glare then stays on the outline, the cat stays black and her dress blue
-  return comp0(env,fg,{...o,post:po&&(c=>{const u=p.use;p.use=function(v){return u.call(this,{...v,uRim:mix(v.uRim,1,k),uG:v.uG.map((x,i)=>i&1?x:x*mix(1,.2,k))});};try{po(c);}finally{delete p.use;}}),over:c=>{if(ov)ov(c);if(!GAMEPORTAL.st())return;const P=POST,[r]=JLIGHT.ground(c,c===P.a?P.b:P.a);
-  if(r!==c){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,r.fb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,c.fb);gl.blitFramebuffer(0,0,r.w,r.h,0,0,c.w,c.h,gl.COLOR_BUFFER_BIT,gl.NEAREST);}c.bind();gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);}});};
+ // she comes to stand right before the sun: its glare then stays on the outline, the cat stays black and her dress blue
+ const comp0=G.comp0||=composite;composite=function(env,fg,o={}){if(!on()||JOURNEY||JONLY||GAME.at(ID)<=0||!o.post)return comp0(env,fg,o);const po=o.post,p=SCENES.C.pgl,k=g5(8,52,GAME.at(ID));
+  return comp0(env,fg,{...o,post:c=>{const u=p.use;p.use=function(v){return u.call(this,{...v,uRim:mix(v.uRim,1,k),uG:v.uG.map((x,i)=>i&1?x:x*mix(1,.2,k))});};try{po(c);}finally{delete p.use;}}});};
  const ph0=G.ph0||=PHOTO.draw;PHOTO.draw=function(...a){const r=ph0.apply(this,a);if(on()&&GAME.at(ID)>0&&r&&r.grade&&a[0]==='C')r.grade={...r.grade,bloom:r.grade.bloom*mix(1,.25,g5(30,84,GAME.at(ID))*(1-g5(122,146,GAME.at(ID))))};return r;};
  // ---- places in the land at picture x of the film after the join, in the wide lens: her (p), the frame of her way (r right, u up, d ahead), the ground
  let memo=null;const pl=x=>{memo||=new Map();const k=Math.round(x*64);let o=memo.get(k);if(o)return o;const m=M0+k/64,E=LAY.eye(m),R=[...E.w.slice(0,12),0,0,0,1],Fr=focal('C'),kz=E.F/Fr,h=V.sub(M.dir(M.invRigid(R),V.sub(LAY.herAt(m).p,E.p)),[0,.05,.10]);
