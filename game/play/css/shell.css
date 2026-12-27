@@ -48,6 +48,11 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 .over{position:absolute;inset:0;z-index:3;pointer-events:none}
 .game[data-state=load] .stage{visibility:hidden}
 
+/* the strip lies on the thing of the round: only its seal is left (the page puts is-folded). Stronger than look.css on purpose */
+.game .strip.is-folded{width:48px;min-width:48px;max-width:48px;height:48px;min-height:48px;padding:0;overflow:hidden}
+.game .strip.is-folded>*,.game .strip.is-folded::before{display:none}
+.game .strip.is-folded::after{left:8px;top:50%;margin-top:-16px}
+
 /* placed by the page: --x --y in px of the stage, --gw --gh the size of the thing */
 .tapmark,.glimmer,.reticle{position:absolute;left:0;top:0;pointer-events:none;transform:translate(calc(var(--x,0)*1px),calc(var(--y,0)*1px))}
 .glimmer{will-change:transform}

@@ -108,7 +108,7 @@ Shell.Player = function (videos, o) {
     if (name === null) { if (!ended) { ended = true; o.onend(front.clip); } return; }
     let s = slots.find(x => x !== front && !x.leaving && x.clip === name && !x.at);
     if (!s) { prepare([name]); s = slots.find(x => x !== front && !x.leaving && x.clip === name && !x.at); if (!s) return; }
-    if (!s.ready && s.v.readyState < 2) { stall(name, now); return; }
+    if (!s.ready) { stall(name, now); return; } // (not readyState: until the new clip is here the element still holds the old one)
     commit = { slot: s };
     s.count = 0; s.disp = 0; // picture 0 was decoded long ago: when it is over is known from its next picture on
     const run = s.run, go = () => { if (s.run === run && !paused) play(s); }, wait = endOf(front) - lead - now;
