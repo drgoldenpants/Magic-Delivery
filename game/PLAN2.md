@@ -4,23 +4,27 @@ The owner's words: "make it so you can complete multiple challenges in 1 go. Mak
 
 What PLAN.md says about pictures, clips, tracks and joins stays. This file wins where they differ.
 
-## One flight, up to five deliveries
-- A flight runs from V 0 to the end. One letter at a time: always the next thing ahead that is not delivered yet. When it is delivered or has gone by, the next letter comes.
-- Right tap: `do_<id>` as before, it ends in the full swirl, then `back_<id>`: the swirl opens on the flight again, and the flight goes on in the next piece at picture `join`. (New clips: back_train, back_flowers, back_liner, back_plane.)
-- Not tapped: the flight simply goes on, flight_1 > flight_2 and so on. No portal.
-- Driver tapped: flight_6 as before. All five delivered: "stage complete". Otherwise the result: which are missing.
-- Driver not tapped: `miss_driver` > `home` > result.
-- What is delivered stays delivered. The next flight asks only for what is missing; delivered things are flown past.
+The owner, a little later: "If you run out of clicks you have to wait for the whole sequence to end. Every time it will run the whole sequence." And: "Don't port back if an object is retrieved."
+
+## One flight, always whole, up to five deliveries, no portal in it
+- Every flight runs from V 0 to the end of flight_6 (the title). Nothing cuts it short, nothing jumps back, there is no Faster button.
+- One letter at a time: the next thing ahead that is not delivered yet. When it is delivered or has gone by, the next letter comes.
+- Right tap: `do_<id>`. It begins at B as before and does its act, but it has NO portal: after the act everything that was added goes softly back to nothing, she and the eye are again where the film has them, and the last picture is film picture `join`-1. The flight goes on in the next piece at `join`. The film's clock runs through the clip (slowed if needed), never back. stage1.json: `"do_train":{"n":..,"join":..}`.
+- Not tapped: the flight simply goes on, flight_1 > flight_2 and so on.
+- Driver tapped: flight_6 as it is, with the letter. Not tapped: `pass_driver`, the same stretch of film without the letter: she flies past, and it joins flight_6 at `join`. Until it is there: flight_6.
+- At the end: all five delivered = "stage complete", otherwise the result with what is missing. "Fly again": `home` (she comes out of the portal to the beginning), then flight_1.
+- What is delivered stays delivered. The next flight asks only for what is missing.
+- `miss_*` and `back_*` are not needed.
 
 ## Ten tries in a flight
-- Every tap on the picture costs one try, right or wrong. Taps on buttons, on a letter, or during do_/back_/home cost nothing. The number left is always to be seen.
+- Every tap on the picture costs one try, right or wrong. Taps on buttons, on a letter, or during do_ cost nothing. The number left is always to be seen.
 - The tap must be on the thing itself: no added margin beyond 6 px on a phone, 0 with a mouse. A new flight begins with ten again.
-- No tries left: say so, fly on at 3x to the next branch point, there `miss_<id>` > `home` > result.
+- No tries left: say so; the flight goes on to its end at normal speed, taps do nothing.
 
 ## Stars and the shop
 - Stars are earned in the game only, never with money: 10 for each new delivery, and at the end of a flight with a new delivery 1 for each try left.
 - Title page: a small shop. One thing in it: "Slow time", 15 stars, at most 3 carried. A new player begins with 15 stars, enough for one.
-- Slow time: a button with the number carried, usable in the flight only. The film runs at 0.4x for 5 s of real time, softly in and out (0.3 s), sound goes along. Shown by a ring that runs out. Not during do_/back_/home, never past a join: it ends in time.
+- Slow time: a button with the number carried, usable in the flight only. The film runs at 0.4x for 5 s of real time, softly in and out (0.3 s), sound goes along. Shown by a ring that runs out. Not during do_/home, never past a join: it ends in time.
 - Stars, slow times, deliveries are kept between visits (old saved games are taken over).
 
 ## Full screen
