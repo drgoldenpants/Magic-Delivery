@@ -26,7 +26,7 @@ The owner: "make the clue at the beginning look like a magic 8 ball effect with 
 ## Nothing lies over the flight, but two small things
 The owner: "There is no HUD in the game, just a little number shown on top right how many clicks you have left, and a symbol for the power up with the number of usages left."
 - During the flight only: top right a small number (clicks left) and beside or below it the small symbol of slow time with the number left (it is the button for it: small to see, but the touch area at least 44 px). And the clue at the bottom. Text and symbol without plates, with a soft dark edge like the clue.
-- No stamps, no sound, home or full-screen button, no slips of paper with sentences, no Faster. Sound and full screen are set on the title page. A right tap is shown by the light at the place, the sound and the clip; a wrong one by a small ring and the number going down. Escape on a computer goes to the title page.
+- No stamps, no sound, home or full-screen button, no slips of paper with sentences, no Faster. Sound and full screen are set on the title page. The owner: "When you press, it appears as a tiny circle on the screen." So every press shows one tiny circle exactly where it was pressed (about 14 px across, thin line, soft dark edge, at once, gone after half a second), white; for a right press the same circle in gold. No big light, no sparks. Besides that only the sound, the number going down and the clip. Escape on a computer goes to the title page.
 - Stamps, stars, shop: only on the title page and the result page.
 
 ## Ten tries in a flight
