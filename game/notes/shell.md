@@ -28,7 +28,7 @@ Test clips carry clip and picture number as blocks; every picture the browser pu
 At 1x, 25 joins: always last picture -> picture 0; none unreadable (so nothing black), none backwards. 20 joins had 33 ms for both pictures, in 5 one of the two was a screen refresh (17 ms) too short or long. In whole runs 1 or 2 of 2050 pictures were skipped inside clips.
 At 3x: no black, no step back; as at 3x everywhere, pictures are left out, at the join up to three.
 The next clip lies decoded under the running one and is started a little before its turn; how much is learned from each join.
-At a parting both ways are held ready, so a tap up to about 0.1 s before B still counts.
+At a parting both ways are held ready; which one is decided about 0.07 s before B. A right tap in that last moment still counts as delivered, but the clip shown is miss_ (from the code, not tested).
 
 ## Tests
     node tools/game/shell_serve.mjs                        the page at 127.0.0.1:8123 (/#debug), --rate <kB/s> for a slow line
@@ -37,7 +37,7 @@ At a parting both ways are held ready, so a tap up to about 0.1 s before B still
     node tools/game/shell_join.mjs <folder> hhhhh          joins (1.5 min); mhmhhhh fast: with misses and 3x
     node tools/game/shell_check.mjs <folder>               11 checks of the page round the picture
     node tools/game/shell_play.mjs hmhhhh                  the real stage, long ways skipped
-`#debug`: `MD.to(V)`, `MD.jump(clip, picture)`, `MD.setRound(i)`, `MD.tapThing()`, `MD.tap(x, y)`, `MD.ellipses()`, and `MD.clip .pic .V .round .tapped .tries .track .joins .loaded .sound`. `#debug-ellipses` shows the tracks from the start. `#debug,media=../x/` takes media/ and sound/ from another folder.
+`#debug`: `MD.to(V)`, `MD.jump(clip, picture)`, `MD.setRound(i)`, `MD.tapThing()`, `MD.tap(x, y)`, `MD.ellipses()`, and `MD.clip .pic .V .round .tapped .tries .track .joins .loaded .sound`. `#debug-ellipses` shows the tracks from the start. `#debug,media=../x/` takes media/ and sound/ from another folder (not tried).
 
 ## Not tested
 - Safari and the iPhone: nothing. Written for it: muted, playsinline, elements used again, the first picture asked for by a tiny seek or play() if it does not come, play() inside the tap if autoplay is refused, film taken up again if the system stops it, sound type "playback" so that the ring switch does not silence it. Look first at: the joins, the start in low power mode, sound after a phone call.
