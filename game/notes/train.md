@@ -23,6 +23,8 @@
 
 - Picture 0 against film picture 624, both drawn at 1920x1080 from the same page: difference 0 in every pixel. In the videos the step from `flight_1` into the clip is as large as the film's own steps before and after it.
 - `tools/look/jumps.py` over all 184 pictures of the video: no jump, no stand-still.
+- Drawn with the portal of 5644c70 (calmer swirl, nothing mirrored at the rim); pictures 0-115 are those of the first version.
+- Flicker (`tools/look/flash.py`, limit 25 % of the picture with more than 3 changes a second): 24 % at picture 181, close to the limit; the first version had 34 %.
 - Stills by eye: nobody in the cab, hem over the knees, bag not in sight up to picture 11 (it then comes from behind her at full size).
 
 ## Not checked
