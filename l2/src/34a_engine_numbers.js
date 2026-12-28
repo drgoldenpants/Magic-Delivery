@@ -6,7 +6,7 @@
 //  mesh rule: at the point of contact a tooth of one stands in the middle of a gap of the other, both rims run the same way with the same speed; bevels too
 const ENG=(()=>{
  const E={C:[600,0,-1365],T:96,N0:1952,RISE:1995,WH:[],BY:{},SH:[],LINK:[],TOWER:{h:46,wall:4,top:172},NAVE:{h:42,z0:46,z1:214,top:66}};
- {const f=V.norm([180,0,-245]),z=V.mul(f,-1),x=[-f[2],0,f[0]];E.W=M.basis(x,[0,1,0],z,E.C);E.fwd=f;}
+ {const f=[-sin(rad(2.5)),0,-cos(rad(2.5))]/* a little left of north: the sun of 2150-2300 then stands behind the great wheel, right of its axle */,z=V.mul(f,-1),x=[-f[2],0,f[0]];E.W=M.basis(x,[0,1,0],z,E.C);E.fwd=f;}
  const dir=(q,t)=>V.add(V.mul(q.u,cos(t)),V.mul(q.v,sin(t))),X=[1,0,0],Y=[0,1,0],Z=[0,0,1];E.dir=dir;
  const angOf=(q,d)=>Math.atan2(V.dot(d,q.v),V.dot(d,q.u));
  const put=o=>{const a=V.norm(o.a),u=V.norm(o.u||(abs(a[1])>.9?X:V.cross(Y,a)));const q={style:'spoke',mat:'brass',k:0,...o,a,u,v:V.cross(a,u),r:o.m*o.z/2};q.b=o.b||max(.1,q.r*.075);E.WH.push(q);E.BY[q.id]=q;return q;};

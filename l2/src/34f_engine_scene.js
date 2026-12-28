@@ -18,8 +18,6 @@ const ENGS={
  lamp(cam){const L=this.lamps.map(l=>{const d=V.sub(l.p,cam.pos),z=V.dot(d,[-cam.w[8],-cam.w[9],-cam.w[10]]);return{l,k:V.len(d)/(l.w/9)+(z<-6?1e3:0)};}).sort((a,b)=>a.k-b.k).slice(0,20),p=new Float32Array(80),c=new Float32Array(60);L.forEach(({l},i)=>{p.set([...l.p,l.w],i*4);c.set([7.5*l.k,3.9*l.k,1.35*l.k],i*3);});return{uLp:p,uLc:c,uNL:L.length};},
  // a camera of the world, seen from the engine
  own(c){const w=M.mul(M.invRigid(ENG.W),c.w);return{...c,w,pos:[w[12],w[13],w[14]],view:M.mul(c.view,ENG.W),vp:M.mul(c.vp,ENG.W)};},
- // textures of the common picture are put back after ours
- hold(){const g=gl,a=g.getParameter(g.ACTIVE_TEXTURE),T=[];for(let i=0;i<14;i++){g.activeTexture(g.TEXTURE0+i);T.push([g.getParameter(g.TEXTURE_BINDING_2D),g.getParameter(g.TEXTURE_BINDING_3D)]);}return()=>{T.forEach((t,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t[0]);g.bindTexture(g.TEXTURE_3D,t[1]);});g.activeTexture(a);};},
  size(k,w,h,o){const r=this[k]||=new RT(w,h,1,o||{});if(r.w!==w||r.h!==h)r.alloc(w,h);return r;},
  prep(n,wc,wp,light){this.init();const g=gl,P=this.P,I=M.id(),cam=this.own(wc),pcam=this.own(wp),items=[{mesh:this.house,m:I,pm:I}],F=V.norm([-cam.w[8],-cam.w[9],-cam.w[10]]),S=ENL.at(n,light);
   for(const o of this.mov){const m=o.m(n);items.push({mesh:o.mesh,m,pm:o.still?m:o.m(n-.5),o});}
@@ -34,19 +32,29 @@ const ENGS={
   Z.bind([0,0,0,0]);P.z.use(cu);for(const o of all){P.z.set('uM',o.m);P.z.set('uPM',o.m);o.mesh.draw();}
   g.disable(g.DEPTH_TEST);const uK=[ASP/cam.F,1/cam.F],zt=Z.tex[0];ao.bind();fsq(P.ao,{uZ:zt,uK,uRes:[hw,hh],uView:cam.view});a1.bind();fsq(P.aob,{uC:ao.tex[0],uZ:zt,uPx:[1/hw,1/hh]});
   this.now={n,cam,all,items,cu,zt,uK,U:{uSh:this.maps[0].tx,uSh2:this.maps[1].tx,uSM:sm[0],uSM2:sm[1],...S,uNoise:NOISE3,uEye:cam.pos,uT:n/30,...this.lamp(cam)}};g.bindVertexArray(null);},
- main(){const g=gl,{all,cu,U}=this.now,P=this.P,back=this.hold();g.disable(g.CULL_FACE);P.m.use({...cu,...U,uAO:this.A1.tex[0],uRes:[W,H]});for(const o of all){P.m.set('uM',o.m);P.m.set('uPM',o.pm);o.mesh.draw();}g.bindVertexArray(null);back();},
+ main(){const g=gl,{all,cu,U}=this.now,P=this.P;g.disable(g.CULL_FACE);
+  // depth alone first: then the costly surface is worked out only where it is seen
+  g.colorMask(false,false,false,false);P.s.use(cu);for(const o of all){P.s.set('uM',o.m);P.s.set('uPM',o.m);o.mesh.draw();}g.colorMask(true,true,true,true);g.depthFunc(g.LEQUAL);
+  P.m.use({...cu,...U,uAO:this.A1.tex[0],uRes:[W,H]});for(const o of all){P.m.set('uM',o.m);P.m.set('uPM',o.pm);o.mesh.draw();}g.bindVertexArray(null);},
  // only the house throws a shadow for the others
  shadow(vp){const P=this.P.s,m=M.mul(vp,ENG.W);P.use({uVP:m,uPVP:m});P.set('uM',M.id());P.set('uPM',M.id());this.house.draw();gl.bindVertexArray(null);},
- air(){const g=gl,{cam,cu,zt,uK,U}=this.now,P=this.P,hw=W>>1,hh=H>>1,b0=this.size('B0',hw,hh),b1=this.size('B1',hw,hh),fb=g.getParameter(g.FRAMEBUFFER_BINDING),back=this.hold();
-  g.disable(g.CULL_FACE);g.disable(g.DEPTH_TEST);g.disable(g.BLEND);b0.bind();fsq(P.b,{...U,uZ:zt,uCamM:cam.w,uK});b1.bind();fsq(P.bb,{uC:b0.tex[0],uZ:zt,uPx:[1/hw,1/hh]});
-  g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,W,H);g.depthMask(false);g.enable(g.BLEND);g.drawBuffers([g.COLOR_ATTACHMENT0,g.NONE]);g.blendFunc(g.ONE,g.SRC_ALPHA);g.colorMask(true,true,true,false);fsq(P.bc,{uC:b1.tex[0]});g.enable(g.DEPTH_TEST);g.blendFunc(g.ONE,g.ONE);P.f.use({...U,...cu,uCamM:cam.w,uPxm:.9/(cam.F*OH)});this.dust.draw();
-  g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1]);g.colorMask(true,true,true,true);g.depthMask(true);g.disable(g.BLEND);g.bindVertexArray(null);back();},
+ // pass 'air' of the core: only colour bound, blending ONE, SRC_ALPHA
+ air(){const g=gl,{cam,cu,zt,uK,U}=this.now,P=this.P,hw=W>>1,hh=H>>1,fb=g.getParameter(g.FRAMEBUFFER_BINDING),b0=this.size('B0',hw,hh),b1=this.size('B1',hw,hh);
+  g.disable(g.BLEND);b0.bind();fsq(P.b,{...U,uZ:zt,uCamM:cam.w,uK});b1.bind();fsq(P.bb,{uC:b0.tex[0],uZ:zt,uPx:[1/hw,1/hh]});
+  g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,W,H);g.depthMask(false);g.enable(g.BLEND);g.blendFunc(g.ONE,g.SRC_ALPHA);g.colorMask(true,true,true,false);fsq(P.bc,{uC:b1.tex[0]});g.enable(g.DEPTH_TEST);g.blendFunc(g.ONE,g.ONE);P.f.use({...U,...cu,uCamM:cam.w,uPxm:.9/(cam.F*OH)});this.dust.draw();
+  g.colorMask(true,true,true,true);g.depthMask(true);g.disable(g.DEPTH_TEST);g.blendFunc(g.ONE,g.SRC_ALPHA);g.bindVertexArray(null);},
+ // does light from direction d reach the place p (own frame) through a window? 0..1, the wheels in between left out
+ lit(p,d){const nv=p[2]>46,lo=nv?[-42,0,-46]:[-46,0,-46],hi=nv?[42,70,214]:[46,172,46],t=min(...[0,1,2].map(i=>abs(d[i])<1e-5?1e9:((d[i]>0?hi[i]:lo[i])-p[i])/d[i])),h=V.mad(p,d,t),L=(x,w,a,y0,y1,y2)=>{const u=clamp((h[1]-y1)/(y2-y1)),k=a*sqrt(1-u*u);return sstep(k+.6,k-.6,abs(((x%w)+w)%w-w/2))*sstep(y0-.6,y0+.6,h[1])*sstep(y2+.6,y2-.6,h[1]);};
+  if(h[1]<.1||h[1]>(nv?69.9:171.9))return 0;if(nv&&abs(abs(h[0])-42)<.01)return h[2]>46?L(h[2]-46,12.5,4,30,46,55.5):0;const u=(abs(abs(h[0])-46)<.01?h[2]:h[0])+46;return min(1,L(u,23,4.5,50,70,84)+L(u,23,4.5,92,112,126)+L(u,23,4.5,134,150,163)+(h[2]<-45.9?L(u,23,7.6,7,27,42.5):0));},
+ her(n,k){const w=[.06,.12,.2,.24,.2,.12,.06];return w.reduce((s,q,i)=>{const m=n+(i-3)*2.5,S=ENL.at(m,L2.light(m));return s+q*this.lit(V.add(ENG.way(m).p,[0,.4,0]),k?S.uSun2:S.uSun);},0);},
  // the eye: behind her and always above her, also on the steep climb; it looks up less than she climbs
  view(n){const o=this.opt||{},w=ENG.way(n),flat=d=>V.norm([d[0],0,d[2]]),h=V.norm(V.mix(flat(ENG.way(n-10).d),flat(w.d),.5)),up=[0,1,0],eye=V.add(V.mad(w.p,h,-(o.back||4.3)),[0,o.up||1.05,0]),
   b=V.sub(ENG.way(n+14).p,w.p),l=Math.hypot(b[0],b[2]),a=V.norm(V.mix(h,flat(b),.45)),f=V.norm([a[0],(o.pitch??0)+.31*b[1]/l,a[2]]),z=V.mul(f,-1),x=V.norm(V.cross(up,z)),y=V.cross(z,x);return{eye,rot:M.mul(M.basis(x,y,z),M.rz(-w.turn*.30)),w};}
 };
 {const FROM=1930,TO=2760,W=ENG.W,yaw=Math.atan2(W[8],W[10]),box=(a,b,o)=>{const m=M.pt(W,V.mul(V.add(a,b),.5)),h=V.mul(V.sub(b,a),.5);L2.room({a:V.sub(m,h),b:V.add(m,h),yaw,soft:4,sky:.12,dust:0,...o});};
 // what she gets of the light of the hall (things of the engine have it from ENL)
-const amb=n=>{const k=mix(.72,1.05,sstep(ENG.RISE,ENG.RISE+170,n));return[.10*k,.115*k,.095*k];};box([-42,0,46],[42,70,214],{amb});box([-46,0,-46],[46,172,46],{amb});
+const amb=n=>{const k=mix(.72,1.05,sstep(ENG.RISE,ENG.RISE+170,n));return[.17*k,.185*k,.155*k];};box([-42,0,46],[42,70,214],{amb});box([-46,0,-46],[46,172,46],{amb});
 L2.STAND.push([1950,2720]);
-L2.add({id:'S4 engine',from:FROM,to:TO,init(){ENGS.init();},frame(n,c){ENGS.prep(n,c.cam,c.pc,c.light);for(const l of ENGS.lamps){const p=M.pt(ENG.W,l.p);if(V.len(V.sub(p,c.her.p))<34)c.lamp({p,col:V.mul([7.5,3.9,1.35],2.2*l.k),r:l.w});}},draw(n,c,pass,U,vp){if(pass==='main')ENGS.main();else if(pass==='shadow')ENGS.shadow(vp);}});}
+const sun=L2.sunOnHer;L2.sunOnHer=n=>{const o=sun?sun(n):1;if(n<1940||n>2700)return o;const l=L2.light(n),S=ENL.at(n,l);return ENGS.her(n)*S.uSunC[0]*.55/max(l.sunC[0],.05);};
+L2.add({id:'S4 engine',from:FROM,to:TO,init(){ENGS.init();},frame(n,c){ENGS.prep(n,c.cam,c.pc,c.light);for(const l of ENGS.lamps){const p=M.pt(ENG.W,l.p);if(V.len(V.sub(p,c.her.p))<34)c.lamp({p,col:V.mul([7.5,3.9,1.35],2.2*l.k),r:l.w});}const S=ENL.at(n,c.light),q=ENGS.her(n,1);if(q>.01)c.lamp({p:M.pt(ENG.W,V.mad(V.add(ENG.way(n).p,[0,.3,0]),S.uSun2,3)),col:V.mul(S.uSunC2,q*5.2),r:9,soft:.5});},
+ draw(n,c,pass,U,vp){if(pass==='main')ENGS.main();else if(pass==='air')ENGS.air();else if(pass==='shadow'&&(n<1965||n>2640))ENGS.shadow(vp);/* in between nothing of the others stands in its shade */}});}
