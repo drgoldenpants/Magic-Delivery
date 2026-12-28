@@ -26,4 +26,5 @@ for (const st of [only, all]) { const G = Shell.Graph(st), list = G.ahead('start
   assert.deepEqual(want.filter(c => !list.includes(c)), []); assert(!list.includes('do_train') === !G.side('do_train'));
   assert(!G.ahead('flight_1', false, () => false, false).some(c => /^do_/.test(c)), 'no tries left: no acts to load'); }
 assert.equal(Shell.Graph(all).again(), 'home'); assert.equal(Shell.Graph(only).again(), 'flight_1');
+{ const G = Shell.Graph(S), r = { B: 624 }; assert.deepEqual([G.until(r), G.until({ B: 624, until: 690 }), G.until({ B: 624, until: 600 })], [624, 690, 624]); }
 console.log('graph ok; today:', run(S, five), '|', run(S, []));

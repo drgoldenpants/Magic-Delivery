@@ -68,3 +68,34 @@ How: `FINE=3 node tools/game/tracks_mask.cjs <page> <folder> 1 296-622:2 ...` (m
 **Window.** `tracks/pan.json`: `{step: 3, clips: {id: [middle, ...]}}`, share of the width, straight line between two numbers; made by `tracks_pan.py`, sheet: `tracks_pan.jpg` (window .26, 390x844). Reckoned for a window of .255: her head is never cut, speed at most .3 widths a second, change of speed at most .55. The flight is one piece; the branch clips begin and end with place and speed of the flight at B and `join` (from stage1.json).
 Girl and thing do not fit together: washing (they need .40 of the width: here the window leaves her 60-190), moon 3752-3785, 3800-3856 and 3996-4025, plane 3250-3261, driver 4184-4195 and 4466-4479, wave from 2462, glow 40 and flowers 40 pictures here and there. Everything else: at least a part of the thing can be tapped.
 Looked at on stills only, not in motion.
+
+## What is right by eye counts (tester's report 4)
+
+`until` is the first picture in which the thing no longer counts; B stays the picture where its act begins. After B a right tap delivers without an act. The numbers live in `SEEN` in `tools/game/tracks_outline.py`.
+
+| id | from | B | until | what counts |
+|---|---|---|---|---|
+| washing | 12 | 205 | 210 | all cloths on the line |
+| train | 228 | 624 | 692 | the train; up to 348 her white steam too, for far off nothing else can be seen |
+| glow | 856 | 1095 | 1128 | every shining flower, the small pale ones and the big white ones too; none in sight 940-959 |
+| flowers | 1244 | 1440 | 1562 | the bed wherever pink flowers stand in it, foreground too |
+| liner | 1592 | 2123 | 2190 | the white ship below the cliff and the one far out (to 1887), then the great one from 1932; none 1888-1931 |
+| wave | 2348 | 2420 | 2480 | the breaking crest, what the light shines through, and the dark wall above the horizon |
+| plane | 3108 | 3262 | 3376 | body, wings, engines; at the end a small dark shape in the haze |
+| balloons | 3500 | 3734 | 3750 | the bunch, hot-air balloons, sky lanterns |
+| moon | 3656 | 4046 | 4131 | its disc; behind the houses 3860-3995 |
+| driver | 4060 | 4480 | 4480 | every racing car, however small |
+
+Overlaps: balloons and moon 3656-3749, moon and driver 4060-4130. The moon is in the sky again in `flight_6` (about 4680 to 5370) and the washing in the last scene; they are not in these files, because a late `until` would hold back every clue after it.
+
+Masks: `STEP=2` needs a mask for every second picture (`FINE=3`); `COARSE=<folder>` with `STEP=4` makes do with the coarse ones. The window for phones held upright (`tracks_pan.py`) goes to the thing only until a tenth of the window shows it (`ENOUGH`); cutting her is dear also while a thing is there (`BODY`).
+
+The moon, upright: only taps before 4046 bring her act, so the window goes to the moon from 3965 on; she is out of it from about 3972 to 4036, the moon is in it from 3996 (1.7 s before B without a break). At 3780-3800 half of the disc is seen beside her.
+
+Windows made by hand with `tools/game/pan_act.py` stand in `HAND` in `tracks_pan.py`; they, and every clip there are no masks for, are carried over from the `pan.json` that is there.
+
+## Weight, and faulty masks
+
+Phones load the whole folder at the start: it may hold 1.2 MB, it holds about 1.1. So: glow every picture (the flowers move by more than their size in two), wave, balloons and driver every 2nd picture, the others every 4th (`FAST`); outlines may leave the thing by 1.4 px of 960 (`EPS`); a small piece that a box fits is a leaning box (`SMALL`); the ellipses, only for the middle, every 8th picture. `other.json` (it names the thing hit by a wrong press) goes through `tracks_light.py`.
+
+Now and then, above all in the first picture of a job of `tracks_mask.cjs`, the scene gets into the mask of the rider and cuts holes into the outlines (1040 and 1114 of the shining flower). `python3 tools/game/tracks_mend.py <folder of masks>` finds and mends them; run it before `tracks_outline.py` and `tracks_pan.py`.

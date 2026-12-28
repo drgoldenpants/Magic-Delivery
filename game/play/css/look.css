@@ -175,13 +175,13 @@ html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read
   .shop{padding:7px 10px 8px}.ware::before{width:48px;height:48px}.ware .name{font-size:18px}.ware .about,.ware .have,.need{font-size:14px;line-height:1.25}.need{margin-top:4px;padding-top:3px}
   .shop:has(.need:not([hidden])) .about{display:none}.shop:has(.need:not([hidden])) .have{grid-row:2/4;align-self:start}
   /* left the title and the bowl, right the rest */
-  .screen.done{--stamp:min(6.4vw,48px);--bowl:min(24vw,calc(var(--vh)*42),180px);grid-template-columns:auto auto auto;grid-template-rows:1fr auto auto auto auto 1fr;column-gap:14px;align-content:stretch;padding:6px var(--r) 6px var(--l)}
+  .screen.done{--stamp:min(6.4vw,48px);--bowl:min(24vw,calc(var(--vh)*42),180px);grid-template-columns:auto auto auto;grid-template-rows:1fr auto auto auto auto 1fr;column-gap:14px;align-content:stretch;padding:6px var(--r) max(18px,calc(env(safe-area-inset-bottom,0px) + 8px)) var(--l)}
   .screen.done::before{grid-area:1/1/4/2;align-self:end;width:min(38vw,330px);margin-right:3vw}
   .screen.done .bowl{grid-area:4/1/7/2;align-self:start;margin-top:0}
   .screen.done .title{grid-area:2/2/3/4;margin-top:0}.screen.done .lead{grid-area:3/2/4/4;font-size:16px;max-width:22em}
-  .screen.done .mail{grid-area:4/2/5/4;margin-top:8px;width:calc(var(--stamp)*5 + 24px);flex-wrap:wrap}
-  .screen.done .won{grid-area:5/2/6/4;margin-top:8px}
-  .screen.done .btn.replay,.screen.done .btn.toshop{grid-row:6;align-self:start;margin-top:10px}.screen.done .btn.replay{grid-column:2}.screen.done .btn.toshop{grid-column:3}
+  .screen.done .mail{grid-area:4/2/5/4;margin-top:4px;width:calc(var(--stamp)*5 + 24px);flex-wrap:wrap}
+  .screen.done .won{grid-area:5/2/6/4;margin-top:4px}
+  .screen.done .btn.replay,.screen.done .btn.toshop{grid-row:6;align-self:start;margin-top:6px}.screen.done .btn.replay{grid-column:2}.screen.done .btn.toshop{grid-column:3}
   .btn.toshop{height:46px;font-size:18px}
 }
 /* ---------- a phone held upright: the normal way ---------- */
@@ -207,7 +207,10 @@ html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read
   .screen.done .title{margin-top:var(--vh)}.screen.done .btn.replay{grid-column:1;justify-self:end;font-size:24px!important;padding:.45em 1.2em .55em}.screen.done .btn.toshop{grid-column:2;justify-self:start;margin-top:calc(var(--vh)*2.8)}
 }
 @media (max-aspect-ratio:1/1) and (min-width:600px){.ware::before{width:74px;height:74px}.ware .name{font-size:25px}.ware .about,.ware .have,.need{font-size:18px}.ware .btn.buy{font-size:24px}.btn.start,.btn.replay{font-size:36px!important}}
-@media (max-height:350px) and (min-aspect-ratio:1/1){.screen.start{--col:min(48vw,320px);gap:20px}.screen.start .title{width:38vw}.screen.start .mail,.screen.done .lead{display:none}.screen.done .title{margin-top:30px}.ware{column-gap:8px}.ware::before{width:40px;height:40px}.ware .btn.buy{padding:0 9px 4px;font-size:18px}}
+@media (max-height:385px) and (min-aspect-ratio:1/1){   /* a low phone lying: no second line on the result page, the heading below the round buttons */
+  .screen.done .lead{display:none}.screen.done .title{line-height:1}.screen.done{--stamp:min(6.4vw,calc(var(--vh)*10.4),48px)}
+}
+@media (max-height:350px) and (min-aspect-ratio:1/1){.screen.start{--col:min(48vw,320px);gap:20px}.screen.start .title{width:38vw}.screen.start .mail{display:none}.screen.done .title{margin-top:0}.ware{column-gap:8px}.ware::before{width:40px;height:40px}.ware .btn.buy{padding:0 9px 4px;font-size:18px}}
 
 /* ---------- movements: small, once, nothing flickers ---------- */
 @keyframes rise8{0%{opacity:0;transform:perspective(360px) translate(-14px,20px) rotateX(48deg) rotateY(22deg) rotate(-15deg) scale(.55);animation-timing-function:ease-out}
