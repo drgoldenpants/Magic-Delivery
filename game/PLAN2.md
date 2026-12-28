@@ -28,7 +28,7 @@ The owner: "make the clue at the beginning look like a magic 8 ball effect with 
 The owner: "There is no HUD in the game, just a little number shown on top right how many clicks you have left, and a symbol for the power up with the number of usages left."
 - During the flight only: top right a small number (clicks left) and beside or below it the small symbol of slow time with the number left (it is the button for it: small to see, but the touch area at least 44 px). And the clue at the bottom. Text and symbol without plates, with a soft dark edge like the clue.
 - No stamps, no sound, home or full-screen button, no slips of paper with sentences, no Faster. Sound and full screen are set on the title page. The owner: "When you press, it appears as a tiny circle on the screen." So every press shows one tiny circle exactly where it was pressed (about 14 px across, thin line, soft dark edge, at once, gone after half a second), white; for a right press the same circle in gold. No big light, no sparks. Besides that only the sound, the number going down and the clip. Escape on a computer goes to the title page.
-- Stamps, stars, shop: only on the title page and the result page.
+- Stamps, Jiji Chow, shop: only on the title page and the result page.
 
 ## Ten things, each clue harder than the one before
 The owner: "Make it 10 items per level. Each clue for the items becomes more difficult." In the order of the flight; from and B are first values, the tracks helper settles them (windows must not overlap, at least 3 s from the clue to the last moment, more where the film allows):
@@ -53,11 +53,13 @@ A right tap on a thing without a do_ clip: gold circle, sound, next clue; the fl
 - The tap must be on the thing itself: no added margin beyond 6 px on a phone, 0 with a mouse. A new flight begins with ten again.
 - No tries left: say so; the flight goes on to its end at normal speed, taps do nothing.
 
-## Stars and the shop
-- Stars are earned in the game only, never with money: 10 for each new delivery, and at the end of a flight with a new delivery 1 for each try left.
-- Title page: a small shop. One thing in it: "Slow time", 15 stars, at most 3 carried. A new player begins with 15 stars, enough for one.
+## Jiji Chow and the shop
+The owner: "You can earn tokens called Jiji Chow, look like cat food, every playthrough, which you use to buy power ups." (There are no stars.)
+- The token is a piece of cat food: a small crunchy biscuit shaped like a fish, warm brown, drawn; it is always shown with its number ("Jiji Chow 12").
+- Every flight that is flown to its end earns: 5, and 2 more for each delivery made in it. Shown on the result page: the biscuits drop into a bowl one after the other, the cat beside it. Only earned in the game, never with money.
+- Title page: a small shop. One thing in it: "Slow time", 10 Jiji Chow, at most 3 carried. A new player begins with 10, enough for one.
 - Slow time: a button with the number carried, usable in the flight only. The film runs at 0.4x for 5 s of real time, softly in and out (0.3 s), sound goes along. Shown by a ring that runs out. Not during do_/home, never past a join: it ends in time.
-- Stars, slow times, deliveries are kept between visits (old saved games are taken over).
+- Jiji Chow, slow times, deliveries are kept between visits (old saved games are taken over).
 
 ## Full screen
 - The picture fills the window in every shape, nothing dark beside it (cover). The start button also asks the browser for full screen; where that is refused (iPhone, frame), the page fills what it has. The two small things and the clue lie over the picture.
