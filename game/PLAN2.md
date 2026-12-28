@@ -6,13 +6,13 @@ What PLAN.md says about pictures, clips, tracks and joins stays. This file wins 
 
 The owner, a little later: "If you run out of clicks you have to wait for the whole sequence to end. Every time it will run the whole sequence." And: "Don't port back if an object is retrieved."
 
-## One flight, always whole, up to five deliveries, no portal in it
+## One flight, always whole, up to ten deliveries, no portal in it
 - Every flight runs from V 0 to the end of flight_6 (the title). Nothing cuts it short, nothing jumps back, there is no Faster button.
 - One letter at a time: the next thing ahead that is not delivered yet. When it is delivered or has gone by, the next letter comes.
 - Right tap: `do_<id>`. It begins at B as before and does its act, but it has NO portal: after the act everything that was added goes softly back to nothing, she and the eye are again where the film has them, and the last picture is film picture `join`-1. The flight goes on in the next piece at `join`. The film's clock runs through the clip (slowed if needed), never back. stage1.json: `"do_train":{"n":..,"join":..}`.
 - Not tapped: the flight simply goes on, flight_1 > flight_2 and so on.
 - Driver tapped: flight_6 as it is, with the letter. Not tapped: `pass_driver`, the same stretch of film without the letter: she flies past, and it joins flight_6 at `join`. Until it is there: flight_6.
-- At the end: all five delivered = "stage complete", otherwise the result with what is missing. "Fly again": `home` (she comes out of the portal to the beginning), then flight_1.
+- At the end: all ten delivered = "stage complete", otherwise the result with what is missing. "Fly again": `home` (she comes out of the portal to the beginning), then flight_1.
 - What is delivered stays delivered. The next flight asks only for what is missing.
 - `miss_*` and `back_*` are not needed.
 
@@ -29,6 +29,24 @@ The owner: "There is no HUD in the game, just a little number shown on top right
 - During the flight only: top right a small number (clicks left) and beside or below it the small symbol of slow time with the number left (it is the button for it: small to see, but the touch area at least 44 px). And the clue at the bottom. Text and symbol without plates, with a soft dark edge like the clue.
 - No stamps, no sound, home or full-screen button, no slips of paper with sentences, no Faster. Sound and full screen are set on the title page. The owner: "When you press, it appears as a tiny circle on the screen." So every press shows one tiny circle exactly where it was pressed (about 14 px across, thin line, soft dark edge, at once, gone after half a second), white; for a right press the same circle in gold. No big light, no sparks. Besides that only the sound, the number going down and the clip. Escape on a computer goes to the title page.
 - Stamps, stars, shop: only on the title page and the result page.
+
+## Ten things, each clue harder than the one before
+The owner: "Make it 10 items per level. Each clue for the items becomes more difficult." In the order of the flight; from and B are first values, the tracks helper settles them (windows must not overlap, at least 3 s from the clue to the last moment, more where the film allows):
+
+| # | id | from | B | clue | what counts |
+|---|---|---|---|---|---|
+| 1 | washing | 12 | 210 | We hang on a line to dry. | the coloured cloths on the line |
+| 2 | train | 296 | 624 | I breathe clouds, but I'm no dragon. | the train |
+| 3 | glow | 880 | 1120 | I'm a flower that shines in the dark. | any of the violet shining flowers in the blue wood |
+| 4 | flowers | 1242 | 1440 | I'm a pink blanket nobody sewed. | the pink ribbon on the hill |
+| 5 | liner | 1942 | 2123 | I'm a white town without streets. | the great white ship |
+| 6 | wave | 2345 | 2480 | I stand up only to fall down. | the breaking crest of the great wave, not all the water |
+| 7 | plane | 3105 | 3262 | Hundreds sleep in me above the rain. | the airliner |
+| 8 | balloons | 3655 | 3780 | Let me go and I'm gone forever. | the bunch of balloons |
+| 9 | moon | 3790 | 4170 | All my light is borrowed. | the moon |
+| 10 | driver | 4184 | 4480 | I hurry all night and arrive nowhere. | the red car with its driver |
+
+A right tap on a thing without a do_ clip: gold circle, sound, next clue; the flight goes straight on. do_ clips for washing, glow, wave, balloons, moon come later; then the flight is cut at their B too.
 
 ## Ten tries in a flight
 - Every tap on the picture costs one try, right or wrong. Taps on buttons or during do_ cost nothing. The number left is always to be seen.
