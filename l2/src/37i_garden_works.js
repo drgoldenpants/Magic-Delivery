@@ -28,15 +28,30 @@ const WORKS=(()=>{const o={},K=KIT,T=K.M,P=PALM,H=HILL,Q=PALMV,tr=M.tr,W=(...m)=
  o.aq=[[55,1,26],[104,-1,24]];// l, side, fields
  o.aqWater=()=>{const g=new Q.Veg();for(const[l,s,n]of o.aq){const b=g.n,x0=44,x1=x0+n*12;for(let i=0;i<=n;i++)for(const z of[-1,1])g.p([s*mix(x0,x1,i/n),139.6,-(l+z*1.15)],[0,1,0],-i*12,z,10,0,1,.2);for(let i=0;i<n;i++){const a=b+i*2;g.i.push(a,a+1,a+3,a,a+3,a+2);}}return g;};
  // THE WAY OUT: two channels on arches lead the water on towards the clock tower, left and right of her; hoops of iron with flowers from one to the other
- o.out={u:[-7,25],l0:176,n:13};o.hoops=[181,199,217,235];
+ o.out={u:[-7,25],l0:176,n:12,end:328};o.hoops=[181,199,217,235];
  o.hoop=()=>{const g=new K.Geo(),Z=[0,0,1],a=15.4,b=19.5,pt=(t,d)=>[9+cos(t)*(a-d),139.8+sin(t)*(b-d),0];for(const z of[-.9,.9])for(const d of[0,.8]){const L=[];for(let i=0;i<=48;i++){const p=pt(PI*i/48,d);L.push([p[0],p[1],z]);}g.add(K.sweep(L,K.rect(.13,.09,.01),{...IR,fix:Z}));}
   for(let i=0;i<=48;i++){const p=pt(PI*i/48,0),q=pt(PI*i/48,.8),r=pt(PI*min(48,i+1)/48,.8);for(const z of[-.9,.9]){g.add(K.bar([p[0],p[1],z],[q[0],q[1],z],.05,.05,IR));if(i<48)g.add(K.bar([p[0],p[1],z],[r[0],r[1],z],.035,.035,IR));}g.add(K.bar([p[0],p[1],-.9],[p[0],p[1],.9],.05,.05,IR));}g.add(K.lathe([[0,0],[.5,0],[.5,.12],[.25,.3],[.42,.62],[.42,.8],[.12,1.2],[.05,2.0],[0,2.0]],{...B,seg:18}),tr(9,159.3,0));return g;};
+ // CISTERN: where each channel ends, a round tower with a basin; a green cupola on eight columns over it. Heights as in the garden, foot in the town, axis at 0,0
+ o.cistern=()=>{const g=new K.Geo(),c=(a,r,y)=>[cos(a)*r,y,sin(a)*r];
+  g.add(K.lathe([[12.2,3.2],[12.2,7],[11.2,8],[10.2,10],[9.3,60],[8.9,122],[9.0,126],[9.9,129.5],[10.9,132.5],[11.3,133],[11.3,134.6],[10.8,135],[10.8,138.6],[11.2,138.9],[11.2,139.42],[9.6,139.42],[9.6,137.5],[0,137.5]],{...S,seg:64,hard:30}));
+  for(const[y,r]of[[34,10.0],[66,9.55],[98,9.3]])g.add(K.lathe([[r-.4,y-.6],[r+.35,y-.5],[r+.5,y],[r+.35,y+.4],[r-.4,y+.5]],{m:T.stone,pl:[1.6,0],seg:64}));
+  for(let i=0;i<16;i++){const a=(i+.5)/16*TAU;g.add(K.box(.9,3.6,1.1,{...S,bevel:.08}),W(M.ry(-a),tr(10.6,131,0)));g.add(K.box(.5,2.6,.8,{m:i%2?T.copper:T.verdigris,bevel:.05}),W(M.ry(-a),tr(10.75,136.8,0)));}
+  for(let i=0;i<8;i++){const a=(i+.5)/8*TAU;for(const[y,r]of[[14,10.0],[42,9.5],[74,9.15],[104,8.95]])g.add(K.window(2.4,9,{style:'arched',wall:T.stone,frame:T.verdigris,nx:2,ny:5,lit:0,deep:.3}),W(M.ry(PI/2-a),tr(0,y+4.5,r+.12)));
+   g.add(K.lathe([[.62,137.5],[.62,140.0],[.42,140.3],[.36,145.6],[.62,146.2],[.62,146.5],[0,146.5]],{m:T.stone,seg:18,hard:40}),tr(cos(a)*6.4,0,sin(a)*6.4));}
+  g.add(K.lathe([[5.6,146.4],[7.2,146.4],[7.4,146.9],[7.2,147.3],[6.9,147.4]],{m:T.stone,pl:[1.4,0],seg:48}));g.add(K.lathe([[6.9,147.3],[6.6,148.8],[5.6,150.4],[3.9,151.7],[1.6,152.4],[.7,152.6],[.7,153.4],[.9,153.6],[.3,154.0],[.1,155.4],[0,155.4]],{m:T.verdigris,pl:[1.2,1.0],seg:48,hard:35}));g.add(K.lathe([[0,147.0],[5.4,147.0],[5.6,146.4]],{m:T.stone,seg:32}));
+  for(let i=0;i<8;i++){const a=i/8*TAU;g.add(K.tube([[6.98,147.4],[6.7,148.85],[5.68,150.5],[3.95,151.82],[1.6,152.5]].map(q=>c(a,q[0],q[1])),.09,{...B,seg:8}));}
+  return g;};
+ o.pool=()=>K.lathe([[9.6,139.1],[0,139.1]],{m:L2.M.water,seg:48});
  // what grows over a hoop: leaves and hanging flowers
  o.climb=()=>{const R=rng(505),g=new Q.Veg(),D=(a,e)=>[cos(a)*cos(e),sin(e),sin(a)*cos(e)];for(let i=0;i<2300;i++){const t=PI*R(),d=.8*R(),p=[9+cos(t)*(15.4-d),139.8+sin(t)*(19.5-d),(R()-.5)*2.1];if(noise1(t*9)<.22)continue;g.blade(p,D(R()*TAU,.5-R()),[0,1,0],.32+.3*R(),v=>.13*Math.pow(sin(PI*clamp(Math.pow(v,.7)*.92+.05)),.7),{seg:2,droop:1,fold:.25,k:2,s0:.2,s1:.7,a0:.6,c:R()*.8});}
   for(let i=0;i<330;i++){const t=PI*(.06+.88*R()),x=9+cos(t)*14.5,y=139.7+sin(t)*18.6,z=(R()-.5)*1.8,L=.8+1.1*R(),c=i%5<3?.95:.60;for(let j=0;j<16;j++){const u=j/16,a=j*2.4;g.blade([x+cos(a)*.03,y-L*u,z+sin(a)*.03],D(a,.1),[0,1,0],.17*(1.15-u),v=>.075*(1.1-u)*Math.pow(sin(PI*clamp(v*.9+.06)),.6),{seg:2,droop:1.2,fold:-.2,k:4,s0:.3+.6*u,s1:.4+.6*u,a0:.7,c});}}return g;};
  o.outWater=()=>{const g=new Q.Veg();for(const u of o.out.u){const b=g.n,L=o.out.n*12;for(let i=0;i<=26;i++)for(const s of[-1,1])g.p([u+s*1.15,139.6,-(o.out.l0+L*i/26)],[0,1,0],L*i/26,s,10,0,1,.2);for(let i=0;i<26;i++){const a=b+i*2;g.i.push(a,a+1,a+3,a,a+3,a+2);}
    // spouts: at every pier water falls to both sides
-   for(let q=0;q<o.out.n;q++)for(const e of[-1,1]){const l=o.out.l0+q*12,c=g.n;for(let i=0;i<=14;i++)for(let j=0;j<=3;j++){const t=i/14,h=46*t;g.p([u+e*(1.7+2.6*Math.sqrt(t)),139.5-h,-(l+(j/3-.5)*(1.1+1.5*t))],[e,.2,0],h,(j/3*2-1)*.45,9,0,1,.3);}for(let i=0;i<14;i++)for(let j=0;j<3;j++){const a=c+i*4+j;g.i.push(a,a+1,a+5,a,a+5,a+4);}}}return g;};
+   for(let q=0;q<o.out.n;q++)for(const e of[-1,1]){const l=o.out.l0+q*12,c=g.n;for(let i=0;i<=14;i++)for(let j=0;j<=3;j++){const t=i/14,h=46*t;g.p([u+e*(1.7+2.6*Math.sqrt(t)),139.5-h,-(l+(j/3-.5)*(1.1+1.5*t))],[e,.2,0],h,(j/3*2-1)*.45,9,0,1,.3);}for(let i=0;i<14;i++)for(let j=0;j<3;j++){const a=c+i*4+j;g.i.push(a,a+1,a+5,a,a+5,a+4);}}}
+   // the cisterns: the channel runs into the basin, the basin over its rim in seven falls
+   for(const u of o.out.u){const l=o.out.end,fall=(x,z,dx,dz,w,h0,h,k)=>{const c=g.n;for(let i=0;i<=14;i++)for(let j=0;j<=3;j++){const t=i/14,q=(j/3-.5)*w*(1+.9*t),d=k*Math.sqrt(t);g.p([x+dx*d-dz*q,h0-h*t,z+dz*d+dx*q],[dx,.2,dz],h*t,(j/3*2-1)*.45,9,0,1,.3);}for(let i=0;i<14;i++)for(let j=0;j<3;j++){const a=c+i*4+j;g.i.push(a,a+1,a+5,a,a+5,a+4);}};
+    fall(u,-(l-8),0,-1,2.2,139.6,.5,.5);for(let i=1;i<8;i++){const a=PI/2+i/8*TAU,x=cos(a),z=sin(a);fall(u+x*11.3,-l+z*11.3,x,z,1.5,139.4,52,3.2);}}
+   return g;};
  o.outTrees=()=>{const R=rng(66),L=[];for(const u of o.out.u)for(let q=0;q<o.out.n;q++){const e=u<9?-1:1;L.push({m:M.mul(tr(u+e*2.1,139.9,-(o.out.l0+q*12+6)),M.mul(M.ry(R()*TAU),M.sc(.62,.6+.18*R(),.62))),k:[R(),.5,0,.08]});}return L;};
  o.tub=()=>{const g=new K.Geo();for(const u of o.out.u)for(let q=0;q<o.out.n;q++){const e=u<9?-1:1,m=tr(u+e*2.1,138.9,-(o.out.l0+q*12+6));g.add(K.box(2.0,.4,2.0,{...S,bevel:.05}),W(m,tr(-e*.2,-.1,0)));g.add(K.lathe([[0,0],[.5,.1],[.72,.85],[.80,.9],[.80,1.05],[.66,1.05],[.60,.95],[0,.95]],{m:T.verdigris,seg:20}),m);
    g.add(K.box(.7,.5,1.1,{...S,bevel:.05}),tr(u+1.75,139.3,-(o.out.l0+q*12)));g.add(K.box(.7,.5,1.1,{...S,bevel:.05}),tr(u-1.75,139.3,-(o.out.l0+q*12)));}return g;};
