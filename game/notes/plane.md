@@ -25,3 +25,8 @@ File `src/69zg_game_plane.js`, clip `game/play/media/do_plane.mp4`. For stage1.j
 ## How it is made
 
 Laid out in the axes of the airliner (its course without the rocking): eye and girl leave the film's own places with a weight that is nothing at picture 0. From 112 on the film's movement (hand in the cloud, dive, the airliner's departure) goes on beneath and takes over between 120 and 162. From 162 on every hook but the light in the windows is off; the airliner is behind the cloud before the join. The film's functions are wrapped, not changed.
+
+## The clip
+
+189 pictures drawn at 1920x1080, scaled to 1280x720, one coding from all PNGs; stills: `plane.jpg`. All were drawn once more after the cure in `drawBranch` (tables for the whole flight must be laid down by the film's own pictures).
+Checked: picture 0 equals film picture 3262; picture 188 fits film picture 3397 in the flight video (what is left is the coding); no step between neighbouring pictures sticks out (largest 1.09 x its neighbours). Motion and sound cannot be judged here.
