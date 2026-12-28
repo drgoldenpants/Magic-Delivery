@@ -1,11 +1,23 @@
 // sound/<clip>.mp3 in step with the picture, through WebAudio. No sound, no error.
 var Shell = globalThis.Shell || (globalThis.Shell = {});
 
+// Slow time makes everything deeper: without this the film only booms (measured by the sound helper, game/notes/sound.md)
+Shell.slowChain = (ctx, out) => {
+  const low = ctx.createBiquadFilter(), shelf = ctx.createBiquadFilter(), music = ctx.createGain();
+  low.type = 'highpass'; low.frequency.value = 10; shelf.type = 'highshelf'; shelf.frequency.value = 900; shelf.gain.value = 0;
+  music.connect(low); low.connect(shelf); shelf.connect(out);
+  return { low, shelf, music };
+};
+Shell.slowSet = ({ low, shelf, music }, rate, t) => {
+  const k = Math.max(0, Math.min(1, (1 - rate) / 0.6)), hurry = Math.max(0, Math.min(1, rate - 1)); // 0 at 1x, 1 at 0.4x
+  low.frequency.setTargetAtTime(10 + 60 * k, t, 0.06); shelf.gain.setTargetAtTime(9 * k, t, 0.06); music.gain.setTargetAtTime((1 - 0.25 * k) * (1 - 0.7 * hurry), t, 0.06);
+};
+
 Shell.Sound = function (url) {
   const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
   const files = new Map(), buffers = new Map();
-  const small = new Map(), UI = ['start', 'card', 'right', 'wrong', 'hint', 'stamp', 'done', 'fast'];
-  let ctx = null, master, music, soft, on = true, voice = null, want = [], bad = 0;
+  const small = new Map(), UI = ['start', 'right', 'wrong', 'nothing', 'empty', 'clue', 'chow', 'chow_2', 'chow_3', 'done', 'buy', 'slow_in', 'slow_out'];
+  let ctx = null, master, music, low, shelf, on = true, voice = null, want = [], bad = 0;
 
   function file(name) {
     if (!files.has(name)) files.set(name, fetch(url(name)).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
@@ -35,8 +47,7 @@ Shell.Sound = function (url) {
           try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
           ctx = new AC();
           master = ctx.createGain(); master.gain.value = on ? 1 : 0; master.connect(ctx.destination);
-          soft = ctx.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 20000; soft.connect(master);
-          music = ctx.createGain(); music.connect(soft);
+          ({ low, shelf, music } = Shell.slowChain(ctx, master));
           want.forEach(decode);
           UI.forEach(n => open('ui_' + n).then(b => b && small.set(n, b)).catch(() => {}));
         }
@@ -62,8 +73,7 @@ Shell.Sound = function (url) {
         if (voice.rate !== rate) {
           voice.pos = placeOf(voice); voice.t = t; voice.rate = rate;
           voice.src.playbackRate.setTargetAtTime(rate, t, 0.03);
-          const fast = Math.max(0, Math.min(1, rate - 1)); // while hurrying it is far away and dull
-          music.gain.setTargetAtTime(1 - 0.7 * fast, t, 0.12); soft.frequency.setTargetAtTime(fast ? 1400 : 20000, t, 0.12);
+          Shell.slowSet({ low, shelf, music }, rate, t);
         }
         voice.off = placeOf(voice) - late - sec;
         bad = Math.abs(voice.off) > 0.09 ? bad + 1 : 0;
@@ -78,7 +88,7 @@ Shell.Sound = function (url) {
       src.start(t, Math.max(0, sec + late));
       voice = { key, src, gain, pos: sec + late, t, rate, off: 0 };
     },
-    // the sounds of the page itself, sound/ui_<name>.mp3: beside the film, not dulled while hurrying
+    // the sounds of the page itself, sound/ui_<name>.mp3: beside the film, not slowed
     ui(name) {
       if (!ctx || ctx.state !== 'running' || !on) return;
       const b = small.get(name);

@@ -13,53 +13,53 @@
 <!-- data-state: load | start | play | done.  The classes are the agreement with css/look.css (game/notes/shell.md). -->
 <main class="game" data-state="load">
 
-  <div class="top">
-    <button class="strip" type="button" hidden aria-label="Read the clue again"><span class="to"></span> <span class="text"></span></button>
-  </div>
-
-  <div class="stage" tabindex="0" role="application" aria-label="The flight. Tap the thing of the clue. With the keyboard: arrow keys move a mark, Enter taps.">
-    <video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video>
-    <video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video>
-    <video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video>
-    <div class="over">
-      <div class="glimmer" hidden aria-hidden="true"></div>
-      <div class="reticle" hidden aria-hidden="true"></div>
-      <div class="marks" aria-hidden="true"></div>
+  <div class="stage" tabindex="0" role="application" aria-label="The flight. Tap the thing of the clue. With the keyboard: arrow keys move a mark, Enter taps, S slows time, Escape goes to the title page.">
+    <div class="pic">
+      <video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video>
+      <video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video>
+      <video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video>
+      <div class="over">
+        <div class="marks" aria-hidden="true"></div>
+        <div class="reticle" hidden aria-hidden="true"></div>
+      </div>
     </div>
   </div>
 
-  <p class="toast" role="status" aria-live="polite" hidden></p>
-
-  <section class="card clue" hidden aria-label="The clue">
-    <h2 class="to"></h2>
-    <p class="text"></p>
-    <p class="hint" hidden></p>
-    <button class="btn ok" type="button">Let's go</button>
-  </section>
-
-  <div class="bottom">
-    <ul class="found" aria-label="Deliveries"></ul>
-  </div>
-
-  <div class="tools">
-    <button class="btn fast" type="button" hidden aria-pressed="false"><span class="label">Faster</span></button>
-    <button class="btn sound" type="button" aria-pressed="true" aria-label="Sound"><span class="label">Sound</span></button>
-    <button class="btn full" type="button" hidden aria-label="Full screen"><span class="label">Full screen</span></button>
-    <button class="btn home" type="button" aria-label="Back to the start page"><span class="label">Home</span></button>
-  </div>
+  <p class="clue" role="status" aria-live="polite" hidden></p>
+  <p class="tries" aria-label="10 clicks left"><span class="num">10</span></p>
+  <button class="btn slow" type="button" disabled aria-label="Slow time, 0 left"><span class="num">0</span></button>
 
   <section class="screen start" hidden>
     <h1 class="title">Magic Delivery</h1>
-    <p class="lead">Read the clue. Watch the flight. Tap the right thing before it has passed.</p>
+    <p class="lead">Read the clue. Watch the flight. Tap the right thing before it has passed. Ten clicks for the whole flight.</p>
+    <ul class="mail" aria-label="Deliveries"></ul>
     <button class="btn start" type="button"><span class="label">Start</span></button>
-    <button class="btn again" type="button" hidden><span class="label">From the beginning</span></button>
+    <section class="shop" aria-label="Shop">
+      <p class="purse"><span class="num">0</span> <span class="label">Jiji Chow</span></p>
+      <div class="ware" data-id="slow">
+        <h2 class="name">Slow time</h2>
+        <p class="about">Five slow seconds.</p>
+        <p class="have">You carry <span class="num">0</span> of 3</p>
+        <button class="btn buy" type="button" aria-label="Buy slow time for 10 Jiji Chow"><span class="num">10</span> <span class="label">Jiji Chow</span></button>
+      </div>
+      <p class="need" hidden>Every flight earns 5, each delivery 2 more.</p>
+    </section>
   </section>
 
   <section class="screen done" hidden>
     <h1 class="title">Stage complete</h1>
-    <p class="lead">Five parcels, five happy faces. The cat is proud of you.</p>
-    <button class="btn replay" type="button"><span class="label">Play again</span></button>
+    <p class="lead"></p>
+    <ul class="mail" aria-label="Deliveries"></ul>
+    <div class="bowl" aria-hidden="true"></div>
+    <p class="won"><span class="num">0</span> <span class="label">Jiji Chow</span></p>
+    <button class="btn replay" type="button"><span class="label">Fly again</span></button>
+    <button class="btn toshop" type="button"><span class="label">Shop</span></button>
   </section>
+
+  <div class="tools">
+    <button class="btn sound" type="button" aria-pressed="true" aria-label="Sound"><span class="label">Sound</span></button>
+    <button class="btn full" type="button" hidden aria-label="Full screen"><span class="label">Full screen</span></button>
+  </div>
 
   <div class="loading" role="status">
     <span class="label">Loading</span>
@@ -73,6 +73,7 @@
 <script src="js/player.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/tracks.js"></script>
+<script src="js/view.js"></script>
 <script src="js/game.js"></script>
 <script src="js/debug.js"></script>
 </body>

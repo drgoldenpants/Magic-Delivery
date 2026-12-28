@@ -1,27 +1,34 @@
-// The game: rounds, taps, clue, hints, progress; everything on the page that is not the picture itself.
+// The game: one whole flight, ten tries, deliveries, Jiji Chow, slow time, title and result page; everything that is not the picture itself.
 var Shell = globalThis.Shell || (globalThis.Shell = {});
 
 (async function () {
   const $ = s => document.querySelector(s), game = $('.game'), stage = $('.stage');
-  const ui = { strip: $('.strip'), card: $('.card.clue'), found: $('.found'), toast: $('.toast'), glimmer: $('.glimmer'), marks: $('.marks'), reticle: $('.reticle'), loading: $('.loading'),
-    fast: $('.btn.fast'), sound: $('.btn.sound'), full: $('.btn.full'), home: $('.btn.home'), start: $('.btn.start'), again: $('.btn.again'), replay: $('.btn.replay'), retry: $('.btn.retry') };
-  const put = (e, s, t) => { const x = e.querySelector(s); if (x.textContent !== t) x.textContent = t; };
+  const ui = { clue: $('.game>.clue'), tries: $('.tries'), slow: $('.btn.slow'), marks: $('.marks'), reticle: $('.reticle'), loading: $('.loading'),
+    startPage: $('.screen.start'), donePage: $('.screen.done'), shop: $('.shop'), won: $('.won'), bowl: $('.bowl'), buy: $('.btn.buy'), need: $('.need'),
+    sound: $('.btn.sound'), full: $('.btn.full'), start: $('.btn.start'), replay: $('.btn.replay'), toshop: $('.btn.toshop'), retry: $('.btn.retry') };
+  const put = (e, s, t) => { const x = e.querySelector(s); t = String(t); if (x.textContent !== t) x.textContent = t; };
   const hide = (e, h) => { if (e.hidden !== h) e.hidden = h; };
 
   const debug = /^#debug/.test(location.hash);
   const base = (debug && (location.hash.match(/media=([\w./-]+)/) || [])[1]) || ''; // tester: another folder with media/ and sound/
   const phone = matchMedia('(pointer:coarse)').matches;
   // what the player can do
-  const CARD_FROM = 12, CARD_MS = 9600 /* the letter is open so long */, READ_MS = 4000 /* and so long at least before Faster, and when the thing comes */, FAST = 3, HURRY = 2, SLOW = 40 /* pictures from 3x down to 1x, before a join */, GROW = phone ? 32 : 24, LAST = 60 /* pictures with the glimmer before B */;
+  const TRIES = 10, REACH = 6 /* px beside the thing that count with a finger; none with a mouse */;
+  const FLIGHT = 5, DELIVERY = 2, PRICE = 10, FIRST = 10, CARRY = 3; // Jiji Chow: for a flight, for each delivery in it; slow time costs; a new player has; at most carried
+  const SLOW = 0.4, SLOW_MS = 5000, SOFT_MS = 300, SLOW_LAST = 22 /* pictures before a join: at normal speed again */, SLOW_NEED = 45 /* as many must be left to begin */;
+  const CLUE_FROM = 12, SINK_MS = 800, REST_MS = 1300 /* after a right tap nothing is counted: a double tap costs nothing */;
 
   // ---- progress
-  const KEY = 'magic-delivery-1';
-  const fresh = () => ({ round: 0, tries: 0, found: [], seen: 0, clips: [], sound: true });
+  let P = null;
+  const KEY = 'magic-delivery-2', OLD = 'magic-delivery-1';
+  const fresh = () => ({ found: [], chow: FIRST, slow: 0, sound: true, full: true, done: 0 });
+  const read = key => { try { const s = JSON.parse(localStorage.getItem(key)); return s && Array.isArray(s.found) ? s : null; } catch (e) { return null; } };
+  const count = (n, max) => Number.isFinite(n) ? Math.max(0, Math.min(max, Math.floor(n))) : 0;
   let save = fresh();
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.found) && Array.isArray(s.clips) && s.round >= 0) save = Object.assign(fresh(), s); } catch (e) {}
-  let over = false; // the last parcel is delivered: whoever comes back now begins a new game (the list still shows the five)
-  const anew = () => Object.assign(fresh(), { sound: save.sound, done: save.done || 0, seen: save.seen, clips: save.clips });
-  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(over ? anew() : save)); } catch (e) {} };
+  { const s = read(KEY), old = !s && read(OLD);
+    if (s) save = Object.assign(fresh(), s, { chow: count(s.chow ?? FIRST, 1e6), slow: count(s.slow, CARRY) });
+    if (old) Object.assign(save, { found: old.found, sound: old.sound !== false, done: count(old.done, 1e6) }); }
+  const keep = () => { if (P) save.lead = Math.round(P.lead); try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 
   // ---- the parts
   let S;
@@ -33,25 +40,44 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
       hide(ui.retry, true); put(ui.loading, '.label', 'Loading'); k = -1;
     }
   }
-  const G = Shell.Graph(S), rounds = G.rounds;
-  if (save.round >= rounds.length) save.round = 0;
-  const tracks = Shell.Tracks(n => 'tracks/' + n + '.json', rounds.map(r => r.id));
+  const G = Shell.Graph(S), rounds = G.rounds, ids = rounds.map(r => r.id);
+  save.found = ids.filter(id => save.found.includes(id));
+  const tracks = Shell.Tracks(n => 'tracks/' + n + '.json', ids);
+  const view = Shell.View({ stage, pic: $('.pic'), graph: G, tracks, url: 'tracks/pan.json' });
+  let lineKnown = false, little = phone || !!(navigator.connection && navigator.connection.saveData);
   const loader = Shell.Loader({
-    url: n => base + 'media/' + n + '.mp4', budget: phone ? 110e6 : 220e6,
+    // two sets of the same clips: media_s/ is for phones and slow lines; what is not there is taken from media/
+    url: (n, s) => base + (s ? 'media_s/' : 'media/') + n + '.mp4', small: () => little, narrow: phone, budget: phone ? 110e6 : 220e6, probe: 'stage1.json',
+    // stage1.json may tell the sizes in millions of bytes (mb, mb_s); else a guess from the length
+    size: (n, s, sure) => { const c = G.clips[n]; return c ? (s ? c.mb_s : c.mb) * 1e6 || (sure ? 0 : c.n * (s ? 11e3 : 23e3)) : 0; },
+    onchange: e => { // the first clip measures the line, before the big ones are asked for
+      if (e.state !== 'ready' || lineKnown) return;
+      lineKnown = true; if (!little && loader.speed && loader.speed < 1.5e6) little = true;
+    },
     onmissing: n => { G.miss(n); plan(); }
   });
   const sound = Shell.Sound(n => base + 'sound/' + n + '.mp3');
   sound.set(save.sound);
 
   // ---- state
-  let state = 'load', go = false, tapped = false, wentBy = false, fast = false, clueShown = false, cardMs = 0, lineAt = 0, waitFor = null, doneSaid = null, lastSave = 0;
-  const round = () => rounds[save.round];
+  let state = 'load', go = false, waitFor = null, pressed = 0;
+  let left = TRIES, won = 0, news = [];      // of this flight: tries, Jiji Chow, deliveries
+  let rest = 0;                              // ms after a right tap in which taps are free
   const V = () => G.isFlight(P.clip) ? G.clips[P.clip].from + P.pic : -1;
-  const setState = s => { state = s; game.dataset.state = s; hide($('.screen.start'), s !== 'start'); hide($('.screen.done'), s !== 'done'); layout(); show(); };
+  const tapped = (c = P.clip) => { const r = G.roundAt(c); return !!r && news.includes(r.id); }; // delivered in this flight; what an earlier one delivered is not asked for and has no act
+  const open = r => left > 0 && !save.found.includes(r.id);
+  // The thing whose clue is up: the next one ahead that is not delivered. In a clip beside the film: the next one after the place where it comes back
+  function letter() {
+    const c = P.clip, v = G.isFlight(c) ? V() : c && G.side(c) ? G.clips[c].join : -1;
+    return state !== 'play' || v < 0 || left < 1 ? null : rounds.find(r => r.B > v && !save.found.includes(r.id)) || null;
+  }
+  // ... and what a tap is reckoned for: only in the flight itself
+  const asked = () => G.isFlight(P.clip) && rest <= 0 ? letter() : null;
+  const setState = s => { state = s; game.dataset.state = s; hide(ui.startPage, s !== 'start'); hide(ui.donePage, s !== 'done'); view.size(); show(); };
 
-  const P = Shell.Player([...stage.querySelectorAll('video')], {
-    fps: S.fps, len: G.len, source: loader.source,
-    pick: () => P.clip === 'start_loop' && !(go && ready()) ? 'start_loop' : G.next(P.clip, save.round, tapped),
+  P = Shell.Player([...stage.querySelectorAll('video')], {
+    fps: S.fps, lead: save.lead, len: G.len, source: loader.source,
+    pick: () => P.clip === 'start_loop' && !(go && ready()) ? 'start_loop' : G.next(P.clip, tapped(), c => P.holds(c)), // a side clip that is not here in time is left out
     onlength: (name, n) => { wrongLength[name] = { file: n, stage1: G.len(name) }; if (debug) console.warn('wrong n in stage1.json: ' + name + ' has ' + n + ' pictures, not ' + G.len(name)); },
     onpic: pic, onshow, onend: finished, ontick: tick,
     onwait: n => { waitFor = n; },
@@ -59,111 +85,88 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   });
   loader.hold(() => P.using());
 
-  const wrongLength = {};
-  const ready = () => P.holds(G.next('start_loop', 0, false)) && loader.ready(G.flights[0]); // can we leave the loop? start_go alone would end in a wait
+  const wrongLength = {}, first = () => G.next('start_loop');
+  const ready = () => P.holds(first()) && loader.ready(G.flights[0]); // can we leave the loop? start_go alone would end in a wait
 
   // Load, decode and hold ready what comes next
   function plan() {
     if (!P || !P.clip) return;
-    const loop = P.clip === 'start_loop'; // also after Start: it goes on until the next clip is there
-    const list = G.ahead(P.clip, save.round, tapped, loop);
-    loader.order([P.clip, ...list]);
-    const near = [];
-    if (loop) near.push('start_loop', G.next('start_loop', 0, false));
-    else if (G.isBranch(P.clip, save.round) && !tapped) near.push(G.next(P.clip, save.round, false), G.next(P.clip, save.round, true));
-    else near.push(G.next(P.clip, save.round, tapped));
-    const names = near.filter((n, i) => n && near.indexOf(n) === i);
-    P.prepare(names);
-    sound.prepare([P.clip, ...names]);
+    const c = P.clip, loop = c === 'start_loop', t = tapped(), r = G.roundAt(c); // the loop: also after Start it goes on until the next clip is there
+    const again = G.again();
+    loader.order([...new Set([c, ...G.ahead(c, t, open, loop), again, ...G.ahead(again, false, open)])]);
+    const film = G.next(c, false, () => false), yes = G.act(c, true), no = G.act(c, false);
+    const near = [loop && c, t && yes, !t && no, film, !t && yes && r && open(r) && yes, c === G.finale && again].filter(Boolean);
+    P.prepare(near);
+    sound.prepare([...new Set([c, ...near.map(k => Shell.split(k).clip)])]);
   }
 
   // ---- a new clip is on the screen
   function onshow(clip, old) {
-    const r = round();
+    view.to(clip, P.pic);
     if (state === 'load' || (clip === 'start_loop' && !go && state !== 'start')) setState('start');
     if (clip !== 'start_loop' && state !== 'play') setState('play');
-    if (old && old !== clip && G.isBranch(old, save.round) && state === 'play' && !jumped) {
-      if (tapped) { // delivered
-        if (!save.found.includes(r.id)) save.found.push(r.id);
-        doneSaid = { text: r.done, id: r.id, at: /^do_/.test(clip) ? 45 : 8 };
-        if (clip !== G.finale) save.round++; else over = true;
-        save.tries = 0;
-      } else {
-        save.tries++;
-        toast('It flew past! Home we go, and once more.');
-      }
-      tapped = clueShown = false; keep();
-    }
-    jumped = false;
-    if (!G.isFlight(clip) && !/^start_/.test(clip)) closeCard();
-    if (!save.clips.includes(clip) && old && !G.isFlight(clip)) markSeen = clip;
-    show(); plan();
+    if (!G.isFlight(clip)) endSlow(true);
+    leaving = false; clue(); show(); plan();
   }
-  let jumped = false, markSeen = null, pressed = 0;
 
   // ---- a new picture is on the screen
-  function pic(clip, n) {
-    const v = V(), r = round();
-    if (doneSaid && n >= doneSaid.at) { toast(doneSaid.text, true); doneSaid = null; sound.ui('stamp'); show(); }
-    if (markSeen === clip && n > G.len(clip) * 0.8) { save.clips.push(clip); markSeen = null; }
-    if (v < 0 || state !== 'play') { hide(ui.glimmer, true); return; }
-    if (v > save.seen) { save.seen = v; if (v - lastSave > 90 || v < lastSave) { lastSave = v; keep(); } }
-    if (go && !clueShown && v >= CARD_FROM && v < r.from - 60) { clueShown = true; openCard(); }
-    if (v >= r.from - 20 && cardMs >= READ_MS) closeCard(); // the thing comes
-    // hint
-    const list = v >= r.from && v < r.B && !tapped && (save.tries > 0 || v >= r.B - LAST) ? tracks.at(tracks.own[r.id], v) : [];
-    const m = list.length ? tracks.middle(list) : null;
-    if (m && ui.glimmer.hidden) sound.ui('hint');
-    hide(ui.glimmer, !m);
-    if (m) {
-      const st = ui.glimmer.style;
-      st.setProperty('--x', (m.x * W).toFixed(1)); st.setProperty('--y', (m.y * H).toFixed(1));
-      st.setProperty('--gw', Math.max(56, Math.min(W * .5, m.w * W)).toFixed(0)); st.setProperty('--gh', Math.max(56, Math.min(H * .7, m.h * H)).toFixed(0));
-    }
+  function pic(clip) { view.to(clip, P.pic); }
+
+  // ---- the clue: words that rise and sink (the effect itself: look.css)
+  let clueId = null, sinkAt = 0;
+  function clue() {
+    const r = letter(), v = V(), want = r && (v < 0 || v >= CLUE_FROM) ? r.id : null, now = performance.now();
+    if (sinkAt) { if (now < sinkAt) return; sinkAt = 0; clueId = null; hide(ui.clue, true); ui.clue.classList.remove('is-leaving'); }
+    if (clueId === want) return;
+    if (clueId) { sinkAt = now + SINK_MS; ui.clue.classList.add('is-leaving'); return; }
+    clueId = want; ui.clue.classList.remove('is-leaving'); ui.clue.dataset.text = r.clue;
+    ui.clue.replaceChildren(...r.clue.split(' ').flatMap((w, i) => { const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i); s.textContent = w; return i ? [' ', s] : [s]; }));
+    hide(ui.clue, false); sound.ui('clue');
   }
 
-  // ---- how fast
-  function mayFast() { // only what was seen before, and never past the place where the thing begins
-    if (state !== 'play') return false;
-    const v = V();
-    if (v < 0) return save.clips.includes(P.clip) && (P.clip === 'home' || P.clip === 'start_go') && P.pic < G.len(P.clip) - SLOW;
-    if (tapped || (!ui.card.hidden && cardMs < READ_MS)) return false; // first the letter
-    return v < Math.min(save.seen, round().from - 25) - (fast ? 0 : 40);
+  // ---- slow time: 0.4x for five seconds, softly in and out, over before the next join
+  let slow = null; // {ms, out}
+  const pastSlow = () => G.isFlight(P.clip) ? G.len(P.clip) - P.pic : 0; // pictures left in this piece
+  const maySlow = () => G.isFlight(P.clip) && !!letter() && !slow && save.slow > 0 && !P.paused && pastSlow() >= SLOW_NEED;
+  function startSlow() {
+    if (!maySlow()) return;
+    save.slow--; keep(); slow = { ms: 0, out: false }; sound.ui('slow_in'); show();
   }
-  let hurry = false;
+  function endSlow(now) { if (!slow) return; if (!slow.out) sound.ui('slow_out'); slow = now ? null : Object.assign(slow, { out: true }); if (!slow) show(); }
+  function runSlow(d) {
+    if (!slow) return;
+    if (!P.paused && !waitFor) slow.ms += d;
+    if (!slow.out && (slow.ms >= SLOW_MS - SOFT_MS || pastSlow() <= SLOW_LAST)) endSlow();
+    if (slow.out && P.now === 1 && P.aim === 1) endSlow(true);
+  }
+
   function speed() {
-    if (P.clip === 'start_loop') return go && ready() && G.len('start_loop') - P.pic > SLOW ? FAST : 1;
-    const v = V();
-    if (tapped && v >= 0) {
-      const rest = round().B - v;
-      if (rest > 60) hurry = true; else if (rest < 20) hurry = false;
-      return hurry ? HURRY : 1;
-    }
-    hurry = false;
-    return fast ? FAST : 1;
+    if (P.clip === 'start_loop') return go && ready() && G.len('start_loop') - P.pic > 40 ? 3 : 1; // after Start: quickly to its end
+    return slow && !slow.out ? SLOW : 1;
   }
 
   // ---- every frame
   let last = 0;
   function tick(now) {
-    if (!ui.card.hidden && !P.paused) { // the letter goes by time, whatever the speed
-      cardMs += Math.min(100, now - last);
-      if (cardMs > CARD_MS && P.clip !== 'start_loop') closeCard();
-    }
-    last = now;
+    const d = Math.min(100, now - last); last = now;
+    if (rest > 0 && !P.paused) rest -= d;
     // decoding begins with this very tap: a start sound that comes too late is left out
     if (pressed && now - pressed > 300) pressed = 0;
     if (pressed && sound.has('start') && sound.running) { pressed = 0; sound.ui('start'); }
     if (P.clip) {
-      const may = mayFast();
-      if (fast && !may) setFast(false);
-      hide(ui.fast, !may);
+      drops(now);
+      if (go && leaving !== true && P.clip === 'start_loop' && !G.has('start_go') && ready()) { leaving = true; P.cut(first()); } // nothing joins the loop to the flight: at once
+      runSlow(d);
       P.rate(speed());
+      const s = ui.slow, off = !maySlow() && !slow;
+      if (s.disabled !== off) s.disabled = off;
+      if (slow) s.style.setProperty('--left', Math.max(0, 1 - slow.ms / SLOW_MS).toFixed(3));
       sound.follow(P.run, P.clip, P.seconds(), P.now, !P.paused && !P.blocked && !P.ended && !waitFor);
+      clue();
     }
     loading();
-    if (toastTill && now > toastTill) { toastTill = 0; hide(ui.toast, true); }
   }
+  let leaving = false;
 
   function loading() {
     let names, text;
@@ -172,7 +175,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     else if (waitFor) { names = [waitFor]; text = 'One moment'; }
     if (state === 'play' && P.blocked) { hide(ui.loading, false); ui.loading.classList.add('is-wait'); put(ui.loading, '.label', 'Tap to fly on'); hide(ui.loading.querySelector('.bar'), true); return; }
     hide(ui.loading.querySelector('.bar'), false);
-    const p = names && loader.progress(names), busy = !!p && (state === 'load' || (waitFor && state === 'play') || !names.every(loader.ready)) && !(state === 'start' && !p.got && !go);
+    const p = names && loader.progress(names), busy = !!p && (state === 'load' || (waitFor && state !== 'start') || !names.every(loader.ready)) && !(state === 'start' && !p.got && !go);
     hide(ui.loading, !busy);
     if (!busy) return;
     ui.loading.classList.toggle('is-wait', state === 'play');
@@ -181,135 +184,126 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     ui.loading.style.setProperty('--p', (p.part || 0).toFixed(3));
   }
 
-  // ---- words
-  let toastTill = 0;
-  function toast(text, good) {
-    ui.toast.textContent = text; ui.toast.classList.toggle('is-good', !!good); hide(ui.toast, false);
-    toastTill = performance.now() + Math.max(2200, 1200 + text.length * 45);
-  }
-  function openCard() {
-    const r = round(); cardMs = 0; clueShown = true;
-    put(ui.card, '.to', r.to); put(ui.card, '.text', r.clue); put(ui.card, '.hint', r.hint || '');
-    hide(ui.card.querySelector('.hint'), !(save.tries > 0 && r.hint));
-    hide(ui.card, false); hide(ui.toast, true); show(); sound.ui('card');
-  }
-  function closeCard() { if (ui.card.hidden) return; hide(ui.card, true); show(); }
-  function setFast(f) { fast = f; ui.fast.classList.toggle('is-on', f); ui.fast.setAttribute('aria-pressed', f); }
-
-  for (const r of rounds) {
+  // ---- the two small numbers, the pages
+  for (const ul of document.querySelectorAll('.mail')) for (const r of rounds) {
     const li = document.createElement('li'); li.className = 'item'; li.dataset.id = r.id;
     for (const c of ['pic', 'name']) { const s = document.createElement('span'); s.className = c; li.append(s); }
-    ui.found.append(li);
+    ul.append(li);
   }
-  function show() { // strip and list
-    const r = round(), fly = state === 'play' && P && G.isFlight(P.clip) && P.clip !== G.finale;
-    put(ui.strip, '.to', r.to); put(ui.strip, '.text', r.clue);
-    hide(ui.strip, !fly || !clueShown || !ui.card.hidden);
-    const list = doneSaid ? save.found.filter(i => i !== doneSaid.id) : save.found;
-    [...ui.found.children].forEach((li, i) => {
-      const f = list.includes(rounds[i].id);
-      li.classList.toggle('is-found', f); li.classList.toggle('is-now', !f && state === 'play' && i === save.round);
-      put(li, '.name', f ? rounds[i].found : '?');
-    });
-    const some = save.round > 0 || save.tries > 0;
-    put(ui.start, '.label', some ? 'Fly on' : 'Start'); hide(ui.again, !some);
+  // a new number is a new element: look.css lets it tick
+  const number = (e, n) => { const x = e.querySelector('.num'); if (x.textContent === String(n)) return; const y = document.createElement('span'); y.className = 'num'; y.textContent = n; x.replaceWith(y); };
+  const say = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  function show() {
+    number(ui.tries, left); ui.tries.classList.toggle('is-low', left <= 3); ui.tries.setAttribute('aria-label', say(left, 'click left', 'clicks left'));
+    number(ui.slow, save.slow); ui.slow.setAttribute('aria-label', 'Slow time, ' + save.slow + ' left'); ui.slow.classList.toggle('is-on', !!slow);
+    for (const li of document.querySelectorAll('.mail .item')) {
+      const id = li.dataset.id, f = save.found.includes(id);
+      li.classList.toggle('is-found', f); li.classList.toggle('is-new', f && news.includes(id) && ui.donePage.contains(li));
+      put(li, '.name', f ? rounds[ids.indexOf(id)].found : 'Not delivered yet');
+    }
+    put(ui.start, '.label', save.found.length && save.found.length < ids.length ? 'Fly on' : save.found.length ? 'Fly again' : 'Start');
+    // shop
+    put(ui.shop, '.purse .num', save.chow); put(ui.shop, '.have .num', save.slow);
+    ui.buy.disabled = save.chow < PRICE || save.slow >= CARRY; hide(ui.need, save.chow >= PRICE || save.slow >= CARRY);
+    // result
+    const all = save.found.length === ids.length;
+    ui.donePage.classList.toggle('is-all', all);
+    put(ui.donePage, '.title', all ? 'Stage complete' : save.found.length + ' of ' + ids.length + ' delivered');
+    put(ui.donePage, '.lead', all ? 'Ten parcels, ten happy faces. The cat is proud of you.' : 'The other parcels are still in the bag. Fly again!');
+    put(ui.won, '.num', won);
     ui.sound.classList.toggle('is-off', !save.sound); ui.sound.setAttribute('aria-pressed', save.sound);
   }
 
-  // ---- taps on the picture
-  let W = 1, H = 1;
-  function layout() { W = stage.clientWidth || 1; H = stage.clientHeight || 1; }
-  new ResizeObserver(layout).observe(stage);
-
-  function mark(x, y, kind) {
-    const m = document.createElement('div'); m.className = 'tapmark ' + kind;
+  // ---- presses on the picture
+  function mark(x, y, right) {
+    const m = document.createElement('div'); m.className = 'tapmark' + (right ? ' is-right' : '');
     m.style.setProperty('--x', x.toFixed(1)); m.style.setProperty('--y', y.toFixed(1));
-    ui.marks.append(m); setTimeout(() => m.remove(), 1200);
-    while (ui.marks.children.length > 6) ui.marks.firstChild.remove();
+    ui.marks.append(m); setTimeout(() => m.remove(), 500);
   }
-  function tap(x, y) { // px of the picture
-    x = Math.max(0, Math.min(W, x)); y = Math.max(0, Math.min(H, y));
-    if (state !== 'play' || P.paused) return;
-    const v = V(), r = round(), now = performance.now(), k = P.now;
-    if (v < 0 || P.clip === G.finale) { mark(x, y, 'is-soft'); return 'soft'; }
-    const back = [0, 3 * k, 6 * k]; // what the eye saw when the finger set out
-    const right = v >= r.from && v < r.B && (tracks.has(r.id) ? tracks.hit(r.id, v, back, x, y, W, H, GROW) : true);
-    if (right || tapped) {
-      mark(x, y, 'is-right');
-      if (!tapped) { tapped = true; P.redecide(); closeCard(); setFast(false); sound.ui('right'); toast('Yes, that is it!', true); hide(ui.glimmer, true); plan(); try { navigator.vibrate && phone && navigator.vibrate(30); } catch (e) {} }
-      return 'right';
+  function tap(x, y, reach = REACH) { // px of the picture; what is on the screen at this moment counts
+    if (state !== 'play' || P.paused || P.blocked || left < 1) return 'none';
+    const W = view.width, H = view.height, v = V(), r = asked();
+    if (!r) { mark(x, y); return 'free'; } // home, an act, or nothing is asked for: costs nothing
+    const right = v >= r.from && (tracks.has(r.id) ? tracks.hit(r.id, v, x, y, W, H, reach) : true);
+    left--; mark(x, y, right);
+    let what = 'right';
+    if (right) {
+      rest = REST_MS; save.found.push(r.id); news.push(r.id); keep(); sound.ui('right');
+      P.redecide(); plan();
+      try { navigator.vibrate && phone && navigator.vibrate(30); } catch (e) {}
+    } else {
+      const thing = tracks.who(v, x, y, W, H, 0) || ids.find(id => id !== r.id && tracks.hit(id, v, x, y, W, H, 0));
+      sound.ui(thing || !sound.has('nothing') ? 'wrong' : 'nothing'); what = thing ? 'wrong' : 'nothing';
     }
-    mark(x, y, 'is-wrong'); sound.ui('wrong');
-    const who = tracks.who(v, x, y, W, H, 8), line = S.others[who];
-    if (!line && !ui.card.hidden) return 'wrong';
-    if (line || now - lineAt > 2500) { toast(line || S.wrong[Math.floor(Math.random() * S.wrong.length)]); lineAt = now; }
-    return 'wrong';
+    if (left < 1) { setTimeout(() => sound.ui('empty'), right ? 1100 : 250); plan(); }
+    clue(); show();
+    return what;
   }
   const wake = () => { sound.unlock(); P.unlock(); };
   game.addEventListener('pointerdown', e => {
     const at = document.elementFromPoint(e.clientX, e.clientY); // not e.target: Chrome moves a touch to a button near by
-    if (e.button > 0 || (at !== game && !stage.contains(at))) return;
-    const b = stage.getBoundingClientRect(), near = 44; // a little beside the picture counts too
-    if (e.clientX < b.left - near || e.clientX > b.right + near || e.clientY < b.top - near || e.clientY > b.bottom + near) return;
-    hide(ui.reticle, true); tapAt = performance.now();
-    tap((e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H);
+    if (e.button > 0 || !e.isPrimary || (at !== game && !stage.contains(at))) return;
+    hide(ui.reticle, true); tap(...view.point(e.clientX, e.clientY), e.pointerType === 'mouse' ? 0 : REACH);
   });
   // sound needs a finished tap on some browsers, not a finger going down
   for (const t of ['pointerup', 'click', 'keydown', 'touchend']) document.addEventListener(t, () => { if (state !== 'load' && (go || state !== 'start')) wake(); }, { passive: true });
   for (const t of ['dblclick', 'contextmenu', 'gesturestart', 'selectstart', 'dragstart']) game.addEventListener(t, e => e.preventDefault());
 
+  // ---- full screen: asked for with Start, silently without where it is refused
+  const root = document.documentElement, askFull = root.requestFullscreen || root.webkitRequestFullscreen;
+  const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement), canFull = !!askFull && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  hide(ui.full, !canFull);
+  function toFull() { if (!canFull || isFull()) return; try { const p = askFull.call(root, { navigationUI: 'hide' }); p && p.catch && p.catch(() => {}); } catch (e) {} }
+
   // ---- buttons
+  function newFlight() {
+    left = TRIES; won = 0; news = []; rest = 0; slow = null;
+    if (save.found.length === ids.length) save.found = []; // everything is delivered: the stage begins anew, Jiji Chow stays
+    go = true; keep(); show();
+    wake(); if (save.full) toFull(); stage.focus({ preventScroll: true });
+  }
   function begin() {
     if (go) return;
-    go = true; wake(); pressed = performance.now(); hide($('.screen.start'), true); stage.focus({ preventScroll: true });
-    openCard(); plan();
+    newFlight(); pressed = performance.now(); hide(ui.startPage, true); plan();
   }
-  function restart() { save = anew(); over = tapped = clueShown = false; doneSaid = null; keep(); show(); }
-  function toStart() { if (over) restart(); go = tapped = clueShown = false; setFast(false); closeCard(); jumped = true; doneSaid = null; loader.order(['start_loop', ...G.ahead('start_loop', save.round, false, false)]); P.cut('start_loop'); }
+  function replay() { newFlight(); sound.ui('start'); P.cut(G.again()); }
+  function toStart() {
+    go = false; rest = 0; slow = null; left = TRIES; leaving = false;
+    loader.order(['start_loop', ...G.ahead('start_loop', false, open)]); P.cut('start_loop');
+  }
   ui.start.addEventListener('click', begin);
-  ui.again.addEventListener('click', () => { restart(); begin(); });
-  ui.replay.addEventListener('click', () => { restart(); wake(); sound.ui('start'); go = true; jumped = true; P.cut(G.next('start_loop', 0, false)); });
-  ui.home.addEventListener('click', toStart);
-  ui.card.addEventListener('click', e => {
-    const b = stage.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * H, v = V(), r = round();
-    // the letter lies on the thing: a tap there is meant for the thing (not on its button)
-    if (e.detail && !e.target.closest('.btn') && state === 'play' && v >= r.from && v < r.B && x >= 0 && x <= W && y >= 0 && y <= H && tracks.hit(r.id, v, [0, 3], x, y, W, H, 0)) tap(x, y);
-    closeCard(); stage.focus({ preventScroll: true });
+  ui.replay.addEventListener('click', replay);
+  ui.toshop.addEventListener('click', toStart);
+  ui.slow.addEventListener('click', () => { startSlow(); stage.focus({ preventScroll: true }); });
+  ui.buy.addEventListener('click', () => {
+    if (save.chow < PRICE || save.slow >= CARRY) return;
+    save.chow -= PRICE; save.slow++; keep(); sound.unlock(); sound.ui('buy'); show();
   });
-  let tapAt = 0;
-  ui.strip.addEventListener('click', e => { if (e.detail && performance.now() - tapAt < 400) return; openCard(); });
-  ui.fast.addEventListener('click', () => { if (mayFast() || fast) { setFast(!fast); if (fast) sound.ui('fast'); } });
   ui.sound.addEventListener('click', () => { save.sound = !save.sound; sound.set(save.sound); keep(); show(); });
   ui.retry.addEventListener('click', () => loader.retry());
-  const full = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
-  const isFull = () => document.fullscreenElement || document.webkitFullscreenElement;
-  hide(ui.full, !full || !(document.fullscreenEnabled || document.webkitFullscreenEnabled));
   ui.full.addEventListener('click', () => {
-    try {
-      const p = isFull() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : full.call(document.documentElement);
-      p && p.catch && p.catch(() => hide(ui.full, true)); // refused: the button is no use here
-    } catch (e) { hide(ui.full, true); }
+    save.full = !isFull(); keep();
+    if (save.full) toFull(); else try { const p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); p && p.catch && p.catch(() => {}); } catch (e) {}
   });
+  new ResizeObserver(() => view.size()).observe(stage);
 
   // ---- keyboard: a mark moved by the arrows, Enter or space taps there
-  let kx = .5, ky = .5;
+  let kx = .5, ky = .5; // shares of the window
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key, onButton = e.target.closest && e.target.closest('button');
     const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
+    const place = () => { const [x, y] = view.point(kx * stage.clientWidth, ky * stage.clientHeight); ui.reticle.style.setProperty('--x', x.toFixed(1)); ui.reticle.style.setProperty('--y', y.toFixed(1)); return [x, y]; };
     if (move && state === 'play') {
-      kx = Math.max(.02, Math.min(.98, kx + move[0] * .035)); ky = Math.max(.03, Math.min(.97, ky + move[1] * .06));
-      ui.reticle.style.setProperty('--x', (kx * W).toFixed(1)); ui.reticle.style.setProperty('--y', (ky * H).toFixed(1));
-      hide(ui.reticle, false); e.preventDefault();
+      kx = Math.max(.02, Math.min(.98, kx + move[0] * .03)); ky = Math.max(.03, Math.min(.97, ky + move[1] * .04));
+      place(); hide(ui.reticle, false); e.preventDefault();
     } else if ((k === 'Enter' || k === ' ') && !onButton) {
       e.preventDefault(); if (e.repeat) return;
-      if (state === 'start') begin(); else if (state === 'done') ui.replay.click();
-      else if (!ui.card.hidden) closeCard(); else if (!ui.reticle.hidden) tap(kx * W, ky * H);
+      if (state === 'start') begin(); else if (state === 'done') replay(); else if (!ui.reticle.hidden) tap(...place());
     } else if (e.repeat) return;
-    else if (k === 'Escape') closeCard();
-    else if (k === 'f' || k === 'F') { if (!ui.fast.hidden) ui.fast.click(); }
+    else if (k === 'Escape') { if (state === 'play' || state === 'done') toStart(); }
+    else if (k === 's' || k === 'S') startSlow();
     else if (k === 'm' || k === 'M') ui.sound.click();
-    else if (k === 'c' || k === 'C') { if (!ui.strip.hidden) ui.strip.click(); else closeCard(); }
   });
 
   // ---- hidden tab, sleeping phone
@@ -317,11 +311,20 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   document.addEventListener('visibilitychange', sleep);
   addEventListener('pagehide', keep);
 
-  // ---- the end
+  // ---- the end of the flight: biscuits for the cat, they fall one after the other (look.css: the first lands at 1.3 s, then one every 0.13 s)
+  let falling = null;
   function finished() {
-    save.done = (save.done || 0) + 1; over = true; keep();
-    setState('done'); sound.ui('done');
-    loader.order([G.next('start_loop', 0, false), ...G.ahead('start_loop', 0, false, false)]);
+    won = FLIGHT + DELIVERY * news.length; save.chow += won;
+    const all = save.found.length === ids.length; if (all) save.done++;
+    ui.bowl.replaceChildren(...Array.from({ length: won }, (_, i) => { const b = document.createElement('i'); b.style.setProperty('--i', i); return b; }));
+    falling = { from: performance.now(), n: 0 };
+    keep(); setState('done'); if (all) sound.ui('done');
+  }
+  function drops(now) {
+    if (!falling) return;
+    if (state !== 'done' || falling.n >= won) { falling = null; return; }
+    if (now - falling.from < 1300 + falling.n * 130) return;
+    sound.ui(['chow', 'chow_2', 'chow_3'][falling.n++ % 3]);
   }
 
   // ---- the pictures of the look, all at the beginning: a stamp that is won when the line is gone must not be empty
@@ -337,13 +340,13 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   if (document.readyState === 'complete') fetchPictures(); else addEventListener('load', fetchPictures, { once: true });
 
   // ---- begin
-  layout(); show();
-  loader.order(['start_loop', ...G.ahead('start_loop', save.round, false, false)]);
+  view.size(); show();
+  loader.order(['start_loop', ...G.ahead('start_loop', false, open)]);
   sound.preload();
   P.cut(G.has('start_loop') ? 'start_loop' : G.flights[0]);
 
-  Shell.debug && debug && Shell.debug({ S, G, P, loader, tracks, sound, tap, plan, begin, stage,
-    wrongLength, get W() { return W; }, get H() { return H; }, V, get save() { return save; }, get tapped() { return tapped; }, get fast() { return fast; }, get state() { return state; }, get go() { return go; },
-    jump(clip, n) { jumped = true; go = true; tapped = false; clueShown = true; closeCard(); wake(); P.cut(clip, n || 0); },
-    round(i) { save.round = i; save.tries = 0; tapped = false; show(); plan(); } });
+  Shell.debug && debug && Shell.debug({ S, G, P, loader, tracks, sound, view, tap, begin, startSlow, asked, wrongLength, V, pic: $('.pic'),
+    get save() { return save; }, get state() { return state; }, get left() { return left; }, get won() { return won; }, get rest() { return rest; }, get slow() { return slow; },
+    jump(clip, n) { if (!go) newFlight(); rest = 0; slow = null; P.cut(clip, n || 0); },
+    set(o) { if (o.found) save.found = o.found; if (o.left >= 0) left = o.left; if (o.chow >= 0) save.chow = o.chow; if (o.slow >= 0) save.slow = o.slow; rest = 0; keep(); show(); plan(); } });
 })();

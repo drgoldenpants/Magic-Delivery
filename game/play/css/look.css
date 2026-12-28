@@ -1,29 +1,25 @@
-/* Magic Delivery: the look of everything that lies over the video, and where it lies. Loaded after shell.css, on the markup of game/play/index.html.
-   The post of this world: cream paper, red wax with a bow, straw gold, ink of night blue. Pictures of all states: tools/game/look_shots.cjs
-   Shown / not shown: the attribute hidden. Entrances are animations that run by themselves when it goes away. */
+/* Magic Delivery, version 2: the look of everything that lies over the video, and where it lies. Loaded after shell.css, on the markup of game/play/index.html.
+   The picture fills the window (geometry: shell.css). The post of this world: cream paper, red wax with a bow, brass, night-blue enamel; Over the flight itself lies almost nothing: the clue, a number, one small sign.
+   Shown / not shown: the attribute hidden. Entrances are animations that run by themselves when it goes away. Pictures of all states: tools/game/look_shots.cjs */
 @font-face{font-family:"Andika";src:url(../img/font_andika.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Averia Serif Libre";src:url(../img/font_averia.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{
   --paper:#fbf3e0; --fold:#e2cfa6; --ink:#33211a; --ink-soft:#6a4a35; --edge:rgba(122,84,48,.28);
-  --red:#b8202a; --red-dark:#7f1119; --red-light:#e2574f; --night:#161436; --blue:#24305f; --gold:#ffc558; --gold-paper:#ffdf98;
+  --red:#b8202a; --red-dark:#7f1119; --red-light:#e2574f; --night:#161436; --blue:#24305f; --gold:#ffc558; --gold-paper:#ffdf98; --brass:#c98a2e;
   --hand:"Averia Serif Libre","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
   --read:"Andika","Gill Sans","Trebuchet MS",Verdana,sans-serif;
   --lift:0 1px 1px rgba(22,20,54,.35),0 6px 16px rgba(22,20,54,.38);
-  /* the picture in the window: 16:9, as large as it can be */
-  --vh:1vh; --sw:min(100vw,calc(var(--vh)*177.778)); --sh:calc(var(--sw)*.5625);
-  --sx:calc((100vw - var(--sw))/2); --sy:calc((var(--vh)*100 - var(--sh))/2);
-  --m:clamp(8px,calc(var(--sw)*.018),26px);
-  --l:calc(max(var(--sx),env(safe-area-inset-left,0px)) + var(--m)); --r:calc(max(var(--sx),env(safe-area-inset-right,0px)) + var(--m));
-  --t:calc(max(var(--sy),env(safe-area-inset-top,0px)) + var(--m)); --b:calc(max(var(--sy),env(safe-area-inset-bottom,0px)) + var(--m));
-  --stamp:clamp(40px,calc(var(--sw)*.052),78px); --tool:clamp(46px,calc(var(--sw)*.04),58px);
+  --vh:1vh; --m:clamp(10px,1.5vw,24px);
+  --l:max(var(--m),env(safe-area-inset-left,0px)); --r:max(var(--m),env(safe-area-inset-right,0px));
+  --t:max(var(--m),calc(env(safe-area-inset-top,0px) + 4px)); --b:max(var(--m),calc(env(safe-area-inset-bottom,0px) + 4px));
+  --stamp:clamp(44px,3.6vw,62px); --tool:clamp(48px,3.8vw,60px); --hud:clamp(24px,2.5vw,46px); --watch:clamp(48px,4.6vw,78px);
+  --dark:0 0 2px #0e0c28,0 0 3px #0e0c28,0 0 5px rgba(14,12,40,.95),0 0 9px rgba(14,12,40,.8),0 1px 16px rgba(14,12,40,.6);   /* soft dark edge of letters */
 }
 @supports (height:1dvh){:root{--vh:1dvh}}
 html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read)}
-.game{background:var(--night) url(../img/night.svg) 50% 0/420px auto;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-.stage{left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);transform:none;background:var(--night)}
-
+.game{background:var(--night);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 /* pictures that are needed later are fetched at the beginning, so that none is missing if the line drops during the flight */
-.game::after{content:"";position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;background-image:url(../img/stamp_empty.svg),url(../img/stamp_now.svg),url(../img/stamp_train.svg),url(../img/stamp_flowers.svg),url(../img/stamp_liner.svg),url(../img/stamp_plane.svg),url(../img/stamp_driver.svg),url(../img/i_fast.svg),url(../img/i_mute.svg),url(../img/i_home.svg),url(../img/i_full.svg),url(../img/seal.svg),url(../img/sparks_a.svg),url(../img/sparks_b.svg),url(../img/dust.svg),url(../img/cat.webp)}
+.game::after{content:"";position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;background-image:url(../img/stamp_empty.svg),url(../img/stamp_train.svg),url(../img/stamp_flowers.svg),url(../img/stamp_liner.svg),url(../img/stamp_plane.svg),url(../img/stamp_driver.svg),url(../img/stamp_washing.svg),url(../img/stamp_glow.svg),url(../img/stamp_wave.svg),url(../img/stamp_balloons.svg),url(../img/stamp_moon.svg),url(../img/chow.svg),url(../img/bowl.svg),url(../img/bowl_front.svg),url(../img/watch.svg),url(../img/i_mute.svg),url(../img/i_full.svg),url(../img/seal.svg),url(../img/dust.svg),url(../img/cat.webp)}
 
 /* ---------- buttons ---------- */
 .btn{position:relative;min-width:46px;min-height:46px;padding:0;border:0;font:700 18px/1.1 var(--hand);transition:transform .18s ease-out,filter .18s}
@@ -32,92 +28,79 @@ html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read
 .btn:focus-visible,.strip:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 .stage:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 /* the red ones: her bow, sewn round with cream thread */
-.btn.start,.btn.replay,.btn.ok,.btn.retry{color:#fff8e8;background:var(--red);border-radius:16px 18px 17px 19px/18px 16px 19px 17px;box-shadow:inset 0 -4px 0 var(--red-dark),inset 0 2px 0 var(--red-light),0 0 0 3px rgba(251,243,224,.92),var(--lift)}
-.btn.start::after,.btn.replay::after,.btn.ok::after,.btn.retry::after{content:"";position:absolute;inset:5px 6px 8px;border:1.5px dashed rgba(255,240,214,.62);border-radius:11px;pointer-events:none}
-.btn.start,.btn.replay{font-size:clamp(26px,calc(var(--sw)*.026),38px);padding:.52em 1.5em .64em;letter-spacing:.01em;white-space:nowrap}
-.btn.ok,.btn.retry{padding:.5em 1.4em .64em;font-size:20px}
+.btn.start,.btn.replay,.btn.buy,.btn.retry{color:#fff8e8;background:var(--red);border-radius:16px 18px 17px 19px/18px 16px 19px 17px;box-shadow:inset 0 -4px 0 var(--red-dark),inset 0 2px 0 var(--red-light),0 0 0 3px rgba(251,243,224,.92),var(--lift)}
+.btn.start::after,.btn.replay::after,.btn.buy::after,.btn.retry::after{content:"";position:absolute;inset:5px 6px 8px;border:1.5px dashed rgba(255,240,214,.62);border-radius:11px;pointer-events:none}
+.btn.start,.btn.replay{font-size:clamp(27px,2.4vw,38px);padding:.52em 1.5em .64em;letter-spacing:.01em;white-space:nowrap}
+.btn.buy,.btn.retry{padding:.42em 1em .56em;font-size:20px}
+.btn:disabled{cursor:default}.btn:disabled:active{transform:none}
 /* the others: paper, written on with night-blue ink */
-.btn.sound,.btn.home,.btn.full,.btn.fast,.btn.again{color:var(--blue);background:var(--paper);box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3.5px rgba(36,48,95,.42),var(--lift);border-radius:999px;height:var(--tool);min-width:var(--tool);opacity:1;text-decoration:none}
-.btn.sound::before,.btn.home::before,.btn.full::before,.btn.fast::before{content:"";flex:none;display:block;width:27px;height:27px;background:center/contain no-repeat}
-.btn.sound,.btn.home,.btn.full{width:var(--tool);display:grid;place-items:center}
-.btn.sound .label,.btn.home .label,.btn.full .label{display:none}
+.btn.sound,.btn.full,.btn.toshop{color:var(--blue);background:var(--paper);box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3.5px rgba(36,48,95,.42),var(--lift);border-radius:999px;text-decoration:none;opacity:1}
+.btn.sound,.btn.full{width:var(--tool);height:var(--tool);display:grid;place-items:center}
+.btn.sound .label,.btn.full .label{display:none}
+.btn.sound::before,.btn.full::before{content:"";display:block;width:27px;height:27px;background:center/contain no-repeat}
 .btn.sound::before{background-image:url(../img/i_sound.svg)}
 .btn.sound.is-off::before{background-image:url(../img/i_mute.svg)}
-.btn.home::before{background-image:url(../img/i_home.svg)}
 .btn.full::before{background-image:url(../img/i_full.svg)}
-.btn.fast{display:inline-flex;align-items:center;gap:7px;padding:0 20px 0 14px;animation:rise .5s ease-out both}
-.btn.fast::before{width:24px;height:24px;background-image:url(../img/i_fast.svg)}
-.btn.fast.is-on{background:var(--gold-paper)}
-.btn.again{padding:0 20px 1px;height:46px;font-size:17px;white-space:nowrap}
-@media (hover:hover){.btn:hover,.strip:hover{filter:brightness(1.07)}}
-/* they stand round the picture; between them taps go through to it */
-.tools{z-index:8;inset:var(--t) var(--r) var(--b) auto;width:auto;flex-flow:row nowrap;align-items:flex-start;justify-content:flex-end;gap:10px;pointer-events:none}
-.tools .fast{position:absolute;right:0;bottom:0}
+.btn.toshop{white-space:nowrap;height:52px;font-size:20px;padding:0 28px 2px}
+@media (hover:hover){.btn:not(:disabled):hover{filter:brightness(1.07)}}
+.tools{position:absolute;z-index:8;inset:var(--t) var(--r) auto auto;width:auto;display:flex;flex-flow:row nowrap;align-items:flex-start;justify-content:flex-end;gap:10px;pointer-events:none}
 
-/* ---------- start ---------- */
-.screen{display:block;padding:0;pointer-events:none;animation:dawn .8s ease-out both}
-.screen .btn{pointer-events:auto}
-.screen .title{margin:0;color:transparent;font-size:0;text-shadow:none}
-.screen.start .title{position:absolute;left:calc(var(--sx) + var(--sw)*.022);top:calc(var(--sy) + var(--sh)*.03);width:calc(var(--sw)*.515);aspect-ratio:1146/336;background:url(../img/title.svg) center/contain no-repeat}
-/* lower left, beside her and the cat: the button, under it one line on how to play, on a slip of paper */
-.screen .lead{color:var(--paper);font:400 18px/1.45 var(--read);text-shadow:none}
-.screen.start .lead,.screen.start .btn.start,.screen.start .btn.again{position:absolute;left:calc(var(--sx) + var(--sw)*.212);translate:-50% 0}
-.screen.start .lead{bottom:calc(var(--sy) + var(--sh)*.035);width:18.5em;padding:5px 8px 7px;border-radius:3px;text-wrap:balance;color:var(--ink);background:var(--paper);box-shadow:inset 0 0 0 1px var(--edge),var(--lift);font-size:clamp(14px,calc(var(--sw)*.0118),18px);line-height:1.35;rotate:-.6deg}
-.screen.start .btn.start{bottom:calc(var(--sy) + var(--sh)*.035 + clamp(58px,var(--sw)*.054,86px));animation:rise .7s .4s ease-out both}
-.screen.start .btn.again{bottom:calc(var(--sy) + var(--sh)*.035 + clamp(58px,var(--sw)*.054,86px) + clamp(64px,var(--sw)*.074,116px))}
+/* ---------- the clue: words only. They rise out of the deep like the answer in a magic 8 ball.
+   .clue holds the words (span.w with --i) and, in data-text, the same text for two copies: ::before the soft dark edge, ::after the haze they come out of.
+   Only transform and opacity move; the blur itself stands still, so that a phone can do it beside the film ---------- */
+.clue{position:absolute;z-index:6;left:0;right:0;bottom:calc(var(--b) + 14px);margin:0 auto;width:min(calc(100vw - 36px),34em);pointer-events:none;text-align:center;text-wrap:balance;color:#fff;font:700 clamp(18px,2vw,34px)/1.34 var(--hand);letter-spacing:.012em;
+  transform-origin:50% 60%;animation:rise8 1.2s both,float8 9s 1.2s ease-in-out infinite alternate}
+.clue::before,.clue::after{content:attr(data-text);position:absolute;inset:0;z-index:-1}
+.clue::before{color:rgba(14,12,40,.55);text-shadow:var(--dark);animation:edge8 .8s .4s ease-in-out both}
+.clue::after{z-index:1;color:#dfe5ff;text-shadow:0 0 5px #6f7fe8,0 0 12px #3b46a8;filter:blur(3px);opacity:0;animation:haze8 1.2s linear both}
+.clue .w{opacity:0;animation:word8 .45s calc(.38s + var(--late,0)*.09s) ease-in-out both}
+.w:nth-child(5n+1){--late:2}.w:nth-child(5n+2){--late:0}.w:nth-child(5n+3){--late:4}.w:nth-child(5n+4){--late:1}.w:nth-child(5n+5){--late:3}
+.w:nth-child(7n+3){--late:1}.w:nth-child(7n+6){--late:4}
+.clue.is-leaving{animation:sink8 .8s both}
+.clue.is-leaving::before{animation:word8-back .35s ease-in both}
+.clue.is-leaving::after{animation:haze8-back .8s linear both}
+.clue.is-leaving .w{opacity:1;animation:word8-back .4s calc(var(--late,0)*.06s) ease-in both}
 
-/* ---------- the clue: an envelope, its flap closed with the seal ---------- */
-.card.clue{z-index:9;left:var(--l);right:auto;top:auto;bottom:var(--b);width:clamp(300px,calc(var(--sw)*.36),500px);max-height:none;overflow:visible;padding:16px 20px 16px 78px;border-radius:5px;color:var(--ink);background:var(--paper);box-shadow:inset 0 0 0 1px var(--edge),var(--lift);
-  transform:none;transform-origin:0 100%;animation:post .62s cubic-bezier(.2,.9,.3,1) both}
-/* the flap comes from the left edge; its point lies under the seal */
-.card.clue::before{content:"";position:absolute;left:0;top:0;bottom:0;width:58px;background:var(--fold);clip-path:polygon(0 0,100% 47%,100% 53%,0 100%);border-radius:5px 0 0 5px}
-.card.clue::after{content:"";position:absolute;left:17px;top:50%;width:50px;height:50px;margin-top:-25px;background:url(../img/seal.svg) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(60,20,10,.45))}
-.to::before{content:"To: ";color:var(--ink-soft)}
-.to{display:block;font-family:var(--hand);font-weight:700;color:var(--red-dark)}
-.card .to{font-size:20px;line-height:1.2;padding-bottom:.32em;margin-bottom:.4em;border-bottom:1.5px solid rgba(122,84,48,.32)}
-.card .text{font-size:clamp(17px,calc(var(--sw)*.0145),21px);line-height:1.42;text-wrap:pretty}
-.card.clue .hint{margin-top:.4em;font-size:16px;font-style:normal;line-height:1.4;color:var(--blue)}
-.card.clue .btn.ok{display:block;margin:12px 0 2px auto;min-height:48px}
+/* ---------- upper right, all there is: how many clicks are left, and under it her pocket watch with the number of slow times ---------- */
+.tries,.btn.slow .num{font:700 var(--hud)/1 var(--hand);color:#fff;text-shadow:var(--dark)}
+.tries{position:absolute;z-index:7;right:var(--r);top:var(--t);width:var(--watch);margin:0;text-align:center;pointer-events:none}
+.tries .num{display:inline-block;animation:tick .45s ease-out both}
+.tries.is-low{color:#ffd9a0}
+.btn.slow{position:absolute;z-index:8;right:var(--r);top:calc(var(--t) + var(--hud) + 6px);width:var(--watch);height:var(--watch);min-width:0;background:none;box-shadow:none;border-radius:50%}
+.btn.slow::before{content:"";position:absolute;inset:14%;width:auto;height:auto;margin:0;border:0;border-radius:0;box-shadow:none;background:url(../img/watch.svg) center/contain no-repeat;filter:drop-shadow(0 0 1px #0e0c28) drop-shadow(0 0 3px rgba(14,12,40,.75))}
+.btn.slow .num{position:absolute;right:calc(100% - 1px);top:50%;transform:translateY(-46%);font-size:calc(var(--hud)*.8)}
+.btn.slow::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--left,1)*360deg),rgba(14,12,40,.45) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));transition:opacity .3s;pointer-events:none}
+.btn.slow.is-on::after{opacity:1}
+.btn.slow:disabled:not(.is-on){opacity:.5}
 
-/* ---------- the strip: the same letter, small ---------- */
-.top{display:contents}
-.strip{position:absolute;z-index:7;left:var(--l);bottom:var(--b);display:block;width:max-content;max-width:clamp(250px,calc(var(--sw)*.32),440px);min-height:48px;padding:7px 14px 8px 52px;border-radius:4px;text-align:left;color:var(--ink);background:var(--paper);font:400 clamp(15px,calc(var(--sw)*.0118),18px)/1.34 var(--read);
-  pointer-events:auto;box-shadow:inset 0 0 0 1px var(--edge),var(--lift);animation:rise .5s ease-out both}
-.strip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:38px;background:var(--fold);clip-path:polygon(0 0,100% 47%,100% 53%,0 100%);border-radius:4px 0 0 4px}
-.strip::after{content:"";position:absolute;left:12px;top:50%;width:32px;height:32px;margin-top:-16px;background:url(../img/seal.svg) center/contain no-repeat}
-.strip .text{display:block;text-wrap:pretty}
+/* ---------- a press: one tiny circle exactly there; gold when it is the thing. For the keyboard: a ring ---------- */
+.tapmark::before{content:"";position:absolute;box-sizing:border-box;width:15px;height:15px;margin:-7.5px;border:1.8px solid #fff;border-radius:50%;background:none;box-shadow:0 0 0 1px rgba(14,12,40,.5),0 0 4px 1px rgba(14,12,40,.55),inset 0 0 0 1px rgba(14,12,40,.45);animation:press .5s linear both}
+.tapmark::after{content:none}
+.tapmark.is-right::before{border-width:2.4px;border-color:#ffd24d;box-shadow:0 0 0 1.5px rgba(14,12,40,.9),0 0 5px 2px rgba(14,12,40,.7),inset 0 0 0 1.2px rgba(14,12,40,.8)}
+.reticle::before{border:3px solid var(--gold);box-shadow:0 0 0 3px rgba(22,20,54,.75),inset 0 0 0 2px rgba(22,20,54,.6)}
 
-/* ---------- the five stamps ---------- */
-.bottom{display:contents}
-.found{position:absolute;z-index:7;left:var(--l);top:var(--t);flex-direction:row;gap:calc(var(--stamp)*.12);pointer-events:none}
-.found .item{display:block;width:var(--stamp);height:auto;aspect-ratio:6/7;border:0;border-radius:0;background:url(../img/stamp_empty.svg) center/contain no-repeat}
-.found .item.is-now{background-image:url(../img/stamp_now.svg)}
-.found .pic{position:absolute;inset:0;background:center/contain no-repeat;opacity:0}
-.found .item .pic::before{content:none}
-.found .item.is-found{border:0;background:none}
-.found .is-found .pic{opacity:1;filter:drop-shadow(0 2px 3px rgba(22,20,54,.5));transform:rotate(var(--turn,-3deg));animation:stamp .55s cubic-bezier(.3,.1,.3,1) both}
-.item:nth-child(2){--turn:2.5deg}.item:nth-child(3){--turn:-1.5deg}.item:nth-child(4){--turn:3deg}.item:nth-child(5){--turn:-2deg}
+/* ---------- the ten stamps: title and result page ---------- */
+.mail{display:flex;margin:0;padding:0;gap:calc(var(--stamp)*.12);list-style:none}
+.item{position:relative;flex:none;display:block;width:var(--stamp);height:auto;aspect-ratio:6/7;border:0;border-radius:0;background:url(../img/stamp_empty.svg) center/contain no-repeat}
+.item .pic::before{content:none}
+.item .pic{position:absolute;inset:0;background:center/contain no-repeat;opacity:0}
+.item .name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.item.is-found{border:0;background:none}
+.is-found .pic{opacity:1;filter:drop-shadow(0 2px 3px rgba(22,20,54,.5));transform:rotate(var(--turn,-3deg))}
+.item:nth-child(3n+2){--turn:2.5deg}.item:nth-child(4n+3){--turn:-1.5deg}.item:nth-child(5n+4){--turn:3deg}
+.item:nth-child(2){--i:1}.item:nth-child(3){--i:2}.item:nth-child(4){--i:3}.item:nth-child(5){--i:4}.item:nth-child(6){--i:5}.item:nth-child(7){--i:6}.item:nth-child(8){--i:7}.item:nth-child(9){--i:8}.item:nth-child(10){--i:9}
+.screen.done .is-new .pic{animation:stamp .55s calc(.4s + var(--i,0)*.09s) cubic-bezier(.3,.1,.3,1) both}
+.is-found[data-id=washing] .pic{background-image:url(../img/stamp_washing.svg)}
+.is-found[data-id=glow] .pic{background-image:url(../img/stamp_glow.svg)}
+.is-found[data-id=wave] .pic{background-image:url(../img/stamp_wave.svg)}
+.is-found[data-id=balloons] .pic{background-image:url(../img/stamp_balloons.svg)}
+.is-found[data-id=moon] .pic{background-image:url(../img/stamp_moon.svg)}
 .is-found[data-id=train] .pic{background-image:url(../img/stamp_train.svg)}
 .is-found[data-id=flowers] .pic{background-image:url(../img/stamp_flowers.svg)}
 .is-found[data-id=liner] .pic{background-image:url(../img/stamp_liner.svg)}
 .is-found[data-id=plane] .pic{background-image:url(../img/stamp_plane.svg)}
 .is-found[data-id=driver] .pic{background-image:url(../img/stamp_driver.svg)}
 
-/* ---------- a line said in passing: a slip of paper. It lies under the stamps: there none of the five things ever comes (tools/game/look_place.py) ---------- */
-.toast{z-index:8;left:var(--l);right:auto;top:calc(var(--t) + var(--stamp)*1.167 + 12px);bottom:auto;transform:rotate(-1deg);transform-origin:0 50%;width:max-content;max-width:calc(var(--sw)*.32);padding:7px 16px 9px;text-align:center;text-wrap:balance;color:var(--ink);background:var(--paper);font:700 clamp(17px,calc(var(--sw)*.0145),23px)/1.25 var(--hand);
-  border-radius:3px;box-shadow:inset 0 0 0 1px var(--edge),var(--lift);animation:slip .45s ease-out both}
-.toast.is-good{color:var(--ink);background:var(--gold-paper)}
-
-/* ---------- at the finger: sparks of gold; on the thing: a slow shimmer; for the keyboard: a ring ---------- */
-.tapmark::before,.tapmark::after{content:"";position:absolute;--w:clamp(170px,calc(var(--sw)*.16),250px);width:var(--w);height:var(--w);margin:calc(var(--w)/-2);border:0;border-radius:0;background:url(../img/sparks_a.svg) center/contain no-repeat;opacity:0;animation:burst .95s cubic-bezier(.1,.7,.3,1) both}
-.tapmark::after{background-image:url(../img/sparks_b.svg);animation-name:burst-2}
-.tapmark.is-right::before{border:0;background:url(../img/sparks_a.svg) center/contain no-repeat;animation-duration:1.1s}
-.tapmark:not(.is-right)::before{display:none}
-.tapmark:not(.is-right)::after{--w:96px;animation-duration:.7s}
-.tapmark.is-soft::after{--w:70px}
-.glimmer::before{width:calc(var(--gw,60)*1.4px);height:calc(var(--gh,60)*1.4px);box-shadow:none;background:radial-gradient(closest-side,rgba(255,226,150,.62),rgba(255,205,110,.34) 45%,rgba(255,197,88,0));animation:shimmer 2.8s ease-in-out infinite both}
-.glimmer::after{content:"";position:absolute;--w:calc(clamp(110px,max(var(--gw,60),var(--gh,60))*1.35px,var(--sw)*.4));width:var(--w);height:var(--w);margin:calc(var(--w)/-2);background:url(../img/dust.svg) center/contain no-repeat;animation:turn 16s linear infinite,shimmer 2.8s ease-in-out infinite both}
-.reticle::before{border:3px solid var(--gold);box-shadow:0 0 0 3px rgba(22,20,54,.75),inset 0 0 0 2px rgba(22,20,54,.6)}
 
 /* ---------- waiting ---------- */
 .loading{gap:12px;color:var(--paper);font:700 20px/1.3 var(--hand)}
@@ -125,110 +108,132 @@ html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read
 .loading .bar i{background:var(--gold)}
 .loading::before{content:"";grid-area:1/1;width:150px;height:150px;background:url(../img/dust.svg) center/contain no-repeat;animation:turn 12s linear infinite}
 .loading::after{content:"";grid-area:1/1;align-self:center;width:66px;height:66px;background:url(../img/seal.svg) center/contain no-repeat;animation:breathe 2.6s ease-in-out infinite}
-.loading.is-wait{top:calc(var(--sy) + var(--sh)/2);gap:6px;padding:0 18px 12px;border-radius:14px;background:rgba(22,20,54,.72);font-size:17px}
+.loading.is-wait{gap:6px;padding:0 18px 12px;border-radius:14px;background:rgba(22,20,54,.72);font-size:17px}
 .loading.is-wait::before{width:84px;height:84px}.loading.is-wait::after{width:38px;height:38px}.loading.is-wait .bar{height:5px;width:120px}
-/* on the start page: a small slip in the corner */
-.game[data-state=start] .loading{left:auto;right:var(--r);bottom:var(--b);transform:none;z-index:7;padding:4px 14px 8px;gap:4px;border-radius:3px;color:var(--ink);background:var(--paper);font-size:15px;white-space:nowrap;box-shadow:var(--lift)}
+.game[data-state=start] .loading{left:50%;right:auto;top:auto;bottom:var(--b);transform:translateX(-50%);z-index:9;padding:4px 14px 8px;gap:4px;border-radius:3px;color:var(--ink);background:var(--paper);font-size:15px;white-space:nowrap;box-shadow:var(--lift)}
 .game[data-state=start] .loading::before,.game[data-state=start] .loading::after{content:none}
 .game[data-state=start] .loading .bar{height:4px;width:100%;min-width:130px;background:var(--fold)}
 .game[data-state=start] .loading .bar i{background:var(--red)}
-.game[data-state=load] .found{display:none}
+.game:not([data-state=play]) :is(.tries,.clue,.btn.slow),.game[data-state=play] .tools,.game[data-state=load] .tools,.found,.toast,.glimmer,.card,.strip,.btn.fast,.btn.home{display:none}
 
-/* ---------- all five delivered: over the film's last picture, which is black. Built up from the bottom: button, stamps, words, the film's title with the cat ---------- */
-.screen.done{--foot:calc(var(--vh)*9);--bh:clamp(56px,calc(var(--vh)*8.4),76px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:0;text-align:center;background:#000;pointer-events:auto;padding:12px 14px var(--foot)}
-.game[data-state=done]{--stamp:min(16.5vw,calc(var(--vh)*13.5),112px);background:#000}
-.game[data-state=done] .stage{background:#000}
-.game[data-state=done] .toast{display:none}   /* a last line may still hang; this page says it */
-.screen.done::before{content:"";width:min(calc(100vw - 24px),calc(var(--vh)*122),calc(var(--vh)*208 - 390px),1040px);aspect-ratio:1146/381;margin:auto;background:url(../img/cat.webp) 95.38% 0/9.74% auto no-repeat,url(../img/title.svg) 50% 100%/100% auto no-repeat}   /* the cat: exactly where it sits in the film, tools/game/look_cat.py */
-.screen.done .title{color:var(--paper);font:700 clamp(22px,calc(var(--vh)*4.4),38px)/1.2 var(--hand)}
-.screen.done .lead{margin-top:.3em;font-size:clamp(16px,calc(var(--vh)*2.5),21px);max-width:30em;text-wrap:balance}
-.screen.done .btn.replay{height:var(--bh);padding-block:0 .1em;margin-top:calc(var(--stamp)*1.167 + var(--vh)*5.6);flex:none;animation:rise .7s 1.6s ease-out both}
-.game[data-state=done] .found{z-index:7;left:0;right:0;justify-content:center;top:auto;flex-direction:row;transform:none;gap:clamp(5px,1.3vw,18px);bottom:calc(var(--vh)*11.8 + clamp(56px,var(--vh)*8.4,76px))}
-.game[data-state=done] .is-found .pic{animation-delay:calc(.5s + var(--i,0)*.2s)}
-.item:nth-child(2){--i:1}.item:nth-child(3){--i:2}.item:nth-child(4){--i:3}.item:nth-child(5){--i:4}
+/* ---------- the title page ---------- */
+.screen{position:absolute;inset:0;z-index:7;display:block;padding:0;pointer-events:none;animation:dawn .8s ease-out both}
+.screen .btn{pointer-events:auto}
+.screen .title{margin:0;color:transparent;font-size:0;text-shadow:none}
+.screen.start{--col:min(31vw,430px);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:30px;padding:0 var(--r) var(--b) var(--l)}
+.screen.start>*{flex:none}
+.screen.start .title{position:absolute;left:var(--l);top:calc(var(--t) + var(--vh)*1);width:min(43vw,calc(var(--vh)*88));aspect-ratio:1146/336;background:url(../img/title.svg) center/contain no-repeat}
+.screen.start .lead{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.screen.start .btn.start{align-self:flex-start;margin-left:calc(var(--col)/2);translate:-50% 0;animation:rise .7s .4s ease-out both}
+.btn.start,.btn.replay{font-size:clamp(27px,2.4vw,38px)!important}
+/* the stamps so far, as soon as there is one */
+.screen.start .mail{position:absolute;left:var(--l);top:calc(var(--t) + var(--vh)*3 + min(12.6vw,var(--vh)*25.8))}
+.screen.start .mail:not(:has(.is-found)){display:none}
+/* the shop: one slip of paper with one thing on it, her pocket watch */
+.shop{position:relative;width:var(--col);box-sizing:border-box;padding:10px 12px 11px;border-radius:5px;color:var(--ink);background:var(--paper);box-shadow:inset 0 0 0 1px var(--edge),var(--lift);animation:dawn .7s .5s ease-out backwards}   /* no transform here: .purse stands fixed in the window */
+.ware{display:grid;grid-template-columns:auto 1fr auto;column-gap:11px;align-items:center;text-align:left}
+.ware::before{content:"";grid-area:1/1/4/2;width:62px;height:62px;background:url(../img/watch.svg) center/contain no-repeat}
+.ware .name{grid-area:1/2;align-self:end;margin:0;font:700 20px/1.2 var(--hand);color:var(--red-dark)}
+.ware .about{grid-area:2/2;margin:0;font-size:15px;line-height:1.3}
+.ware .have{grid-area:3/2;margin:0;font-size:15px;line-height:1.3;color:var(--ink-soft)}
+.ware .btn.buy{grid-area:1/3/4/4;display:flex;align-items:center;gap:6px;min-height:48px;padding:0 15px 4px}
+.btn.buy .label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn.buy .num::after,.purse .num::before,.won .num::before{content:"";display:inline-block;width:1.5em;height:1.05em;vertical-align:-.17em;background:url(../img/chow.svg) center/contain no-repeat}
+.btn.buy .num::after{margin-left:.28em}.purse .num::before,.won .num::before{margin-right:.32em}
+.purse .label{font-size:.8em}
+.btn.buy:disabled{opacity:1;background:#8d7a68;box-shadow:inset 0 -4px 0 #6b5a4b,0 0 0 3px rgba(251,243,224,.92)}.btn.buy:disabled .num::after{filter:grayscale(.6)}
+.need{margin:7px 0 0;padding-top:6px;border-top:1.5px solid rgba(122,84,48,.32);font-size:15px;line-height:1.35;color:var(--blue);text-align:left;text-wrap:pretty}
+.purse{position:fixed;right:calc(var(--r) + var(--tool)*2 + 26px);top:calc(var(--t) + var(--tool)/2);translate:0 -50%;margin:0;padding:7px 15px 9px;color:var(--gold-paper);background:rgba(22,20,54,.88);border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--brass),inset 0 0 0 3px rgba(22,20,54,.9),0 2px 8px rgba(22,20,54,.4);font:700 20px/1.2 var(--hand)}
 
-/* ---------- a window wider than the picture (a phone on its side): stamps and tools stand beside it ---------- */
-@media (min-aspect-ratio:2/1){
-  .found{flex-direction:column;left:calc((var(--sx) - var(--stamp))/2);top:50%;transform:translateY(-50%);gap:calc(var(--vh)*1.6)}
-  .tools{flex-direction:column;align-items:flex-end;justify-content:flex-start;right:calc((var(--sx) - var(--tool))/2)}
-  /* Faster: in the dark edge too, the word under the arrows */
-  .tools .fast{right:50%;translate:50% 0;flex-direction:column;justify-content:center;gap:1px;width:66px;height:58px;padding:0 0 3px;border-radius:20px;font-size:15px}
-  .tools .fast::before{width:22px;height:20px}
-  /* the strip and the letter in the upper left corner, where nothing passes but the train; in the round of the train the letter lies below. What is said in passing lies lower left */
-  .strip{top:var(--t);bottom:auto}
-  .card.clue{top:var(--t);bottom:auto}
-  .game:has(.is-now[data-id=train]) .card.clue{top:auto;bottom:var(--b)}
-  .toast{top:auto;bottom:var(--b)}
-  .game:has(.is-now[data-id=train]):has(.card.clue:not([hidden])) .toast{top:var(--t);bottom:auto}
-}
+/* ---------- the result: over the film's last picture, which is black. The film's title; how many; the stamps; the biscuits fall into the bowl, the cat has come down from the title and waits beside it ---------- */
+.game[data-state=done]{background:#000}
+.screen.done{--stamp:min(15vw,calc(var(--vh)*8.6),84px);--bowl:min(38vw,calc(var(--vh)*19),190px);box-sizing:border-box;display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;align-content:center;column-gap:18px;text-align:center;background:#000;pointer-events:auto;overflow:hidden;padding:12px 14px max(calc(var(--vh)*2.5),env(safe-area-inset-bottom,0px))}
+.screen.done>*,.screen.done::before{grid-column:1/-1}
+.screen.done::before{content:"";width:min(calc(100vw - 60px),calc(var(--vh)*62),640px);aspect-ratio:1146/336;background:url(../img/title.svg) center/contain no-repeat}
+.screen.done .title{margin-top:calc(var(--vh)*2);color:var(--paper);font:700 clamp(23px,calc(var(--vh)*4),36px)/1.2 var(--hand)}
+.screen.done .lead{margin:.3em 0 0;color:var(--paper);font-size:clamp(16px,calc(var(--vh)*2.2),20px);line-height:1.4;max-width:30em;text-wrap:balance}
+.screen.done .mail{margin:calc(var(--vh)*2.4) 0 0;gap:6px}
+.bowl{position:relative;width:calc(var(--bowl)*1.4);height:calc(var(--bowl)*.86);margin-top:calc(var(--vh)*1.5);background:url(../img/bowl.svg) 0 100%/calc(var(--bowl)) auto no-repeat,url(../img/cat.webp) 100% 100%/auto 96% no-repeat}
+.bowl::after{content:"";position:absolute;left:0;bottom:0;width:var(--bowl);aspect-ratio:2;background:url(../img/bowl_front.svg) center/contain no-repeat}
+.bowl i{position:absolute;left:calc(var(--bowl)*(var(--x,.5) - .1));bottom:calc(var(--bowl)*(.43 - var(--y,.2)*.46));width:calc(var(--bowl)*.2);aspect-ratio:62/42;background:url(../img/chow.svg) center/contain no-repeat;transform:rotate(var(--turn,0deg));animation:drop .5s calc(.9s + var(--i,0)*.13s) both}
+.bowl i:nth-child(1){--x:0.24;--y:0.45;--turn:-1deg}.bowl i:nth-child(2){--x:0.34;--y:0.41;--turn:210deg}.bowl i:nth-child(3){--x:0.67;--y:0.44;--turn:175deg}.bowl i:nth-child(4){--x:0.76;--y:0.48;--turn:-5deg}.bowl i:nth-child(5){--x:0.82;--y:0.49;--turn:189deg}
+.bowl i:nth-child(6){--x:0.59;--y:0.42;--turn:206deg}.bowl i:nth-child(7){--x:0.16;--y:0.49;--turn:32deg}.bowl i:nth-child(8){--x:0.49;--y:0.39;--turn:1deg}.bowl i:nth-child(9){--x:0.42;--y:0.40;--turn:218deg}.bowl i:nth-child(10){--x:0.74;--y:0.29;--turn:-3deg}
+.bowl i:nth-child(11){--x:0.25;--y:0.31;--turn:-20deg}.bowl i:nth-child(12){--x:0.58;--y:0.24;--turn:-13deg}.bowl i:nth-child(13){--x:0.42;--y:0.23;--turn:17deg}.bowl i:nth-child(14){--x:0.66;--y:0.27;--turn:183deg}.bowl i:nth-child(15){--x:0.32;--y:0.25;--turn:36deg}
+.bowl i:nth-child(16){--x:0.49;--y:0.23;--turn:164deg}.bowl i:nth-child(17){--x:0.51;--y:0.12;--turn:183deg}.bowl i:nth-child(18){--x:0.58;--y:0.12;--turn:14deg}.bowl i:nth-child(19){--x:0.43;--y:0.11;--turn:151deg}.bowl i:nth-child(20){--x:0.66;--y:0.11;--turn:159deg}
+.bowl i:nth-child(21){--x:0.34;--y:0.09;--turn:215deg}.bowl i:nth-child(22){--x:0.58;--y:-0.03;--turn:8deg}.bowl i:nth-child(23){--x:0.50;--y:-0.05;--turn:-12deg}.bowl i:nth-child(24){--x:0.41;--y:-0.07;--turn:-31deg}.bowl i:nth-child(25){--x:0.50;--y:-0.15;--turn:-33deg}
+.won{margin:calc(var(--vh)*1.4) 0 0;color:var(--gold-paper);font:700 clamp(20px,calc(var(--vh)*3),27px)/1.2 var(--hand)}
+.screen.done .btn.replay{justify-self:end}.screen.done .btn.toshop{justify-self:start}
+.screen.done .btn.replay,.screen.done .btn.toshop{grid-column:auto;align-self:center;margin-top:calc(var(--vh)*2.8);animation:rise .7s .9s ease-out both}
+
+/* ---------- a phone on its side ---------- */
 @media (max-height:520px) and (min-aspect-ratio:1/1){
-  :root{--tool:46px;--stamp:46px}
-  .card.clue{width:min(330px,calc(var(--sw)*.425));padding:9px 12px 10px 52px}
-  .card.clue::before{width:40px}.card.clue::after{left:8px;width:38px;height:38px;margin-top:-19px}
-  .card .text{font-size:16px;line-height:1.36}.card.clue .hint{font-size:15px}.card .to{font-size:16px;margin-bottom:.25em;padding-bottom:.2em}
-  .card.clue{display:grid;grid-template-columns:1fr auto;column-gap:10px}.card .to,.card .text{grid-column:1/-1}   /* the hint beside the button: a low letter */
-  .card.clue .btn.ok{grid-column:2;align-self:end;margin-top:6px;font-size:18px;min-height:46px}
-  .strip{max-width:min(272px,calc(var(--sw)*.39));font-size:14px;line-height:1.28;padding:5px 10px 6px 50px}
-  .btn.start{font-size:24px;padding:.4em 1.4em .54em}.btn.fast{font-size:17px}.toast{max-width:calc(var(--sw)*.42)}
-  .btn.replay{font-size:24px}
-  .loading.is-wait{left:calc(var(--sx) + var(--sw)*.68)}   /* beside the letter */
-  .screen.start .lead{width:1px;height:1px;padding:0;rotate:none;overflow:hidden;clip-path:inset(50%)}   /* no room beside her: the first letter tells it */
-  .screen.start .btn.start{bottom:calc(var(--sy) + var(--sh)*.09)}.screen.start .btn.again{bottom:calc(var(--sy) + var(--sh)*.09 + 64px)}
+  :root{--tool:46px;--stamp:32px;--hud:24px;--watch:48px}
+  .tools{gap:8px}
+  .clue{font-size:18px;width:min(calc(100vw - 150px),34em)}
+  .screen.start{--col:min(40vw,320px);gap:24px}
+  .btn.start,.btn.replay{font-size:24px!important;padding:.36em 1.4em .5em!important}
+  .shop{padding:7px 10px 8px}.ware::before{width:48px;height:48px}.ware .name{font-size:18px}.ware .about,.ware .have,.need{font-size:14px;line-height:1.25}.need{margin-top:4px;padding-top:3px}
+  .shop:has(.need:not([hidden])) .about{display:none}.shop:has(.need:not([hidden])) .have{grid-row:2/4;align-self:start}
+  /* left the title and the bowl, right the rest */
+  .screen.done{--stamp:min(6.4vw,48px);--bowl:min(24vw,calc(var(--vh)*42),180px);grid-template-columns:auto auto auto;grid-template-rows:1fr auto auto auto auto 1fr;column-gap:14px;align-content:stretch;padding:6px var(--r) 6px var(--l)}
+  .screen.done::before{grid-area:1/1/4/2;align-self:end;width:min(38vw,330px);margin-right:3vw}
+  .screen.done .bowl{grid-area:4/1/7/2;align-self:start;margin-top:0}
+  .screen.done .title{grid-area:2/2/3/4;margin-top:0}.screen.done .lead{grid-area:3/2/4/4;font-size:16px;max-width:22em}
+  .screen.done .mail{grid-area:4/2/5/4;margin-top:8px;width:calc(var(--stamp)*5 + 24px);flex-wrap:wrap}
+  .screen.done .won{grid-area:5/2/6/4;margin-top:8px}
+  .screen.done .btn.replay,.screen.done .btn.toshop{grid-row:6;align-self:start;margin-top:10px}.screen.done .btn.replay{grid-column:2}.screen.done .btn.toshop{grid-column:3}
+  .btn.toshop{height:46px;font-size:18px}
 }
-@media (max-height:520px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:199/100){
-  :root{--stamp:36px}.tools{gap:6px}.strip{max-width:calc(var(--sw)*.47)}.card.clue{width:calc(var(--sw)*.48)}.card .to{font-size:15px}.card .text{font-size:15px;line-height:1.32}.card.clue .hint{font-size:14px;line-height:1.32}
-}
-/* ---------- a window higher than wide: title above the picture, letter below it, the picture stays free ---------- */
+/* ---------- a phone held upright: the normal way ---------- */
 @media (max-aspect-ratio:1/1){
-  :root{--sy:calc(var(--vh)*42 - var(--sh)/2);--under:calc(var(--sy) + var(--sh));--cw:min(calc(100vw - 28px),560px);--l:calc((100vw - var(--cw))/2);--stamp:clamp(44px,12vw,84px)}
-  .screen.start .title{--tw:min(92vw,calc((var(--sy) - 78px - var(--vh)*2)*3.41));left:calc((100vw - var(--tw))/2);width:var(--tw);top:auto;bottom:calc(var(--vh)*102 - var(--sy))}
-  .screen.start .lead{left:50%;bottom:auto;width:min(20em,86vw);max-width:none;padding:0;rotate:none;color:var(--paper);background:none;box-shadow:none;font-size:18px;top:calc(var(--under) + var(--vh)*5 + 84px)}
-  .screen.start .btn.start,.screen.start .btn.again{left:50%;bottom:auto;top:calc(var(--under) + var(--vh)*5)}
-  .screen.start .btn.again{top:calc(var(--under) + var(--vh)*5 + 156px)}
-  .game[data-state=start] .loading{left:50%;right:auto;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom,0px));padding:0;background:none;box-shadow:none;color:var(--paper)}
-  .game[data-state=start] .loading .bar{background:rgba(251,243,224,.24)}.game[data-state=start] .loading .bar i{background:var(--gold)}
-  .tools{inset:max(12px,env(safe-area-inset-top,0px)) 14px max(calc(var(--vh)*4),22px,env(safe-area-inset-bottom,0px)) 14px}
-  .tools .fast{right:auto;left:0;bottom:auto;top:0}   /* upper left, so that the letter never lies on it */
-  .found{left:0;right:0;justify-content:center;top:calc(var(--sy) - var(--stamp)*1.167 - 20px)}
-  .card.clue{top:calc(var(--under) + 20px);bottom:auto;width:var(--cw);padding:66px 22px 20px;transform-origin:50% 0}
-  .card.clue::before{width:auto;right:0;bottom:auto;height:50px;clip-path:polygon(0 0,100% 0,53% 100%,47% 100%);border-radius:5px 5px 0 0}
-  .card.clue::after{left:50%;top:14px;margin:0 0 0 -26px;width:52px;height:52px}
-  .card .to{text-align:center}.card .text{font-size:19px}
-  .card.clue .btn.ok{margin:16px auto 0;font-size:22px;min-height:52px}
-  .strip{top:calc(var(--under) + 16px);bottom:auto;width:var(--cw);max-width:none;font-size:17px;line-height:1.38;padding:10px 16px 12px 58px}
-  .strip::after{width:36px;height:36px;margin-top:-18px}
-  /* what is said in passing: below the strip; while the letter lies open, above the picture */
-  .toast{left:0;right:0;margin:0 auto;max-width:var(--cw);top:calc(var(--under) + 160px);font-size:19px;transform-origin:50% 50%}
-  .game:has(.card.clue:not([hidden])) .toast{top:auto;bottom:calc(var(--vh)*100 - var(--sy) + 14px)}
-  .screen.done{--foot:calc(var(--vh)*13)}
-  .screen.done::before{margin:auto auto calc(var(--vh)*5)}
-  .game[data-state=done] .found{bottom:calc(var(--vh)*15.8 + clamp(56px,var(--vh)*8.4,76px))}
+  :root{--stamp:clamp(24px,min(7.4vw,calc(var(--vh)*3.6)),52px);--tool:clamp(46px,7vw,56px);--hud:clamp(24px,6.4vw,42px);--watch:clamp(48px,8vw,68px)}
+  .tools{gap:8px}
+  .clue{font-size:clamp(17px,4.7vw,28px)}
+  .screen.start .mail{top:calc(var(--t) + 56px);width:calc(var(--stamp)*5.6);flex-wrap:wrap}
+  .screen.done .mail{width:calc(var(--stamp)*5 + 24px);flex-wrap:wrap}
+  /* title between the moon and her head; below: Start beside the cat, the shop along the lower edge */
+  .screen.start .title{--tw:min(92vw,calc(var(--vh)*39));left:calc((100vw - var(--tw))/2);top:auto;bottom:calc(var(--vh)*68.500);width:var(--tw)}
+  .screen.start{--col:calc(100vw - var(--l) - var(--r));gap:14px}
+  .screen.start .btn.start{margin-left:63%;padding:.42em 1.35em .54em}
+  .shop{padding:9px 11px 10px}.ware::before{width:54px;height:54px}.ware .name{font-size:19px}.ware .about,.ware .have,.need{font-size:14px;line-height:1.28}
+  .shop:has(.need:not([hidden])) .about{display:none}.shop:has(.need:not([hidden])) .have{grid-row:2/4;align-self:start}.need{margin-top:5px;padding-top:4px}
+  .purse{left:var(--l);right:auto}
+  .screen.done{padding-top:calc(var(--t) + var(--tool))}
+  .screen.done .btn.replay,.screen.done .btn.toshop{grid-column:1/-1;justify-self:center}.screen.done .btn.toshop{margin-top:18px}
 }
 
-@media (max-aspect-ratio:1/1) and (max-height:760px){   /* a short phone: the letter may touch the foot of the picture */
-  .screen.start .btn.start{top:calc(var(--under) + 18px)}.screen.start .lead{top:calc(var(--under) + 92px);font-size:16px}.screen.start .btn.again{top:calc(var(--under) + 152px)}
-  /* the flap at the side again and the hint beside the button: so the letter stays below the picture */
-  .card.clue{top:calc(var(--under) + 12px);display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:12px 14px 12px 56px}
-  .card.clue::before{right:auto;bottom:0;width:42px;height:auto;clip-path:polygon(0 0,100% 47%,100% 53%,0 100%);border-radius:5px 0 0 5px}
-  .card.clue::after{left:9px;top:50%;width:40px;height:40px;margin:-20px 0 0}
-  .card .to,.card .text{grid-column:1/-1;text-align:left}.card .to{font-size:18px}.card .text{font-size:17px;line-height:1.36}.card.clue .hint{font-size:16px;line-height:1.32}
-  .card.clue .btn.ok{grid-column:2;align-self:end;margin:8px 0 0;font-size:19px;min-height:48px}
+@media (max-aspect-ratio:1/1) and (max-height:800px){   /* a short phone: the two buttons side by side */
+  .screen.done{padding-top:calc(var(--t) + var(--tool)*.8);--stamp:min(14vw,calc(var(--vh)*7.8));--bowl:min(36vw,calc(var(--vh)*17))}
+  .screen.done .title{margin-top:var(--vh)}.screen.done .btn.replay{grid-column:1;justify-self:end;font-size:24px!important;padding:.45em 1.2em .55em}.screen.done .btn.toshop{grid-column:2;justify-self:start;margin-top:calc(var(--vh)*2.8)}
 }
+@media (max-aspect-ratio:1/1) and (min-width:600px){.ware::before{width:74px;height:74px}.ware .name{font-size:25px}.ware .about,.ware .have,.need{font-size:18px}.ware .btn.buy{font-size:24px}.btn.start,.btn.replay{font-size:36px!important}}
+@media (max-height:350px) and (min-aspect-ratio:1/1){.screen.start{--col:min(48vw,320px);gap:20px}.screen.start .title{width:38vw}.screen.start .mail,.screen.done .lead{display:none}.screen.done .title{margin-top:30px}.ware{column-gap:8px}.ware::before{width:40px;height:40px}.ware .btn.buy{padding:0 9px 4px;font-size:18px}}
 
 /* ---------- movements: small, once, nothing flickers ---------- */
+@keyframes rise8{0%{opacity:0;transform:perspective(360px) translate(-14px,20px) rotateX(48deg) rotateY(22deg) rotate(-15deg) scale(.55);animation-timing-function:ease-out}
+  16%{opacity:1}24%{transform:perspective(360px) translate(10px,10px) rotateX(-34deg) rotateY(-20deg) rotate(10deg) scale(.72);animation-timing-function:ease-in-out}
+  50%{transform:perspective(360px) translate(-7px,3px) rotateX(22deg) rotateY(14deg) rotate(-5.500deg) scale(.86);animation-timing-function:ease-in-out}
+  76%{transform:perspective(360px) translate(3px,-1px) rotateX(-8deg) rotateY(-5deg) rotate(2deg) scale(1.02);animation-timing-function:ease-in-out}
+  100%{opacity:1;transform:perspective(360px) translate(0,0) rotateX(0) rotateY(0) rotate(0) scale(1)}}
+@keyframes float8{from{transform:translateY(0) rotate(0)}to{transform:translateY(-2px) rotate(.3deg)}}
+@keyframes haze8{0%{opacity:0}18%{opacity:1}55%{opacity:.95}100%{opacity:0}}
+@keyframes edge8{from{opacity:0}to{opacity:1}}
+@keyframes word8{from{opacity:0}to{opacity:1}}
+@keyframes sink8{0%{opacity:1;transform:perspective(360px) scale(1);animation-timing-function:ease-in}45%{opacity:.95;transform:perspective(360px) translate(6px,3px) rotateX(-22deg) rotateY(-12deg) rotate(5deg) scale(.84);animation-timing-function:ease-in-out}100%{opacity:0;transform:perspective(360px) translate(-12px,18px) rotateX(46deg) rotateY(18deg) rotate(-13deg) scale(.5)}}
+@keyframes haze8-back{0%{opacity:0}45%{opacity:.8}100%{opacity:.6}}
+@keyframes word8-back{from{opacity:1}to{opacity:0}}
+@keyframes drop{0%{opacity:0;transform:translateY(calc(var(--bowl)*-.75)) rotate(calc(var(--turn,0deg) - 70deg));animation-timing-function:cubic-bezier(.5,0,.9,.6)}18%{opacity:1}72%{transform:translateY(0) rotate(var(--turn,0deg));animation-timing-function:ease-out}85%{transform:translateY(-5px) rotate(calc(var(--turn,0deg) + 7deg));animation-timing-function:ease-in}100%{opacity:1;transform:rotate(var(--turn,0deg))}}
+@keyframes tick{0%{opacity:.2;transform:translateY(-.35em)}60%{opacity:1;transform:translateY(.06em)}100%{transform:none}}
+@keyframes press{0%,55%{opacity:1}100%{opacity:0}}
 @keyframes dawn{from{opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
-@keyframes post{from{opacity:0;transform:translate(-18px,34px) rotate(-5deg)}}
-@keyframes slip{from{opacity:0;transform:translateY(-12px) rotate(1.5deg)}}
 @keyframes stamp{0%{opacity:0;transform:scale(1.9) rotate(9deg)}55%{opacity:1;transform:scale(.93) rotate(var(--turn,-3deg))}78%{transform:scale(1.04) rotate(var(--turn,-3deg))}100%{opacity:1;transform:rotate(var(--turn,-3deg))}}
-@keyframes burst{0%{opacity:0;transform:scale(.12)}12%{opacity:1}55%{opacity:1}100%{opacity:0;transform:scale(1)}}
-@keyframes burst-2{0%{opacity:0;transform:scale(.1) rotate(-14deg)}15%{opacity:1}60%{opacity:.9}100%{opacity:0;transform:translateY(16px) scale(.92) rotate(10deg)}}
-@keyframes shimmer{0%,100%{opacity:.35}50%{opacity:1}}
 @keyframes turn{to{transform:rotate(360deg)}}
 @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-@keyframes still{0%,70%{opacity:1;transform:scale(.7)}100%{opacity:0;transform:scale(.7)}}
 @media (prefers-reduced-motion:reduce){
   .game *,.game *::before,.game *::after{animation-delay:0s!important}
-  .glimmer::before,.glimmer::after{animation:none!important;opacity:.8}
-  .tapmark::before,.tapmark::after{animation:still .9s linear both!important}
+  .game .clue{animation:word8 .8s ease-out both!important;transform:none}
+  .game .clue .w,.game .clue::before{animation:none!important;opacity:1}.game .clue::after{content:none}
+  .game .clue.is-leaving{animation:word8-back .8s ease-in both!important}
+  .game .tapmark::before{animation:press .5s linear both!important}
 }

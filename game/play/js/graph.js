@@ -1,5 +1,8 @@
-// Which clip follows which (game/PLAN.md, "The game"). No DOM in here: tools/game/shell_graph.mjs tests it in node.
+// Which clip follows which (game/PLAN2.md, "One flight, always whole"). No DOM in here: tools/game/shell_graph.mjs tests it in node.
+// A place on the way is a clip, or a clip from one of its pictures on: "flight_3", "flight_3@102".
 var Shell = globalThis.Shell || (globalThis.Shell = {});
+
+Shell.split = key => { const [clip, at] = key.split('@'); return { clip, at: +at || 0 }; };
 
 Shell.Graph = function (stage) {
   const clips = stage.clips, rounds = stage.rounds, missing = new Set();
@@ -10,49 +13,42 @@ Shell.Graph = function (stage) {
   const end = c => clips[c].from + clips[c].n;
   const finale = flights.find(c => clips[c].from === stage.finale.from);
   const pieceAt = V => flights.find(c => V >= clips[c].from && V < end(c));
-
-  // Does the way part at the end of this clip, in this round?
-  const isBranch = (c, round) => isFlight(c) && !!rounds[round] && end(c) === rounds[round].B;
-
-  // The clip after c, whether we have it or not; null = the stage is over.
-  function plain(c, round, tapped) {
-    if (c === 'start_loop') return 'start_go';
+  const last = rounds[rounds.length - 1];
+  // the flight from film picture V on
+  const from = V => { const c = pieceAt(V); return c ? c + (V > clips[c].from ? '@' + (V - clips[c].from) : '') : null; };
+  // a clip beside the film that leads back into it; one without `join` is of the old kind and is not played
+  const side = c => has(c) && clips[c].join > 0 && !!pieceAt(clips[c].join);
+  // the thing whose time is over with the last picture of this clip
+  const roundAt = c => isFlight(c) ? rounds.find(r => r.B === end(c)) : undefined;
+  // what is played after c if its thing was tapped (or not); null: nothing but the film
+  function act(c, tapped) {
+    const r = roundAt(c); if (!r) return null;
+    const n = tapped ? r === last ? null : 'do_' + r.id : r === last ? 'pass_' + r.id : null;
+    return n && side(n) ? n : null;
+  }
+  // The place after c, null = the flight is over. playable: may this side clip be taken now? (a flight does not wait for one)
+  function next(c, tapped, playable = () => true) {
     if (c === finale) return null;
-    if (isBranch(c, round)) {
-      if (!tapped) return 'miss_' + rounds[round].id;
-      return round === rounds.length - 1 ? finale : 'do_' + rounds[round].id;
-    }
-    if (isFlight(c)) return pieceAt(end(c)) || 'home';
-    if (/^(do|miss)_/.test(c)) return 'home';
+    if (c === 'start_loop') return has('start_go') ? 'start_go' : flights[0];
+    if (isFlight(c)) { const a = act(c, tapped); return a && playable(a) ? a : from(end(c)); }
+    if (clips[c] && clips[c].join) return from(clips[c].join);
     return flights[0]; // home, start_go
   }
-  // The same with everything left out that is not there.
-  function next(c, round, tapped) {
-    for (let k = 0; k < 9; k++) {
-      c = plain(c, round, tapped);
-      if (c === null || has(c)) return c;
-    }
-    return null;
-  }
-  // What will be needed from here on, the nearest first: at a parting both ways.
-  function ahead(c, round, tapped, waiting) {
+  // The clips that will be needed from here on, the nearest first; the film before what may lie beside it. open(r): may this thing still be delivered?
+  function ahead(c, tapped, open, again) {
     const list = [], add = x => { if (x && !list.includes(x)) list.push(x); };
-    if (waiting) add(c); // the loop comes again until Start
-    for (let k = 0; k < 24 && c; k++) {
-      const part = isBranch(c, round);
-      if (part && !tapped) {
-        const m = next(c, round, false), t = next(c, round, true);
-        add(m); add(t); add(next(t || m, round + 1, false));
-        c = t; round++;
-      } else {
-        c = next(c, round, tapped);
-        if (part) round++;
-        add(c);
-      }
-      tapped = false;
-      if (round > rounds.length) break;
+    if (again) add(c); // the loop comes again until Start
+    for (let k = 0; k < 30 && c; k++) {
+      const r = roundAt(c), yes = act(c, true), no = act(c, false), film = next(c, false, () => false);
+      if (yes && tapped) add(yes);
+      if (no && !tapped) add(no);
+      if (film) add(Shell.split(film).clip);
+      if (yes && !tapped && open(r)) add(yes);
+      c = film && Shell.split(film).clip; tapped = false;
     }
     return list;
   }
-  return { clips, rounds, flights, finale, has, isFlight, len, end, pieceAt, isBranch, next, ahead, miss: c => missing.add(c) };
+  // after the flight: she comes out of the portal to the beginning. Not with a stand-in
+  const again = () => has('home') && !clips.home.standin ? 'home' : has('start_go') ? 'start_go' : flights[0];
+  return { clips, rounds, flights, finale, has, isFlight, len, end, pieceAt, from, side, act, roundAt, next, ahead, again, miss: c => missing.add(c) };
 };
