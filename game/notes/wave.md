@@ -18,3 +18,9 @@ Source `src/69zg_game_wave.js`, sheet `wave.jpg`. Clue: "I stand up only to fall
 - Everything in the air is worked out from the picture alone: when and where a drop left the hand (or the mouth of the wave) and how long it has flown. Nothing is there before 32, nothing is left at the end.
 - Sleeves: the cloth of the flight was worked out for two hanging arms; here each sleeve is a bell of cloth round its arm (WAVE.bell). Skirt: with a slow clock the film's gusts would hold up the back hem, so the quiet stretch V 2435-2442 of the same wind blows during the act.
 - The bright step at picture 31 is the film's own lightning (V 2438 to 2439). The fine dotted grid in dark water is in the film's pictures as well.
+
+## Final clip (game/play/media/do_wave.mp4)
+Drawn at 1920x1080, 1280x720 at 30/s, H.264, 150 pictures, no sound, 5.3 MB.
+- Drawings 148 and 149 equal film pictures 2507 and 2508 exactly (0 pixels different). On video the first picture differs from flight_4 picture 297 by 2.4 of 255 on average, the last from its picture 385 by 1.9: only the encoding (one step on would be 6.2).
+- flicker.py: largest share with more than 3 flashes a second .020 (allowed .25). jump.py: only picture 31, the film's own lightning (2.0 times); the next is 1.42.
+- Looked at: 16 pictures of the whole, 15 close up of her dress, sleeves and shoes at full size. Not done: nobody has watched it in motion or heard a sound with it.
