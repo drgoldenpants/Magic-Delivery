@@ -2,7 +2,7 @@
 // x east, y up, z south. The wind comes from the north: every moored ship lies with its nose to the north, at the head of a mast.
 const HBPLAN={
  // the whole harbour is one block: its own point P lies at O in the world, turned by yaw (degrees, + = to the left, against the clock seen from above)
- P:[649,182,-1480],O:[525,181,-1385],yaw:8,get B(){return this.B_||(this.B_=M.mul(M.tr(...this.O),M.mul(M.ry(rad(this.yaw)),M.tr(-this.P[0],-this.P[1],-this.P[2]))));},
+ P:[649,182,-1480],O:[402,164,-1519],yaw:8,get B(){return this.B_||(this.B_=M.mul(M.tr(...this.O),M.mul(M.ry(rad(this.yaw)),M.tr(-this.P[0],-this.P[1],-this.P[2]))));},
  w(p){return M.pt(this.B,p);},
  MIST:120,
  // nose: where the spindle sits in the cup of the mast. off: [first picture of casting off, metres up, metres back, metres aside]
@@ -12,7 +12,7 @@ const HBPLAN={
   {id:'west',L:128,R:14.5,nose:[608,343,-2212],k:26,ring:5,stripe:0,A:[.78,.58,.34],B:[.3,.3,.3],band:[.40,.10,.08],thru:.6,soot:.12,car:26,carz:-6,eng:[[-20,1],[-20,-1],[18,1],[18,-1]],seed:7.7,spin:[3130,70],off:[3232,13,10,-7]},
   {id:'east',L:136,R:15,nose:[703,345,-2206],k:26,ring:5,stripe:13,A:[.34,.46,.44],B:[.80,.74,.60],band:[.66,.46,.18],thru:.55,soot:.12,car:28,carz:-6,eng:[[-22,1],[-22,-1],[20,1],[20,-1]],seed:9.2,spin:[3240,70],off:[3360,17,10,9]}],
  // ships far away: [x,y,z (middle), length, kind of skin, heading of the nose (degrees from north), moored]
- FAR:[[905,300,-2050,150,0,0,1],[985,300,-2215,140,2,0,1],[1130,270,-1890,160,1,0,1],[1330,330,-2330,150,3,0,1],[790,360,-2420,150,2,0,1],[640,410,-2640,150,0,0,1],[420,300,-2560,140,1,0,1],[180,330,-2350,150,3,0,1],[250,280,-1900,150,0,0,1],[80,300,-2060,140,2,0,1],
+ FAR:[[905,300,-2050,150,0,0,1],[985,300,-2215,140,2,0,1],[1130,270,-1890,160,1,0,1],[1330,330,-2330,150,3,0,1],[790,360,-2420,150,2,0,1],[640,410,-2640,150,0,0,1],[440,320,-2790,140,1,0,1],[360,300,-2110,150,3,0,1],[300,285,-1620,150,0,0,1],[400,275,-1790,140,2,0,1],
   [1500,520,-2700,130,1,-60,0],[1180,470,-2900,120,2,40,0],[760,620,-3300,130,0,80,0],[60,560,-2900,120,3,-100,0],[1750,400,-2100,130,0,-80,0]],
  // decks: [from, to, width, options]; towers under them: how many
  DECKS:[
@@ -47,7 +47,7 @@ const HBPLAN={
  },
  // ---- what moves. Place of a ship at picture n: it rides on the wind a little round its mast; when it casts off it lifts, drifts back and then turns away
  ship(s,n){const t=n/30,g=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*x*(x*(6*x-15)+10);},w=.0040*sin(t*.31+s.seed)+.0022*sin(t*.73+2*s.seed),p=.0022*sin(t*.42+s.seed*3),z0=.4*s.L+4;let m=M.mul(M.tr(...s.nose),M.mul(M.ry(w),M.mul(M.rx(p),M.tr(0,0,z0))));
-  if(s.off){const[a,up,back,side]=s.off,x=n-a;if(x>0){const u=g(0,320,x),v=min(1.5,x/320);m=M.mul(M.tr(side*u*v,up*u*v*1.2,back*u),M.mul(m,M.mul(M.ry(-.10*Math.sign(side)*g(60,420,x)),M.rx(.035*g(20,280,x)))));}}return m;},
+  if(s.off){const[a,up,back,side]=s.off,x=n-a;if(x>0){const u=g(0,320,x),v=min(1.5,x/320);q=max(0,x-160)/30,e=q*q/(q+14);m=M.mul(M.tr(side*u*v,up*u*v*1.2+.9*e,back*u+1.6*e),M.mul(m,M.mul(M.ry(-.10*Math.sign(side)*g(60,420,x)),M.rx(.035*g(20,280,x)))));}}return m;},
  // helm: how far rudder j stands out (radians). Those on the back and the belly steer to the sides, the other two up and down; while she casts off they are laid over, slowly
  helm(s,n,j){const t=n/30,w=.035*sin(t*.55+s.seed+j*1.9);if(!s.off)return w;const x=n-s.off[0],g=sstep(-70,40,x)*(1-.6*sstep(200,380,x));return w+g*(j%2?.20:.24*Math.sign(s.off[3])*(j?-1:1));},
  // turns of a propeller up to picture n: at rest, then a slow start, then even. at most a third of a turn between two pictures of a two-winged one would look still; blades smear by the blur

@@ -12,7 +12,7 @@ void main(){vec3 n=aN,m=aN,x=vec3(0.,0.,1.);float g=aU.w;vec3 p=place(uSw,uFl,uF
  vec4 w=uM*vec4(p,1.);vL=aP;vN=mat3(uM)*n;vB=p;vX=mat3(uM)*t;vW=w.xyz;vS=(uPM*vec4(q,1.)).xyz-w.xyz;vU=aU;vC=aC;gl_Position=uVP*w;}`;
  const FS=()=>L2.glsl()+`
 in vec3 vL,vN,vW,vS,vB,vX;in vec4 vU;in float vC;layout(location=0)out vec4 oC;layout(location=1)out vec4 oV;
-uniform mat4 uM;uniform float uLamp,uWet;uniform float uPlN[42];uniform vec4 uFr;
+uniform mat4 uM;uniform float uLamp,uWet,uTm;uniform vec2 uGaze;const float ES=${WHALE.ES.toFixed(4)};uniform vec3 uPc[${WHALE.PORT.n}],uPt[${WHALE.PORT.n}],uPn[${WHALE.PORT.n}];uniform float uPlN[42];uniform vec4 uFr;
 const float RING=${WHALE.RING.toFixed(3)};
 float cov(float d,float p){return clamp(.5-d/max(p,1e-5),0.,1.);}                      // inside a shape, as wide as a point
 float ln(float d,float w,float p){return cov(abs(d)-w,p)*min(1.,2.*w/max(p,1e-5));}     // a line; finer than a point it gets fainter, not broken
@@ -24,6 +24,8 @@ vec3 mir(vec3 d,float k){vec3 c=pano(d,k*5.);float u=d.y;
  float s=max(dot(d,uSun),0.);return c+uSunC*(.10*pow(s,8.)+.22*pow(s,40.)*(1.-k));}
 // a rivet: height falls to 0 at r. xyz: slope along both axes and how much of it is head
 vec3 riv(vec2 p,vec2 st,float r,float px){vec2 q=(fract(p/st)-.5)*st;float l=length(q)/r,f=smoothstep(.75,.25,px*.6/r);if(l>1.)return vec3(0.,0.,0.);return vec3(q/r*2.2*f*sqrt(l+.02),f);}
+// a brass wheel seen from the front: x inside, y how near to its edge
+vec2 wheel(vec2 q,float R,float z,float a,float p){float r=length(q),b=atan(q.y,q.x)+a,E=R*(1.+.085*smoothstep(-.35,.35,cos(b*z)));float m=cov(r-E,p),hole=cov(r-.76*R,p)*cov(.30*R-r,p),sp=cov(abs(fract(b*5./6.28318+.5)-.5)*6.28318/5.*r-.075*R,p);m*=1.-hole*(1.-sp);return vec2(m,smoothstep(.25*R,.0,abs(r-.88*R)));}
 void main(){int kd=int(vU.z+.5);vec3 L=vL,n=normalize(vN),T=normalize(vX-n*dot(vX,n)+1e-4),B=cross(n,T),vw=normalize(uEye-vW);float D=length(uEye-vW),side=sign(vU.x+1e-6);bool fr=gl_FrontFacing;
  float px=length(fwidth(L)),nv0=max(dot(n,vw),0.);
  vec3 al=vec3(.5),em=vec3(0.),F0;float mt=1.,ro=.3,ao=1.,cav=vC,clr=0.;vec2 bp=vec2(0.);   // bp: slope of the surface along T (backwards) and B (across)
@@ -46,7 +48,7 @@ void main(){int kd=int(vU.z+.5);vec3 L=vL,n=normalize(vN),T=normalize(vX-n*dot(v
   // tone: new red plates, brown ones, nearly black ones; darker on the back, polished along the edges by hail and wind
   float g=fbm2(c*vec2(.55,.9)+h0*3.,4),gs=fbm2(c*vec2(1.1,7.)+3.,3);
   al=mix(CU,CUD,clamp(.10+.62*h0*h0+.55*back*(.45+.55*g)+.35*(gs-.42),0.,.95));al=mix(al,vec3(.88,.40,.20),.45*step(.86,h1)*(1.-back*.6));al*=.88+.24*h2;
-  if(kd==0){float belly=smoothstep(.56,.74,w/G);al=mix(al,mix(vec3(.84,.40,.19),vec3(.55,.235,.105),h0),belly*.65);}
+  if(kd==0){float belly=smoothstep(.56,.74,w/G);al=mix(al,mix(vec3(.90,.68,.47),vec3(.72,.48,.30),h0)*(.80+.25*g),belly*.90);}
   ro=.20+.16*h2+.22*g*(.4+.6*back);
   // seams: the lap throws a dark line behind the edge, the edge itself shines; a double row of rivets before it
   float lap=ln(u-.008,.012,pz),lip=ln(ed-.012,.010,pz),lng=ln(ael-wob*.3,.007,pw);
@@ -66,13 +68,13 @@ void main(){int kd=int(vU.z+.5);vec3 L=vL,n=normalize(vN),T=normalize(vX-n*dot(v
    ao*=mix(.30,1.,smoothstep(0.,1.,cav));al*=mix(.55,1.,cav);
    float z=clamp(L.z,-30.,-13.6);
    {float my;{float t;${(()=>{const P=[];for(let i=0;i<=12;i++){const z=-30+i*16.4/12;P.push(WHALE.MOUTH(z));}return `float P[13]=float[13](${P.map(x=>x.toFixed(4)).join(',')});t=(z+30.)/16.4*12.;int i=int(clamp(floor(t),0.,11.));float f=t-float(i);my=mix(P[i],P[i+1],f);if(i>0&&i<11){float a=P[i]-P[i-1],b=P[i+1]-P[i],c0=P[i+2]-P[i+1];float m0=(a+b)*.5,m1=(b+c0)*.5,f2=f*f,f3=f2*f;my=(2.*f3-3.*f2+1.)*P[i]+(f3-2.*f2+f)*m0+(3.*f2-2.*f3)*P[i+1]+(f3-f2)*m1;}`;})()}}
-    float d=L.y-my,on=smoothstep(-13.3,-14.2,L.z),py=max(fwidth(L.y),1e-4),gap=cov(abs(d+.02)-.055*on,py)*on;float br=cov(abs(d-.22)-.15,py)*on,b2=cov(abs(d+.24)-.13,py)*on;br=max(br,b2);
-    al=mix(al,mix(BR,BRD,.30+.45*g),br);mt=mix(mt,1.,br);ro=mix(ro,.22+.15*g,br);if(br>.5){float e=d>0.?d-.22:d+.24;bp=vec2(0.,0.)+(g1+g2)*.6;vec3 r=riv(vec2(L.z,e+.14),vec2(.28,.28),.042,px);bp+=r.xy*vec2(1.,-side)*.9;al*=1.+.3*r.z;}
-    al*=1.-.65*(ln(abs(d-.22)-.15,.010,py)+ln(abs(d+.24)-.13,.010,py))*on;al=mix(al,vec3(.012),gap);mt*=1.-gap;ao*=1.-.7*gap;
+    float d=L.y-my,on=smoothstep(-13.3,-14.2,L.z),py=max(fwidth(L.y),1e-4),gap=cov(abs(d+.02)-.13*on,py)*on;float br=cov(abs(d-.33)-.20,py)*on,b2=cov(abs(d+.35)-.18,py)*on;br=max(br,b2);
+    al=mix(al,mix(BR,BRD,.30+.45*g),br);mt=mix(mt,1.,br);ro=mix(ro,.22+.15*g,br);if(br>.5){float e=d>0.?d-.33:d+.35;bp=vec2(0.,0.)+(g1+g2)*.6;vec3 r=riv(vec2(L.z,e+.14),vec2(.28,.28),.042,px);bp+=r.xy*vec2(1.,-side)*.9;al*=1.+.3*r.z;}
+    al*=1.-.65*(ln(abs(d-.33)-.20,.010,py)+ln(abs(d+.35)-.18,.010,py))*on;al=mix(al,vec3(.012),gap);mt*=1.-gap;ao*=1.-.7*gap;
     // stains below the mouth, the port holes and the eye
-    float st=on*smoothstep(-.35,-.5,d)*exp((d+.4)*.55)*smoothstep(.45,.75,n2(vec2(L.z*5.,d*.35)));al=mix(al,vc*.8,st*.55);mt*=1.-.5*st;}
-   {float z0=(L.z+6.2)/1.90,i=clamp(floor(z0+.5),0.,8.),e=L.z+6.2-i*1.90,m=w-G*(1.12+.018*i)/3.1416;float s=smoothstep(.34,.05,abs(e+.05*m))*smoothstep(.25,.55,m)*exp(-max(m,0.)*.75)*smoothstep(.25,.7,n2(vec2(e*17.+i*7.,m*.8)));al=mix(al,vc,s*.70);mt*=1.-.65*s;ro=mix(ro,.7,s*.6);ao*=1.-.40*smoothstep(.75,.45,length(vec2(e,m)));}
-   {vec2 e=vec2(L.z-(${WHALE.EYE.z.toFixed(2)}),L.y-(${WHALE.EY.p[1].toFixed(3)}));float r=length(e);ao*=1.-.50*smoothstep(2.3,1.45,r);float s=smoothstep(1.35,.4,abs(e.x-.15*e.y))*smoothstep(-1.4,-1.9,e.y)*exp((e.y+1.6)*.45)*smoothstep(.40,.72,n2(vec2(e.x*4.6,e.y*.4)));al=mix(al,vc,s*.65);mt*=1.-.6*s;}
+    float st=on*smoothstep(-.55,-.7,d)*exp((d+.6)*.55)*smoothstep(.45,.75,n2(vec2(L.z*5.,d*.35)));al=mix(al,vc*.8,st*.55);mt*=1.-.5*st;}
+   {float z0=(L.z-(${WHALE.PORT.z.toFixed(3)}))/${WHALE.PORT.d.toFixed(3)},i=clamp(floor(z0+.5),0.,${WHALE.PORT.n-1}.),e=L.z-(${WHALE.PORT.z.toFixed(3)})-i*${WHALE.PORT.d.toFixed(3)},m=w-G*(${WHALE.PORT.a.toFixed(3)}+.018*i)/3.1416;float s=smoothstep(.55,.05,abs(e+.05*m))*smoothstep(.55,.85,m)*exp(-max(m,0.)*.75)*smoothstep(.25,.7,n2(vec2(e*17.+i*7.,m*.8)));al=mix(al,vc,s*.70);mt*=1.-.65*s;ro=mix(ro,.7,s*.6);ao*=1.-.40*smoothstep(1.10,.75,length(vec2(e,m)));}
+   {vec2 e=vec2(L.z-(${WHALE.EYE.z.toFixed(2)}),L.y-(${WHALE.EY.p[1].toFixed(3)}))/ES;float r=length(e);ao*=1.-.50*smoothstep(2.3,1.45,r);float s=smoothstep(1.35,.4,abs(e.x-.15*e.y))*smoothstep(-1.4,-1.9,e.y)*exp((e.y+1.6)*.45)*smoothstep(.40,.72,n2(vec2(e.x*4.6,e.y*.4)));al=mix(al,vc,s*.65);mt*=1.-.6*s;}
   // soot and lime behind the blow hole
    {float s=smoothstep(1.4,.1,abs(vU.x)-.05*(L.z+17.))*smoothstep(-17.2,-16.2,L.z)*exp(-max(L.z+16.,0.)*.16)*smoothstep(.30,.62,fbm2(vec2(vU.x*5.,L.z*.7),3));al=mix(al,vec3(.58,.60,.56),s*.42);mt*=1.-.6*s;ro=mix(ro,.7,s);}
   }
@@ -81,14 +83,20 @@ void main(){int kd=int(vU.z+.5);vec3 L=vL,n=normalize(vN),T=normalize(vX-n*dot(v
  }else if(kd==6){al=vec3(.62,.63,.65);ro=.14;mt=1.;al*=1.-.4*smoothstep(.5,.8,n2(vec2(vU.x*9.,L.z*30.)));
  }else if(kd==9){al=vec3(.42,.32,.20)*(.75+.5*step(.5,fract(vU.y*9.+vU.x*8.)));mt=0.;ro=.85;
  }else if(kd==10){// the iris behind the glass: blades of brass round a glowing opening
-  vec2 q=vec2(vU.x,vU.y);float r=mix(.98,.30,clamp((.02-vU.y)/.12,0.,1.)),a=vU.x/max(r,.05);float R=length(vec2(0.,r));float s=a+r*2.4,e=abs(fract(s*9./6.28318)-.5)*2.;al=mix(BRD*.8,BR,smoothstep(.0,.8,e))*(.35+.65*smoothstep(.98,.6,r));ro=.26;al*=1.-.7*smoothstep(.10,.0,e);ao=.35+.4*smoothstep(1.,.5,r);em=vec3(1.,.52,.16)*(.05+1.15*smoothstep(.62,.30,r)*uLamp);
+  vec2 q=vU.xy/ES;float r=mix(.98,.30,clamp((.02-q.y)/.12,0.,1.)),a=q.x/max(r,.05);float R=length(vec2(0.,r));float s=a+r*2.4,e=abs(fract(s*9./6.28318)-.5)*2.;al=mix(BRD*.8,BR,smoothstep(.0,.8,e))*(.35+.65*smoothstep(.98,.6,r));ro=.26;al*=1.-.7*smoothstep(.10,.0,e);ao=.35+.4*smoothstep(1.,.5,r);em=vec3(1.,.52,.16)*(.05+1.15*smoothstep(.62,.30,r)*uLamp);
  }else if(kd==4){clr=1.;al=vec3(.02);mt=0.;ro=.03;
   // the lamp behind the bulging glass: seen through it a pupil of light with rays of brass, and dark round it
   vec3 t=normalize(${`vec3(side*0.+sign(L.x)*${WHALE.EY.t[0].toFixed(4)},${WHALE.EY.t[1].toFixed(4)},${WHALE.EY.t[2].toFixed(4)})`}),N0=normalize(vec3(sign(L.x)*${WHALE.EY.n[0].toFixed(4)},${WHALE.EY.n[1].toFixed(4)},${WHALE.EY.n[2].toFixed(4)})),b=cross(N0,t);vec3 C=vec3(sign(L.x)*${WHALE.EY.p[0].toFixed(4)},${WHALE.EY.p[1].toFixed(4)},${WHALE.EY.p[2].toFixed(4)});
   // eye ray in the axes of the body at rest: the frame T, B, n belongs to the bent one, the glass is small enough for one turn
-  vec3 vv=vec3(dot(vw,T),dot(vw,B),dot(vw,n));vec3 nl=normalize(L-C-N0*(-.55)),tl=normalize(t-nl*dot(t,nl)),bl=cross(nl,tl);vec3 V_=-(tl*vv.x+bl*vv.y+nl*vv.z);vec3 rf=refract(V_,nl,.72);if(dot(rf,rf)<.1)rf=V_;vec3 p=L-C;float k=(dot(p,N0)+.02)/max(-dot(rf,N0),.12);p+=rf*k;vec2 q=vec2(dot(p,t),dot(p,b));float r=length(q),a=atan(q.y,q.x);
-  float bl9=abs(fract((a+r*1.7)*11./6.28318)-.5)*2.;vec3 ir=mix(BRD*.35,BR*.85,smoothstep(.05,.95,bl9))*(.35+.65*smoothstep(1.,.4,r));ir*=1.-.8*smoothstep(.12,.0,bl9);ir*=(uHor*.10+uSunC*.018);
-  float o=.36;ir+=vec3(1.,.42,.10)*uLamp*.34*exp(-max(r-o,0.)*7.);vec3 core=vec3(1.,.52,.15)*uLamp*(.95+1.9*exp(-r*r*26.));core*=1.-.35*smoothstep(.02,.0,abs(abs(q.x)-.12)-.008)*step(r,o);em=mix(core,ir,smoothstep(o-.02,o+.02,r))*smoothstep(1.06,.90,r);
+  vec3 vv=vec3(dot(vw,T),dot(vw,B),dot(vw,n));vec3 lc=(L-C)/ES;vec3 nl=normalize(lc-N0*(-.55)),tl=normalize(t-nl*dot(t,nl)),bl=cross(nl,tl);vec3 V_=-(tl*vv.x+bl*vv.y+nl*vv.z);vec3 rf=refract(V_,nl,.72);if(dot(rf,rf)<.1)rf=V_;vec3 p=lc;float k=(dot(p,N0)+.02)/max(-dot(rf,N0),.12);p+=rf*k;vec2 q=vec2(dot(p,t),dot(p,b));float r0=length(q);q-=uGaze*step(0.,L.x);float r=length(q),a=atan(q.y,q.x);
+  // blades of amber glass, lit from behind, round a dark pupil with a small light deep in it; the pupil follows her
+  float bl9=abs(fract((a+r*1.3)*14./6.28318)-.5)*2.,hot=exp(-max(r-.30,0.)*2.6);vec3 am=mix(vec3(.80,.15,.012),vec3(1.,.40,.055),hot)*(.30+.95*hot)*(.62+.38*smoothstep(.0,.35,bl9));am*=1.-.55*smoothstep(.66,.88,r);
+  float pu=.27;vec3 dk=vec3(.012,.007,.004)+vec3(1.,.55,.20)*.55*smoothstep(.10,.02,length(q-vec2(.0,.02)));em=mix(dk,am,smoothstep(pu-.025,pu+.025,r))*(.12+.88*uLamp);em*=smoothstep(1.04,.84,r0);em*=1.+.9*exp(-pow((r-pu-.04)*16.,2.));
+ }else if(kd==8&&L.z>-20.){clr=1.;al=vec3(.02);mt=0.;ro=.04;float sg=sign(L.x);int i=int(clamp(floor((L.z-(${WHALE.PORT.z.toFixed(3)}))/${WHALE.PORT.d.toFixed(3)}+.5),0.,${WHALE.PORT.n-1}.));vec3 mi=vec3(sg,1.,1.),C=uPc[i]*mi,N0=uPn[i]*mi,t=uPt[i]*mi,b=cross(N0,t);vec2 q=vec2(dot(L-C,t),dot(L-C,b));vec3 rd=-vec3(dot(vw,T),dot(vw,B),dot(vw,n));vec2 st=rd.xy/max(-rd.z,.22);
+  float I=float(i),sp=(mod(I,2.)<.5?1.:-1.);vec2 q1=q+st*.30,q2=q+st*.95;float pp=max(px,1e-3),la=.6+.4*sin(I*2.1+1.);
+  em=vec3(1.,.40,.10)*(.10+.55*exp(-dot(q2-vec2(.2,-.5),q2-vec2(.2,-.5))*1.4))*la;                     // the lit room, a lamp low in it
+  vec2 w2=wheel(q2-vec2(.55,.10*sp*sg),.72,22.,-sp*uTm*(6.28318*30./16.)/22.*16./7.,pp*1.6),w1=wheel(q1-vec2(-.22,.12*sp),.47,16.,sp*uTm*(6.28318*30./16.)/16.*2.,pp);
+  em=mix(em,mix(BRD,BR,.35+.65*w2.y)*vec3(1.,.62,.30)*.30,w2.x);em=mix(em,mix(BRD*1.3,BR,.3+.7*w1.y)*vec3(1.,.78,.50)*(.62+.45*dot(normalize(q1+1e-3),vec2(.4,.7))*sg),w1.x);em=mix(em,BR*.9,cov(length(q1-vec2(-.22,.12*sp))-.09,pp));em*=uLamp*(1.-.5*smoothstep(.4,.62,length(q)));
  }else if(kd==8){clr=1.;al=vec3(.03,.026,.02);mt=0.;ro=.05;em=vec3(1.,.50,.15)*uLamp*.22*(.2+1.1*nv0*nv0);em*=.75+.5*n2(vU.xy*9.+L.z);
  }
  if(kd==10&&!fr||kd==9)n*=fr?1.:-1.;
@@ -99,7 +107,7 @@ void main(){int kd=int(vU.z+.5);vec3 L=vL,n=normalize(vN),T=normalize(vX-n*dot(v
  vec3 S=uSun;float sun=l2sun(vW,n);
  float nl=max(dot(N,S),0.)*sun*smoothstep(-.05,.10,dot(n,S)),nv=max(dot(N,vw),.02),up=N.y*.5+.5;
  vec3 amb=l2amb(N);
- vec3 c=al*(1.-mt)*(uSunC*nl*.80+(amb*ao+l2lamps(vW,N)));
+ vec3 c=al*(1.-mt)*(uSunC*nl*.40+(amb*ao+l2lamps(vW,N)));
  F0=mix(vec3(.04),al,mt);vec3 F=F0+(max(vec3(1.-ro),F0)-F0)*pow(1.-nv,5.);
  vec3 R=reflect(-vw,N);vec3 rf=mir(R,ro);float so=mix(1.,smoothstep(-.35,.15,dot(R,n)),.8);c+=rf*F*ao*so*(clr>.5?.9:1.);
  // two lobes: a sharp one from the polish, a wide one from the hammered skin; copper is never a mirror
@@ -110,7 +118,8 @@ void main(){int kd=int(vU.z+.5);vec3 L=vL,n=normalize(vN),T=normalize(vX-n*dot(v
  oC=vec4(l2air(c,vW),1.);oV=vec4(velOf(vW,vS),D,1.);}`;
  // for the shadow maps: the same places, nothing else
  const VSD=VS.replace('out vec3 vL,vN,vW,vS,vB,vX,vY;out vec4 vU;out float vC;','out vec3 vL;').replace(/void main\(\)\{[\s\S]*$/,'void main(){vec3 n=aN;gl_Position=uVP*(uM*vec4(place(uSw,uFl,uFr,uLid,aP,aU,n),1.));}');
- let S=null;const init=()=>S||(S={mesh:WHALE.build(),p:new Prog('whale',FS(),VS),d:new Prog('whaleD','void main(){}',VSD)});
+ const ports=()=>{const A=[],B=[],C=[];for(let i=0;i<WHALE.PORT.n;i++){const h=WHALE.seat(WHALE.PORT.z+i*WHALE.PORT.d,WHALE.PORT.a+.018*i,1);A.push(...h.p);B.push(...h.t);C.push(...h.n);}return{pc:new Float32Array(A),pt:new Float32Array(B),pn:new Float32Array(C)};};
+ let S=null;const init=()=>S||(S={mesh:WHALE.build(),p:new Prog('whale',FS(),VS),d:new Prog('whaleD','void main(){}',VSD),...ports()});
  // a, b: {m, P}: place and pose now and half a picture ago (L2HIGH.whale)
  return{init,pass(pass,U,vp,a,b){const s=init(),P=a.P,Q=b.P;gl.disable(gl.CULL_FACE);if(pass==='shadow')s.d.use({uVP:vp,uM:a.m,uSw:P.sw,uFl:P.fl,uFr:P.fr,uLid:P.lid});
-  else s.p.use({...U,uM:a.m,uPM:b.m,uSw:P.sw,uFl:P.fl,uFr:P.fr,uLid:P.lid,uSwP:Q.sw,uFlP:Q.fl,uFrP:Q.fr,uLidP:Q.lid,uPlN:WHALE.PLN,uLamp:P.lamp??1,uWet:P.wet??0});s.mesh.draw();}};})();
+  else s.p.use({...U,uM:a.m,uPM:b.m,uSw:P.sw,uFl:P.fl,uFr:P.fr,uLid:P.lid,uSwP:Q.sw,uFlP:Q.fl,uFrP:Q.fr,uLidP:Q.lid,uPlN:WHALE.PLN,uPc:S.pc,uPt:S.pt,uPn:S.pn,uGaze:a.gaze||[0,0],uTm:P.t||0,uLamp:P.lamp??1,uWet:P.wet??0});s.mesh.draw();}};})();
