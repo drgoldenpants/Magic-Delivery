@@ -10,7 +10,7 @@ HEAD, FACE = ('R gface', 'R rhead', 'R rbow'), ('R gface', 'R rhead')
 BROOM = ('R gstraw', 'R rstraw', 'R rstr'); OFF = ('R air', 'R gloose', 'R rloose')
 CAT = ('R rcat', 'R catg')
 THING = {'train': (296, 623, ('itnj', 'zzz')), 'liner': (1942, 2122, ('fleet L176',)), 'plane': (3105, 3261, ('plbody',)), 'driver': (4184, 4479, ('rcar no0',))}
-LEAVE = {'washing': (14, 186)}   # girl and thing are too far apart for the narrow window, and the thing comes nowhere nearer: here the window may leave her for a while
+LEAVE = {'washing': (56, 188)}   # girl and thing are too far apart for the narrow window, and the thing comes nowhere nearer: here the window may leave her for a while
 TR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/play/tracks')
 def things():   # {picture: share of the thing in each of the 320 columns}, from the exact outlines of the ten things
     from tracks_outline import fill
