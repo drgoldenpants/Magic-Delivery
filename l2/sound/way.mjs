@@ -8,8 +8,9 @@ const ship=id=>L2.SHIPS.find(q=>q.id===id),S={box:()=>[L2.HOME.box[0],L2.HOME.bo
  bridge1:()=>on(C.at(L2.BRIDGES[0].s),0),bridge2:()=>on(C.at(L2.BRIDGES[1].s),0),lock:()=>on(C.at(L2.LOCK.s),2),swing:()=>[L2.SWING.pivot[0],L2.SWING.y,L2.SWING.pivot[1]],railway:n=>L2.thing('railway',n),
  boat:n=>{const q=C.at(492+(n-945)*2.05/30);return[q.p[0]+q.r[0]*7.3,1,q.p[1]+q.r[1]*7.3];}/* as in 32e_canal_boat.js */,river:n=>{const e=L2.way(n).eye,l=(e[0]-H.o[0])*H.d[0]+(e[2]-H.o[1])*H.d[1];return H.at(Math.max(14,Math.min(214,l)),0,4);},furnace:()=>H.at(176,-25,8),ladle:n=>L2.thing('ladle',n),
  pendulum:n=>L2.bob(n),striped:n=>L2.ship(ship('striped'),n),freighter:n=>L2.ship(ship('freighter'),n),whale:n=>L2.whale(n).c,west:n=>L2.ship(ship('west'),n),east:n=>L2.ship(ship('east'),n),
- waterwheel:()=>G.at(60,-14,G.floor+3),fountain:()=>G.at(105,10,G.floor+1),clock:()=>[K.c[0],K.face.y,K.c[1]]};
+clock:()=>[K.c[0],K.face.y,K.c[1]]};
 [[220,1],[252,-1],[260,1],[274,-1],[282,1],[296,-1]].forEach(([l,g],i)=>S['hammer'+i]=()=>H.at(l,g*12.6,5));   // F3.HAM in 33a_foundry_plan.js
+/* as in 37g, 37z: fountains in the pond, watering machines on wheels */[62,99,136].forEach((l,i)=>S['fount'+i]=()=>G.at(l,0,G.floor+1.5));[[7.05,74,.022],[-7.05,40,.02],[-7.05,118,-.018],[7.05,133,-.02]].forEach(([u,l,v],i)=>S['cart'+i]=n=>G.at(l+(n-4300)*v,u,G.floor+2));
 const BIG=L2.WHEELS.filter(w=>w.r>=8&&w.style!=='pinion');for(const w of BIG)S['wheel_'+w.id]=()=>w.c;
 L2.BLOCKS.harbour.decks.forEach(([a,b],i)=>S['deck'+i]=n=>{/* the nearest place of the pier */const p=L2.HARBOUR.at(...a),q=L2.HARBOUR.at(...b),e=L2.way(n).eye,d=V.sub(q,p),t=Math.max(0,Math.min(1,V.dot(V.sub(e,p),d)/V.dot(d,d)));return V.add(p,V.mul(d,t));});
 const o={step:5,eye:[],speed:[],wheels:BIG.map(w=>[w.id,w.r]),s:{}};
