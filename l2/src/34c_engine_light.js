@@ -29,12 +29,14 @@ vec3 amb(vec3 p,vec3 n){float hi=smoothstep(0.,120.,p.y),S=max(0.,dot(n,normaliz
 const G_ENSH=`uniform sampler2DShadow uSh,uSh2;uniform mat4 uSM,uSM2;
 float shA(sampler2DShadow t,mat4 m,vec3 p,float b){vec3 s=(m*vec4(p,1.)).xyz*.5+.5;if(any(lessThan(s,vec3(0.)))||any(greaterThan(s,vec3(1.))))return 0.;return texture(t,vec3(s.xy,s.z+b));}`;
 const VS_EN=`#version 300 es
-layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec4 aA;uniform mat4 uVP,uPVP,uM,uPM;out vec3 vP,vN,vR,vRN;out vec4 vC,vQ;flat out float vM;out vec3 vA;invariant gl_Position;
-void main(){vec4 w=uM*vec4(aP,1.);vP=w.xyz;vN=mat3(uM)*aN;vR=aP;vRN=aN;vM=aA.x;vA=aA.yzw/255.;vC=uVP*w;vQ=uPVP*(uPM*vec4(aP,1.));gl_Position=vC;}`;
-const FS_ENZ=`in vec3 vP,vN,vR,vRN;in vec4 vC,vQ;flat in float vM;in vec3 vA;out vec4 o;void main(){o=vec4(normalize(vN),vC.w);}`;
-const FS_ENS=`void main(){}`;
+layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec4 aA;uniform mat4 uVP,uPVP,uM,uPM;uniform float uPz;/* a pixel, in metres, at 1 m */out vec3 vP,vN,vR,vRN;out vec4 vC,vQ;flat out float vM,vW;out vec3 vA;invariant gl_Position;
+void main(){vec4 w=uM*vec4(aP,1.);vN=mat3(uM)*aN;vec3 gr=vec3(0.);if(aA.w>252.5&&aA.w<253.5){gr=normalize(vN)*max(0.,.4*uPz*(uVP*w).w-.004*exp2(floor(aA.x/32.)-1.));w.xyz+=gr;}vP=w.xyz;vR=aP;vRN=aN;vM=mod(aA.x,32.);float w_=floor(aA.x/32.);vA=aA.yzw/255.;vW=w_>0.?.008*exp2(w_-1.):0.;if(vA.z>.985&&vA.z<.995){vA.z=.1;vW+=100.;}if(vA.z>.99&&vW>0.){vW=-vW;vA.z=.2;}vC=uVP*w;vQ=uPVP*(uPM*vec4(aP,1.)+vec4(gr,0.));gl_Position=vC;if(vW<0.&&-vW<.5*uPz*vC.w)gl_Position=vec4(2.,2.,2.,1.);}`;
+// bolts and rivets under about a pixel go away, not all at the same distance (they are long dull by then)
+const G_ENTINY=`flat in float vW;uniform float uPz;void tiny(){if(vW<0.&&-vW<uPz*vC.w*(.75+.5*fract(vA.y*7.3)))discard;}`;
+const FS_ENZ=`in vec3 vP,vN,vR,vRN;in vec4 vC,vQ;flat in float vM;in vec3 vA;out vec4 o;`+G_ENTINY+`void main(){tiny();o=vec4(normalize(vN),vC.w);}`;
+const FS_ENS=`in vec4 vC;in vec3 vA;`+G_ENTINY+`void main(){tiny();}`;
 const FS_EN=G_NOISE+G_ENROOM+G_ENSH+`
-in vec3 vP,vN,vR,vRN;in vec4 vC,vQ;flat in float vM;in vec3 vA;layout(location=0)out vec4 oC;layout(location=1)out vec4 oV;
+in vec3 vP,vN,vR,vRN;in vec4 vC,vQ;flat in float vM,vW;in vec3 vA;uniform float uPz;layout(location=0)out vec4 oC;layout(location=1)out vec4 oV;
 uniform vec3 uEye;uniform vec4 uLp[20];uniform vec3 uLc[20];uniform int uNL;uniform sampler2D uAO;uniform vec2 uRes;uniform vec3 uSunD;/* the sun outside: as strong as the day has it */
 float D(float nh,float a){float d=nh*nh*(a*a-1.)+1.;return a*a/(3.1416*d*d);}
 float soft(sampler2DShadow t,mat4 M,vec3 S,vec3 p,vec3 n){vec3 q=p+n*.10;float r=0.,a=6.283*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));vec3 x=normalize(cross(S,vec3(0.,1.,0.))),y=cross(x,S);for(int i=0;i<6;i++){float t_=a+float(i)*2.4,k=.13*sqrt((float(i)+.5)/6.);r+=shA(t,M,q+x*cos(t_)*k+y*sin(t_)*k,-.0004);}return r/6.;}
@@ -66,15 +68,19 @@ void main(){int m=int(vM+.5);vec3 N=normalize(vN),V=normalize(uEye-vP),r=vR+vA.y
  else if(m==15){al=vec3(.78,.74,.62);ro=.15;F0=vec3(.05);bk=.0;}
  else if(m==16&&vN.y>.5){vec2 q=vR.xz/vec2(.30,.20);float w=floor(q.y);q.x+=.5*mod(w,2.);vec2 i_=floor(q),f_=abs(fract(q)-.5);float lod=smoothstep(60.,14.,dist),h=h12(ivec2(i_)+77),j=smoothstep(.36,.49,max(f_.x,f_.y));al=mix(vec3(.085,.080,.078),vec3(.155,.142,.132),mix(.5,h,.3+.7*lod))*(.65+.7*a.b);al*=mix(1.,.45,j*lod);float wet=smoothstep(.54,.68,a.r*.6+c.b*.4);ro=mix(.72,.16,wet);al*=1.-.45*wet;F0=vec3(.04);bk=.12*(1.-wet);}
  else{al=vec3(.06,.065,.07);ro=.6;}
+ // nothing narrower than a pixel may shine: it would be hit in one picture and missed in the next
+ float fk=1.;if(vW>50.)ro=max(ro,mix(.5,ro,smoothstep(.6,2.,(vW-100.)/(uPz*dist))));/* bars that were made thicker keep their colour */else if(vW!=0.){float k=fk=smoothstep(.5,2.2,abs(vW)*(.25+.75*abs(dot(N,V)))/(uPz*dist));ro=mix(max(ro,.62),ro,k);F0*=mix(.35,1.,k);}
+ {vec3 a_=dFdx(vN),b_=dFdy(vN);float q=ro*ro;ro=sqrt(sqrt(q*q+min(.30,.5*(dot(a_,a_)+dot(b_,b_)))));}
  // cast skin: soft waves in the surface, finer near the eye
  float nv=max(.03,dot(N,V));bk*=smoothstep(.12,.75,nv);vec3 Ng=N;/* seen flat along the skin every wave would mirror another piece of window: speckles */
  if(bk>0.){float e=.05;vec3 q=r*1.3;vec3 g=vec3(nz(q+vec3(e,0,0)).b,nz(q+vec3(0,e,0)).b,nz(q+vec3(0,0,e)).b)-nz(q).b;vec3 q2=r*5.;vec3 g2=vec3(nz(q2+vec3(e,0,0)).a,nz(q2+vec3(0,e,0)).a,nz(q2+vec3(0,0,e)).a)-nz(q2).a;N=normalize(N-bk*(g*.9+g2*.30*near));}
  float sao=texture(uAO,gl_FragCoord.xy/uRes).r;ao*=sao;vec3 R=reflect(-V,N);{float k=dot(R,Ng);if(k<.02)R=normalize(R+Ng*(.02-k));}
  // light
- vec3 A=(out_?mix(uHr*.30,uSk*.55,N.y*.5+.5):amb(vP,N))*ao,L=vec3(0.),F=F0+(1.-F0)*pow(1.-nv,5.)*(1.-ro*.7);if(mt>.5)al=F0*.10;
+ vec3 A=(out_?mix(uHr*.30,uSk*.55,N.y*.5+.5):amb(vP,N))*ao,L=vec3(0.),F=F0+(1.-F0)*pow(1.-nv,5.)*(1.-ro*.7)*fk;if(mt>.5)al=F0*.10;
  L+=al*A;L+=F*(out_?skyC(vec3(R.x,max(R.y,.01),R.z))*mix(.35,1.,smoothstep(-.25,.05,R.y)):room(vP,R,ro))*mix(ao,1.,.25*sao);
  for(int i=0;i<2;i++){vec3 S=i==0?uSun:uSun2,C=i==0?(out_?uSunD:uSunC):out_?vec3(0.):uSunC2;float nl=dot(N,S);if(nl<=0.||C.r<.01)continue;float s=i==0?soft(uSh,uSM,S,vP,N):soft(uSh2,uSM2,S,vP,N);if(s<=0.)continue;vec3 H=normalize(S+V);L+=s*nl*C*(al*.9+(F0+(1.-F0)*pow(1.-max(0.,dot(H,V)),5.))*min(D(max(0.,dot(N,H)),max(.09,ro*ro*1.4)),9.)*.30);}
  for(int i=0;i<uNL;i++){vec3 d=uLp[i].xyz-vP;float q=dot(d,d),w=uLp[i].w;if(q>w*w*9.)continue;float l=sqrt(q);d/=l;float at=1./(1.+q*.90/w)*smoothstep(w*3.,w,l),k=max(0.,dot(N,d)*.9+.1);vec3 H=normalize(d+V);L+=uLc[i]*at*ao*(al*k+F0*min(D(max(0.,dot(N,H)),max(.12,ro*ro*1.6)),7.)*.42*k);}
+ L*=mix(.22,1.,fk);/* as bright as the share of the pixel it covers */ if(mt>.5)L/=1.+.7*smoothstep(20.,70.,dist)*max(0.,max(L.r,max(L.g,L.b))-1.);/* far metal does not burn out in single points */
  oC=vec4(max(L+em,0.),1.);oV=vec4(clamp((vC.xy/vC.w-vQ.xy/vQ.w)*.5,-1.,1.),length(uEye-vP),1.);}`;
 // openness of a point from the depth picture: two reaches, small corners and big ones
 const FS_ENAO=`in vec2 uv;uniform sampler2D uZ;uniform vec2 uK,uRes;out vec4 o;vec3 at(vec2 u){float z=texture(uZ,u).w;return vec3((u*2.-1.)*uK*z,-z);}uniform mat4 uView;
@@ -99,5 +105,5 @@ const VS_ENF=`#version 300 es
 precision highp float;precision highp sampler2DShadow;
 layout(location=0)in vec2 aQ;layout(location=1)in vec4 aI;uniform mat4 uVP,uPVP,uCamM;uniform float uPxm,uT;uniform vec3 uEye,uSun,uSunC,uSun2,uSunC2;out vec2 q;out vec4 vC;flat out vec2 vV;`+G_ENSH+`
 void main(){float L=34.;vec3 h=aI.xyz*L+vec3(sin(uT*.21+aI.w*40.)*.5+uT*.10,sin(uT*.17+aI.w*90.)*.4-uT*.05,cos(uT*.19+aI.w*60.)*.5),e=uEye,p=e+(fract((h-e)/L)-.5)*L;vec4 c=uVP*vec4(p,1.),b=uPVP*vec4(p,1.);vec3 d=p-e;float l=length(d),s=shA(uSh,uSM,p,.0010),s2=shA(uSh2,uSM2,p,.0010),r0=.006+.012*aI.w*aI.w,r=max(r0,c.w*uPxm),mu=max(0.,dot(d/l,uSun)),m2=max(0.,dot(d/l,uSun2));vV=c.w>.1?(c.xy/c.w-b.xy/b.w)*.5:vec2(0.);
-q=aQ;vC=vec4((uSunC*s*(.10+1.1*pow(mu,3.))+uSunC2*s2*(.10+1.1*pow(m2,3.)))*(r0*r0)/(r*r)*smoothstep(L*.5,L*.3,l)*smoothstep(.6,2.2,l),1.);gl_Position=s+s2<=0.||c.w<.3?vec4(2.,2.,2.,1.):uVP*vec4(p+(uCamM[0].xyz*aQ.x+uCamM[1].xyz*aQ.y)*r,1.);}`;
+q=aQ;vC=vec4((uSunC*s*(.10+1.1*pow(mu,3.))+uSunC2*s2*(.10+1.1*pow(m2,3.)))*(r0*r0)/(r*r)*smoothstep(L*.5,L*.3,l)*smoothstep(.6,2.2,l)*smoothstep(-55.,-47.,p.z)*smoothstep(222.,214.,p.z)/* not outside, where it would look like snow */,1.);gl_Position=s+s2<=0.||c.w<.3?vec4(2.,2.,2.,1.):uVP*vec4(p+(uCamM[0].xyz*aQ.x+uCamM[1].xyz*aQ.y)*r,1.);}`;
 const FS_ENF=`in vec2 q;in vec4 vC;layout(location=0)out vec4 o;layout(location=1)out vec4 v;void main(){float r=dot(q,q);if(r>1.)discard;o=vec4(vC.rgb*(1.-r)*(1.-r),0.);v=vec4(0.);}`;
