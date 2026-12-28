@@ -1,3 +1,38 @@
+# Report 6: second round of the taps, main 2a6130f
+
+**The taps that are right by eye count now, but for the shining flower.** Fault 2 of report 4 stays open, the others are cured.
+
+## Still open, worst first
+
+1. **Shining flower: between two outlines about half of the pink does not count (great).** The outlines are 4 pictures apart, the flower moves on by more than its own size in that time (an outline and the next one overlap by 8 % on the average). Measured by the pink colour in the film itself, look back included (`test_flower.py`), share of the pink in sight that counts:
+
+   | | on the picture of an outline | 1, 2, 3 pictures after it |
+   |---|---|---|
+   | mouse, 1440x900 | 95 % | 35, 36, 41 % |
+   | finger, 390x844 | 96 % | 51, 49, 56 % |
+
+   A finger that is 0.1 or 0.17 s late fares the same (55 and 51 %, 65 and 61 %): the look back helps the late, not the gaps. In 39 of 169 pictures less than a quarter counts with a mouse. Seen: V 1118, a large pink flower at the left with no outline near it. Expected: an outline for **every** picture of `glow`. File: tracks.
+   By the same reckoning every 2nd picture would do for the balloons (overlap 58 %, small ones V 3532-3700), the ship below the cliff V 1692-1752 and the far cars V 4060-4092. Commits e2a1c6c and 6a6ddec had train, flowers and balloons at every 2nd; on main all three are at every 4th again. Meant so?
+
+2. **Upright: the moon is in the window for 2.3 s only (middle; was 3.0).** V 4022 to 4090, of 11.1 s in which it is large enough in the film; the clue stands from V 3750. V 3656 to 3749, which counts now, is never in the upright window. Balloons: 2.8 of 6.3 s, hot-air balloons hardly at all. File: `pan.json`.
+
+3. **Upright: girl cut off (small).** Better at the flower bed (gone) and at the car (V 4190-4268, 2.7 s instead of 4.7). Left, less than 60 % of her: V 422-500 2.7 s, V 508-546 1.3 s, V 2428-2468 1.4 s, V 4396-4434 1.3 s, washing line 4.8 s. File: `pan.json`.
+
+## The taps (`test_rules.mjs`, cases `eye` and `eyeup`; places read from the pictures, not from the outlines)
+
+- **1440x900: 50 taps.** 37 on the things: 33 right. All those of report 4 are among the 33: engine, pink slope, pink foreground, ship below the cliff, liner beside her, airliner and wing, moon over the street, violet, orange, pink and green cars. The four others: the flower at V 1118 (above); far train V 250, wing V 3312 and engine of the airliner V 3342, where the place I had read lay on the very edge or in a gap of the outline: no fault.
+- 13 beside the thing (sky, wood, hills, container ship, cliff, sea, sun, house, road, lights, a cow, the girl): 12 wrong as they should be. One right: the girl in the middle of the flower bed, V 1328. Kind, not a fault.
+- **390x844: 26 of the 50 lie in the window**, 25 as the eye says, the last is the same edge of the wing.
+
+## One whole flight each, in real time
+
+- **390x844, 5 Mbit/s, small set:** flight 13.1 s after Start (pressed at once), then no wait, ten delivered with ten clicks, +25.
+- **1440x900, no limit:** the same, +25, no standstill, no page error.
+- No words during do_flowers; the next clue rises after it. The title at the end is whole upright. New `home` also in the small set.
+- Result page at 844x390: buttons end 17 px above the edge.
+
+Not tested: as in report 4, and the look back with a real hand.
+
 # Report 5: the line breaks off for 20 s, and the new way home (main 93d9112)
 
 Three whole flights in real time, small set, 5 Mbit/s, the line gone for 20 s (`CUT=8,20,dead node tools/game/test_flight.mjs ...`). **Every flight came back by itself and to its end**, all ten delivered, +25, no page error, no press needed.
