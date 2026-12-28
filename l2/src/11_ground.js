@@ -37,7 +37,7 @@ L2.ship=(q,n)=>{const u=q.cast?Math.max(0,(n-q.cast[0])/(q.cast[1]-q.cast[0])):0
 // ---- S7: the glass garden on its hill: palm house along g from the entrance, to the side u
 const GDN=L2.GARDEN={o:[-152,-2034],d:[-.30,.954],r:[-.954,-.30],len:160,w:44,floor:139,eave:154,ridge:171,win:{w:24,h:24},at:(l,u,y)=>[-152-.30*l-.954*u,y,-2034+.954*l-.30*u]};
 // ---- S8: the clock tower: square, four faces
-const CLOCK=L2.CLOCK={c:[-312,-1672],half:15,y:[0,232],head:19,/* half width of the clock storey */headY:[180,222],face:{y:201,r:12},top:240,yaw:20/* degrees the tower is turned */};
+const CLOCK=L2.CLOCKT={c:[-312,-1672],half:15,y:[0,232],head:19,/* half width of the clock storey */headY:[180,222],face:{y:201,r:12},top:240,yaw:20/* degrees the tower is turned */};
 // the hour of the day for the hands (L2.clock of the core if it is there); it strikes twelve at 4980, while the west face is before her
 L2.hour=n=>{if(L2.clock)return L2.clock(n);const K=[[0,4.667],[600,4.95],[1270,5.55],[1980,6],[2730,6.5],[3370,7.6],[3980,9.9],[4650,11.83],[4980,12],[5400,12.02]];return spline(K,n)[0];};
 // ---- height of the ground
