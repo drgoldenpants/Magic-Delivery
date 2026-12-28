@@ -38,14 +38,14 @@ F3.machines=()=>{const m=FM,L=[],add=V.add,R=rng(907);
   stack=(x,s,n,l,mt)=>{for(let j=0;j<n;j++)for(let i=0;i<n-(j>>1);i++){const al=j&1;b.box(FP(x+(al?0:(i-(n-1)/2)*.42),.17+j*.33,s+(al?(i-(n-1)/2)*.42:0)),al?[l/2,.15,.17]:[.17,.15,l/2],mt,{q:R()});}},
   mould=(x,s)=>{b.box(FP(x,.95,s),[.52,.95,.52],m.rust);b.box(FP(x,1.93,s),[.36,.02,.36],m.hot,{q:.25+.45*R()});for(const y of[.35,1.55])b.box(FP(x,y,s),[.58,.1,.58],m.plate);},
   truck=(x,s,ld)=>{for(const z of[-1.1,1.1])for(const e of[-.72,.72])b.lathe(FP(x+e,.42,s+z),[1,0,0],[[0,-.06],[.36,-.06],[.36,.06],[0,.06]],16,m.steel);b.box(FP(x,.72,s),[.85,.12,1.75],m.plate);if(ld)for(const z of[-1,0,1])mould2(x,s+z*1.05);},mould2=(x,s)=>{b.box(FP(x,1.65,s),[.42,.82,.42],m.rust);b.box(FP(x,2.49,s),[.28,.02,.28],m.hot,{q:.6});};
-  for(let i=0;i<30;i++){const g=i&1?1:-1,s=20+i*12.4+6*R();if(g<0&&s>140&&s<216||g>0&&s>146&&s<204)continue;const x=g*mix(21.5,28.5,R()),t=R();if(t<.35)heap(x,s,2.2+1.6*R(),1.2+R(),R()<.5?m.sand:m.chain);else if(t<.7)stack(x,s,4+(R()*3|0),2.6,R()<.5?m.rust:m.plate);else for(let k=0;k<4;k++)mould(x+(k-1.5)*1.35,s);}
+  for(let i=0;i<30;i++){const g=i&1?1:-1,s=20+i*12.4+6*R();if(g<0&&s>140&&s<216||g>0&&s>146&&s<204||F3.BOIL.some(q=>q[1]===g&&abs(q[0]-s)<5.5))continue;const x=g*mix(21.5,28.5,R()),t=R();if(t<.35)heap(x,s,2.2+1.6*R(),1.2+R(),R()<.5?m.sand:m.chain);else if(t<.7)stack(x,s,4+(R()*3|0),2.6,R()<.5?m.rust:m.plate);else for(let k=0;k<4;k++)mould(x+(k-1.5)*1.35,s);}
   // in the sand between the furnaces and right of the river: moulds, plates laid as paths, bars, shovels and hooks on racks
-  for(let i=0;i<46;i++){const g=i%3?1:-1,s=136+76*R(),x=g*mix(g<0?6:7,15,R());if(g>0&&s>176&&s<194&&x<11||F3.FUR.some(f=>g<0&&abs(s-f)<4)||g<0&&s>204)continue;const t=R();if(t<.45){mould(x,s);mould(x+1.3,s+.1);}else if(t<.7)stack(x,s,3,2.4,R()<.5?m.rust:m.plate);else heap(x,s,1+R(),.6+.5*R(),m.sand);}
-  for(const[x,s0,s1]of[[-5.6,20,146],[5.9,20,176],[12.6,146,210],[-13.4,20,146]])for(let s=s0;s<s1;s+=2.05)b.box(FP(x+.12*(R()-.5),.05,s),[.62,.05,.98],m.deck,{q:R(),skip:'y'});
+  for(let i=0;i<46;i++){const g=i%3?1:-1,s=149+77*R(),x=g*mix(g<0?6:7,15,R());if(g>0&&s>211||F3.FUR.some(f=>g<0&&abs(s-f)<4)||g<0&&s>216)continue;const t=R();if(t<.45){mould(x,s);mould(x+1.3,s+.1);}else if(t<.7)stack(x,s,3,2.4,R()<.5?m.rust:m.plate);else heap(x,s,1+R(),.6+.5*R(),m.sand);}
+  for(const[x,s0,s1]of[[-5.6,20,146],[7.4,150,214],[12.6,146,210],[-13.4,20,146]])for(let s=s0;s<s1;s+=2.05)b.box(FP(x+.12*(R()-.5),.05,s),[.62,.05,.98],m.deck,{q:R(),skip:'y'});
   for(let i=0;i<9;i++){const g=i&1?1:-1,s=30+i*14,x=g*15.6;for(const e of[-1,1])b.bar(FP(x,0,s+e),FP(x,1.7,s+e),.09,.09,m.plate);b.bar(FP(x,1.6,s-1.1),FP(x,1.6,s+1.1),.09,.09,m.plate);for(let k=0;k<6;k++){const z=s-.85+k*.34;b.bar(FP(x+.45*g*-1,.05,z),FP(x,1.95+.3*R(),z+.1),.045,.045,k%2?m.steel:m.rust);}}
-  for(let i=0;i<14;i++){const s=222+i*8+3*R(),g=i&1?1:-1;stack(g*(16.2-R()*1.5),s,3,2,m.rust);}
-  for(const g of[-1,1]){for(const e of[-.72,.72])b.bar(FP(g*20.8+e,.06,8),FP(g*20.8+e,.06,390),.07,.12,m.steel,{up:[0,1,0]});for(let i=0;i<5;i++)for(let k=0;k<3;k++)truck(g*20.8,60+i*66+k*4.4+(g>0?20:0),(i+k)%3>0);}
+  for(let i=0;i<14;i++){const s=242+i*9+3*R(),g=i&1?1:-1;stack(g*(16.2-R()*1.5),s,3,2,m.rust);}
+  for(const g of[-1,1]){for(const e of[-.72,.72])b.bar(FP(g*20.8+e,.06,8),FP(g*20.8+e,.06,382),.07,.12,m.steel,{up:[0,1,0]});for(let i=0;i<5;i++)for(let k=0;k<3;k++)truck(g*20.8,60+i*66+k*4.4+(g>0?20:0),(i+k)%3>0);}
   L.push({b,id:'things'});}
  return L;};
-F3.TAB=[208,293];F3.TABD=11.6;F3.TABN=7;F3.ride=n=>((n/30*2.9)%F3.TABD+F3.TABD)%F3.TABD;   // table of rollers: from, to; blocks: distance and number; how far they have come at picture n
+F3.TAB=[247,297];F3.TABD=11.6;F3.TABN=4;F3.ride=n=>((n/30*2.9)%F3.TABD+F3.TABD)%F3.TABD;   // table of rollers: from, to; blocks: distance and number; how far they have come at picture n
 FM.bar=20;F3.ALB[20]=[.1,.05,.03];

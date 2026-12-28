@@ -103,7 +103,6 @@ const collect=(n,cam,pc,D_L)=>{const D={solid:[],glass:[],glow:[],steam:[],lamp:
  for(const s of L2.list){if(n<s.from||n>=s.to||s.dead||L2.ONLY&&!s.always&&!L2.ONLY.some(k=>String(s.id).startsWith(k)))continue;
   // a mistake in one stretch must not take the others with it: it is noted (l2/draw.mjs prints it and ends with an error), and the stretch is left out
   try{if(!s.ready){s.kit=s.init?s.init(typeof KIT==='undefined'?null:KIT):null;s.ready=1;}
-  if(s.draw)D.air.push([s,c]),D.solid.push({own:{draw:(pass,U,vp)=>s.draw(n,c,pass,U,vp)},id:s,u:{},b:{c:cam.pos,r:1e9}});
   const put=(to,mesh,m,pm,u={})=>{const b={c:M.pt(m,mesh.c),r:mesh.r*big(m)};to.push({mesh,m,pm:pm||m,u,b});};
   const c={n,t:n/FPS,cam,pc,eye:cam.pos,her:L2.her(n),light:D_L,day,kit:s.kit,
    // a thing that draws itself with its own shaders, see the note
@@ -111,7 +110,9 @@ const collect=(n,cam,pc,D_L)=>{const D={solid:[],glass:[],glow:[],steam:[],lamp:
    solid:(mesh,m=ID,pm,u)=>put(D.solid,mesh,m,pm,u),glass:(mesh,m=ID,u)=>put(D.glass,mesh,m,null,u),
    // data: a set from L2.set, or for things that move a list of {m, pm, k}
    inst(mesh,data,u={}){if(!data.still){if(data.length)D.solid.push({mesh,list:data,u});return;}for(const c of data.cells)D.solid.push({mesh,cell:c,u,b:{c:c.c,r:c.r+(mesh.r+V.len(mesh.c))*c.s}});},
-   glow:q=>D.glow.push(q),steam:q=>D.steam.push(q),lamp:q=>D.lamp.push(q)};if(s.frame)s.frame.call(s,n,c);}catch(e){fail(s,e);}}
+   glow:q=>D.glow.push(q),steam:q=>D.steam.push(q),lamp:q=>D.lamp.push(q)};
+  if(s.draw)D.air.push([s,c]),D.solid.push({own:{draw:(pass,U,vp)=>s.draw(n,c,pass,U,vp)},id:s,u:{},b:{c:cam.pos,r:1e9}});
+  if(s.frame)s.frame.call(s,n,c);}catch(e){fail(s,e);}}
  return D;};
 const sticks=(m,pm,k)=>{const a=rows(m),b=rows(pm);for(let i=0;i<3;i++){gl.vertexAttrib4f(4+i,...a.slice(i*4,i*4+4));gl.vertexAttrib4f(8+i,...b.slice(i*4,i*4+4));}gl.vertexAttrib4f(7,...(k||[0,0,0,0]));};
 const drawList=(L,prog,vp,pass,U)=>{const main=pass!=='shadow';for(const q of L){if(q.b&&!sees(vp,q.b.c,q.b.r))continue;if(!main&&q.u.shade===0||pass==='mirror'&&q.u.mirror===0)continue;
@@ -152,24 +153,26 @@ L2.draw=(n,opt={})=>{init();const keep=[JX,CAMX,CAMO,SWING,JOURNEY,JLIGHT.k,JLIG
   const T=R.rt||=new RT(W,H,2,{depth:true,ms:4});if(T.w!==W||T.h!==H)T.alloc(W,H);T.bind([0,0,0,0]);if(!L2A)fsq(R.sky,U);
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);R.main.use({...U,uGlass:0});drawList(D.solid,R.main,cam.vp,'main',U);gl.bindVertexArray(null);if(L2A)L2A.sky(n,L.hour,cam,pc);
   gl.bindVertexArray(null);T.resolve();const h=R.hf||=new RT(W>>1,H>>1,1,{});if(h.w!==W>>1||h.h!==H>>1)h.alloc(W>>1,H>>1);const Z=R.z||=new RT(W,H,1,{nearest:true});if(Z.w!==W||Z.h!==H)Z.alloc(W,H);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);Z.bind();fsq(R.fix,{uD:T.tex[1]});const zt=Z.tex[0],TZ={ms:4,mfb:T.mfb,fb:T.fb,tex:[T.tex[0],zt],w:W,h:H};h.bind();fsq(R.half,{...U,uD:zt});
-  gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb||T.fb);gl.viewport(0,0,W,H);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.NONE]);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.SRC_ALPHA,gl.ZERO,gl.ONE);fsq(R.over,{uA:h.tex[0],uC:T.tex[0],uD:zt,uSunC:L.sunC,uK:L2.AO??.85});gl.enable(gl.DEPTH_TEST);U.uD=zt;
+  const g={bloom:.085,th:1.05,vig:.22,con:.03,sat:1.02,sharp:.25,exp:L.exp,...(L2.grade?L2.grade(n):{})};
+  gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb||T.fb);gl.viewport(0,0,W,H);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.NONE]);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.SRC_ALPHA,gl.ZERO,gl.ONE);fsq(R.over,{uA:h.tex[0],uC:T.tex[0],uD:zt,uSunC:L.sunC,uK:g.ao??L2.AO??.85});gl.enable(gl.DEPTH_TEST);U.uD=zt;
   // over it, without a depth of their own: glass, steam, light in the air
-  if(L2A){L2A.air(n,L.hour,cam,pc,TZ,{lamps:D.lamp});for(const[s,c]of D.air){/* pass 'air': smoke and light of a stretch's own over the finished solid picture. Only colour is bound, U.uD: colour | speed and distance */gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb);gl.viewport(0,0,W,H);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.NONE]);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.SRC_ALPHA);try{s.draw(n,c,'air',U,cam.vp);}catch(e){fail(s,e);}gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb);gl.drawBuffers(T.at);}
-  L2A.steam(n,L.hour,cam,pc,TZ,D.steam,{lamps:D.lamp});D.steam=[];}
-  gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb);gl.viewport(0,0,W,H);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);const veil=L2A&&(q=>{const d=L2A.day(L.hour);return p=>L2A.veil(p,cam.pos,d);})();
+  if(L2A){L2A.air(n,L.hour,cam,pc,TZ,{lamps:D.lamp});for(const[s,c]of D.air){/* pass 'air': smoke and light of a stretch's own over the finished solid picture. Only colour is bound, U.uD: colour | speed and distance */gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb);gl.viewport(0,0,W,H);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.NONE]);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.SRC_ALPHA);try{s.draw(n,c,'air',U,cam.vp);}catch(e){fail(s,e);}gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.NONE]);}
+  L2A.steam(n,L.hour,cam,pc,TZ,D.steam,{lamps:D.lamp,U});D.steam=[];}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb);gl.viewport(0,0,W,H);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
   const one=[gl.COLOR_ATTACHMENT0,gl.NONE],far=q=>-V.dot(V.sub(q,cam.pos),V.sub(q,cam.pos));gl.depthMask(false);blendPre();gl.drawBuffers(one);
   if(D.glass.length){R.main.use({...U,uGlass:1});for(const q of D.glass)q.u={two:1,...q.u};drawList(D.glass.sort((a,b)=>far(a.b.c)-far(b.b.c)),R.main,cam.vp,'main',U);gl.enable(gl.BLEND);}
   // steam: {p, r, col=[1,1,1], dens=.5, seed, age}
   if(D.steam.length){R.steam.use(U);quads(R.qs,D.steam.filter(q=>sees(cam.vp,q.p,q.r)).sort((a,b)=>far(a.p)-far(b.p)).flatMap(q=>[...q.p,q.r,...(q.col||[1,1,1]),q.dens??.5,q.seed||0,q.age||0,0,q.r]));}
   // glow: {p, r, col, way: [x,y,z] it went during the picture (a spark), hard: 1 for a small solid light}
-  if(D.glow.length){blendAdd();R.glow.use(U);quads(R.qg,glows(D.glow.filter(q=>sees(cam.vp,q.p,q.r+(q.way?V.len(q.way):0))),veil));}
+  if(D.glow.length){blendAdd();R.glow.use(U);quads(R.qg,glows(D.glow.filter(q=>sees(cam.vp,q.p,q.r+(q.way?V.len(q.way):0)))));}
   gl.disable(gl.BLEND);gl.depthMask(true);gl.drawBuffers(T.at);T.resolve();
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER,T.fb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,P.env.fb);for(const i of[0,1]){gl.readBuffer(gl.COLOR_ATTACHMENT0+i);gl.drawBuffers(P.env.at.map((a,j)=>j===i?a:gl.NONE));gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);}gl.drawBuffers(P.env.at);
   P.fg.bind([0,0,0,0]);
   if(it){const c=M.pt(it.m,[0,.25,.2]),q=L2.roomAt(c,n),k=(v,s=1)=>V.add(V.mul(v,q.sky),V.mul(q.amb,s)),pt=new Float32Array(12),pc_=new Float32Array(9),nr=lamps.map(l=>[max(...l.col)/(V.dot(V.sub(l.p,c),V.sub(l.p,c))+.3),l]).sort((a,b)=>b[0]-a[0]).slice(0,3);nr.forEach(([,l],i)=>{const d=V.dot(V.sub(l.p,c),V.sub(l.p,c)),w=clamp(1-d/((l.r||12)**2));pt.set([...l.p,max(l.soft||.15,.15)],i*4);pc_.set(V.mul(l.col,w*w),i*3);});
    const sh=L2.sunOnHer?L2.sunOnHer(n):1,RL={...LIGHT0,uSun:L.sun,uSunC:V.mul(L.sunC,sh),uSky:V.add(k(L.sky),q.dir?q.dir([0,1,0]):[0,0,0]),uHor:V.add(k(L.hor),q.dir?q.dir([cam.w[8],0,cam.w[10]]):[0,0,0]),uGnd:V.add(k(L.gnd,.6),q.dir?q.dir([0,-1,0]):[0,0,0]),uL2:V.norm(M.dir(cam.w,[.45,.35,.82])),uL2C:V.mul(V.add(k(L.hor),k(L.sky)),.30),uL3:[0,-1,0],uL3C:[0,0,0],uPano:R.pan.tex[0],uPanoR:[PI,-PI/2,PI/2],uEnvI:.35*q.sky,uPt:pt,uPtC:pc_};
    RL.uSM=renderShadow([it],M.pt(it.m,[0,.25,.25]),1.25,RL);P.fg.bind([0,0,0,0]);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);drawObjects([it],gc(cam),gc(pc),RL,t);AIR=null;}
-  const g={bloom:.085,th:1.05,vig:.22,con:.03,sat:1.02,sharp:.25,exp:L.exp,...(L2.grade?L2.grade(n):{})};
-  const out=composite(P.env,P.fg,{dot:1,k:1,seed:7,n:32,fuzz:2.4,front:1});JOURNEY=0;finishFrame(out,g,opt.seed??floor(n*7)%997,opt.target||null);
+  // pass 'over': after the blur of movement and over her; U.uHer: her picture, alpha = where she is
+  const over=D.air.length&&(cur=>{U.uHer=P.fg.tex[0];cur.bind();gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);for(const[s,c]of D.air){blendPre();try{s.draw(n,c,'over',U,cam.vp);}catch(e){fail(s,e);}}gl.disable(gl.BLEND);gl.bindVertexArray(null);});
+  const out=composite(P.env,P.fg,{dot:1,k:1,seed:7,n:32,fuzz:2.4,front:1,...(over?{post:over}:{})});JOURNEY=0;finishFrame(out,g,opt.seed??floor(n*7)%997,opt.target||null);
  }finally{[JX,CAMX,CAMO,SWING,JOURNEY,JLIGHT.k,JLIGHT.F,AIR]=keep;gl.bindVertexArray(null);}};
 }

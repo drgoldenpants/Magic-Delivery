@@ -123,7 +123,7 @@ void main(){int k=int(vU.z+.5);vec3 v=normalize(uEye-vW),n=normalize(vN),L=vL;fl
  if(k==11){float y=vU.y,g=n2(vec2(vU.x*5.,y*1.6-uT_*7.)),h=n2(vec2(vU.x*13.,y*3.1-uT_*9.)),a=smoothstep(.25,.75,g*.6+h*.5+vC*.55)*smoothstep(.0,.25,vU.x)*smoothstep(1.,.75,vU.x)*pow(vC,1.4)*.8;if(a<.02+.5*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))))discard;s.alb=vec3(.80,.88,.93);s.rough=.25;}
  vec3 c=l2lit(s,vW,v);
  if(thru>0.){float b=max(dot(-s.n,uSun),0.);if(k==5||k==6)b=.35+.65*max(dot(v,-uSun),0.);c+=s.alb*tc*uSunC*b*thru*l2sun(vW,-s.n)*.62;}
- oC=vec4(l2fog(c,vW),1.);oV=vec4(velOf(vW,vS),D,1.);}`;
+ oC=vec4(l2air(c,vW),1.);oV=vec4(velOf(vW,vS),D,1.);}`;
  let S=null;const init=()=>S||(S={bird:bird(),gar:[garden(1),garden(2)],p:new Prog('highthing',FS(),VS),d:new Prog('highthingD','void main(){}',VSD)}),Z=[0,0,0,0];
  // mesh: 'bird' or a garden's number; q: {m, pm, a: beat now, b: beat half a picture ago, tone, t}
  return{init,beat,pass(pass,U,vp,mesh,q){const s=init(),a=q.a||{w:Z,q:Z},b=q.b||a,o={uM:q.m,uBw:a.w,uBq:a.q,uT_:q.t||0};gl.disable(gl.CULL_FACE);if(pass==='shadow')s.d.use({...o,uVP:vp});else s.p.use({...U,...o,uPM:q.pm,uBwP:b.w,uBqP:b.q,uTP:(q.t||0)-.5/FPS,uTone:q.tone||Z});(mesh==='bird'?s.bird:s.gar[mesh]).draw();}};})();

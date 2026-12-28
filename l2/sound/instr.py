@@ -29,7 +29,7 @@ def bowed(m,sec,v=.7,seed=0,players=5,attack=.16,release=.28,bright=1.):   # a g
     s=sec+release; t=T(s); f=hz(m); r=np.random.default_rng(seed+int(m*7)); x=np.zeros((len(t),2)); K=int(min(26,9500/f)); top=(900+3400*v)*bright
     for p in range(players):
         vib=.0042*np.minimum(1,t/.5)*np.sin(TAU*(5.1+.7*r.random())*t+r.uniform(0,6.28)); ph=TAU*np.cumsum(f*(1+r.normal(0,.0021)+vib+.0016*wander(len(t),2.5,int(r.integers(1e6)),-1,1)))/SR; y=cycle(ph,[(k,1/k*(1+.5*np.cos(k*1.7+m))/(1+(k*f/top)**2.2),r.uniform(0,6.28)) for k in range(1,K+1)])
-        y*=.86+.14*wander(len(t),6,int(r.integers(1e6)),-1,1); d=int(r.uniform(0,.022)*SR); y=np.concatenate([np.zeros(d),y[:len(y)-d]]); x+=place(y,(p-(players-1)/2)/players*1.1)
+        y*=.86+.14*wander(len(t),6,int(r.integers(1e6)),-1,1); d=int(r.uniform(0,.022)*SR); u=int(.009*SR); y[:u]*=np.sin(np.linspace(0,np.pi/2,u))**2; y=np.concatenate([np.zeros(d),y[:len(y)-d]]); x+=place(y,(p-(players-1)/2)/players*1.1)
     b=band(np.random.default_rng(seed+1).standard_normal((len(t),2)),max(f,500),4200); x+=b/rms(b)*rms(x)*.05
     e=np.minimum(1,t/attack)**1.3*np.clip((s-t)/release,0,1)**1.5; return ends(x*e[:,None],.002,.01)
 def spicc(m,sec=.24,v=.8,seed=0): x=bowed(m,sec,v,seed,4,.012,.10,1.15); t=np.arange(len(x))/SR; return x*(.25+.75*np.exp(-t/.10))[:,None]          # short, thrown bow

@@ -53,7 +53,7 @@ const ENGS={
 };
 {const FROM=1930,TO=2760,W=ENG.W,yaw=Math.atan2(W[8],W[10]),box=(a,b,o)=>{const m=M.pt(W,V.mul(V.add(a,b),.5)),h=V.mul(V.sub(b,a),.5);L2.room({a:V.sub(m,h),b:V.add(m,h),yaw,soft:4,sky:.12,dust:0,...o});};
 // what she gets of the light of the hall (things of the engine have it from ENL)
-const amb=n=>{const k=mix(.72,1.05,sstep(ENG.RISE,ENG.RISE+170,n));return[.17*k,.185*k,.155*k];};box([-42,0,46],[42,70,214],{amb});box([-46,0,-46],[46,172,46],{amb});
+const amb=n=>{const k=mix(.72,1.05,sstep(ENG.RISE,ENG.RISE+170,n));return[.27*k,.265*k,.215*k];};box([-42,0,46],[42,70,214],{amb});box([-46,0,-46],[46,172,46],{amb});
 L2.STAND.push([1950,2720]);
 const sun=L2.sunOnHer;L2.sunOnHer=n=>{const o=sun?sun(n):1;if(n<1940||n>2700)return o;const l=L2.light(n),S=ENL.at(n,l);return ENGS.her(n)*S.uSunC[0]*.55/max(l.sunC[0],.05);};
 L2.add({id:'S4 engine',from:FROM,to:TO,init(){ENGS.init();},frame(n,c){ENGS.prep(n,c.cam,c.pc,c.light);for(const l of ENGS.lamps){const p=M.pt(ENG.W,l.p);if(V.len(V.sub(p,c.her.p))<34)c.lamp({p,col:V.mul([7.5,3.9,1.35],2.2*l.k),r:l.w});}const S=ENL.at(n,c.light),q=ENGS.her(n,1);if(q>.01)c.lamp({p:M.pt(ENG.W,V.mad(V.add(ENG.way(n).p,[0,.3,0]),S.uSun2,3)),col:V.mul(S.uSunC2,q*5.2),r:9,soft:.5});},
