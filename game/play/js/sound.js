@@ -17,7 +17,7 @@ Shell.Sound = function (url) {
   const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
   const files = new Map(), buffers = new Map();
   const small = new Map(), UI = ['start', 'right', 'wrong', 'nothing', 'empty', 'clue', 'chow', 'chow_2', 'chow_3', 'done', 'buy', 'slow_in', 'slow_out'];
-  let ctx = null, master, music, low, shelf, on = true, voice = null, want = [], bad = 0;
+  let paced = 1, ctx = null, master, music, low, shelf, on = true, voice = null, want = [], bad = 0;
 
   function file(name) {
     if (!files.has(name)) files.set(name, fetch(url(name)).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
@@ -69,11 +69,11 @@ Shell.Sound = function (url) {
       if (!ctx || ctx.state !== 'running') return;
       const t = ctx.currentTime, b = buffers.get(name), late = Math.min(0.3, ctx.outputLatency || ctx.baseLatency || 0);
       if (!moving) { if (voice) { stop(voice, 0.08); voice = null; } return; }
+      if (paced !== rate) { paced = rate; Shell.slowSet({ low, shelf, music }, rate, t); }   // here and not below: a voice may be born at another pace
       if (voice && voice.key === key) {
         if (voice.rate !== rate) {
           voice.pos = placeOf(voice); voice.t = t; voice.rate = rate;
           voice.src.playbackRate.setTargetAtTime(rate, t, 0.03);
-          Shell.slowSet({ low, shelf, music }, rate, t);
         }
         voice.off = placeOf(voice) - late - sec;
         bad = Math.abs(voice.off) > 0.09 ? bad + 1 : 0;

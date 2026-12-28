@@ -189,12 +189,12 @@ html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read
   :root{--stamp:clamp(24px,min(7.4vw,calc(var(--vh)*3.6)),52px);--tool:clamp(46px,7vw,56px);--hud:clamp(24px,6.4vw,42px);--watch:clamp(48px,8vw,68px)}
   .tools{gap:8px}
   .clue{font-size:clamp(17px,4.7vw,28px)}
-  .screen.start .mail{top:calc(var(--t) + 56px);width:calc(var(--stamp)*5.6);flex-wrap:wrap}
+  .screen.start .mail{top:calc(var(--t) + 54px + min(86vw,var(--vh)*38)*.2932);left:0;right:0;margin:auto;justify-content:center;width:max-content;max-width:94vw;flex-wrap:nowrap}
   .screen.done .mail{width:calc(var(--stamp)*5 + 24px);flex-wrap:wrap}
-  /* title between the moon and her head; below: Start beside the cat, the shop along the lower edge */
-  .screen.start .title{--tw:min(92vw,calc(var(--vh)*39));left:calc((100vw - var(--tw))/2);top:auto;bottom:calc(var(--vh)*68.500);width:var(--tw)}
+  /* the title in the sky, the stamps between it and her bow; below: Start on the lane, the shop along the lower edge */
+  .screen.start .title{--tw:min(86vw,calc(var(--vh)*38));left:calc((100vw - var(--tw))/2);top:calc(var(--t) + 50px);width:var(--tw)}
   .screen.start{--col:calc(100vw - var(--l) - var(--r));gap:14px}
-  .screen.start .btn.start{margin-left:63%;padding:.42em 1.35em .54em}
+  .screen.start .btn.start{margin-left:50%;padding:.42em 1.35em .54em}
   .shop{padding:9px 11px 10px}.ware::before{width:54px;height:54px}.ware .name{font-size:19px}.ware .about,.ware .have,.need{font-size:14px;line-height:1.28}
   .shop:has(.need:not([hidden])) .about{display:none}.shop:has(.need:not([hidden])) .have{grid-row:2/4;align-self:start}.need{margin-top:5px;padding-top:4px}
   .purse{left:var(--l);right:auto}
