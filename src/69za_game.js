@@ -8,5 +8,5 @@
 // Many things are asked for the state half a picture before as well (motion blur): take the time from the film picture you are asked for, x = v - B, wherever a function is given one, not from GAME.at.
 const GAME={BR:{},now:null,add(id,o){this.BR[id]={id,...o};return this.BR[id];},film(id,n){const b=this.BR[id];return b.v?b.v(n):b.B+n;},at(id){return this.now&&this.now.id===id?this.now.n:null;}};
 // Some tables for the whole flight are laid down by the first picture a browser draws (how the way draws at her, the springs of the straw): so the film's own pictures come first, once. Otherwise skirt and straw differ from browser to browser.
-function drawBranch(id,n,opt){const b=GAME.BR[id];if(!b)throw Error('no branch '+id);if(!b.own&&b.join>b.B){b.own=1;for(const v of[b.B,(b.B+b.join)>>1,b.join-1])drawFlight(v);}GAME.now={id,n,b};try{(b.draw||drawFlight)(GAME.film(id,n),opt,n);}finally{GAME.now=null;}}
+function drawBranch(id,n,opt){const b=GAME.BR[id];if(!b)throw Error('no branch '+id);if(!b.own){b.own=1;const e=b.join?b.join-1:Math.round(GAME.film(id,b.N-1));for(const v of e>b.B?[b.B,(b.B+e)>>1,e]:[b.B])drawFlight(v);}GAME.now={id,n,b};try{(b.draw||drawFlight)(GAME.film(id,n),opt,n);}finally{GAME.now=null;}}
 GAME.add('test',{B:624,N:3});   // the film's own pictures: must be the same as V:624-627
