@@ -18,5 +18,5 @@ F3.draw=(n,c0,pass,U)=>{if(pass==='shadow'||pass==='mirror')return;const g=gl,c=
 // how much the picture belongs to the hall (exposure, grade)
 F3.in=n=>sstep(1240,1290,n)*(1-sstep(1780,1850,n));
 {const h=M.pt(F3.HM,[0,16,-F3.L/2]),q=[32,17,F3.L/2],yaw=Math.atan2(-L2.HALL.r[1],L2.HALL.r[0]);L2.room({a:V.sub(h,q),b:V.add(h,q),yaw,soft:3,sky:0,amb:n=>V.mul([.55,.22,.10],F3.K(n)),dust:0,light:(p,n)=>{const g=F3.lightAt(p),k=F3.K(n);return d=>V.mul(g(d),k);}});
- const G=L2.grade;L2.grade=n=>{const o=G?G(n):{},w=F3.in(n),b={bloom:.085,th:1.05,vig:.22,con:.03,sat:1.02,...o},e={bloom:.05,th:2,vig:.22,con:.12,sat:1.04};if(w>0)for(const k in e)o[k]=mix(b[k],e[k],w);return o;};
+ const G=L2.grade;L2.grade=n=>{const o=G?G(n):{},w=F3.in(n),b={bloom:.085,th:1.05,vig:.22,con:.03,sat:1.02,...o},e={bloom:.05,th:2,vig:.22,con:.12,sat:1.04};if(w>0){for(const k in e)o[k]=mix(b[k],e[k],w);o.ao=mix(b.ao??.85,.12,w);}return o;};
  L2.STAND.push([1180,2000]);L2.add({id:'foundry',from:900,to:2100,init(){F3.init();},draw:F3.draw});}

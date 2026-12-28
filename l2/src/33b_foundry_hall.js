@@ -46,7 +46,8 @@ F3.hall=()=>{const C=F3.COL,W=F3.WALL,B=F3.BAY,E=F3.EAVE,m=FM,add=V.add;
   const L=5.2,yl=mix(F3.RIDGE,E+1.6,L/C);rf.quad([s*L,yl+.3,-6*s],[s*L,yl+.3,6*s],[s*(C+.8),E+1.5,6*s],[s*(C+.8),E+1.5,-6*s],m.sheet,.5,V.norm([-s*.47,-1,0]));
   for(let k=0;k<7;k++){const t=k/6.3,X=mix(s*L,s*C,t),y=mix(yl,E+1.6,t)+.12;rf.ibeam([X,y,6],[X,y,-6],.12,.26,m.plate,{t:.03});}
   rf.quad([s*L,yl+2.5,-6*s],[s*L,yl+2.5,6*s],[s*L,yl+.3,6*s],[s*L,yl+.3,-6*s],m.pane,.8,n);for(let i=-6;i<6;i++)rf.bar([s*L,yl+.3,i],[s*L,yl+2.5,i],i%3?.05:.12,.06,m.plate,{up:[1,0,0]});rf.bar([s*L,yl+1.4,6],[s*L,yl+1.4,-6],.05,.06,m.plate);
-  rf.quad([0,yl+4.1,-6*s],[0,yl+4.1,6*s],[s*(L+.5),yl+2.4,6*s],[s*(L+.5),yl+2.4,-6*s],m.sheet,.5,V.norm([-s*.3,-1,0]));rf.bar([0,yl+3.9,0],[s*L,yl+2.3,0],.12,.2,m.plate);rf.bar([s*L,yl+2.4,6],[s*L,yl+2.4,-6],.2,.25,m.plate);
+  // its roof is glass: bars, and here and there a light that was mended with iron. Through it one sees the morning
+  const gy=t=>mix(yl+4.1,yl+2.4,t),gx_=t=>s*(L+.5)*t;for(let i=-6;i<6;i++)rf.bar([0,yl+4.1,i],[gx_(1),yl+2.4,i],i%3?.05:.11,i%3?.07:.14,m.plate);for(const t of[.02,.34,.67,.99])rf.bar([gx_(t),gy(t),6],[gx_(t),gy(t),-6],.07,.08,m.plate);for(const[i,k]of s>0?[[-5,1],[2,0],[3,2]]:[[-2,2],[4,0],[-3,1]]){const a=k/3,b=(k+1)/3;rf.quad([gx_(a),gy(a),i],[gx_(a),gy(a),i+1],[gx_(b),gy(b),i+1],[gx_(b),gy(b),i],m.rust,.4,V.norm([-s*.3,-1,0]));}rf.bar([0,yl+3.9,0],[s*L,yl+2.3,0],.12,.2,m.plate);rf.bar([s*L,yl+2.4,6],[s*L,yl+2.4,-6],.2,.25,m.plate);
  }
  // ---- end walls: gate with its doors, far wall with one great window ----
  const e=new FB(),zf=-F3.L;const wall=(z,n,hole)=>{for(const s of[-1,1]){e.quad([s*hole,0,z],[s*W,0,z],[s*W,E-5,z],[s*hole,E-5,z],m.brick,.5,n);const p=[[hole,E-5],[W,E-5],[C,E],[C,E+1.6],[hole,E+1.6+(F3.RIDGE-E-1.6)*(1-hole/C)]];const k=e.n;for(const[X,y]of p)e.vert([s*X,y,z],n,[X,y,99,99],m.brick,.5);e.i.push(k,k+1,k+2,k,k+2,k+3,k,k+3,k+4);}};
