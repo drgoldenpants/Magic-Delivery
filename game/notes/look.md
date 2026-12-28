@@ -1,39 +1,21 @@
-# The look: what lies over the video
+# The look, version 2
 
-One world with the film: the letter of V 4600. Cream paper, red wax with the bow, straw gold, ink of night blue. Sheet of all screens: `look.jpg`.
+Files: `game/play/css/look.css`, `game/play/img/*`; tools `tools/game/look_*`. Pictures: `game/notes/look2.jpg` (version 1: `look.jpg`).
+Loaded after `shell.css`. The shell owns the geometry of the picture (`.stage` = window, `.pic` = 16:9, covering); look.css owns the places of everything over it.
 
-- `css/look.css` comes after `css/shell.css`, works on the markup of `index.html` as the shell has it, and also decides **where** things lie (the picture included: upright a little above the middle, so that title and stamps have their place over it and the letter under it).
-- `img/title.svg`: exactly the strokes of `ENDLET` (src/69k), as curves; a breath of night under the white, for bright skies. `img/cat.webp`: the cat of V 5528, drawn by the film's own code and cut out; on the last screen it sits to the pixel where it sits in the film. It is not on the start page: there the cat itself is in the picture.
-- Stamps, seal, sparks, signs: drawn by `tools/game/look_pictures.py`. Empty stamp: only an edge and a pale bow; the one being looked for has a gold edge.
-- Type: Andika (made for children learning to read) for clues, Averia Serif Libre Bold for names and buttons. Both SIL Open Font License 1.1, as files: `img/fonts_licence.txt`.
+## Markup it dresses (settled with the shell helper)
+- Flight, children of `.game`: `p.clue[data-text] > span.w` (`.is-leaving` 800 ms before `hidden`), `p.tries > span.num` (a new span on each change ticks; `.is-low` at 3 or fewer), `button.btn.slow > span.num + span.label` (`.is-on` and `--left` 1 to 0; `disabled`), `.tapmark` in `.marks` with `--x --y`, `.is-right` for gold, away after 500 ms; `.reticle`; `.loading.is-wait`.
+- `.screen.start > h1.title, p.lead` (screen readers only), `ul.mail > li.item[data-id](.is-found) > .pic + .name, .btn.start, section.shop > p.purse, .ware (h2.name, p.about, p.have, .btn.buy), p.need`. The stamps are shown from the first delivery on.
+- `.screen.done(.is-all) > h1.title, p.lead, ul.mail (.is-new), div.bowl > i[style=--i:n]` (one for each biscuit, up to 25)`, p.won, .btn.replay, .btn.toshop`. The first biscuit lands at 1.3 s, then one every 0.13 s.
+- `.tools > .btn.sound (.is-off), .btn.full`: only on start and result page. What belongs to version 1 is hidden.
 
-Classes of the shell it uses: `.is-right .is-wrong .is-soft` (tap mark), `.is-good` (toast), `.is-found .is-now` (stamps), `.is-on` (Faster), `.is-off` (sound), `.is-wait` (loading in the flight).
+## The clue, like the answer in a magic 8 ball
+1.2 s up: a pale, blurred copy of the sentence (`::after`) comes out of the deep, small and tilted, swaying in three swings; the words themselves become sharp one after the other, not in order; a copy that is only a dark edge (`::before`) comes with them. Then it floats 2 px in 9 s. 0.8 s down, the same way back. Only transform and opacity move, the blur stands still. Reduced motion: it only fades in and out (checked).
+Contrast against its own dark edge: 6.7 over the brightest picture of the flight (flight_4, picture 545), 10 to 13 elsewhere. Clicks left: 6.0 and more.
 
-## Tools
+## Drawn (`python3 tools/game/look_pictures.py game/play/img`)
+Ten stamps and the empty one, wax seal, dust, pocket watch, biscuit `chow.svg`, `bowl.svg` and its front `bowl_front.svg` (lies over the biscuits), signs for sound and full screen. Title: strokes of the film's lettering (`look_title.py`). Cat: from the film (`look_cat.*`). Fonts: Andika and Averia Serif Libre, both OFL, `img/fonts_licence.txt`.
 
-    python3 tools/game/look_title.py game/play/img/title.svg            needs shapely, numpy
-    python3 tools/game/look_pictures.py game/play/img
-    node tools/game/look_cat.mjs <built page> <folder>; python3 tools/game/look_cat.py <folder> game/play/img/cat.webp
-    node tools/game/look_shots.cjs <stills> <out> '' '' [play folder]   all states in seven windows, and what does not fit
-    node tools/game/look_live.mjs 390 844 <out> touch                  the running page with real clips
-    python3 tools/game/look_sheet.py <out> game/notes/look.jpg
-
-## Measured
-
-Contrast: clue 13.8, "To" 7.2 to 9.5, hint 11.4, red buttons 6.1, Faster (on) 9.8; title over night, morning and clouds: 4.3 to 4.7 in the middle, 3.0 at the worst spot (large letters need 3).
-Windows 390x844, 844x390, 1440x900, 820x1180, 568x320, 360x640, 2560x1080: nothing outside, touch targets at least 44 px, no text under 14 px. Only at 568x320 does the letter with a hint touch the stamps, and "One moment" the small letter.
-The only repeated change of light is the glimmer: one soft swell in 2.8 s. With prefers-reduced-motion it stands still, and sparks only show and go.
-
-## Open
-
-- Run with main c2de0b9 (shell, tracks) and the real clips in Chromium, 1440x900, and 844x390 and 390x844 with touch: start, letter, strip, glimmer, wrong tap, right tap, stamp, last screen, play again; no errors, looked at on stills. Not seen in motion, not on a real phone, not in Safari or Firefox.
-- The start picture is the first still of claude/start; if she moves to another place, the title (left 52 % of the picture) and the button (left, middle at 21 %) may have to follow.
-- On a phone lying on its side the line "Read the clue ..." is left out (for screen readers it is there): no room beside her.
-
-## Where things lie, after the tester's first report (items 4, 6, 8, 10, 11)
-Measured with `node tools/game/test_cover.mjs`; free places found with `python3 tools/game/look_place.py` (map of the picture, or one rectangle, against the click tracks).
-- Upright (390x844, 360x640, 820x1180): nothing lies over any of the five things any more. Faster stands upper left beside the round buttons; what is said in passing lies below the strip, and above the picture while the letter is open; on short phones the letter has its flap at the side and the hint beside the button and stays below the picture.
-- Phone on its side: strip and letter lie in the upper left corner of the picture (strip: under 2 % of anything), Faster in the dark right edge, passing lines lower left (at most 25 % of the train, 19 % of the plane, 2.5 seconds). In the round of the train the letter lies lower left instead (`:has(.is-now[data-id=train])`): the train comes through the upper corner. Reopened just before the train has gone it still covers 63 % (68 % with hint) of it, for 5 % of the round.
-- Wide windows: passing lines lie under the stamps (2 % of the train at most, before up to 32 %). Letter and strip unchanged, lower left.
-- A new thing needs a look at these places again: run both tools. If it passes the upper left corner, name it beside the train in look.css.
-- All pictures needed later are fetched with the start page (`.game::after`), about 100 KB.
+## Checked
+`node tools/game/look_shots.cjs <stills> <out>`: every state in nine windows (390x844, 360x640, 360x740, 430x932, 844x390, 568x320, 1440x900, 820x1180, 2560x1080): nothing outside the window, no touch area under 44 px, no text under 14 px, nothing over anything else. Looked at on stills.
+Not checked: the shell's own page of version 2 (the tool puts in its own markup), motion by eye, a real phone, Safari, Firefox.
