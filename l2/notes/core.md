@@ -40,15 +40,16 @@ To see something of it, take the stand-in boxes away where your stretch is: `l2/
 | `c.glass(mesh, m, u)` | drawn after everything solid, seen through |
 | `c.steam({p, r, dens, col, seed, age})` | one soft puff, radius r. The same `seed` and an `age` that grows steadily: then it rolls and does not flicker |
 | `c.glow({p, r, col, way, hard})` | light in the air. `way:[x,y,z]` = how far it flew in half a picture: a spark with a tail. `hard:1` = small solid light |
-| `c.lamp({p, col, r, soft})` | lights things (and her) as far as r metres. Only the 12 strongest near her count: let r reach no further than needed |
+| `c.lamp({p, col, r, soft})` | lights things (and her) as far as r metres. 256 in a picture, each place takes the 12 that reach it: let r reach no further than needed |
 | `c.her` `c.eye` `c.cam` `c.light` `c.t` `c.kit` | her place and rotation, the eye, its camera, the light of the hour, seconds, what init returned |
 
 `u` (may be left out): `glow` factor for the light of its own (an oven going hot), `tint:[r,g,b]`, `two:1` seen from both sides (thin sheets), `shade:0` throws no shadow, `seed`.
 
 ## A thing that draws itself
 `c.own({p:[x,y,z], r:metres, mirror:0, draw(pass, U, vp){...}})`: skins that bend, linen, light volumes. Or for a whole stretch, instead of `frame` or beside it: `draw(n, c, pass, U, vp)` in what you give to `L2.add` (always called, with `c.cam`, `c.pc` = cameras at n and n-.5 as from mkCam).
-- pass `'main'`: both targets are bound, depth test on. `U` = all uniforms of the picture (camera, light, shadow maps, lamps, rooms). Begin your fragment shader with `L2.glsl()`: then `l2lit(Surf,p,v)`, `l2sun`, `l2lamps`, `l2amb`, `l2room`, `pano` give the same light as everywhere. Write colour `vec4(l2air(c,p),1.)` to location 0 and `vec4(velocity, length(uEye-p), 1.)` to location 1 (`velOf(p, p_before-p)` from src/02_glsl.js). The haze comes over it afterwards by itself.
+- pass `'main'`: both targets are bound, depth test on. `U` = all uniforms of the picture (camera, light, shadow maps, lamps, rooms). Begin your fragment shader with `L2.glsl()`: make a surface with `Surf s=l2surf();` (alb .5, rough .8, all else 0, n up) and fill in what you need; then `l2lit(Surf,p,v)`, `l2sun`, `l2lamps`, `l2amb`, `l2room`, `pano` give the same light as everywhere. Write colour `vec4(l2air(c,p),1.)` to location 0 and `vec4(velocity, length(uEye-p), 1.)` to location 1 (`velOf(p, p_before-p)` from src/02_glsl.js). The haze comes over it afterwards by itself.
 - pass `'shadow'`: once for each of the three maps in which it is seen, only depth. `U` holds nothing but uVP: use a program of your own with `void main(){}` as fragment shader and `vp` as matrix, not the coloured one.
+- pass `'air'` (only for a stretch with `draw`): once, after haze and mist and before the steam; only colour bound, no depth test, blending `ONE, SRC_ALPHA` (your alpha = how much of the picture stays). `U.uD` = speed and distance (z in metres, 0 = sky) of the finished solid picture. For smoke that is lit in a way of its own.
 - pass `'mirror'` (only if `mirror:1`): like main, eye turned over; leave out what lies under the water with `discard`.
 
 ## Calm water and wet floors
@@ -59,10 +60,10 @@ Every file is a script of its own and every stretch is guarded: a mistake takes 
 
 ## Shapes
 `L2.geo()` then `.quad(a,b,c,d,mat,seed)` (four corners against the clock, seen from outside), `.box(low,high,mat,seed)`, `.cyl(a,b,ra,rb,seg,mat,seed,caps)`, `.add(otherGeo, matrix)`, or point by point `.p(place,normal,u,v,mat,seed)` and `.tri(i,j,k)`; then `L2.mesh(geo)`. A point has 10 numbers: place, normal, uv **in metres along the surface**, material, seed. Do not scale walls with the matrix, the bricks would grow with them: make the shape in its true size. Triangles are seen only from outside.
-Materials: `L2.M.brass, copper, verdigris, iron, steel, brick, slate, cobble, wood, glasslit, linen, stone, hot, water, paint, leaf`.
+Materials: `L2.M.brass, copper ...`, all of them in l2/notes/KIT.md. Shapes of the kit (gears, windows, houses, lamps) go into the same `L2.mesh`.
 
 ## Halls
-`L2.room({a:[x,y,z], b:[x,y,z], yaw:0, soft:3, sky:.1, amb:[.05,.03,.02], dust:.3})` once, when the file is read: a box the sky does not light, turned by `yaw` round its own middle (as `M.ry(yaw)` does, so a hall may stand at any angle). `amb` = light of its own from all sides (may be a function of n). `dust` 0..1 = how strongly the beams of the sun are seen in its air. The sun itself is kept out by the roof you build (it throws a shadow; walls must have a thickness). `L2.EXP.push([n,k])`: the eye gets used to a hall, k = factor of the exposure from picture n on (steps are smoothed between two keys).
+`L2.room({a:[x,y,z], b:[x,y,z], yaw:0, soft:3, sky:.1, amb:[.05,.03,.02], dust:.3})` once, when the file is read: a box the sky does not light, turned by `yaw` round its own middle (as `M.ry(yaw)` does, so a hall may stand at any angle). `amb` = light of its own from all sides (may be a function of n). `light:(p,n)=>[r,g,b]` or `=>(d=>[r,g,b])` (by the direction it comes from) = more light upon her by the place. `dust` 0..1 = how strongly the beams of the sun are seen in its air. The sun itself is kept out by the roof you build (it throws a shadow; walls must have a thickness). `L2.EXP.push([n,k])`: the eye gets used to a hall, k = factor of the exposure from picture n on (steps are smoothed between two keys).
 Where things meet it gets dark by itself (`L2.AO`, 0..1, is .85). Steam fades by itself where it meets a wall and just before the eye.
 
 ## Light, sky, haze, steam

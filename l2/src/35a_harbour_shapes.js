@@ -2,7 +2,10 @@
 // HB collects triangles: place, normal, [material, shade 0..1, u, v] with u, v in metres along and across a part, so that rivets, planks and seams can be set by the metre.
 // Materials are names here ('iron', 'wood', ...); HB.M gives them the numbers of the kit.
 class HB{
- static M=n=>(HB.map||(HB.map={}))[n]??0;
+ // cloth has its own shader; all else: [name in the kit, size of plates or planks, tint]
+ static CLOTH=['finlinen','awning','flag0','flag1','flag2','flag3','gull','gullw'];
+ static SOLID=['iron','plate','steel','brass','copper','verdigris','wood','planks','crate','carplank','carwood','carwin','rope','lampglass','siglens','propwood'];
+ static M=n=>{const i=HB.CLOTH.indexOf(n);if(i>=0)return i;const k=HB.SOLID.indexOf(n);if(k<0)throw new Error('harbour: no material '+n);return 100+k;};
  constructor(){this.v=[];this.i=[];this.T=null;}
  get n(){return this.v.length/10;}
  at(m,f){const o=this.T;this.T=o?M.mul(o,m):m;f(this);this.T=o;return this;}
@@ -45,6 +48,12 @@ class HB{
  // railing along points on a deck
  rail(P,h=1.15,mat='iron',gap=2.2){for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],l=V.len(V.sub(b,a)),n=max(1,Math.round(l/gap));for(const y of[h,h*.62,h*.28])this.bar(V.add(a,[0,y,0]),V.add(b,[0,y,0]),y===h?.09:.05,y===h?.07:.05,y===h?'brass':mat);for(let j=0;j<=n;j++){const p=V.mix(a,b,j/n);this.box(V.add(p,[0,h/2,0]),[.045,h/2,.045],mat);this.box(V.add(p,[0,h+.07,0]),[.075,.07,.075],'brass');}}return this;}
  mesh(){return new Mesh(new Float32Array(this.v),[3,3,4],this.i);}
+ // what is cloth, as a mesh of its own
+ cloth(){const o=new HB(),at=new Map();for(let i=0;i<this.i.length;i+=3){if(this.v[this.i[i]*10+6]>=100)continue;for(let k=0;k<3;k++){const j=this.i[i+k];let q=at.get(j);if(q==null){q=o.n;at.set(j,q);for(let c=0;c<10;c++)o.v.push(this.v[j*10+c]);}o.i.push(q);}}return o;}
+ // what is solid, for L2.mesh; every triangle turned so that it is seen from outside
+ solid(){const G=L2.geo(),v=this.v,at=new Map(),K=L2.M,N={iron:K.iron,plate:K.iron,steel:K.steel,brass:K.brass,copper:K.copper,verdigris:K.verdigris,wood:K.wood,planks:K.wood,crate:K.wood,carplank:K.wood,carwood:K.wood,carwin:K.glasslit,rope:K.linen,lampglass:K.glasslit,siglens:K.glasslit,propwood:K.wood};
+  for(let i=0;i<this.i.length;i+=3){const T=[this.i[i],this.i[i+1],this.i[i+2]];if(v[T[0]*10+6]<100)continue;const P=T.map(j=>[v[j*10],v[j*10+1],v[j*10+2]]),n=V.cross(V.sub(P[1],P[0]),V.sub(P[2],P[0])),j0=T[0]*10;let d=0;for(const j of T)d+=n[0]*v[j*10+3]+n[1]*v[j*10+4]+n[2]*v[j*10+5];if(d<0)T.reverse();
+   for(const j of T){let q=at.get(j);if(q==null){const o=j*10,m=HB.SOLID[v[o+6]-100];q=G.p([v[o],v[o+1],v[o+2]],[v[o+3],v[o+4],v[o+5]],v[o+8],v[o+9],N[m],.3+.4*hash1((v[o+6]*3.1+Math.floor(j/8))%977));at.set(j,q);}G.i.push(q);}}return G;}
 }
 
 // ---- the skin of an airship: turned about z, nose at -.4 L, tail at .6 L, thickest at 0. s: share of the way from the nose
