@@ -49,9 +49,12 @@ const ENX={
  // the ground round the house, at the height of the city's streets: paving, two tracks into the gate, lamps, walls, coal
  yard(S,G,LL){const K=ENS.M,Y=4.05,f=(x0,x1,z0,z1,y0=Y,y1=Y)=>{const nx=Math.ceil((x1-x0)/12),nz=Math.ceil((z1-z0)/12);for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const a=mix(x0,x1,i/nx),b=mix(x0,x1,(i+1)/nx),c=mix(z0,z1,j/nz),d=mix(z0,z1,(j+1)/nz),h=z=>mix(y0,y1,(z-z0)/(z1-z0));S.seed=hash1(i*7.1+j*3.3);S.face([[a,h(d),d],[b,h(d),d],[b,h(c),c],[a,h(c),c]],K.slate,[0,1,0]);}};
   f(-66,66,219,238);f(-31,31,211,219,ENG.FL+.03,Y);for(const q of[-1,1]){const x=(a,b,c,d)=>q>0?f(a,b,c,d):f(-b,-a,c,d);x(43,66,46,219);x(46,66,-70,46);}f(-46,46,-70,-46);
-  for(const q of[-1,1])for(const e of[-.75,.75]){const x=q*9+e;for(const[a,b]of[[[x,Y+.1,238],[x,Y+.1,219]],[[x,Y+.1,219],[x,ENG.FL+.12,211]],[[x,ENG.FL+.12,211],[x,ENG.FL+.12,60]]])S.bar(K.steel,a,b,.16,.18,[0,1,0],.02);}
+  for(const q of[-1,1])for(const e of[-.75,.75]){const x=q*10+e;for(const[a,b]of[[[x,Y+.1,238],[x,Y+.1,219]],[[x,Y+.1,219],[x,ENG.FL+.12,211]],[[x,ENG.FL+.12,211],[x,ENG.FL+.12,60]]])S.bar(K.steel,a,b,.16,.18,[0,1,0],.02);}
+  // the two tracks of the yard outside (x -16 and -10) become one by a switch before the gate; the right one ends at a buffer
+  for(const e of[-.75,.75])for(let i=0;i<10;i++){const f=t=>[mix(-16,-10,sstep(0,1,t))+e,Y+.1,mix(238,219.5,t)];S.bar(K.steel,f(i/10),f((i+1)/10),.16,.18,[0,1,0],.02);}
+  S.box(K.redgold,[10,Y+1.15,237.4],[1.5,.28,.22],.06,K.iron);for(const e of[-.8,.8])S.box(K.iron,[10+e,Y+.6,237.7],[.16,.65,.2],.04);
   // trucks on the rails in the hall: spare wheels, shafts, casks, coal
-  for(const[x,z,k]of[[-9,194,0],[-9,184.6,2],[9,176,1],[9,150,0],[-9,139,3],[-9,129.6,1],[9,112,2],[9,102.6,3],[-9,88,0]])S.at(M.tr(x,ENG.FL+.2,z),S=>{
+  for(const[x,z,k]of[[-10,194,0],[-10,184.6,2],[10,176,1],[10,150,0],[-10,139,3],[-10,129.6,1],[10,112,2],[10,102.6,3],[-10,88,0]])S.at(M.tr(x,ENG.FL+.2,z),S=>{
    for(const q of[-1,1])for(const e of[-2.7,-1.5,1.5,2.7]){S.lathe(K.steel,[q*.62,.45,e],[q,0,0],[[0,.0],[0,.52],[.08,.52],[.1,.44],[.24,.42],[.24,.14],[.3,.12],[.3,0]],20);}
    S.box(K.green,[0,1.05,0],[1.5,.17,4.1],.05,K.gilt);for(const q of[-1,1]){S.box(K.gun,[q*1.0,.72,0],[.12,.18,3.7],.03);for(const e of[-.8,.8])S.lathe(K.gun,[e,.98,q*4.1],[0,0,q],[[0,.12],[.4,.12],[.42,.26],[.52,.26],[.54,0]],14);}
    if(k===0){for(const[e,r,m]of[[-2.2,2.3,K.brass],[-.9,1.9,K.steel],[.4,2.4,K.brass],[1.9,1.7,K.gun]]){S.lathe(m,[0,1.22+r,e-.22],[0,0,1],[[0,r*.30],[0,r*.42],[.1,r*.44],[.1,r*.80],[0,r*.82],[0,r*.94],[.44,r*.94],[.44,r*.82],[.34,r*.80],[.34,r*.44],[.44,r*.42],[.44,r*.30]],36);const nt=Math.round(r*14);for(let i=0;i<nt;i++){const t=i/nt*TAU;S.at(M.mul(M.tr(0,1.22+r,e),M.rz(t)),S=>S.box(m,[r*.99,0,0],[r*.06,.14,.22],0));}}for(const q of[-1,1])S.bar(K.wood,[q*1.3,1.3,-3.2],[q*1.3,1.3,3.2],.3,.3,[0,1,0],.03);}
