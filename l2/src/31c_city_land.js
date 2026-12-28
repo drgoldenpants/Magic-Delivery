@@ -43,10 +43,10 @@ LAND.plan=()=>{if(LAND.P_)return LAND.P_;const R=rng(4711),P=LAND.P_={houses:[],
 (L2.CITY.parts=L2.CITY.parts||[]).push({id:'land',from:LAND.from,to:LAND.to,make:()=>LAND.plan()});
 // the ground, the quays, squares, trees, railways and trains
 L2.STAND.push([1950,2740],[3960,4600]);
-L2.add({id:'S7 land',from:LAND.from,to:LAND.to,init(K){const T=K.M,P=LAND.plan(),Y=LAND.Y,tr=M.tr;
+L2.add({id:'S7 land',from:LAND.from,to:LAND.to,init(K){const T=K.M,P=LAND.plan(),Y=LAND.Y,tr=M.tr;let k_hill;
  // ground: squares of 24 m, cut off along the water; where it is cut stands the quay wall
  const st=24,X0=-1344,X1=1752,Z0=-3264,Z1=432,cells=new Map(),cell=(x,z)=>{const k=floor((x+1500)/500)*100+floor((z+3500)/500);if(!cells.has(k))cells.set(k,new K.Geo());return cells.get(k);},
-  F=[],nx=(X1-X0)/st,nz=(Z1-Z0)/st,h=(x,z)=>{const g=L2.ground(x,z);return g<Y?Y-.05:g>Y+.5?g-.5:Y;};
+  F=[],nx=(X1-X0)/st,nz=(Z1-Z0)/st,h=(x,z)=>{const g=L2.ground(x,z);return g<Y?Y-.05:g>Y+.5?(z<-1500?Y-.5:g-.5):Y;};
  for(let j=0;j<=nz;j++){const r=new Float32Array(nx+1);for(let i=0;i<=nx;i++)r[i]=LAND.f(X0+i*st,Z0+j*st);F.push(r);}
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=X0+i*st,z=Z0+j*st,c=[[x,z+st,F[j+1][i]],[x+st,z+st,F[j+1][i+1]],[x+st,z,F[j][i+1]],[x,z,F[j][i]]];if(c.every(q=>q[2]<=0))continue;const g=cell(x,z),L=[];
   for(let a=0;a<4;a++){const p=c[a],q=c[(a+1)%4];if(p[2]>0)L.push([p[0],p[1],0]);if(p[2]>0!==q[2]>0){const t=p[2]/(p[2]-q[2]);L.push([mix(p[0],q[0],t),mix(p[1],q[1],t),1]);}}
@@ -57,7 +57,7 @@ L2.add({id:'S7 land',from:LAND.from,to:LAND.to,init(K){const T=K.M,P=LAND.plan()
  // pavements and yards: a slab under every house
  for(const[x,z,a,hx,hz,y,s]of P.lots){const c=cos(a),d=sin(a),yy=y+.22,W=(u,v,w)=>[x+u*c+v*d,w,z-u*d+v*c],g=cell(x,z),q=[W(-hx,hz,yy),W(hx,hz,yy),W(hx,-hz,yy),W(-hx,-hz,yy)];g.quad(...q,{m:T.stone,pl:[1.2,.9],seed:.4+.1*s,ao:.62},[[-hx,-hz],[hx,-hz],[hx,hz],[-hx,hz]]);}
  // squares: a ring of light stone round the middle; parks: grass with two paths across
- const grass=T.leaf;for(const[x,z,a,s,y,park]of P.squares){const c=cos(a),d=sin(a),W=(u,v,w)=>[x+u*c+v*d,y+w,z-u*d+v*c],g=cell(x,z),slab=(u0,v0,u1,v1,w,o)=>g.quad(W(u0,v1,w),W(u1,v1,w),W(u1,v0,w),W(u0,v0,w),o,[[u0,-v1],[u1,-v1],[u1,-v0],[u0,-v0]]);
+ const grass=L2.M.leaf;for(const[x,z,a,s,y,park]of P.squares){const c=cos(a),d=sin(a),W=(u,v,w)=>[x+u*c+v*d,y+w,z-u*d+v*c],g=cell(x,z),slab=(u0,v0,u1,v1,w,o)=>g.quad(W(u0,v1,w),W(u1,v1,w),W(u1,v0,w),W(u0,v0,w),o,[[u0,-v1],[u1,-v1],[u1,-v0],[u0,-v0]]);
   if(park){const e=s-3;for(const i of[-1,1])for(const j of[-1,1])slab(i<0?-e:3,j<0?-e:3,i<0?-3:e,j<0?-3:e,.25,{m:grass,ao:.8});slab(-s,-s,s,s,.15,{m:T.stone,pl:[1.4,1.4],ao:.9});g.add(K.at(K.lathe([[7,0],[7,.9],[6.4,.9],[6.4,.55],[1.1,.55],[.8,2.2],[2.6,2.8],[2.4,2.9],[.4,2.9],[.3,4.4],[0,4.8]],{m:T.stone,seg:24}),tr(x,y+.2,z)));}
   else{slab(-s+3,-s+3,s-3,s-3,.12,{m:T.stone,pl:[2.4,2.4],ao:.85});slab(-s+9,-s+9,s-9,s-9,.2,{m:T.cobble,ao:.8});}}
  // railways on a low viaduct, and the wall beside them
@@ -67,15 +67,47 @@ L2.add({id:'S7 land',from:LAND.from,to:LAND.to,init(K){const T=K.M,P=LAND.plan()
   const pos=s=>{s=clamp(s,0,L[L.length-1]);let i=1;while(i<L.length-1&&L[i]<s)i++;const t=(s-L[i-1])/(L[i]-L[i-1]),d=V.norm([R[i][0]-R[i-1][0],0,R[i][1]-R[i-1][1]]);return{p:[mix(R[i-1][0],R[i][0],t),y(s)+.2,mix(R[i-1][1],R[i][1],t)],d};};return{len:L[L.length-1],pos};});
  // light houses at the ends of the moles
  for(const m of LAND.MOLES){const e=m[2];cell(e[0],e[1]).add(K.at(K.lathe([[5,-3],[5,2],[3.4,2.2],[2.5,17],[3.3,17.4],[3.3,18],[1.9,18.1],[1.9,21],[2.3,21.2],[1.2,23],[0,24.5]].map((p,i)=>[...p,i>7?T.verdigris:T.stone]),{seg:16,hard:25}),tr(e[0],Y,e[1])));}
+ // the garden's hill: grass, a road that winds up to the palm house, a terrace of stone round it
+ {const G=L2.GARDEN,mx0=L2.PLACE.north.by[0]-178,mz0=L2.PLACE.north.by[1]-1965,g=new K.Geo(),q=8,H=(x,z)=>L2.ground(x,z),N=(x,z)=>V.norm([H(x-3,z)-H(x+3,z),6,H(x,z-3)-H(x,z+3)]),loc=(x,z)=>{const u=x-G.o[0],v=z-G.o[1];return[u*G.d[0]+v*G.d[1],u*G.r[0]+v*G.r[1]];};
+  for(let x=mx0-184;x<mx0+184;x+=q)for(let z=mz0-208;z<mz0+208;z+=q){const C4=[[x,z+q],[x+q,z+q],[x+q,z],[x,z]];if(!C4.some(p=>H(...p)>Y+.05))continue;const k=C4.map(([a,b])=>{const n=N(a,b);return g.p([a,H(a,b)-(H(a,b)<=Y+.05?.6:0),b],n,a*.5,-b*.5,{m:L2.M.leaf,ao:.75+.12*noise1(a*.05+b*.031),seed:.5+.4*sin(a*.02)*cos(b*.017)});});g.tri(k[0],k[1],k[2]);g.tri(k[0],k[2],k[3]);}
+  const e=(l,u,w)=>G.at(l,u,w),slab=(l0,u0,l1,u1,w,o)=>g.quad(e(l0,u0,w),e(l1,u0,w),e(l1,u1,w),e(l0,u1,w),o,[[l0,u0],[l1,u0],[l1,u1],[l0,u1]]),slabR=(l0,u0,l1,u1,w,o)=>g.quad(e(l0,u1,w),e(l1,u1,w),e(l1,u0,w),e(l0,u0,w),o,[[l0,u1],[l1,u1],[l1,u0],[l0,u0]]),F_=G.floor-.35;
+  {const o={m:T.stone,pl:[1.5,1.5],ao:.85},n0=V.cross(V.sub(e(1,0,0),e(0,0,0)),V.sub(e(0,1,0),e(0,0,0)))[1]>0?slab:slabR;n0(-22,-33,G.len+22,33,F_,o);}
+  for(const[a,b]of[[[-22,-33],[G.len+22,-33]],[[G.len+22,-33],[G.len+22,33]],[[G.len+22,33],[-22,33]],[[-22,33],[-22,-33]]]){const p=e(a[0],a[1],0),r=e(b[0],b[1],0);g.add(K.bar([p[0],F_-2.4,p[2]],[r[0],F_-2.4,r[2]],.8,5.6,{m:T.stone,bevel:0,pl:[1.4,.7]}));}
+  // the road: round the hill, always climbing
+  const ray=(a,y)=>{let lo=.38,hi=1.16;for(let i=0;i<24;i++){const m=(lo+hi)/2,h=H(mx0+cos(a)*150*m,mz0+sin(a)*170*m);if(h>y)lo=m;else hi=m;}return[mx0+cos(a)*150*lo,mz0+sin(a)*170*lo];},RD=[];for(let i=0;i<=190;i++){const t=i/190,y=mix(Y+1,G.floor-5,t),a=2.2+t*TAU*1.9,p=ray(a,y);RD.push([p[0],y+.4,p[1]]);}
+  LAND.road=RD;for(let i=1;i<RD.length;i++){const a=RD[i-1],b=RD[i],n=p=>V.norm([(p[0]-mx0)/150,0,(p[2]-mz0)/170]),na=n(a),nb=n(b),P2=(p,m,o,w)=>[p[0]+m[0]*o,p[1]+w,p[2]+m[2]*o],l=V.len(V.sub(b,a)),qd=(o0,w0,o1,w1,o)=>{const L=[P2(a,na,o0,w0),P2(b,nb,o0,w0),P2(b,nb,o1,w1),P2(a,na,o1,w1)],f=V.cross(V.sub(L[1],L[0]),V.sub(L[3],L[0])),out=o.up?f[1]:V.dot(f,na);g.quad(...(out>0?L:[L[1],L[0],L[3],L[2]]),o,[[0,w0+o0],[l,w0+o0],[l,w1+o1],[0,w1+o1]]);};
+   qd(3.4,0,-3.6,0,{m:T.cobble,up:1,ao:.95});qd(3.4,-7,3.4,.9,{m:T.stone,pl:[1.4,.7],ao:.85});qd(3.4,.9,2.9,.9,{m:T.stone,up:1});}
+  k_hill=L2.mesh(g);
+  const R=rng(909);for(let i=0;i<2600;i++){const a=R()*TAU,m=.36+.8*Math.sqrt(R()),x=mx0+cos(a)*150*m,z=mz0+sin(a)*170*m,y=H(x,z),[l,u]=loc(x,z);if(y<Y+1||abs(u)<42&&l>-60&&l<G.len+60)continue;if(noise1(x*.021+7)+noise1(z*.024+3)<.35+.5*R()*.9)continue;if(RD.some(p=>Math.hypot(p[0]-x,p[2]-z)<7.5&&abs(p[1]-y)<12))continue;if(L2.free([x,y+7,z]).d<17)continue;P.trees.push([x,y-.5,z,.7+.8*R(),R()]);}}
  // tree: three crowns on a stem
- const tree=new K.Geo();tree.add(K.lathe([[.32,0],[.2,3.4]],{m:T.wood,seg:7}));for(const[x,y,z,r]of[[0,6,0,2.9],[1.3,4.7,.7,2],[-1.2,4.9,-.8,2.1]])tree.add(K.at(K.ball(r,{m:T.leaf,seg:9}),M.mul(tr(x,y,z),M.sc(1,.86,1))));
+ const tree=new K.Geo();tree.add(K.lathe([[.32,0],[.2,3.4]],{m:T.wood,seg:7}));for(const[x,y,z,r]of[[0,6,0,2.9],[1.3,4.7,.7,2],[-1.2,4.9,-.8,2.1]])tree.add(K.at(K.ball(r,{m:L2.M.leaf,seg:9}),M.mul(tr(x,y,z),M.sc(1,.86,1))));
  // engine and carriage of the trains
  const wag=new K.Geo(),box=(g,w,hh,d,x,y,z,m)=>g.add(K.at(K.box(w,hh,d,{m,bevel:0}),tr(x,y,z)));box(wag,2.9,2.3,15.5,0,2.35,0,T.brick);box(wag,3.0,.9,14.8,0,2.75,0,T.glass);box(wag,3.1,.35,15.9,0,3.7,0,T.copper);box(wag,2.3,.7,14,0,.75,0,T.iron);
  const loc=new K.Geo();loc.add(K.at(K.lathe([[0,-5],[1.15,-5],[1.15,4],[1.0,4.4],[0,4.5]],{m:T.iron,seg:16}),M.mul(tr(0,2.4,-1.5),M.rx(-PI/2))));box(loc,2.9,3.2,3,0,2.5,4.6,T.verdigris);box(loc,3.2,.3,3.8,0,4.2,4.6,T.copper);box(loc,2.5,.9,12.5,0,.8,0,T.iron);loc.add(K.at(K.lathe([[.42,0],[.36,1.3],[.6,1.7],[.55,1.8]],{m:T.copper,seg:12}),tr(0,3.4,-4.6)));loc.add(K.at(K.lathe([[.6,0],[.6,.5],[0,1]],{m:T.brass,seg:12}),tr(0,3.5,-.6)));
- return{land:[...cells.values()].map(g=>L2.mesh(g)),tree:L2.mesh(tree),trees:K.instances(P.trees.map(([x,y,z,s,r])=>({m:M.mul(tr(x,y,z),M.mul(M.ry(r*TAU),M.sc(s,s,s))),seed:r,tint:(r-.5)*.4})),{cell:160}),wag:L2.mesh(wag),loc:L2.mesh(loc),lines};},
+ return{land:[k_hill,...[...cells.values()].map(g=>L2.mesh(g))],tree:L2.mesh(tree),trees:K.instances(P.trees.map(([x,y,z,s,r])=>({m:M.mul(tr(x,y,z),M.mul(M.ry(r*TAU),M.sc(s,s,s))),seed:r,tint:(r-.5)*.4})),{cell:160}),wag:L2.mesh(wag),loc:L2.mesh(loc),lines};},
  // trains: [line, side of the track, speed m/s, where it is at picture 1700 (metres), carriages]
  T:[[0,1,17,-150,8],[0,-1,-15,3600,7],[1,1,13,-500,6],[1,-1,-12,2100,9],[0,1,17,-2100,9]],
  frame(n,c){const k=c.kit;for(const g of k.land)c.solid(g);c.inst(k.tree,k.trees);
   const W=[],Wp=[];this.T.forEach(([li,sd,v,s0,N],ti)=>{const l=k.lines[li],dir=Math.sign(v),m=(s,back)=>{const q=l.pos(s),d=V.mul(q.d,dir);return M.mul(M.tr(q.p[0]-q.d[2]*2.28*sd,q.p[1],q.p[2]+q.d[0]*2.28*sd),M.ry(Math.atan2(-d[0],-d[2])));},S=t=>s0+v*(t-1700)/30;
    for(let i=0;i<=N;i++){const o=i?-(15.2+(i-1)*17)*dir:0,s=S(n)+o,sp=S(n-.5)+o;if(s<12||s>l.len-12)continue;if(!i){c.solid(k.loc,m(s),m(sp));const q=M.pt(m(s),[0,5.3,-4.6]);c.plume({p:q,dir:[0,1,0],v:4,tau:.7,r0:.5,r1:5.5,life:6,rate:2.2,rise:2,dens:.55,col:[.95,.95,.96],seed:4000+ti*97});}else W.push({m:m(s),pm:m(sp),k:[.1*ti,0,0,0]});}});
   if(W.length)c.inst(k.wag,W);}});
+// houses and great things of L2.CITY.parts in a plain form (walls, windows, roofs, chimneys), until 31b_city.js draws the parts itself; it then sets L2.CITY.draws=1
+L2.add({id:'S7 city plain',from:LAND.from,to:LAND.to,init(K){if(L2.CITY.draws)return null;const T=K.M,P=LAND.plan(),tr=M.tr,WM=[T.brick,T.brick,T.plaster,T.brick,T.stone,T.brick,T.plaster,T.brick],RM=[T.slate,T.slate,T.slate,T.verdigris,T.slate,T.tile,T.slate,T.copper];
+ const B=WM.map((m,v)=>{const g=new K.Geo(),R=rng(61+v*17),w=11.4+1.6*R(),d=11.4+1.6*R(),h=[12.5,15.5,13,18.5,15.5,12.5,16,19][v],e=.35,k=.62+.3*R(),H=d/2*k,o={m,seed:.1*v};
+  const side=(l,q)=>{const p=(x,y,z)=>M.pt(q,[x,y,z]),r=(x0,x1,y0,y1,z,o,uv)=>g.quad(p(x0,y0,z),p(x1,y0,z),p(x1,y1,z),p(x0,y1,z),o,uv||[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]);r(-l/2,l/2,-5,h,0,o);r(-l/2-.1,l/2+.1,h-.5,h-.1,.22,{m:T.stone});r(-l/2,l/2,3.3,3.6,.1,{m:T.stone});const N=4,F=Math.round((h-1)/3);for(let f=0;f<F;f++)for(let i=0;i<N;i++){const x=-l/2+l*(i+.5)/N,y=h-3*(f+1)+.6,lit=R()<.3,s=R();r(x-.72,x+.72,y-.14,y+1.95,.05,{m:T.stone,seed:s});r(x-.55,x+.55,y,y+1.8,.1,{m:lit?T.glasslit:T.glass,seed:s,pl:[1.1,1.8]},[[0,0],[1.1,0],[1.1,1.8],[0,1.8]]);}};
+  side(w,tr(0,0,d/2));side(w,M.mul(tr(0,0,-d/2),M.ry(PI)));side(d,M.mul(tr(w/2,0,0),M.ry(PI/2)));side(d,M.mul(tr(-w/2,0,0),M.ry(-PI/2)));
+  const a=w/2+e,b=d/2+e,y=h-e*k,ro={m:RM[v],seed:.13*v},L=Math.hypot(b,h+H-y),uv=[[-a,0],[a,0],[a,L],[-a,L]];
+  if(v%3===2){const c=w*.18;g.quad([-a,y,b],[a,y,b],[c,h+H,0],[-c,h+H,0],ro,uv);g.quad([a,y,-b],[-a,y,-b],[-c,h+H,0],[c,h+H,0],ro,uv);g.quad([a,y,b],[a,y,-b],[c,h+H,0],[c,h+H,0],ro,uv);g.quad([-a,y,-b],[-a,y,b],[-c,h+H,0],[-c,h+H,0],ro,uv);}
+  else{g.quad([-a,y,b],[a,y,b],[a,h+H,0],[-a,h+H,0],ro,uv);g.quad([a,y,-b],[-a,y,-b],[-a,h+H,0],[a,h+H,0],ro,uv);g.face([[w/2,h,d/2],[w/2,h,-d/2],[w/2,h+H,0]],o,[0,0,-1]);g.face([[-w/2,h,-d/2],[-w/2,h,d/2],[-w/2,h+H,0]],o,[0,0,1]);
+   for(const x of[-w*.22,w*.2]){const z=d*.27,yy=h+H*(1-z/(d/2));g.add(K.at(K.box(1.6,1.9,2.6,{m,bevel:0}),tr(x,yy+.55,z)));g.quad([x-.5,yy-.1,z+1.33],[x+.5,yy-.1,z+1.33],[x+.5,yy+1.2,z+1.33],[x-.5,yy+1.2,z+1.33],{m:T.glass,pl:[1,1.3]},[[0,0],[1,0],[1,1.3],[0,1.3]]);g.add(K.at(K.box(1.9,.18,3,{m:RM[v],bevel:0}),tr(x,yy+1.55,z)));}}
+  for(const[x,z,cw,cd]of[[-w*.34,-1,.8,2],[w*.3,1.2,1.7,.8]]){const t=3.2,yy=h+H*(1-abs(z)/(d/2))-.8;g.add(K.at(K.box(cw,t,cd,{m:T.brick,bevel:0}),tr(x,yy+t/2,z)));g.add(K.at(K.box(cw+.25,.25,cd+.25,{m:T.stone,bevel:0}),tr(x,yy+t-.2,z)));for(const u of[-.3,.3])g.add(K.at(K.lathe([[.15,0],[.12,.7],[0,.7]],{m:T.tile,seg:6}),tr(x+(cw>cd?u*cw:0),yy+t,z+(cw>cd?0:u*cd))));}
+  return g;});
+ const lt=(p,seg,o)=>K.lathe(p,{seg,hard:25,...o}),ring=(g,N,r,y,w,h)=>{for(let i=0;i<N;i++)g.add(K.at(K.window(w,h,{style:'arched',lit:i%3===0,seed:i,head:false,sill:false}),M.mul(M.ry((i+.5)*TAU/N),tr(0,y,r))));};
+ const tow=new K.Geo();tow.add(lt([[4.2,-5],[4.2,30],[4.8,30.4],[4.8,31.2],[3.8,31.5],[3.8,36],[4.6,36.4],[4.6,37],[3.9,37.2],[3.2,41],[1.5,45],[.5,47],[.3,52],[0,55]].map((p,i)=>[...p,i>8?T.verdigris:T.stone]),16,{pl:[1.1,.6]}));ring(tow,8,3.9,32.2,1.3,3);for(const y of[4,10,16,22])ring(tow,4,4.25,y,.9,2);
+ const dome=new K.Geo(),DP=[[13,-5],[13,12],[13.8,12.3],[13.8,13.2],[12,13.4]];for(let i=0;i<=10;i++){const a=i/10*PI/2;DP.push([12*cos(a)+.01,14+12*sin(a)]);}dome.add(lt(DP.map((p,i)=>[...p,i<4?T.stone:T.verdigris]),28,{pl:[1.6,1.2]}));dome.add(K.at(lt([[2.2,0],[2.2,3.4],[2.6,3.6],[1.6,5],[.2,6],[.15,9],[0,9.2]],12,{m:T.copper}),tr(0,25.8,0)));ring(dome,20,13.1,4,1.7,5.5);
+ const gas=new K.Geo(),r=15,h=24;gas.add(lt([[r-1.2,-5],[r-1.2,15],[r-1.5,15.3],[r*.5,17.3],[0,18]],32,{m:T.iron,pl:[2.4,1.6]}));for(let i=0;i<14;i++){const p=(a,y)=>[r*cos(a),y,r*sin(a)],a=i*TAU/14,b=a+TAU/14;gas.add(K.bar(p(a,-5),p(a,h),.5,.5,{m:T.iron,bevel:0}));for(const y of[8,16,h])gas.add(K.bar(p(a,y),p(b,y),.3,.45,{m:T.iron,bevel:0}));}
+ const stack=new K.Geo();stack.add(lt([[3.1,-5],[3.1,1.5],[2.6,1.8],[1.75,42],[2.25,42.6],[2.3,44.2],[1.9,44.6],[1.9,46],[1.2,46],[1.2,44]].map((p,i)=>[...p,i>3?T.stone:T.brick]),18,{}));
+ const L=B.map(()=>[]),G=[tow,dome,gas,stack],GL=G.map(()=>[]);for(const p of L2.CITY.parts){const q=p.make();for(const[x,y,z,a,s,k]of q.houses)L[k].push({m:M.mul(tr(x,y,z),M.mul(M.ry(a),M.sc(s,s,s))),seed:hash1(x*.31+z),tint:(hash1(z*.7+x)-.5)*.5});for(const[x,y,z,a,s,k]of q.big)GL[k].push({m:M.mul(tr(x,y,z),M.mul(M.ry(a),M.sc(s,s,s))),seed:hash1(x)});}
+ return{B:B.map(g=>L2.mesh(g)),S:L.map(l=>K.instances(l,{cell:150})),G:G.map(g=>L2.mesh(g)),GS:GL.map(l=>K.instances(l,{cell:500})),smoke:P.smoke};},
+ frame(n,c){const k=c.kit;if(!k)return;k.B.forEach((b,i)=>c.inst(b,k.S[i]));k.G.forEach((b,i)=>k.GS[i].cells.length&&c.inst(b,k.GS[i]));
+  k.smoke.forEach((s,i)=>{const d=V.len(V.sub(s,c.eye)),big=s[3]>1,f=1-sstep(big?1500:300,big?2000:420,d);if(f<=0)return;big?c.plume({p:s.slice(0,3),dir:[0,1,0],v:3,tau:.8,r0:1.5,r1:12,life:11,rate:1.1,rise:1.8,dens:.55*f,col:[.62,.61,.64],seed:i*13+5}):c.plume({p:s.slice(0,3),dir:[0,1,0],v:1,tau:.6,r0:.25,r1:2.6,life:6,rate:1.1,rise:1,dens:.3*f,col:[.7,.7,.73],seed:i*13+5});});}});
