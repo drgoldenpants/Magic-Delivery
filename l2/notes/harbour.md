@@ -11,9 +11,9 @@ Files: `l2/src/35a` shapes (HB collects triangles, HSHIP airships), `35b` piers,
 - `l2/key/S5.jpg` = picture 2930, drawn with a stand-in for sky, mist, materials and light; girl and cat are the ones of level 1 in a borrowed pose.
 
 ## State in the common page
-- `35f_harbour_draw.js` puts the harbour on `L2.add` (2600-3620). `HBPLAN.P/O/yaw` move the whole block; `HBPLAN.w(p)` turns a harbour place into a world place.
-- Fitted to the third version of the way: along pier 1 with the striped ship on her right 2860-3040, beside pier 2 and under the freighter's gondola 3140-3250, between the two that cast off (3232 and 3360) 3300-3400. If the way changes there, piers 2 to 4 have to follow.
+- `35f_harbour_draw.js` puts the harbour on `L2.add` (always on: measured with and without, it is seen from the first roofs at 40, from 2480 to 4400 with up to a quarter of the picture, and at 5000). `HBPLAN.P/O/yaw` move the whole block; `HBPLAN.w(p)` turns a harbour place into a world place.
+- Block at O (402,164,-1519), yaw 8. Fitted to the third version of the way (claude/tracks 72e630b): along pier 1 with the striped ship on her right 2860-3040, beside pier 2 and under the freighter's gondola 3140-3250, between the two that cast off (3232 and 3360) 3300-3400. If the way changes there, piers 2 to 4 have to follow.
 - `35g_harbour_machines.js`: engines (flywheel 64 pictures a turn, crank, rod, governor), trains of wheels 18/80/48 teeth, winches 18/32, balls of gas, dials that show the hour of the flight. All are functions of n only.
 - Every ship has a boiler with gauges behind the gondola, steam pipes along the keel, and four rudders on hinges (`HBPLAN.helm`).
-- Key picture: picture 3345.
-- Measured with stand-in girl: nearest fixed or moving thing to the eye 6.8 m (a rope, 3278), to her 7.6 m; the wheels, engines and boilers are not in that measurement.
+- Key picture: picture 3176.
+- Measured: nearest fixed or moving thing to the eye 6.9 m (a rope, 3278), to her 6.6 m (3274); the wheels, engines and boilers are not in that measurement.
