@@ -9,7 +9,7 @@ const S={box:()=>[L2.HOME.box[0],L2.HOME.box[1],L2.HOME.box[2]],lamp:()=>L2.HOME
  boat:n=>{const q=C.at(492+(n-945)*2.05/30);return[q.p[0]+q.r[0]*7.3,1,q.p[1]+q.r[1]*7.3];}/* as in 32e_canal_boat.js */,river:n=>{const e=L2.way(n).eye,l=(e[0]-H.o[0])*H.d[0]+(e[2]-H.o[1])*H.d[1];return H.at(Math.max(14,Math.min(214,l)),0,4);},furnace:()=>H.at(176,-25,8),ladle:n=>L2.thing('ladle',n),
  pendulum:n=>L2.bob(n),striped:n=>L2.thing('striped',n),whale:n=>L2.whale(n).c,left:n=>L2.ship(L2.SHIPS[1],n),right:n=>L2.ship(L2.SHIPS[2],n),
  waterwheel:()=>G.at(60,-14,G.floor+3),fountain:()=>G.at(105,10,G.floor+1),clock:()=>[K.c[0],K.face.y,K.c[1]]};
-for(let i=0;i<6;i++)S['hammer'+i]=()=>H.at(226+12*i,(i%2?-1:1)*11.5,5);
+[[220,1],[252,-1],[260,1],[274,-1],[282,1],[296,-1]].forEach(([l,g],i)=>S['hammer'+i]=()=>H.at(l,g*12.6,5));   // F3.HAM in 33a_foundry_plan.js
 for(const w of L2.WHEELS)S['wheel_'+w.id]=()=>w.c;
 for(let i=0;i<L2.PIERS.length;i++)S['pier'+i]=()=>[L2.PIERS[i].p[0],L2.PIERS[i].y,L2.PIERS[i].p[1]];
 const o={step:5,eye:[],speed:[],s:{}};

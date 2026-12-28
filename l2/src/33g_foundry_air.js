@@ -31,6 +31,8 @@ F3.sparks=n=>{const D=[],put=(a,b,h,r)=>D.push(...a,...b,h,r),sh=.5;
  spray(null,160,40,(e)=>{const q=F3.jet(e(1)*.8),a=e(2)*TAU;return[q.p,[cos(a)*1.3*e(3),-1-6*e(1),sin(a)*1.3*e(3)]];},.05,23,.010,P1-4,P2,1);
  // blows of the hammers: a sheaf low over the anvil
  F3.HAM.forEach(([s,g],k)=>{const b=F3.beat(k,n),hit=n-b;if(b>58||hit>1890)return;for(let i=0;i<170;i++){const e=j=>hash1(k*31+i*5.71+floor(hit/64)*17.3+j*2.9),L=20+38*e(5);if(b>=L)continue;const a=e(1)*TAU,u=3+8*e(2),p=[g*F3.HX+cos(a)*.7,1.55,-s+sin(a)*.5],v=[cos(a)*u,.6+4.2*e(3)*e(3),sin(a)*u],f=t=>F3.fall(p,v,max(t,0)/30);put(f(b),f(b-sh),.40+.62*(1-b/L),.013*(.6+.9*e(8)));}});
+ // the small trip hammers: a pinch of sparks with every stroke
+ F3.TRIP.forEach(([x,s],k)=>{for(let j=0;j<2;j++){const b=((n-1256)%16+16)%16+16*j,q=floor((n-b)/16+.5);for(let i=0;i<26;i++){const e=h=>hash1(k*17+i*4.31+(q%997)*9.7+h*2.3),L=12+18*e(5);if(b>=L)continue;const a=e(1)*TAU,u=2+4*e(2),p=[x-1.95+cos(a)*.3,1.2,-s+sin(a)*.3],v=[cos(a)*u,.5+2.6*e(3),sin(a)*u],f=t=>F3.fall(p,v,max(t,0)/30);put(f(b),f(b-sh),.40+.55*(1-b/L),.010*(.6+.8*e(8)));}}});
  // rollers: a few scales fly off where the bar goes in
  for(let k=0;k<6;k++)spray([F3.MX,1.35,-(F3.MILL[0]+4+k*12)],46,34,(e,c)=>{const g=e(1)<.5?-1:1;return[[c[0]+g*.3,c[1],c[2]+.4],[g*(1+3*e(2)),1+3*e(3),1.5+3*e(4)]];},.05,51+k*9,.010);
  // embers that hang in the hot air and rise
