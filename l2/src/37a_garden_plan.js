@@ -7,6 +7,7 @@ const PALM=(()=>{const G=L2.GARDEN,o={len:G.len,F:G.floor,half:22,nave:13,bay:5,
  // the glass skin as a line in x-y, from the low wall on the right up to the ridge; parts: wall, curve, clerestory, vault
  o.skin=(k=1)=>{const P=[[22,140.2],[22,142.1],[22,144]];const a=Math.round(9*k),b=Math.round(14*k);for(let i=1;i<=a;i++){const t=i/a*PI/2;P.push([13+9*cos(t),144+9*sin(t)]);}P.push([13,154.7],[13,156.5]);for(let i=1;i<=b;i++){const t=i/b*PI/2;P.push([13*cos(t),156.5+14*sin(t)]);}return P;};
  // light in the house: the sky comes in through the glass, green light from the leaves below
- L2.room({a:[-152-.30*80-22.4+0,136,-2034+.954*80-80.3],b:[-152-.30*80+22.4,171.5,-2034+.954*80+80.3],yaw:-Math.atan2(.30,.954),soft:2.5,sky:.72,amb:n=>V.mul([.050,.070,.040],sstep(6,9,L2.clock(n))),dust:.30});
- L2.mirror({from:4090,to:4530,y:o.pond.y});L2.STAND.push([3990,4560]);
+ L2.room({a:[-152-.30*80-22.4+0,136,-2034+.954*80-80.3],b:[-152-.30*80+22.4,171.5,-2034+.954*80+80.3],yaw:-Math.atan2(.30,.954),soft:2.5,sky:.72,amb:n=>V.mul([.050,.070,.040],sstep(6,9,L2.clock(n))),dust:.15});
+ L2.mirror({from:4090,to:4530,y:o.pond.y});L2.EXP.push([4150,1],[4200,.86],[4440,.86],[4520,1]);const G0=L2.grade;L2.grade=n=>{const g=G0?G0(n):{},w=sstep(4150,4210,n)*sstep(4540,4470,n);if(w>0)for(const[k,a,b]of[['con',.03,.16],['sat',1.02,1.2]])g[k]=mix(g[k]??a,b,w);return g;};
+ L2.STAND.push([3990,4560]);
  return o;})();
