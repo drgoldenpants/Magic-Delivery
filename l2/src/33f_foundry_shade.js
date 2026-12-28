@@ -1,7 +1,7 @@
 // S3: the one shader for everything solid and for the glowing metal. Places and light in hall metres; the material is the number per vertex (FM, 33a).
 const VS_F3=`#version 300 es
 layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec4 aU;layout(location=3)in vec2 aM;layout(location=4)in vec4 aI;
-uniform mat4 uVP,uPVP,uMo,uPMo;out vec3 vP,vN;out vec4 vU,vC,vPC;flat out float vM;out float vQ;
+invariant gl_Position;uniform mat4 uVP,uPVP,uMo,uPMo;out vec3 vP,vN;out vec4 vU,vC,vPC;flat out float vM;out float vQ;
 void main(){vec4 p=uMo*vec4(aP,1.),q=uPMo*vec4(aP,1.);vec3 s=vec3(aI.w,1.,1.);p.xyz=p.xyz*s+aI.xyz;q.xyz=q.xyz*s+aI.xyz;vP=p.xyz;vN=normalize(mat3(uMo)*aN)*s;vU=aU;vM=aM.x;vQ=aM.y;vC=uVP*vec4(p.xyz,1.);vPC=uPVP*vec4(q.xyz,1.);gl_Position=vC;}`;
 const FS_F3=G_F3+`in vec3 vP,vN;in vec4 vU,vC,vPC;flat in float vM;in float vQ;uniform sampler3D uNoise;uniform vec3 uEye;uniform float uT;uniform vec4 uL[8];uniform vec3 uLC[8];layout(location=0)out vec4 oC;layout(location=1)out vec4 oV;
 vec4 nz(vec3 p){return texture(uNoise,p);}
