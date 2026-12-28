@@ -10,7 +10,8 @@ HEAD, FACE = ('R gface', 'R rhead', 'R rbow'), ('R gface', 'R rhead')
 BROOM = ('R gstraw', 'R rstraw', 'R rstr'); OFF = ('R air', 'R gloose', 'R rloose')
 CAT = ('R rcat', 'R catg')
 THING = {'train': ('itnj', 'zzz'), 'liner': ('fleet L176',), 'plane': ('plbody',), 'driver': ('rcar',)}   # programs that draw the thing
-LEAVE = {'washing': (56, 188)}   # girl and thing are too far apart for the narrow window, and the thing comes nowhere nearer: here the window may leave her for a while
+MPULL = float(os.environ.get('MPULL', 15)); MOON = tuple(map(int, os.environ.get('MOON', '3972,4040').split(',')))   # only taps before 4046 bring her act
+LEAVE = {'washing': (56, 188), 'moon': MOON}   # girl and thing are too far apart for the narrow window, and the thing comes nowhere nearer: here the window may leave her for a while
 # what the act is about: pictures a to b, and from where to where (shares of the width) the window should show
 SHOW = {'do_flowers': [(66, 112, .315, .50)], 'do_liner': [(76, 140, .37, .63)], 'do_plane': [(36, 100, .385, .65)]}
 TR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/play/tracks')
@@ -46,7 +47,7 @@ def inside(c, mid, w):   # share of the columns' content inside the window, for 
     a = np.concatenate([[0], np.cumsum(c)]); x = np.clip(np.stack([mid - w / 2, mid + w / 2]) * W, 0, W); f = np.interp(x, np.arange(W + 1), a); return f[1] - f[0]
 def ends(c, q=.0):
     i = np.nonzero(c > 0)[0]; return (i[0] / W, (i[-1] + 1) / W) if len(i) else None
-def cost(o, act, leave=False):   # cost of each place in G
+def cost(o, act, leave=False, body=None, pull=PULL):   # cost of each place in G
     J = np.zeros(len(G)); w = WIN; g_ = .06 if leave else 1; tot = o['all'].sum(); p = o.get('portal'); k = 0
     if p: k = np.clip((p[2] - 5060) / 40, 0, 1); k = k * k * (3 - 2 * k); J += 14 * k * ((G - p[0]) / w) ** 2
     if tot > 25:
@@ -54,11 +55,11 @@ def cost(o, act, leave=False):   # cost of each place in G
         if h:
             cut = np.maximum(0, np.maximum((G - w / 2 + .012) - h[0], h[1] - (G + w / 2 - .012))); J += g_ * (1 - k) * (cut > 1e-6) * (4 + 200 * cut * (not leave))
         if b > 0:
-            J += g_ * (1 - k) * (BODY if act else 3.5) * (1 - inside(o['body'], G, w) / b); m = (o['body'] * (np.arange(W) + .5)).sum() / b / W; J += g_ * (1 - k) * (.25 if act else 1.1) * ((G - m) / w) ** 2 * 2
+            J += g_ * (1 - k) * ((body or BODY) if act else 3.5) * (1 - inside(o['body'], G, w) / b); m = (o['body'] * (np.arange(W) + .5)).sum() / b / W; J += g_ * (1 - k) * (.25 if act else 1.1) * ((G - m) / w) ** 2 * 2
         if o['broom'].sum() > 0: J += (1 - k) * .35 * (1 - inside(o['broom'], G, w) / o['broom'].sum())
     else: J += .3 * ((G - .5) / w) ** 2
     if act and 'thing' in o and o['thing'].sum() > 6:
-        a = inside(o['thing'], G, w); hb = None if leave else headbox(o); top = a[(G >= hb[0]) & (G <= hb[1])].max(initial=0) if hb else a.max(); J += PULL * min(1, max(top / a.max() / .25, top / (.05 * w * W * H))) * (1 - np.minimum(1, a / max(min(top, ENOUGH * w * W * H), .04 * a.max(), 1e-6)))   # measured by the best place that leaves her head whole; where next to nothing of it can be had the window stays with her
+        a = inside(o['thing'], G, w); hb = None if leave else headbox(o); top = a[(G >= hb[0]) & (G <= hb[1])].max(initial=0) if hb else a.max(); J += pull * min(1, max(top / a.max() / .25, top / (.05 * w * W * H))) * (1 - np.minimum(1, a / max(min(top, ENOUGH * w * W * H), .04 * a.max(), 1e-6)))   # measured by the best place that leaves her head whole; where next to nothing of it can be had the window stays with her
     return J
 def way(J, dt, c0=None, c1=None, lam=26.):   # dynamic programme; J: pictures x places, dt: seconds between them
     N, K = J.shape; r = int(np.ceil(VMAX * dt / .005)); D = np.arange(-r, r + 1); mv = lam * (D * .005 / dt) ** 2 * dt; S = J[0] * dt
@@ -110,7 +111,7 @@ if __name__ == '__main__':
     for v in vs:
         if v in T:
             O[v]['thing'] = T[v][0]; act[v] = T[v][1]
-    J = np.array([cost(O[v], v in act, left(v)) for v in vs]); hb = {v: headbox(O[v]) for v in vs if not left(v)}
+    J = np.array([cost(O[v], v in act, left(v), *((.5, MPULL) if act.get(v) == 'moon' else (None, PULL))) for v in vs]); hb = {v: headbox(O[v]) for v in vs if not left(v)}
     x = smooth(t, way(J, (t[1] - t[0]) / 30), {v: b for v, b in hb.items() if b}, 0, 5561); X = {'flight': x}
     for n, a, k in FL: clips[n] = thin(np.concatenate([x, [x[-1]] * 4])[a:a + k + 4], k)
     def branch(id, pre, post, c0, c1, still=False):

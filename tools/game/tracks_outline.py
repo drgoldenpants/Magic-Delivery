@@ -55,14 +55,14 @@ def put(T, id, a, step, P):
     json.dump({'id': id, 'from': a, 'to': a + step * (len(P) - 1) + step - 1, 'step': step, 'shapes': E, 'poly': {'from': a, 'step': step, 'list': P}}, open(f, 'w'), separators=(',', ':')); n = [len(q) // 2 for p in P for q in p]
     print(id, a, 'to', a + step * (len(P) - 1), 'step', step, 'corners a picture', round(sum(n) / len(P), 1), 'without outline', [a + step * i for i, p in enumerate(P) if not p], os.path.getsize(f) // 1024, 'KB')
 # from and until (first picture in which it no longer counts): as long as the eye can find the thing, also after the end of its clip. Same kind counts too: the white ship below the cliff, every racing car, hot-air balloons and sky lanterns.
-SEEN = {'washing': (12, 210), 'train': (228, 692), 'glow': (856, 1128), 'flowers': (1244, 1562), 'liner': (1592, 2190), 'wave': (2346, 2480), 'plane': (3106, 3376), 'balloons': (3500, 3750), 'moon': (3654, 4131), 'driver': (4060, 4480)}
+SEEN = {'washing': (12, 205, 210), 'train': (228, 624, 692), 'glow': (856, 1095, 1128), 'flowers': (1244, 1440, 1562), 'liner': (1592, 2123, 2190), 'wave': (2348, 2420, 2480), 'plane': (3108, 3262, 3376), 'balloons': (3500, 3739, 3750), 'moon': (3656, 4046, 4131), 'driver': (4060, 4480, 4480)}   # from, B (the act begins), until
 OWN = {'washing': 'w', 'liner': 'l'}             # own folders of masks: <folder>w (farm that draws only the cloths), <folder>l (with the sea, from 2116 on without the storm sea)
 if __name__ == '__main__':                       # STEP=2 (default); COARSE=<folder of masks 320x180, every 4th picture>: for STEP=4, where the fine ones are not there yet
     D, V, T = sys.argv[1:4]; step = int(os.environ.get('STEP', 2)); C = os.environ.get('COARSE')
     def F(id, v):
         p = f'{D}{OWN.get(id, "")}/{v}.json'; return p if os.path.exists(p) or not C else f'{C}/{v}.json'
     for id in sys.argv[4:] or SEEN:
-        a, b = SEEN[id]; a = -(-a // step) * step; vs = list(range(a, b, step)); no = [v for v in vs if not os.path.exists(F(id, v)) and not hid(id, v)]
+        a, _, b = SEEN[id]; a = -(-a // step) * step; vs = list(range(a, b, step)); no = [v for v in vs if not os.path.exists(F(id, v)) and not hid(id, v)]
         if no: print(id, 'masks missing', len(no), no[:4], no[-1]); continue
         if id == 'flowers':
             from tracks_hem import hem, W, H
