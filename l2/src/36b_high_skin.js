@@ -20,14 +20,14 @@ float h11(float x){return h12(ivec2(int(x),71));}
 // what the metal mirrors: the sky, white clouds low in it, bright mist and cloud below, the sun; k: how rough
 vec3 mir(vec3 d,float k){vec3 c=pano(d,k*5.);float u=d.y;
  // the sky in it comes from the panorama of the picture; low in it white clouds, softly, for the panorama is coarse
- vec2 q=vec2(atan(d.x,-d.z)*2.6,u*6.);float n=fbm2(q*1.35+vec2(3.,1.),k<.25?4:2),m=smoothstep(.44-.10*k,.60+.2*k,n)*smoothstep(-.35,-.02,u)*smoothstep(.62,.15,u);c=mix(c,uSunC*.20+uHor*.45,m*.55);
+ vec2 q=vec2(atan(d.x,-d.z)*2.6,u*6.);float n=fbm2(q*1.35+vec2(3.,1.),k<.25?4:2),m=smoothstep(.44-.10*k,.60+.2*k,n)*smoothstep(-.35,-.02,u)*smoothstep(.62,.15,u);c=mix(c,uSunC*.20+uHor*.45,m*.40);
  float s=max(dot(d,uSun),0.);return c+uSunC*(.10*pow(s,8.)+.22*pow(s,40.)*(1.-k));}
 // a rivet: height falls to 0 at r. xyz: slope along both axes and how much of it is head
 vec3 riv(vec2 p,vec2 st,float r,float px){vec2 q=(fract(p/st)-.5)*st;float l=length(q)/r,f=smoothstep(.75,.25,px*.6/r);if(l>1.)return vec3(0.,0.,0.);return vec3(q/r*2.2*f*sqrt(l+.02),f);}
 void main(){int kd=int(vU.z+.5);vec3 L=vL,n=normalize(vN),T=normalize(vX-n*dot(vX,n)+1e-4),B=cross(n,T),vw=normalize(uEye-vW);float D=length(uEye-vW),side=sign(vU.x+1e-6);bool fr=gl_FrontFacing;
  float px=length(fwidth(L)),nv0=max(dot(n,vw),0.);
  vec3 al=vec3(.5),em=vec3(0.),F0;float mt=1.,ro=.3,ao=1.,cav=vC,clr=0.;vec2 bp=vec2(0.);   // bp: slope of the surface along T (backwards) and B (across)
- const vec3 CU=vec3(.93,.46,.25),CUD=vec3(.36,.150,.085),VERD=vec3(.13,.36,.31),VERL=vec3(.30,.56,.47),BR=vec3(.86,.62,.27),BRD=vec3(.34,.21,.085);
+ const vec3 CU=vec3(.80,.31,.135),CUD=vec3(.26,.085,.040),VERD=vec3(.026,.115,.098),VERL=vec3(.075,.225,.180),BR=vec3(.80,.53,.19),BRD=vec3(.26,.145,.050);
  if(kd==0||kd==1||kd==2||kd==3||kd==7){
   // ---- copper plates, laid like slates: each ring over the one behind it
   float pz,pw,u,w,G,id,ed,el,own;vec2 c;   // u: along the lap (m from the front seam), ed: distance to the rear edge, el: to the long seam
@@ -38,15 +38,15 @@ void main(){int kd=int(vU.z+.5);vec3 L=vL,n=normalize(vN),T=normalize(vX-n*dot(v
   }else if(kd==7){u=abs(vU.y);ed=u*.9+.001;el=.5;pz=pw=px;id=7.;c=vU.xy*2.;flow=u;G=1.;w=u;
    {float a=abs(fract(vU.x*7.)-.5)/7.;al=CU;el=(.5-abs(fract(vU.x*7.)-.5))/7.*2.;id=floor(vU.x*7.)+500.;}
   }else{// fins: ribs from the hinge outwards, plates between them, the back third of loose leaves like feathers
-   float R=kd==1?.95:kd==2?.80:.70;float s=vU.x,ch=vU.y;pz=max(fwidth(ch),1e-4);pw=max(fwidth(s),1e-4);float r=floor(ch/R),off=mod(r,2.)*.5,W=kd==1?1.25:1.05,f=s/W+off;u=ch-r*R;ed=R-u;el=(.5-abs(fract(f)-.5))*W*(fract(f)>.5?1.:-1.);id=floor(f)+r*37.+200.*float(kd)+(L.x>0.?0.:77.)+(n.y>0.?0.:31.);c=vec2(ch,s*(L.x<0.&&kd==2?-1.:1.));flow=ch;G=1.;w=.5;back=smoothstep(-.4,.5,n.y);}
+   float R=kd==1?1.65:kd==2?1.45:1.2;float s=vU.x,ch=vU.y;pz=max(fwidth(ch),1e-4);pw=max(fwidth(s),1e-4);float r=floor(ch/R),off=mod(r,2.)*.5,W=kd==1?.46:.42,f=s/W+off;u=ch-r*R;ed=R-u;el=(.5-abs(fract(f)-.5))*W*(fract(f)>.5?1.:-1.);id=floor(f)+r*37.+200.*float(kd)+(L.x>0.?0.:77.)+(n.y>0.?0.:31.);c=vec2(ch,s*(L.x<0.&&kd==2?-1.:1.));flow=ch;G=1.;w=.5;back=smoothstep(-.4,.5,n.y);}
   float ael=abs(el),h0=h11(id),h1=h11(id+.37e3),h2=h11(id*1.7+91.),wob=.012*(n2(c*2.3)-.5);
   // the plate itself: hammered, a little bulged, each set a little differently
   vec2 g1=(n2d(c*1.7+h0*9.).yz)*.030,g2=(n2d(c*5.1+h1*7.).yz)*.020*smoothstep(.30,.05,px);bp+=(g1+g2)*(kd==7?.3:1.)*.9;bp+=(vec2(h0,h1)-.5)*vec2(.050,.060);bp.x+=.05;
   bp+=vec2(-smoothstep(.22,.0,ed)*.10,0.);
   // tone: new red plates, brown ones, nearly black ones; darker on the back, polished along the edges by hail and wind
   float g=fbm2(c*vec2(.55,.9)+h0*3.,4),gs=fbm2(c*vec2(1.1,7.)+3.,3);
-  al=mix(CU,CUD,clamp(.10+.62*h0*h0+.55*back*(.45+.55*g)+.35*(gs-.42),0.,.95));al=mix(al,vec3(.95,.55,.36),.45*step(.86,h1)*(1.-back*.6));al*=.88+.24*h2;
-  if(kd==0){float belly=smoothstep(.56,.74,w/G);al=mix(al,mix(vec3(.93,.60,.36),vec3(.70,.40,.22),h0),belly*.65);}
+  al=mix(CU,CUD,clamp(.10+.62*h0*h0+.55*back*(.45+.55*g)+.35*(gs-.42),0.,.95));al=mix(al,vec3(.88,.40,.20),.45*step(.86,h1)*(1.-back*.6));al*=.88+.24*h2;
+  if(kd==0){float belly=smoothstep(.56,.74,w/G);al=mix(al,mix(vec3(.84,.40,.19),vec3(.55,.235,.105),h0),belly*.65);}
   ro=.20+.16*h2+.22*g*(.4+.6*back);
   // seams: the lap throws a dark line behind the edge, the edge itself shines; a double row of rivets before it
   float lap=ln(u-.008,.012,pz),lip=ln(ed-.012,.010,pz),lng=ln(ael-wob*.3,.007,pw);
@@ -55,13 +55,13 @@ void main(){int kd=int(vU.z+.5);vec3 L=vL,n=normalize(vN),T=normalize(vX-n*dot(v
   if(kd==0){float q=(L.z+31.5-4.5)/9.,z0=(floor(q+.5))*9.-27.,e=L.z-z0,b=cov(abs(e)-.19,pz)*step(-24.,L.z);if(b>0.){float e2=abs(e);al=mix(al,mix(vec3(.46,.27,.12),vec3(.20,.105,.06),g),b*.92);ro=mix(ro,.30+.2*g,b);lap*=1.-b;lng*=1.-b;lip*=1.-b;soot*=1.-b;bp=mix(bp,(g1+g2)*.8+vec2(sign(e)*.35*smoothstep(.15,.19,e2),0.),b);if(b>.5)r1=riv(vec2(e2-.115+.08,c.y),vec2(.16,.16),.038,px);}lng=max(lng,.9*ln(abs(e)-.195,.010,pz)*step(-24.,L.z));}
   if(kd==1||kd==2){// ribs: round bars under the skin that push it up, with a strip riveted over them
    float s=vU.x,q=s/(kd==1?2.5:2.1),e=(fract(q+.5)-.5)*(kd==1?2.5:2.1),k=smoothstep(.34,.0,abs(e));bp.y+=-sign(e)*k*(1.-k)*1.1*sign(c.y*s);float b=cov(abs(e)-.085,pw);al=mix(al,mix(BR,BRD,.35+.4*g),b*.9);lap*=1.-b;lng*=1.-b;ro=mix(ro,.24,b);lng=max(lng,.8*ln(abs(e)-.088,.007,pw));if(b>.5)r1=riv(vec2(c.x,e+.0),vec2(.16,.17),.026,px);
-   float tl=vU.y,T_=vL.z;}
+   {float fe=vU.y,eb=cov(fe-.30,pz);al=mix(al,mix(BR,BRD,.25+.5*g),eb);ro=mix(ro,.22+.1*g,eb);lap*=1.-eb;lng*=1.-eb;lng=max(lng,.8*ln(fe-.30,.010,pz));if(eb>.5)r1=riv(vec2(fe-.17+.11,s),vec2(.22,.22),.034,px);}}
   bp+=r1.xy*.9;al*=1.+.35*r1.z;
   // verdigris: where water stands - behind the laps, along the long seams, round the rivets - and runs down from there, more in the folds
   float wet=fbm2(c*vec2(.35,.45)+11.,4),run=fbm2(kd==0?vec2(L.z*3.4+.5*L.y,w*.42):c*vec2(.6,3.1),4),sk=(exp(-u*(3.+7.*h11(id+.6e3)))*.95+exp(-ael*(7.+14.*h11(id+.9e3)))*.50)*(.55+.9*n2(c*vec2(.8,1.3)+40.))+exp(-ed*20.)*.25;
-  float zone=fbm2(c*vec2(.085,.11)+31.,3);float vg=smoothstep(.70,1.12,sk*(.30+.95*wet)+.80*run*(.35+.75*wet)+.55*(1.-cav)+.22*(h2-.5)+.10*back+1.5*(zone-.47));vg*=(kd==7?.35:1.)*(kd==0?mix(1.,.55,smoothstep(.62,.80,w/G)):.85);float fine=n2(c*31.)*.6+n2(c*87.)*.4;vg=clamp(vg*(.72+.6*fine),0.,1.);vg*=1.-.75*lip;
+  float zone=fbm2(c*vec2(.085,.11)+31.,3);float vg=smoothstep(.70,1.12,sk*(.30+.95*wet)+.80*run*(.35+.75*wet)+.55*(1.-cav)+.22*(h2-.5)+.10*back+1.5*(zone-.47));vg*=(kd==7?.35:1.)*(kd==0?mix(1.,.55,smoothstep(.62,.80,w/G)):.45);float fine=n2(c*31.)*.6+n2(c*87.)*.4;vg=clamp(vg*(.72+.6*fine),0.,1.);vg*=1.-.75*lip;
   vec3 vc=mix(VERD,VERL,clamp(.25+.9*(fine-.35)+.5*(wet-.4),0.,1.));al=mix(al,vc,vg*.88);mt=1.-.93*vg;ro=mix(ro,.78,vg);
-  al*=1.-.80*lap*(1.-.2*vg);al*=1.-soot*(1.-.5*vg);al*=1.-.62*lng;al=mix(al,vec3(1.,.66,.44),lip*.55*(1.-.4*vg));ro=mix(ro,.16,lip*.7);bp.x+=-lip*.5+lap*.5;ao*=1.-.55*lap;
+  al*=1.-.80*lap*(1.-.2*vg);al*=1.-soot*(1.-.5*vg);al*=1.-.62*lng;al=mix(al,vec3(.95,.50,.28),lip*.55*(1.-.4*vg));ro=mix(ro,.16,lip*.7);bp.x+=-lip*.5+lap*.5;ao*=1.-.55*lap;
   if(kd==0){// the mouth: a brass lip with bolts above, a dark gap
    ao*=mix(.30,1.,smoothstep(0.,1.,cav));al*=mix(.55,1.,cav);
    float z=clamp(L.z,-30.,-13.6);
@@ -104,7 +104,7 @@ void main(){int kd=int(vU.z+.5);vec3 L=vL,n=normalize(vN),T=normalize(vX-n*dot(v
  vec3 R=reflect(-vw,N);vec3 rf=mir(R,ro);float so=mix(1.,smoothstep(-.35,.15,dot(R,n)),.8);c+=rf*F*ao*so*(clr>.5?.9:1.);
  // two lobes: a sharp one from the polish, a wide one from the hammered skin; copper is never a mirror
  vec3 H=normalize(S+vw);float nh=max(dot(N,H),0.),a=max(ro*ro,.012),d1=nh*nh*(a*a-1.)+1.,g1=a*a/(3.1416*d1*d1),a2=min(a*3.2+.10,1.),d2=nh*nh*(a2*a2-1.)+1.,g2=a2*a2/(3.1416*d2*d2);float vis=.25/max(mix(nl,1.,a)*mix(nv,1.,a),.05);
- c+=uSunC*F*nl*vis*(min(g1,40.)*.55+g2*.75)*1.0;
+ c+=uSunC*F*nl*vis*(min(g1,40.)*.55+g2*.42);
  c+=em;
  float mx=max(c.r,max(c.g,c.b));c*=min(1.,14./max(mx,1e-3));
  oC=vec4(l2fog(c,vW),1.);oV=vec4(velOf(vW,vS),D,1.);}`;
