@@ -1,6 +1,6 @@
 // Pictures of the worst coverings (numbers: test_cover.mjs):  node tools/game/test_shots.mjs <out>
 import fs from 'node:fs'; import { open, serve, S } from './test_lib.mjs'; const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
-const L = [['p390', 0, 360, 'toast'], ['p390', 2, 1960, 'toast'], ['p360', 4, 4360, 'card'], ['p360', 0, 40, 'card'], ['l844', 0, 604, 'card'], ['l844', 1, 1400, 'strip'], ['d1440', 0, 604, 'card'], ['p390', 4, 4400, 'strip'], ['t820', 0, 468, 'toast'], ['p390', 3, 3220, 'none']];
+const L = [['p390', 0, 360, 'toast'], ['p390', 2, 1960, 'toast'], ['p360', 4, 4360, 'card'], ['p360', 0, 40, 'card'], ['l844', 0, 604, 'card'], ['l844', 0, 448, 'strip'], ['l844', 1, 1400, 'strip'], ['d1440', 0, 604, 'card'], ['p390', 4, 4400, 'strip'], ['t820', 0, 468, 'toast'], ['p390', 3, 3220, 'none']];
 const s = await serve(); await Promise.all([0, 1].map(async k => { for (const [size, i, V, what] of L.filter((_, j) => j % 2 === k)) {
   const g = await open({ size, url: `http://127.0.0.1:${s.port}/`, hash: '#debug' }), p = g.p; await p.evaluate(() => MD.start()); await g.until(() => MD.clip === 'flight_1');
   await p.evaluate(([i, V]) => { MD.setRound(i); MD.to(V - 24); MD.ellipses(true); }, [i, V]); await g.until(V => MD.V >= V - 20, V);
