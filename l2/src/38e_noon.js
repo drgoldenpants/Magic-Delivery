@@ -30,7 +30,7 @@ L2.add({id:'S8 tower',init(){const k={far:mk(N.far()),near:N.split(N.solid()).ma
    {const L=[];for(let s=0;s<4;s++)for(let h=0;h<7;h++){const f=m=>W2(B,N.side(s),tr(-17+34/14+h*34/7,222.1+3.52,16.95),M.rx(-N.D.flap(s,h,m)));L.push({m:f(n),pm:f(n-.5),k:[h*.13,0,0,0]});}c.inst(k.flap,L);const[a,r,l]=N.D.lists(n);c.inst(k.dove[0],a);c.inst(k.dove[1],r,{two:1});c.inst(k.dl,l.map(q=>({...q,m:M.mul(q.m,M.sc(-1,1,1)),pm:M.mul(q.pm,M.sc(-1,1,1))})),{two:1});}
    for(let i=0;i<4;i++)for(const[d,y]of[[-1,149],[1,121],[1,149],[-1,92]]){const p=M.pt(M.mul(B,N.side(i)),[d*11.5,y+1.9,17.5]);c.plume({p,dir:V.norm(M.dir(M.mul(B,N.side(i)),[d*.1,1,.25])),v:5,tau:.5,r0:.2,r1:1.7,life:2.6,rate:7,rise:1.1,seed:700+i*9+y+d,dens:.6});}
    // every stroke: white steam from the whistles at the four corners
-   for(let i=0;i<4;i++)for(const d of[0,1]){const p=M.pt(M.mul(B,N.side(i)),[d?18.6:15.6,226.2,d?15.6:18.6]);c.plume({p,dir:V.norm([(p[0]+312)*.02,1,(p[2]+1672)*.02]),v:15,tau:.42,r0:.28,r1:3.4,life:3.4,rate:16,rise:1.5,seed:880+i*2+d,dens:.95,on:m=>{const f=m-4960;if(f<0||f>352+20)return 0;const g=f%32;return sstep(0,2,g)*(1-sstep(9,16,g));}});}
+   for(let i=0;i<4;i++)for(const d of[0,1]){const p=M.pt(M.mul(B,N.side(i)),[d?18.6:15.6,226.2,d?15.6:18.6]);c.plume({p,dir:V.norm([(p[0]-B[12])*.02,1,(p[2]-B[14])*.02]),v:15,tau:.42,r0:.28,r1:3.4,life:3.4,rate:16,rise:1.5,seed:880+i*2+d,dens:.95,on:m=>{const f=m-4960;if(f<0||f>352+20)return 0;const g=f%32;return sstep(0,2,g)*(1-sstep(9,16,g));}});}
   }
  }});
 L2.STAND.push([4560,5400]);
