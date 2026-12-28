@@ -11,7 +11,7 @@ const F3={
  MILL:[302,372],MX:0,BARV:3.2,                      // rolling mill and speed of the bar, m/s
  riv:s=>2.6*sin((s-75)/29.5)*sstep(0,40,s),   // middle line of the river
 };
-{const H=L2.HALL;F3.HM=M.basis([H.r[0],0,H.r[1]],[0,1,0],[-H.d[0],0,-H.d[1]],[H.o[0],H.floor,H.o[1]]);}F3.HI=M.invRigid(F3.HM);
+{const H=L2.HALL;F3.HM=M.basis([H.r[0],0,H.r[1]],[0,1,0],[-H.d[0],0,-H.d[1]],[H.o[0],H.floor+.05,H.o[1]]);}F3.HI=M.invRigid(F3.HM);
 const FP=(x,y,s)=>[x,y,-s];
 // materials
 const FM={plate:1,rust:2,brick:3,pane:4,sand:5,deck:6,steel:7,hot:8,brass:9,sheet:10,fire:11,chain:12,glass:13,stone:14,river:15,coat:16,lamp:17,copper:18,enamel:21};
