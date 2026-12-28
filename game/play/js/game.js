@@ -66,13 +66,14 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   const V = () => G.isFlight(P.clip) ? G.clips[P.clip].from + P.pic : -1;
   const tapped = (c = P.clip) => { const r = G.roundAt(c); return !!r && news.includes(r.id); }; // delivered in this flight; what an earlier one delivered is not asked for and has no act
   const open = r => left > 0 && !save.found.includes(r.id);
-  // The thing whose clue is up: the next one ahead that is not delivered. In a clip beside the film: the next one after the place where it comes back
+  // The thing whose clue is up: the next one ahead that is not delivered. None in a clip beside the film, and none from a right tap to the act that follows it
+  const nextAt = v => rounds.find(r => G.until(r) > v && !save.found.includes(r.id)) || null;
   function letter() {
-    const c = P.clip, v = G.isFlight(c) ? V() : c && G.side(c) ? G.clips[c].join : -1;
-    return state !== 'play' || v < 0 || left < 1 ? null : rounds.find(r => r.B > v && !save.found.includes(r.id)) || null;
+    const c = P.clip;
+    return state !== 'play' || !G.isFlight(c) || left < 1 || (tapped() && G.act(c, true)) ? null : nextAt(V());
   }
   // ... and what a tap is reckoned for: only in the flight itself
-  const asked = () => G.isFlight(P.clip) && rest <= 0 ? letter() : null;
+  const asked = () => rest <= 0 ? letter() : null;
   const setState = s => { state = s; game.dataset.state = s; hide(ui.startPage, s !== 'start'); hide(ui.donePage, s !== 'done'); view.size(); show(); };
 
   P = Shell.Player([...stage.querySelectorAll('video')], {
@@ -117,9 +118,9 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     if (l && (v < l.v || v > l.v + 15)) seen.length = 0; // a jump
     seen.push({ v, at: view.at, t: performance.now() }); if (seen.length > LATE_PICS) seen.shift();
   }
-  // A press reaches the page up to 0.1 s after the picture it was aimed at. So what counts is every picture that was on the screen
-  // in the last LATE_MS, with the place of the window it had then: at normal speed the last four (0.13 s), in slow time fewer, never more.
-  const LATE_MS = 100, LATE_PICS = 4, seen = [];
+  // A press reaches the page up to 0.2 s after the picture it was aimed at. So what counts is every picture that was on the screen
+  // in the last LATE_MS, with the place of the window it had then: at normal speed the last six (0.2 s), in slow time fewer, never more.
+  const LATE_MS = 167, LATE_PICS = 6, seen = [];
   const justSeen = () => { const from = performance.now() - LATE_MS; return seen.filter((s, i) => s.v >= 0 && (i === seen.length - 1 || seen[i + 1].t > from)); };
 
   // ---- the clue: words that rise and sink (the effect itself: look.css)
@@ -235,9 +236,9 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     if (state !== 'play' || P.paused || P.blocked || left < 1) return 'none';
     const W = view.width, H = view.height, v = V(), r = asked();
     if (!r) { mark(x, y); return 'free'; } // home, an act, or nothing is asked for: costs nothing
-    const X = view.window(x, y), on = (r, v, x, y) => v >= r.from && v < r.B && !save.found.includes(r.id) && (tracks.has(r.id) ? tracks.hit(r.id, v, x, y, W, H, reach) : true);
+    const X = view.window(x, y), on = (r, v, x, y) => v >= r.from && v < G.until(r) && !save.found.includes(r.id) && (tracks.has(r.id) ? tracks.hit(r.id, v, x, y, W, H, reach) : true);
     let hit = on(r, v, x, y) ? r : null; // else the thing that was asked for in one of the pictures just before: it may have gone by since
-    for (const s of justSeen().reverse()) { if (hit) break; const q = rounds.find(q => q.B > s.v && !save.found.includes(q.id)); if (q && on(q, s.v, ...view.back(...X, s.at))) hit = q; }
+    for (const s of justSeen().reverse()) { if (hit) break; const q = nextAt(s.v); if (q && on(q, s.v, ...view.back(...X, s.at))) hit = q; }
     const right = !!hit;
     left--; mark(x, y, right);
     let what = 'right';
