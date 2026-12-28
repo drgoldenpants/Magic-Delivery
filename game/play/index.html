@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Magic Delivery</title>
-<meta name="claude:search" content="A picture-book browser game with a flying girl on a broom and her black cat. The player reads a riddle, watches one long flight over farm, hills, sea, clouds and a racing city, and taps the thing the riddle means before it has passed. Five deliveries make the first stage. A hidden object game made of animated film.">
+<meta name="claude:search" content="A picture-book browser game with a flying girl on a broom and her black cat. The player reads a short clue, watches one long flight over farm, hills, sea, clouds and a racing city, and taps the thing the clue means before it has passed. Ten deliveries make the first level. Drawn anime title picture, an old-time shop, a hidden object game made of animated film.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101a33">
 <link rel="stylesheet" href="css/shell.css">
@@ -29,21 +29,27 @@
   <p class="tries" aria-label="10 clicks left"><span class="num">10</span></p>
   <button class="btn slow" type="button" disabled aria-label="Slow time, 0 left"><span class="num">0</span></button>
 
+  <picture class="poster"><source media="(max-aspect-ratio:1/1)" srcset="img/title_up.webp"><img src="img/title_wide.webp" alt="A girl with a red bow and a broom waves from a flowery hilltop, her black cat beside her" fetchpriority="high"></picture>
+
   <section class="screen start" hidden>
     <h1 class="title">Magic Delivery</h1>
     <p class="lead">Read the clue. Watch the flight. Tap the right thing before it has passed. Ten clicks for the whole flight.</p>
     <ul class="mail" aria-label="Deliveries"></ul>
-    <button class="btn start" type="button"><span class="label">Start</span></button>
-    <section class="shop" aria-label="Shop">
-      <p class="purse"><span class="num">0</span> <span class="label">Jiji Chow</span></p>
-      <div class="ware" data-id="slow">
-        <h2 class="name">Slow time</h2>
-        <p class="about">Five slow seconds.</p>
-        <p class="have">You carry <span class="num">0</span> of 3</p>
-        <button class="btn buy" type="button" aria-label="Buy slow time for 10 Jiji Chow"><span class="num">10</span> <span class="label">Jiji Chow</span></button>
-      </div>
-      <p class="need" hidden>Every flight earns 5, each delivery 2 more.</p>
-    </section>
+    <button class="btn start" type="button"><span class="label">Fly</span></button>
+    <button class="btn store" type="button" aria-label="Store" aria-haspopup="dialog" aria-expanded="false"></button>
+    <!-- the store: a picture of an old shop, and no words to be seen; the words here are for screen readers -->
+    <div class="counter" hidden>
+      <section class="shop" role="dialog" aria-modal="true" aria-label="Store">
+        <p class="purse"><span class="num">0</span> <span class="label">Jiji Chow</span></p>
+        <div class="ware" data-id="slow">
+          <button class="btn buy" type="button" aria-label="Buy slow time for 10 Jiji Chow: five slow seconds"><span class="tag"><span class="num">10</span></span></button>
+          <p class="have">You carry <span class="num">0</span> of 3</p>
+          <div class="hooks" aria-hidden="true"><i></i><i></i><i></i></div>
+        </div>
+        <p class="need" hidden>Every flight earns 5, each delivery 2 more.</p>
+        <button class="btn shut" type="button" aria-label="Close the store"></button>
+      </section>
+    </div>
   </section>
 
   <section class="screen done" hidden>
@@ -52,8 +58,8 @@
     <ul class="mail" aria-label="Deliveries"></ul>
     <div class="bowl" aria-hidden="true"></div>
     <p class="won"><span class="num">0</span> <span class="label">Jiji Chow</span></p>
-    <button class="btn replay" type="button"><span class="label">Fly again</span></button>
-    <button class="btn toshop" type="button"><span class="label">Shop</span></button>
+    <button class="btn replay" type="button"><span class="label">Fly</span></button>
+    <button class="btn toshop" type="button"><span class="label">Store</span></button>
   </section>
 
   <div class="tools">
