@@ -1,6 +1,6 @@
 # do_liner: a parcel for the white ship
 
-`src/69zf_game_liner.js`, clip `game/play/media/do_liner.mp4` (n 270, 30/s, silent). B = 2123, join = 2262 (last picture = film picture 2261). Stills: `liner.jpg` picture 118, `liner_back.jpg` the way back.
+`src/69zf_game_liner.js`, clip `game/play/media/do_liner.mp4` (n 270, 30/s, silent). B = 2123, join = 2262 (last picture = film picture 2261). Stills: `liner.jpg` picture 128, `liner_back.jpg` the way back.
 
 At B she is already beside the funnel. So she brakes in a climb along lifeboats and cabins, the way bends to the right round over the open deck, and slides, roof and the blue-white funnel lie before her, rock stack and cliffs behind them. After waving she turns back to the left, flies over the dome, past the mast and over the bow and is on the film's own way again: the film itself climbs over the bow there.
 
@@ -27,3 +27,9 @@ How it is made
 - Her light: the sun stands behind the eye here, so the sun on her goes down to .32 (`S.LIT`, on `it.lit`). Mean colour of the skirt: film picture 2123 (63, 91, 148), in the act (56-66, 85-94, 137-150).
 - The tower of the slides has no cross arm in this branch (`FLEET.kit`: only the shape is another one, light and shadow stay those of the film's ship).
 - Steam: 64 lit puffs behind one another; streamers: 116 ribbons and 2600 pieces of paper, each a pure function of the picture (thrown, stopped by the air, taken by the wind).
+
+Measured on the finished clip (28 December)
+- Drawn at 1920x1080: picture 0 = film 2123 but for 21 tiny specks at the broom, pictures 267-269 = film 2259-2261 exactly.
+- On the videos: step flight_3 > act 13.6 (flight_3 > flight_4: 13.4), act > flight_4 at 2262 6.6 (neighbours 6.3 to 6.7).
+- jumps.py and jump.py: none. flash.py: .241 of the picture at 136-166 (limit .25): little to spare, a new encoding or path there must be measured again.
+- Nobody has watched it in motion or heard the sound yet.
