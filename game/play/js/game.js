@@ -110,7 +110,17 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   }
 
   // ---- a new picture is on the screen
-  function pic(clip) { view.to(clip, P.pic); }
+  function pic(clip) {
+    view.to(clip, P.pic);
+    const v = V(), l = seen[seen.length - 1];
+    if (l && l.v === v) { l.at = view.at; return; }
+    if (l && (v < l.v || v > l.v + 15)) seen.length = 0; // a jump
+    seen.push({ v, at: view.at, t: performance.now() }); if (seen.length > LATE_PICS) seen.shift();
+  }
+  // A press reaches the page up to 0.1 s after the picture it was aimed at. So what counts is every picture that was on the screen
+  // in the last LATE_MS, with the place of the window it had then: at normal speed the last four (0.13 s), in slow time fewer, never more.
+  const LATE_MS = 100, LATE_PICS = 4, seen = [];
+  const justSeen = () => { const from = performance.now() - LATE_MS; return seen.filter((s, i) => s.v >= 0 && (i === seen.length - 1 || seen[i + 1].t > from)); };
 
   // ---- the clue: words that rise and sink (the effect itself: look.css)
   let clueId = null, sinkAt = 0;
@@ -221,15 +231,18 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     m.style.setProperty('--x', x.toFixed(1)); m.style.setProperty('--y', y.toFixed(1));
     ui.marks.append(m); setTimeout(() => m.remove(), 500);
   }
-  function tap(x, y, reach = REACH) { // px of the picture; what is on the screen at this moment counts
+  function tap(x, y, reach = REACH) { // px of the picture; what is on the screen at this moment counts, or was just before (justSeen)
     if (state !== 'play' || P.paused || P.blocked || left < 1) return 'none';
     const W = view.width, H = view.height, v = V(), r = asked();
     if (!r) { mark(x, y); return 'free'; } // home, an act, or nothing is asked for: costs nothing
-    const right = v >= r.from && (tracks.has(r.id) ? tracks.hit(r.id, v, x, y, W, H, reach) : true);
+    const X = view.window(x, y), on = (r, v, x, y) => v >= r.from && v < r.B && !save.found.includes(r.id) && (tracks.has(r.id) ? tracks.hit(r.id, v, x, y, W, H, reach) : true);
+    let hit = on(r, v, x, y) ? r : null; // else the thing that was asked for in one of the pictures just before: it may have gone by since
+    for (const s of justSeen().reverse()) { if (hit) break; const q = rounds.find(q => q.B > s.v && !save.found.includes(q.id)); if (q && on(q, s.v, ...view.back(...X, s.at))) hit = q; }
+    const right = !!hit;
     left--; mark(x, y, right);
     let what = 'right';
     if (right) {
-      rest = REST_MS; save.found.push(r.id); news.push(r.id); keep(); sound.ui('right');
+      rest = REST_MS; save.found.push(hit.id); news.push(hit.id); keep(); sound.ui('right');
       P.redecide(); plan();
       try { navigator.vibrate && phone && navigator.vibrate(30); } catch (e) {}
     } else {
@@ -349,5 +362,5 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   Shell.debug && debug && Shell.debug({ S, G, P, loader, tracks, sound, view, tap, begin, startSlow, asked, wrongLength, V, pic: $('.pic'),
     get save() { return save; }, get state() { return state; }, get left() { return left; }, get won() { return won; }, get rest() { return rest; }, get slow() { return slow; },
     jump(clip, n) { if (!go) newFlight(); leaving = true; rest = 0; slow = null; P.cut(clip, n || 0); },
-    set(o) { if (o.found) save.found = o.found; if (o.left >= 0) left = o.left; if (o.chow >= 0) save.chow = o.chow; if (o.slow >= 0) save.slow = o.slow; rest = 0; keep(); show(); plan(); } });
+    set(o) { if (o.found) save.found = o.found.slice(); if (o.left >= 0) left = o.left; if (o.chow >= 0) save.chow = o.chow; if (o.slow >= 0) save.slow = o.slow; rest = 0; keep(); show(); plan(); } });
 })();

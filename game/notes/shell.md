@@ -18,7 +18,8 @@ Inside the shell a place is written `flight_3@102`: the clip from its picture 10
 
 ## Rules of play as built
 - A flight runs whole. Asked for is always the next thing ahead that is not delivered (`B` > V). Its clue rises at picture 12, or as soon as the one before has sunk (0.8 s); it stays up during an act.
-- A press is reckoned at `pointerdown`, at the picture that is on the screen and after the move of the window: with a mouse exactly on the thing, with a finger or the keyboard up to 6 px beside it. The circle stays where the finger was, while the picture moves on.
+- A press is reckoned at `pointerdown`: with a mouse exactly on the thing, with a finger or the keyboard up to 6 px beside it.
+- It reaches the page up to 0.1 s after the picture it was aimed at. So it is right if the thing lay there in one of the pictures on the screen in the last 0.1 s, at most four, each with the place the window had then: at 1x four pictures (0.13 s), in slow time two or three. A thing that went by within that time is still delivered, without its act if the way is already taken. The circle stays where the finger was, while the picture moves on.
 - A press costs a try while something is asked for. Free: `home`, `start_go`, the acts, 1.3 s after a right tap (double tap), and when nothing is left to find. No tries left: no circle, no clue.
 - An act that is not loaded in time is left out. The flight waits only for its own pieces.
 - Slow time: 0.4x for 5 s with 0.3 s to both sides; needs 45 pictures to the end of the piece, is over 15 or more before it, rests in a hidden tab. Sound: high-pass 70 Hz, +9 dB above 900 Hz, gain 0.62 (with 0.75 as first planned, three of the six flights clipped, up to 1.14).
@@ -42,7 +43,7 @@ At a parting both ways are held ready; a right tap one picture before B still le
     node tools/game/shell_graph.mjs                        order of the clips
     python3 tools/game/shell_join.py <folder>              makes the test clips
     node tools/game/shell_join.mjs <folder> hhhhh          joins (1 min); hmhmm slowtime: with misses and slow time before every join
-    node tools/game/shell_check.mjs <folder>               22 checks of the page round the picture; 1/2 and 2/2 behind it for the halves (1 min each)
+    node tools/game/shell_check.mjs <folder>               24 checks of the page round the picture; 1/2 and 2/2 behind it for the halves (1 min each)
     node tools/game/shell_play.mjs [ten|miss|spam|slow] [pictures]   the real stage with real presses, long ways skipped; computer, upright, lying
     node tools/game/shell_whole.mjs [Mbit/s] [upright|pc]  a whole flight in real time, nothing skipped (4 min)
     node tools/game/shell_coarse.mjs                       writes tracks/coarse.json (only used where a real track is missing)

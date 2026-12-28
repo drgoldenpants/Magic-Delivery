@@ -18,16 +18,37 @@ const tests = {
     for (const [view, near, far] of [[{}, 0, 2], [PHONE, 4, 9]]) {
       const { p, up, end } = await page({}, view); await go(p, up); await p.evaluate(() => MD.to(500)); await until(p, () => MD.clip === 'flight_1' && MD.V >= 503); await p.evaluate(() => MD.player.pause(true));
       // beside the edge of the train, by so many px of the window: the first place that is outside, and the last inside, along a line through the deepest place
-      const at = await p.evaluate(([near, far]) => { const t = MD.thing, w = MD.view, px = MD.player, hit = (x, y, g) => MD.trackData.hit('train', MD.V, x, y, w.w, w.h, g), left = (w.x * w.w - innerWidth / 2), top = (w.y * w.h - innerHeight / 2);
+      const at = await p.evaluate(([near, far]) => { const t = MD.thing, w = MD.view, V = MD.V, hit = (x, y, g) => MD.trackData.hit('train', V, x, y, w.w, w.h, g), left = (w.x * w.w - innerWidth / 2), top = (w.y * w.h - innerHeight / 2);
         for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1]]) { let x = t.x * w.w, y = t.y * w.h, k = 0; while (hit(x, y, 0) && k++ < 2000) { x += dx / 2; y += dy / 2; }
           const n = Math.hypot(dx, dy), P = d => [x + dx / n * d - left, y + dy / n * d - top], A = P(near ? near : -3), B = P(far), clear = hit(x + dx / n * far, y + dy / n * far, near ? 6 : 0);
-          if (!clear && [A, B].every(([X, Y]) => X > 3 && X < innerWidth - 60 && Y > 3 && Y < innerHeight - 3)) return { A, B }; } return null; }, [near, far]);
-      assert(at, 'no edge in the window'); await p.evaluate(() => MD.player.pause(false)); await p.evaluate(() => MD.to(500)); await until(p, () => MD.clip === 'flight_1' && MD.V >= 500);
-      await p.evaluate(() => { const f = MD.player; f.pause(true); }); const V = await p.evaluate(() => MD.V);
-      // the film stands: a tap is not taken then, so the reckoning itself is asked, at the same picture
-      const r = await p.evaluate(({ A, B, g }) => { const w = MD.view, q = ([X, Y]) => MD.trackData.hit('train', 503, X + w.x * w.w - innerWidth / 2, Y + w.y * w.h - innerHeight / 2, w.w, w.h, g); return [q(A), q(B)]; }, { ...at, g: near ? 6 : 0 });
-      assert.deepEqual(r, [true, false], JSON.stringify({ at, V, near })); await end();
+          if (!clear && [A, B].every(([X, Y]) => X > 3 && X < innerWidth - 60 && Y > 3 && Y < innerHeight - 3)) return { A, B, V, w }; } return null; }, [near, far]);
+      assert(at, 'no edge in the window');
+      const r = await p.evaluate(({ A, B, V, w, g }) => [A, B].map(([X, Y]) => MD.trackData.hit('train', V, X + w.x * w.w - innerWidth / 2, Y + w.y * w.h - innerHeight / 2, w.w, w.h, g)), { ...at, g: near ? 6 : 0 }); // at the very picture the edge was sought in
+      assert.deepEqual(r, [true, false], JSON.stringify({ at, near })); await end();
     }
+  },
+  async 'a press counts for the last four pictures, not for older ones; in slow time for the same time'() {
+    for (const view of [PHONE, {}]) for (const slow of [false, true]) {
+      const { p, up, end } = await page({}, view); await go(p, up); const g = view === PHONE ? 6 : 0;
+      // own list of what was on the screen; then a place of the window that lay on the glow only a while ago
+      const r = await p.evaluate(async ({ g, slow }) => { const frame = () => new Promise(requestAnimationFrame), out = {}, all = MD.graph.rounds.map(r => r.id).filter(x => x !== 'glow');
+        for (const want of ['late', 'old']) for (let turn = 0; turn < 6 && !out[want]; turn++) {
+          MD.set({ found: [...all], left: 10, slow: 1 }); const V0 = slow ? 1005 : 960; MD.to(V0); while (!(MD.clip === 'flight_2' && MD.V >= V0 + 5 && MD.V < V0 + 40)) await frame(); while (slow && MD.rate !== .4 && MD.V < 1100) { MD.slowTime(); await frame(); }
+          const seen = []; while (MD.V < 1105 && !out[want]) { await frame(); const now = performance.now(), V = MD.V, w = MD.view; if (!seen.length || seen[0].V !== V) seen.unshift({ V, w, t: now }); if (seen.length < 9 || MD.rest > 0 || (slow && MD.rate !== .4)) continue;
+            const on = (s, X, Y) => MD.trackData.hit('glow', s.V, X + s.w.x * s.w.w - innerWidth / 2, Y + s.w.y * s.w.h - innerHeight / 2, s.w.w, s.w.h, g), gone = i => i ? now - seen[i - 1].t : 0; // ms since it left the screen
+            const counts = i => i >= (slow ? 1 : 2) && i < 4 && gone(i) < 75, never = i => i > 4 || gone(i) > 130; // between the two: too near to the limit for a test
+            for (let n = 0; n < 150 && !out[want]; n++) { const X = Math.random() * innerWidth, Y = Math.random() * innerHeight, i = seen.slice(0, 9).findIndex(s => on(s, X, Y)); if (i < 1 || !(want === 'late' ? counts(i) : never(i))) continue;
+              const k = w.w, x = (X + w.x * w.w - innerWidth / 2) / k, y = (Y + w.y * w.h - innerHeight / 2) / w.h; out[want] = { got: MD.tap(x, y, g), back: i, ms: Math.round(gone(i)), V, now: MD.V }; break; } } }
+        return out; }, { g, slow });
+      assert(r.late && r.old, 'no such place found ' + JSON.stringify(r)); assert.equal(r.late.got, 'right', JSON.stringify(r)); assert(['wrong', 'nothing'].includes(r.old.got), JSON.stringify(r));
+      console.log(`      ${g ? 'finger' : 'mouse'}${slow ? ', slow time' : ''}: right ${r.late.back} pictures late (${r.late.ms} ms), not right ${r.old.back} pictures late (${r.old.ms} ms)`); await end();
+    }
+  },
+  async 'a press that arrives just after the thing has gone by, over a join, still delivers it; a later one does not'() {
+    for (const [wait, want] of [[0, 'right'], [200, 'not']]) { const { p, up, end } = await page(); await go(p, up); await p.evaluate(() => MD.to(590));
+      const r = await p.evaluate(async wait => { const frame = () => new Promise(requestAnimationFrame); let at = null; while (MD.clip !== 'flight_1' || MD.V < 594) await frame(); while (MD.clip === 'flight_1') { const V = MD.V; if (V >= 621) { const w = MD.view, t = MD.thing || at; at = t && { x: t.x, y: t.y }; } await frame(); }
+        if (wait) await new Promise(z => setTimeout(z, wait)); const V = MD.V, got = MD.tap(at.x, at.y, 0); return { got, V, found: MD.found, left: MD.left, clip: MD.clip }; }, wait);
+      assert(want === 'right' ? r.got === 'right' && r.found[0] === 'train' : r.got !== 'right' && !r.found.length, JSON.stringify(r)); assert.equal(r.left, 9); assert.equal(r.clip, 'flight_2'); await until(p, () => MD.clip === 'flight_2' && MD.V > 700); await end(); }
   },
   async 'a press: circle at the place, number, only one double tap free; nothing over the flight but three things'() {
     const { p, up, end } = await page({}, PHONE); await go(p, up); await until(p, () => MD.V > 14); await p.waitForTimeout(1300);
