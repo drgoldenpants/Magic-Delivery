@@ -91,7 +91,7 @@ At 1920x1080 with four browsers about 5 s a picture with the stand-in boxes (of 
 
 `PAGE=page.html NP=4 node l2/tools/check.mjs <folder> joints | 0-5400 | same 300 1700 | time 200`, then `python3 l2/tools/check.py <folder>` for the pictures. It goes on where it stopped; `--seconds 3000` in the background is much quicker than parts of a minute, because starting the browsers costs most of a short part. Not seen by it: slow fades, shimmer of fine lines, things in the wrong place. Look at the pictures too.
 
-Measured: 16 pictures at 960x540 are equal in every point whether drawn first in a new browser or after others. Not tried: 1920x1080, and two machines of different kind.
+Measured: 16 pictures at 960x540 are equal in every point whether drawn first in a new browser or after others. At 1920x1080 five pictures (300, 1290, 2250, 3300, 5250) drawn on two sessions' machines are the same files byte by byte; both had the same processor (Xeon 2.10 GHz, avx512). A different processor is not tried: compare `grep "model name" /proc/cpuinfo` before the start.
 
 Seconds a picture at 1920x1080 (every 200th): one browser 13.2 on average, three 13.9 each (one picture in 4.6 s), four 15.3 each (one in 3.8 s). Memory at most: three browsers 9.5 GB, four 12.6 GB, both round 1800. A session is cut off at 14.0 GB: four browsers starting at once on picture 2000 lost one to that.
 
@@ -114,3 +114,6 @@ Whole run about 6.5 h of one machine (from the times above, and 10 % more, as 18
 
 With six: 0-1020, 1020-1820, 1820-2480, 2480-3270, 3270-4180, 4180-5400, about 65 min each. The end number is not included, as in draw.mjs. Machines 3 and 5 take a few minutes more than the table says if they use three browsers throughout.
 All from the same commit. Each machine also draws the first picture of the next part, and the two are compared before anything is joined: that shows at once if two machines draw differently.
+
+Size, measured on eight places of 48 pictures, H.264 crf 14, 1920x1080: 85 MB for 540 pictures on average, but 159 MB in the palm house (GitHub takes at most 100 MB a file). So 270 pictures a piece: about 42 MB, at most about 80. The whole run about 850 MB; at crf 18 about 490.
+`l2/tools/part.sh <pictures> <from> <to> <folder>` makes the pieces and their checksums, `l2/tools/join.sh <folder> <film.wav> <film.mp4>` joins them without encoding again.
