@@ -16,7 +16,7 @@ Shell.slowSet = ({ low, shelf, music }, rate, t) => {
 Shell.Sound = function (url) {
   const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
   const files = new Map(), buffers = new Map();
-  const small = new Map(), UI = ['start', 'right', 'wrong', 'nothing', 'empty', 'star', 'stamp', 'done', 'buy', 'slow_in', 'slow_out'];
+  const small = new Map(), UI = ['start', 'right', 'wrong', 'nothing', 'empty', 'clue', 'chow', 'chow_2', 'chow_3', 'done', 'buy', 'slow_in', 'slow_out'];
   let ctx = null, master, music, low, shelf, on = true, voice = null, want = [], bad = 0;
 
   function file(name) {

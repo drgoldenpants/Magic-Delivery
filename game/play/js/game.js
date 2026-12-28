@@ -1,10 +1,10 @@
-// The game: one whole flight, ten tries, deliveries, stars, slow time, title and result page; everything that is not the picture itself.
+// The game: one whole flight, ten tries, deliveries, Jiji Chow, slow time, title and result page; everything that is not the picture itself.
 var Shell = globalThis.Shell || (globalThis.Shell = {});
 
 (async function () {
   const $ = s => document.querySelector(s), game = $('.game'), stage = $('.stage');
   const ui = { clue: $('.game>.clue'), tries: $('.tries'), slow: $('.btn.slow'), marks: $('.marks'), reticle: $('.reticle'), loading: $('.loading'),
-    startPage: $('.screen.start'), donePage: $('.screen.done'), shop: $('.shop'), won: $('.won'), buy: $('.btn.buy'), need: $('.need'),
+    startPage: $('.screen.start'), donePage: $('.screen.done'), shop: $('.shop'), won: $('.won'), bowl: $('.bowl'), buy: $('.btn.buy'), need: $('.need'),
     sound: $('.btn.sound'), full: $('.btn.full'), start: $('.btn.start'), replay: $('.btn.replay'), toshop: $('.btn.toshop'), retry: $('.btn.retry') };
   const put = (e, s, t) => { const x = e.querySelector(s); t = String(t); if (x.textContent !== t) x.textContent = t; };
   const hide = (e, h) => { if (e.hidden !== h) e.hidden = h; };
@@ -14,20 +14,21 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   const phone = matchMedia('(pointer:coarse)').matches;
   // what the player can do
   const TRIES = 10, REACH = 6 /* px beside the thing that count with a finger; none with a mouse */;
-  const DELIVERY = 10, PRICE = 15, FIRST = 15, CARRY = 3; // stars
+  const FLIGHT = 5, DELIVERY = 2, PRICE = 10, FIRST = 10, CARRY = 3; // Jiji Chow: for a flight, for each delivery in it; slow time costs; a new player has; at most carried
   const SLOW = 0.4, SLOW_MS = 5000, SOFT_MS = 300, SLOW_LAST = 22 /* pictures before a join: at normal speed again */, SLOW_NEED = 45 /* as many must be left to begin */;
-  const CLUE_FROM = 12, SINK_MS = 800, NEXT_MS = 1300 /* after a delivery without a clip */;
+  const CLUE_FROM = 12, SINK_MS = 800, REST_MS = 1300 /* after a right tap nothing is counted: a double tap costs nothing */;
 
   // ---- progress
+  let P = null;
   const KEY = 'magic-delivery-2', OLD = 'magic-delivery-1';
-  const fresh = () => ({ found: [], stars: FIRST, slow: 0, sound: true, full: true, done: 0 });
+  const fresh = () => ({ found: [], chow: FIRST, slow: 0, sound: true, full: true, done: 0 });
   const read = key => { try { const s = JSON.parse(localStorage.getItem(key)); return s && Array.isArray(s.found) ? s : null; } catch (e) { return null; } };
   const count = (n, max) => Number.isFinite(n) ? Math.max(0, Math.min(max, Math.floor(n))) : 0;
   let save = fresh();
   { const s = read(KEY), old = !s && read(OLD);
-    if (s) save = Object.assign(fresh(), s, { stars: count(s.stars, 1e6), slow: count(s.slow, CARRY) });
-    if (old) Object.assign(save, { found: old.found, sound: old.sound !== false, done: count(old.done, 1e6), stars: FIRST + DELIVERY * new Set(old.found).size }); }
-  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+    if (s) save = Object.assign(fresh(), s, { chow: count(s.chow ?? FIRST, 1e6), slow: count(s.slow, CARRY) });
+    if (old) Object.assign(save, { found: old.found, sound: old.sound !== false, done: count(old.done, 1e6) }); }
+  const keep = () => { if (P) save.lead = Math.round(P.lead); try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 
   // ---- the parts
   let S;
@@ -60,17 +61,22 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
 
   // ---- state
   let state = 'load', go = false, waitFor = null, pressed = 0;
-  let left = TRIES, won = 0, news = [];      // of this flight: tries, stars, deliveries
-  let hit = null, rest = 0;                  // the thing that was just tapped, until the flight goes on (its clip, or `rest` ms)
+  let left = TRIES, won = 0, news = [];      // of this flight: tries, Jiji Chow, deliveries
+  let rest = 0;                              // ms after a right tap in which taps are free
   const V = () => G.isFlight(P.clip) ? G.clips[P.clip].from + P.pic : -1;
   const tapped = (c = P.clip) => { const r = G.roundAt(c); return !!r && news.includes(r.id); }; // delivered in this flight; what an earlier one delivered is not asked for and has no act
   const open = r => left > 0 && !save.found.includes(r.id);
-  // the thing that is asked for now: the next one ahead that is not delivered; null while a delivery is on its way
-  const asked = () => { const v = V(); return state !== 'play' || v < 0 || hit || left < 1 ? null : rounds.find(r => r.B > v && !save.found.includes(r.id)) || null; };
+  // The thing whose clue is up: the next one ahead that is not delivered. In a clip beside the film: the next one after the place where it comes back
+  function letter() {
+    const c = P.clip, v = G.isFlight(c) ? V() : c && G.side(c) ? G.clips[c].join : -1;
+    return state !== 'play' || v < 0 || left < 1 ? null : rounds.find(r => r.B > v && !save.found.includes(r.id)) || null;
+  }
+  // ... and what a tap is reckoned for: only in the flight itself
+  const asked = () => G.isFlight(P.clip) && rest <= 0 ? letter() : null;
   const setState = s => { state = s; game.dataset.state = s; hide(ui.startPage, s !== 'start'); hide(ui.donePage, s !== 'done'); view.size(); show(); };
 
-  const P = Shell.Player([...stage.querySelectorAll('video')], {
-    fps: S.fps, len: G.len, source: loader.source,
+  P = Shell.Player([...stage.querySelectorAll('video')], {
+    fps: S.fps, lead: save.lead, len: G.len, source: loader.source,
     pick: () => P.clip === 'start_loop' && !(go && ready()) ? 'start_loop' : G.next(P.clip, tapped(), c => P.holds(c)), // a side clip that is not here in time is left out
     onlength: (name, n) => { wrongLength[name] = { file: n, stage1: G.len(name) }; if (debug) console.warn('wrong n in stage1.json: ' + name + ' has ' + n + ' pictures, not ' + G.len(name)); },
     onpic: pic, onshow, onend: finished, ontick: tick,
@@ -99,7 +105,6 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     view.to(clip, P.pic);
     if (state === 'load' || (clip === 'start_loop' && !go && state !== 'start')) setState('start');
     if (clip !== 'start_loop' && state !== 'play') setState('play');
-    if (G.isFlight(clip)) hit = null; // the act is over, or there was none: the next letter
     if (!G.isFlight(clip)) endSlow(true);
     leaving = false; clue(); show(); plan();
   }
@@ -110,19 +115,19 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   // ---- the clue: words that rise and sink (the effect itself: look.css)
   let clueId = null, sinkAt = 0;
   function clue() {
-    const r = asked(), v = V(), want = r && v >= CLUE_FROM ? r.id : null, now = performance.now();
+    const r = letter(), v = V(), want = r && (v < 0 || v >= CLUE_FROM) ? r.id : null, now = performance.now();
     if (sinkAt) { if (now < sinkAt) return; sinkAt = 0; clueId = null; hide(ui.clue, true); ui.clue.classList.remove('is-leaving'); }
     if (clueId === want) return;
     if (clueId) { sinkAt = now + SINK_MS; ui.clue.classList.add('is-leaving'); return; }
     clueId = want; ui.clue.classList.remove('is-leaving'); ui.clue.dataset.text = r.clue;
     ui.clue.replaceChildren(...r.clue.split(' ').flatMap((w, i) => { const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i); s.textContent = w; return i ? [' ', s] : [s]; }));
-    hide(ui.clue, false);
+    hide(ui.clue, false); sound.ui('clue');
   }
 
   // ---- slow time: 0.4x for five seconds, softly in and out, over before the next join
   let slow = null; // {ms, out}
   const pastSlow = () => G.isFlight(P.clip) ? G.len(P.clip) - P.pic : 0; // pictures left in this piece
-  const maySlow = () => !!asked() && !slow && save.slow > 0 && !P.paused && pastSlow() >= SLOW_NEED;
+  const maySlow = () => G.isFlight(P.clip) && !!letter() && !slow && save.slow > 0 && !P.paused && pastSlow() >= SLOW_NEED;
   function startSlow() {
     if (!maySlow()) return;
     save.slow--; keep(); slow = { ms: 0, out: false }; sound.ui('slow_in'); show();
@@ -144,11 +149,12 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   let last = 0;
   function tick(now) {
     const d = Math.min(100, now - last); last = now;
-    if (rest > 0 && !P.paused && (rest -= d) <= 0) hit = null;
+    if (rest > 0 && !P.paused) rest -= d;
     // decoding begins with this very tap: a start sound that comes too late is left out
     if (pressed && now - pressed > 300) pressed = 0;
     if (pressed && sound.has('start') && sound.running) { pressed = 0; sound.ui('start'); }
     if (P.clip) {
+      drops(now);
       if (go && leaving !== true && P.clip === 'start_loop' && !G.has('start_go') && ready()) { leaving = true; P.cut(first()); } // nothing joins the loop to the flight: at once
       runSlow(d);
       P.rate(speed());
@@ -197,14 +203,14 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     }
     put(ui.start, '.label', save.found.length && save.found.length < ids.length ? 'Fly on' : save.found.length ? 'Fly again' : 'Start');
     // shop
-    put(ui.shop, '.purse .num', save.stars); put(ui.shop, '.purse .label', save.stars === 1 ? 'star' : 'stars'); put(ui.shop, '.have .num', save.slow);
-    ui.buy.disabled = save.stars < PRICE || save.slow >= CARRY; hide(ui.need, save.stars >= PRICE || save.slow >= CARRY);
+    put(ui.shop, '.purse .num', save.chow); put(ui.shop, '.have .num', save.slow);
+    ui.buy.disabled = save.chow < PRICE || save.slow >= CARRY; hide(ui.need, save.chow >= PRICE || save.slow >= CARRY);
     // result
     const all = save.found.length === ids.length;
     ui.donePage.classList.toggle('is-all', all);
     put(ui.donePage, '.title', all ? 'Stage complete' : save.found.length + ' of ' + ids.length + ' delivered');
-    put(ui.donePage, '.lead', all ? 'Five parcels, five happy faces. The cat is proud of you.' : 'The other parcels are still in the bag. Fly again!');
-    put(ui.won, '.num', won); put(ui.won, '.label', won === 1 ? 'star' : 'stars'); hide(ui.won, !won);
+    put(ui.donePage, '.lead', all ? 'Ten parcels, ten happy faces. The cat is proud of you.' : 'The other parcels are still in the bag. Fly again!');
+    put(ui.won, '.num', won);
     ui.sound.classList.toggle('is-off', !save.sound); ui.sound.setAttribute('aria-pressed', save.sound);
   }
 
@@ -218,17 +224,15 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     if (state !== 'play' || P.paused || P.blocked || left < 1) return 'none';
     const W = view.width, H = view.height, v = V(), r = asked();
     if (!r) { mark(x, y); return 'free'; } // home, an act, or nothing is asked for: costs nothing
-    const right = v >= r.from && (tracks.has(r.id) ? tracks.hit(r.id, v, [0], x, y, W, H, reach) : true);
+    const right = v >= r.from && (tracks.has(r.id) ? tracks.hit(r.id, v, x, y, W, H, reach) : true);
     left--; mark(x, y, right);
     let what = 'right';
     if (right) {
-      hit = r.id; rest = G.roundAt(P.clip) === r && G.act(P.clip, true) ? 0 : NEXT_MS;
-      save.found.push(r.id); news.push(r.id); save.stars += DELIVERY; won += DELIVERY; keep();
-      sound.ui('right'); setTimeout(() => sound.ui('star'), 500);
+      rest = REST_MS; save.found.push(r.id); news.push(r.id); keep(); sound.ui('right');
       P.redecide(); plan();
       try { navigator.vibrate && phone && navigator.vibrate(30); } catch (e) {}
     } else {
-      const thing = tracks.who(v, x, y, W, H, 0) || ids.find(id => id !== r.id && tracks.hit(id, v, [0], x, y, W, H, 0));
+      const thing = tracks.who(v, x, y, W, H, 0) || ids.find(id => id !== r.id && tracks.hit(id, v, x, y, W, H, 0));
       sound.ui(thing || !sound.has('nothing') ? 'wrong' : 'nothing'); what = thing ? 'wrong' : 'nothing';
     }
     if (left < 1) { setTimeout(() => sound.ui('empty'), right ? 1100 : 250); plan(); }
@@ -253,8 +257,8 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
 
   // ---- buttons
   function newFlight() {
-    left = TRIES; won = 0; news = []; hit = null; rest = 0; slow = null;
-    if (save.found.length === ids.length) save.found = []; // everything is delivered: the stage begins anew, stars stay
+    left = TRIES; won = 0; news = []; rest = 0; slow = null;
+    if (save.found.length === ids.length) save.found = []; // everything is delivered: the stage begins anew, Jiji Chow stays
     go = true; keep(); show();
     wake(); if (save.full) toFull(); stage.focus({ preventScroll: true });
   }
@@ -264,7 +268,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   }
   function replay() { newFlight(); sound.ui('start'); P.cut(G.again()); }
   function toStart() {
-    go = false; hit = null; slow = null; left = TRIES; leaving = false;
+    go = false; rest = 0; slow = null; left = TRIES; leaving = false;
     loader.order(['start_loop', ...G.ahead('start_loop', false, open)]); P.cut('start_loop');
   }
   ui.start.addEventListener('click', begin);
@@ -272,8 +276,8 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   ui.toshop.addEventListener('click', toStart);
   ui.slow.addEventListener('click', () => { startSlow(); stage.focus({ preventScroll: true }); });
   ui.buy.addEventListener('click', () => {
-    if (save.stars < PRICE || save.slow >= CARRY) return;
-    save.stars -= PRICE; save.slow++; keep(); sound.unlock(); sound.ui('buy'); show();
+    if (save.chow < PRICE || save.slow >= CARRY) return;
+    save.chow -= PRICE; save.slow++; keep(); sound.unlock(); sound.ui('buy'); show();
   });
   ui.sound.addEventListener('click', () => { save.sound = !save.sound; sound.set(save.sound); keep(); show(); });
   ui.retry.addEventListener('click', () => loader.retry());
@@ -307,11 +311,20 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   document.addEventListener('visibilitychange', sleep);
   addEventListener('pagehide', keep);
 
-  // ---- the end of the flight
+  // ---- the end of the flight: biscuits for the cat, they fall one after the other (look.css: the first lands at 1.3 s, then one every 0.13 s)
+  let falling = null;
   function finished() {
-    if (news.length) { save.stars += left; won += left; }
+    won = FLIGHT + DELIVERY * news.length; save.chow += won;
     const all = save.found.length === ids.length; if (all) save.done++;
-    keep(); setState('done'); sound.ui(all ? 'done' : 'stamp');
+    ui.bowl.replaceChildren(...Array.from({ length: won }, (_, i) => { const b = document.createElement('i'); b.style.setProperty('--i', i); return b; }));
+    falling = { from: performance.now(), n: 0 };
+    keep(); setState('done'); if (all) sound.ui('done');
+  }
+  function drops(now) {
+    if (!falling) return;
+    if (state !== 'done' || falling.n >= won) { falling = null; return; }
+    if (now - falling.from < 1300 + falling.n * 130) return;
+    sound.ui(['chow', 'chow_2', 'chow_3'][falling.n++ % 3]);
   }
 
   // ---- the pictures of the look, all at the beginning: a stamp that is won when the line is gone must not be empty
@@ -333,7 +346,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   P.cut(G.has('start_loop') ? 'start_loop' : G.flights[0]);
 
   Shell.debug && debug && Shell.debug({ S, G, P, loader, tracks, sound, view, tap, begin, startSlow, asked, wrongLength, V, pic: $('.pic'),
-    get save() { return save; }, get state() { return state; }, get left() { return left; }, get won() { return won; }, get hit() { return hit; }, get slow() { return slow; },
-    jump(clip, n) { if (!go) newFlight(); hit = null; slow = null; P.cut(clip, n || 0); },
-    set(o) { if (o.found) save.found = o.found; if (o.left >= 0) left = o.left; if (o.stars >= 0) save.stars = o.stars; if (o.slow >= 0) save.slow = o.slow; hit = null; keep(); show(); plan(); } });
+    get save() { return save; }, get state() { return state; }, get left() { return left; }, get won() { return won; }, get rest() { return rest; }, get slow() { return slow; },
+    jump(clip, n) { if (!go) newFlight(); rest = 0; slow = null; P.cut(clip, n || 0); },
+    set(o) { if (o.found) save.found = o.found; if (o.left >= 0) left = o.left; if (o.chow >= 0) save.chow = o.chow; if (o.slow >= 0) save.slow = o.slow; rest = 0; keep(); show(); plan(); } });
 })();

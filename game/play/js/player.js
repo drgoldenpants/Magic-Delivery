@@ -11,7 +11,7 @@ Shell.Player = function (videos, o) {
   const joins = [];
   let front = null, wanted = [], commit = null, cut = null;
   let rate = 1, target = 1, rateAt = 0, paused = false, blocked = false;
-  let lead = 45, frame = 16.7, lastTick = 0, ended = false, waiting = 0, nudged = 0;
+  let lead = o.lead >= 0 && o.lead <= 250 ? o.lead : 45, frame = 16.7, lastTick = 0, ended = false, waiting = 0, nudged = 0;
 
   const picOf = t => Math.floor(t * FPS + 0.5);
   const is = (s, key) => { const k = Shell.split(key); return s.clip === k.clip && s.at === k.at; };
@@ -95,7 +95,7 @@ Shell.Player = function (videos, o) {
     front = s;
     s.v.classList.add('is-front');
     if (old) { old.v.classList.remove('is-front'); old.leaving = true; }
-    const log = { from: old && old.clip, lastPic: old && old.pic, lastAt: old && Math.round(old.disp * 10) / 10, to: s.clip, rate, end: Math.round(end * 10) / 10, swap: Math.round(now * 10) / 10, sure: s.sure, first: [] };
+    const log = { from: old && old.clip, lastPic: old && old.pic, lastAt: old && Math.round(old.disp * 10) / 10, to: s.clip, at: s.at, rate, end: Math.round(end * 10) / 10, swap: Math.round(now * 10) / 10, sure: s.sure, first: [] };
     s.log = log.first; if (s.pic >= 0) log.first.push([s.pic, Math.round(s.disp * 10) / 10]);
     s.learn = { end, log, steady: !!old && end > 0 && now - end < 30 };
     joins.push(log); if (joins.length > 60) joins.shift();
