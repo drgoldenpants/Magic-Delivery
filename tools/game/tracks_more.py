@@ -18,6 +18,7 @@ def mask(id, v, r, s, d, im):
         for i in range(1, n):   # one flower: its petals and the bright heart between them
             u = (k * (lab == i)).astype(np.uint8); y, x = np.nonzero(u)
             if len(y) < (7 if far else 14) or not (core & (u > 0)).any(): continue
+            if v >= 1096 and (np.minimum(q, b) - g)[u > 0].max() < 68: continue   # at the edge of the wood the bark is violet too, but never so strongly
             if far and not (b[u > 0].mean() > 200 and (np.minimum(q, b) - g)[u > 0].max() > -25 and .35 * h < y.mean() < .8 * h): continue   # pale leaves
             z = int(np.clip(.45 * min(x.max() - x.min(), y.max() - y.min()), 3, 41)) | 1; u = cv2.copyMakeBorder(u, 50, 50, 50, 50, cv2.BORDER_CONSTANT); m |= cv2.morphologyEx(u, cv2.MORPH_CLOSE, e(z))[50:-50, 50:-50]
     elif id == 'wave':

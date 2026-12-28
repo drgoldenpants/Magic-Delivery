@@ -82,7 +82,7 @@ Looked at on stills only, not in motion.
 | liner | 1592 | 2123 | 2190 | the white ship below the cliff and the one far out (to 1887), then the great one from 1932; none 1888-1931 |
 | wave | 2348 | 2420 | 2480 | the breaking crest, what the light shines through, and the dark wall above the horizon |
 | plane | 3108 | 3262 | 3376 | body, wings, engines; at the end a small dark shape in the haze |
-| balloons | 3500 | 3739 | 3750 | the bunch, hot-air balloons, sky lanterns |
+| balloons | 3500 | 3734 | 3750 | the bunch, hot-air balloons, sky lanterns |
 | moon | 3656 | 4046 | 4131 | its disc; behind the houses 3860-3995 |
 | driver | 4060 | 4480 | 4480 | every racing car, however small |
 
@@ -91,3 +91,13 @@ Overlaps: balloons and moon 3656-3749, moon and driver 4060-4130. The moon is in
 Masks: `STEP=2` needs a mask for every second picture (`FINE=3`); `COARSE=<folder>` with `STEP=4` makes do with the coarse ones. The window for phones held upright (`tracks_pan.py`) goes to the thing only until a tenth of the window shows it (`ENOUGH`); cutting her is dear also while a thing is there (`BODY`).
 
 The moon, upright: only taps before 4046 bring her act, so the window goes to the moon from 3965 on; she is out of it from about 3972 to 4036, the moon is in it from 3996 (1.7 s before B without a break). At 3780-3800 half of the disc is seen beside her.
+
+Windows made by hand with `tools/game/pan_act.py` stand in `HAND` in `tracks_pan.py`; they, and every clip there are no masks for, are carried over from the `pan.json` that is there.
+
+## Weight, and faulty masks
+
+Phones load the whole folder at the start: it may hold 1.2 MB, it holds 1.06. So: glow every picture (the flowers move by more than their size in two), liner, wave, balloons and driver every 2nd picture, the others every 4th (`FAST`); outlines may leave the thing by 1.4 px of 960 (`EPS`); a small piece that a box fits is a leaning box (`SMALL`); the ellipses, only for the middle, every 8th picture. `other.json` (it names the thing hit by a wrong press) goes through `tracks_light.py`.
+
+Now and then, above all in the first picture of a job of `tracks_mask.cjs`, the scene gets into the mask of the rider and cuts holes into the outlines (1040 and 1114 of the shining flower). `python3 tools/game/tracks_mend.py <folder of masks>` finds and mends them; run it before `tracks_outline.py` and `tracks_pan.py`.
+
+Of girl, cat and broom together two thirds shall be in the window (`WHOLE`): so she stays whole at 422-546, 2428-2468, 4176-4270 and 4396-4434; the price: the train is out of the window for 0.7 s (426-446), the red car for 0.5 s (4200-4215). `do_train`: the window shows hook, hand and bag from 28 to 86.
