@@ -8,7 +8,7 @@ precision highp float;layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;
  float m=.10+.16*h+.30*smoothstep(.72,.95,h2);m+=.22*smoothstep(.16,.0,e)*far+.16*smoothstep(.45,.0,f.y)*far;m*=.72+.56*n3(vW*.8);
  // drops that have run down leave clear streaks
  float s=n2(vec2(vT.x*16.,floor(vT.y*.35)));m*=1.-.55*smoothstep(.62,.80,s)*smoothstep(.0,.3,fract(vT.y*.35))*far;m*=mix(1.,1.7,pow(1.-abs(dot(N,V)),2.));m=clamp(m*.85,0.,.55)*smoothstep(190.,120.,d);
- float t=max(dot(-V,uSun),0.);vec3 L=l2amb(-N)*.72*vec3(.93,1.04,.95)+uSunC*(.030+.05*abs(dot(N,uSun))+.10*pow(t,5.)+.35*pow(t,40.));oC=vec4(L*m,1.-m);}`;
+ float t=max(dot(-V,uSun),0.);vec3 L=l2amb(-N)*.72*vec3(.93,1.04,.95)+uSunC*(.030+.05*abs(dot(N,uSun))+.10*pow(t,5.)+.35*pow(t,40.));m*=l2cloud(d);oC=vec4(L*m,1.-m);}`;
  o.dew=(U,vp)=>{dew||=new Prog('s7dew',DFS(),DVS);if(!o.sk){const g=new KIT.Geo();for(let i=0;i<4;i++)g.add(PALMH.glass(i*40,i*40+40),M.id());const v=[];for(let i=0;i<g.v.length;i+=14)v.push(...g.v.slice(i,i+3),...g.v.slice(i+3,i+6),(i/14%4===0||i/14%4===3)?-g.v[i+2]:-g.v[i+2],o.arc(g.v[i],g.v[i+1]));o.sk=new Mesh(v,[3,3,2],g.i);}
   dew.use({...U,uM:P.B,uVP:vp});gl.disable(gl.CULL_FACE);o.sk.draw();gl.bindVertexArray(null);};
  // length along the skin, so that the panes sit on the bars

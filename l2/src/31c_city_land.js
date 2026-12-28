@@ -2,7 +2,7 @@
 // The houses themselves are drawn by 31b_city.js from the lists given here (L2.CITY.parts); this file draws the ground, the quays, the trees and the trains.
 //  LAND.f(x,z)   -> metres to the nearest water (minus: in the water)     LAND.hole(x,z,r) -> true where a place of the plan (foundry, engine, garden, clock) wants the ground for itself
 //  LAND.town(x,z)-> the quarter: {c middle, a angle, e metres to its edge}. Every quarter has its own grid of streets, wide streets run between them, a square lies in its middle
-const LAND=(()=>{const o={Y:4,from:1720,to:5400},w1=(t,s)=>Math.sin(t*.0041+s)*.6+Math.sin(t*.0113+s*2.3)*.28+Math.sin(t*.031+s*4.1)*.12;
+const LAND=(()=>{const o={Y:4,from:1540,to:5400},w1=(t,s)=>Math.sin(t*.0041+s)*.6+Math.sin(t*.0113+s*2.3)*.28+Math.sin(t*.031+s*4.1)*.12;
  const seg=(P,x,z)=>{let d=1e9;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],u=b[0]-a[0],v=b[1]-a[1],t=clamp(((x-a[0])*u+(z-a[1])*v)/(u*u+v*v));d=min(d,Math.hypot(x-a[0]-u*t,z-a[1]-v*t));}return d;};o.seg=seg;
  const spl=(P,st=14)=>{const Q=[];for(let i=0;i<P.length-1;i++){const p=[P[max(0,i-1)],P[i],P[i+1],P[min(P.length-1,i+2)]],l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]),N=max(1,Math.round(l/st));for(let k=0;k<N;k++){const t=k/N;Q.push([0,1].map(j=>.5*(2*p[1][j]+(p[2][j]-p[0][j])*t+(2*p[0][j]-5*p[1][j]+4*p[2][j]-p[3][j])*t*t+(3*p[1][j]-p[0][j]-3*p[2][j]+p[3][j])*t*t*t)));}}Q.push(P[P.length-1]);return Q;};
  // the canal of S2, led on to the sea in the west; it ends at the foundry's gate
@@ -110,7 +110,7 @@ L2.add({id:'S7 land',from:LAND.from,to:LAND.to,init(K){const T=K.M,P=LAND.plan()
    for(let i=0;i<=N;i++){const o=i?-(15.2+(i-1)*17)*dir:0,s=S(n)+o,sp=S(n-.5)+o;if(s<12||s>l.len-12)continue;if(!i){c.solid(k.loc,m(s),m(sp));const q=M.pt(m(s),[0,5.3,-4.6]);c.plume({p:q,dir:[0,1,0],v:4,tau:.7,r0:.5,r1:5.5,life:6,rate:2.2,rise:2,dens:.55,col:[.95,.95,.96],seed:4000+ti*97});}else W.push({m:m(s),pm:m(sp),k:[.1*ti,0,0,0]});}});
   if(W.length)c.inst(k.wag,W);}});
 // ---------- the yard between the foundry and the gate of the great engine (seen from above, 1800-1945): tracks with coal trucks, heaps, crates, sheds, lamps ----------
-L2.add({id:'S3 yard',from:1720,to:2000,init(K){const T=K.M,g=new K.Geo(),R=rng(515),EM=L2.PLACE.m('engine'),FI=M.invRigid(L2.PLACE.m('foundry')),lots=LAND.plan().lots,Y=4.02,tr=M.tr,lamps=[],
+L2.add({id:'S3 yard',from:1540,to:2000,init(K){const T=K.M,g=new K.Geo(),R=rng(515),EM=L2.PLACE.m('engine'),FI=M.invRigid(L2.PLACE.m('foundry')),lots=LAND.plan().lots,Y=4.02,tr=M.tr,lamps=[],
   w=(x,z)=>M.pt(EM,[x,0,z]),ok=(x,z,r)=>{const p=w(x,z),q=M.pt(FI,p);if(abs(q[0])<35+r&&q[2]>-388-r)return false;return!lots.some(l=>Math.hypot(l[0]-p[0],l[1]-p[2])<l[3]+r+2);},
   put=(s,x,z,a=0,y=0)=>g.add(K.at(s,M.mul(EM,M.mul(tr(x,Y+y,z),M.ry(a))))),bx=(ww,h,d,m,o={})=>K.box(ww,h,d,{m,bevel:0,...o});
   // two tracks out of the gate, side by side with sleepers, up to where the houses begin
