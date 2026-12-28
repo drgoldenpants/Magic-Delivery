@@ -35,8 +35,12 @@ Checked by numbers (`way_check.mjs`)
 
 Looked at: single real pictures, 640x360, about two in each stretch. NOT looked at: motion, the upright window with real things, the inside of the engine with its real wheels.
 
-# The city (l2/src/31c_city_land.js), pictures 1720-5400
+# The city (l2/src/31c_city_land.js), pictures 1540-5400
 - `LAND.f(x,z)` metres to the nearest water (minus: in it), `LAND.hole(x,z,r)` places left free for foundry, engine, garden, clock; `LAND.town(x,z)` the quarter; `LAND.RAILS`, `LAND.MOLES` lines on the ground.
 - `LAND.plan()` makes the lists once: houses, great things, smoke, lots, trees, squares. They go to `L2.CITY.parts`. The plain houses are drawn here until somebody draws the parts better and sets `L2.CITY.draws=1`.
 - Every house keeps 14 m from the way. Under foundry and engine the ground lies at 3.2, else at 4.
 - Looked at on single pictures of 960x540. Not looked at in motion; speed of drawing not measured.
+- The seven tall stacks (`plan().tall`) are drawn here, not with the other great things: they rise by 60 m while the sea of mist sinks, 3200-3520, and smoke from 3500 on. Within 950 m of the harbour the other stacks are kept low.
+
+# Walk against what is really drawn
+`PAGE=<built page> NP=3 node l2/tools/way_walk.mjs <folder outside the repo> [from-to]`: distances of eye and her to everything drawn, and whether something covers her. How it works and what it cannot see is at the head of the file. About 25 minutes for the whole run.
