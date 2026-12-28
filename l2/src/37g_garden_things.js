@@ -9,8 +9,18 @@ precision highp float;layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;
  // drops that have run down leave clear streaks
  float s=n2(vec2(vT.x*16.,floor(vT.y*.35)));m*=1.-.55*smoothstep(.62,.80,s)*smoothstep(.0,.3,fract(vT.y*.35))*far;m*=mix(1.,1.7,pow(1.-abs(dot(N,V)),2.));m=clamp(m*.85,0.,.55)*smoothstep(190.,120.,d);
  float t=max(dot(-V,uSun),0.);vec3 L=l2amb(-N)*.72*vec3(.93,1.04,.95)+uSunC*(.030+.05*abs(dot(N,uSun))+.10*pow(t,5.)+.35*pow(t,40.));m*=l2cloud(d);oC=vec4(L*m,1.-m);}`;
- o.dew=(U,vp)=>{dew||=new Prog('s7dew',DFS(),DVS);if(!o.sk){const g=new KIT.Geo();for(let i=0;i<4;i++)g.add(PALMH.glass(i*40,i*40+40),M.id());const v=[];for(let i=0;i<g.v.length;i+=14)v.push(...g.v.slice(i,i+3),...g.v.slice(i+3,i+6),(i/14%4===0||i/14%4===3)?-g.v[i+2]:-g.v[i+2],o.arc(g.v[i],g.v[i+1]));o.sk=new Mesh(v,[3,3,2],g.i);}
-  dew.use({...U,uM:P.B,uVP:vp});gl.disable(gl.CULL_FACE);o.sk.draw();gl.bindVertexArray(null);};
+ o.dew=(U,vp,near=true)=>{dew||=new Prog('s7dew',DFS(),DVS);if(!o.sk){const g=new KIT.Geo();for(let i=0;i<4;i++)g.add(PALMH.glass(i*40,i*40+40),M.id());const v=[];for(let i=0;i<g.v.length;i+=14)v.push(...g.v.slice(i,i+3),...g.v.slice(i+3,i+6),(i/14%4===0||i/14%4===3)?-g.v[i+2]:-g.v[i+2],o.arc(g.v[i],g.v[i+1]));o.sk=new Mesh(v,[3,3,2],g.i);}
+  if(near){dew.use({...U,uM:P.B,uVP:vp});gl.disable(gl.CULL_FACE);o.sk.draw();}
+  lat||=new Prog('s7lat',LFS(),DVS);lat.use({...U,uM:P.B,uVP:vp,uA:o.arcs()});gl.disable(gl.CULL_FACE);o.sk.draw();gl.bindVertexArray(null);};
+ // THE LATTICE FROM AFAR: a bar thinner than a point of the picture would break into dots that dance. From 55 m on the panes carry it instead, worked out as the share of each point it covers; the bars themselves are left out from 80 m (LAT.bars), the ribs from 230 m (LAT.ribs)
+ // near(e,l0,l1,R): does the part of the house from l0 to l1 come nearer than R to the eye e (as PALM.loc gives it)
+ o.LAT={bars:80,ribs:230,near:(e,l0,l1,R)=>Math.hypot(max(l0-e[0],e[0]-l1,0),max(abs(e[1])-22,0),max(e[2]-170.5,0))<R};let lat=null;
+ o.arcs=()=>{if(o.ar)return o.ar;const S=P.skin(1),A=[];S.forEach((q,i)=>{if(i&&i<S.length-1)A.push(o.arc(q[0],q[1]),[2,5,8,11,12,13,16,19,22,25].includes(i)?.09:.034);});while(A.length<60)A.push(1e6,.01);return o.ar=new Float32Array(A.slice(0,60));};
+ const LFS=()=>L2.glsl()+`in vec3 vW,vN;in vec2 vT;uniform sampler2D uD;uniform vec2 uA[30];layout(location=0)out vec4 oC;
+float per(float x,float p,float w,float f){x+=w*.5;vec2 e=vec2(x-f*.5,x+f*.5),q=floor(e/p)*w+min(e-floor(e/p)*p,vec2(w));return clamp((q.y-q.x)/f,0.,1.);}
+void main(){float d=length(vW-uEye);if(d<55.)discard;float z=texelFetch(uD,ivec2(gl_FragCoord.xy),0).z;if(z>0.&&z<d-.4)discard;vec3 V=(uEye-vW)/d,N=normalize(vN);if(dot(N,V)<0.)N=-N;vec2 f=max(vec2(length(vec2(dFdx(vT.x),dFdy(vT.x))),length(vec2(dFdx(vT.y),dFdy(vT.y)))),vec2(1e-4))*1.3;
+ float a=1.-per(vT.x,.625,.075,f.x),b=0.;for(int i=0;i<30;i++){float h=uA[i].y*.5;b+=max(0.,min(vT.y+f.y*.5,uA[i].x+h)-max(vT.y-f.y*.5,uA[i].x-h));}a*=1.-clamp(b/f.y,0.,1.);float k=smoothstep(55.,75.,d),r=per(vT.x,5.,.30,f.x)*smoothstep(180.,225.,d);float m=1.-(1.-(1.-a)*k)*(1.-r);if(m<.003)discard;
+ float nl=max(dot(N,uSun),0.);vec3 L=vec3(.64,.75,.68)*(l2amb(N)+uSunC*nl*(nl>0.?l2sun(vW,N):0.));L=l2fog(L,vW);m*=l2cloud(d);oC=vec4(L*m,1.-m);}`;
  // length along the skin, so that the panes sit on the bars
  {const S=P.skin(1),A=[0];for(let i=1;i<S.length;i++)A.push(A[i-1]+Math.hypot(S[i][0]-S[i-1][0],S[i][1]-S[i-1][1]));o.arc=(x,y)=>{let b=0,e=1e9;S.forEach((q,i)=>{const d=Math.hypot(q[0]-abs(x),q[1]-y);if(d<e){e=d;b=A[i];}});return b;};}
  // FOUNTAIN: a brass stand of wheels that turns, a flower of brass leaves, eight thin jets
