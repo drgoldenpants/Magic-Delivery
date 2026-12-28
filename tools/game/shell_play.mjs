@@ -19,6 +19,7 @@ async function page(view, save) {
     const r = await p.evaluate(id => { const r = MD.graph.rounds.find(r => r.id === id); MD.to(Math.max(r.from, r.B - 110)); return r; }, id);
     await until(r => MD.V >= Math.max(r.from + 6, r.B - 104) && MD.V < r.B && MD.id === r.id, r);
     let lost = '';
+    await p.waitForFunction(id => MD.id !== id || MD.V >= MD.graph.rounds.find(r => r.id === id).B - 6 || MD.thing && MD.thing.deep >= 4, id, { timeout: 20000, polling: 'raf' });   // it may be hidden for a while (the moon behind the houses)
     for (let k = 0; k < 9; k++) {
       const at = await p.evaluate(() => { const w = MD.view, t = MD.thing; return t && { deep: t.deep, V: MD.V, X: (t.x - w.x) * w.w + innerWidth / 2, Y: (t.y - w.y) * w.h + innerHeight / 2 }; });
       if (at && at.deep >= 4) { await press(at.X, at.Y); await p.waitForTimeout(40); if ((await get(() => MD.found)).includes(id)) { if (out) await p.screenshot({ path: `${out}/${say.name}_${id}.png` }); say.push(`${id} at V ${await get(() => MD.V)}, ${await get(() => MD.left)} left${lost}`); return true; }
