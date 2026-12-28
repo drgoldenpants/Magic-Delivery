@@ -58,8 +58,7 @@ class HB{
   for(let i=0;i<this.i.length;i+=3){const T=[this.i[i],this.i[i+1],this.i[i+2]];if(v[T[0]*10+6]<100)continue;const P=T.map(j=>[v[j*10],v[j*10+1],v[j*10+2]]),n=V.cross(V.sub(P[1],P[0]),V.sub(P[2],P[0]));let d=0;for(const j of T)d+=n[0]*v[j*10+3]+n[1]*v[j*10+4]+n[2]*v[j*10+5];if(d<0)T.reverse();
    for(const j of T){let q=at.get(j);if(q==null){const o=j*10,[k,pl,tu]=HB.LOOK[HB.SOLID[v[o+6]-100]],a=v[o+8],b=v[o+9];q=G.p([v[o],v[o+1],v[o+2]],[v[o+3],v[o+4],v[o+5]],tu?b:a,tu?a:b,{m:KIT.M[k],pl,ao:v[o+7],edge:.35,seed:hash1((v[o+6]*3.1+Math.floor(j/8))%977)});at.set(j,q);}G.i.push(q);}}
   for(const[g,m]of this.K||[])G.add(g,m);return G;}
- // into a mesh of the core: while it does not know the shapes of the kit, they are made simpler
- static gpu(G){if(L2.kitMesh)return L2.kitMesh(G);const o=L2.geo(),v=G.v,K=KIT.M,X=L2.M,N=Object.keys(K).sort((a,b)=>K[a]-K[b]).map(k=>X[k]??({rust:X.copper,glass:X.slate,hot:X.hot,enamel:X.paint,plaster:X.stone,gold:X.brass,rope:X.linen,lamp:X.glasslit,lampglass:X.glasslit,pane:X.steel,tar:X.iron,tile:X.brick}[k]??X.iron));for(let i=0;i<v.length;i+=14)o.v.push(v[i],v[i+1],v[i+2],v[i+3],v[i+4],v[i+5],v[i+6],v[i+7],N[v[i+10]],v[i+13]%1);o.i=G.i;return L2.mesh(o);}
+ static gpu(G){return L2.mesh(G);}
 }
 
 // ---- the skin of an airship: turned about z, nose at -.4 L, tail at .6 L, thickest at 0. s: share of the way from the nose

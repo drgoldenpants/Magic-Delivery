@@ -63,7 +63,7 @@ F3.hall=()=>{const C=F3.COL,W=F3.WALL,B=F3.BAY,E=F3.EAVE,m=FM,add=V.add;
  const all=[],roof=[],aisle=[],shut=[],open_=[];for(let i=0;i<=F3.NB;i++)if(i*B<=F3.OPEN[0])shut.push(0,0,-i*B,1);for(let i=0;i<=F3.NB;i++)all.push(0,0,-i*B,1);for(let i=0;i<F3.NB;i++){const s=i*B+6;aisle.push(0,0,-s,1);(s<F3.OPEN[0]?roof:open_).push(0,0,-s,1);}
  return[{b:f,at:all},{b:tr,at:shut},{b:op,at:open_},{b:w,at:aisle},{b:ai,at:aisle},{b:rf,at:roof},{b:e},{b:g}];};
 // chains and hooks that hang from the trusses, lamps on the columns
-F3.hang=()=>{const f=new FB(),R=rng(311);for(let i=1;i<F3.NB;i++)for(let k=0;k<2;k++){const x=(R()<.5?-1:1)*mix(9,16.5,R()),s=i*12+(R()-.5)*1.2,y=mix(8.5,15,R()),t=F3.EAVE+2+3*(1-abs(x)/18);if(R()<.35||s>F3.OPEN[0]-6)continue;f.chain(FP(x,t,s),FP(x,y,s),.16);
+F3.hang=()=>{const f=new FB(),R=rng(311);for(let i=1;i<F3.NB;i++)for(let k=0;k<2;k++){const x=(R()<.5?-1:1)*mix(9,16.5,R()),s=i*12+(R()-.5)*1.2,y=mix(8.5,15,R()),t=F3.EAVE+2+3*(1-abs(x)/18);if(R()<.35||s>F3.OPEN[0]-6||[0,2.5,5].some(d=>L2.free(M.pt(F3.HM,FP(x,y+d,s))).d<5))continue;f.chain(FP(x,t,s),FP(x,y,s),.16);
    f.box(FP(x,y-.25,s),[.16,.24,.12],FM.brass);f.lathe(FP(x,y-.75,s),[0,0,1],[[.2,-.05],[.3,-.05],[.3,.05],[.2,.05],[.2,-.05]],12,FM.steel,{a0:-.6,a1:3.9});}
  for(let i=1;i<F3.NB;i+=2)for(const s of[-1,1]){const x=s*(F3.COL-.95),z=i*12;f.bar(FP(x+s*.3,5.4,z),FP(x-s*.5,5.7,z),.06,.06,FM.brass);f.cyl(FP(x-s*.5,5.25,z),FP(x-s*.5,5.6,z),.13,10,FM.lamp,{r1:.17});f.lathe(FP(x-s*.5,5.6,z),[0,1,0],[[.3,-.02],[.08,.16],[.04,.3]],12,FM.brass);}
  return[{b:f}];};

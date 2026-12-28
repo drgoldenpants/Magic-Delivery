@@ -1,7 +1,9 @@
 // ---------- S2, the canal of bridges (pictures 600-1270): the frame of the canal, quays, lamps ----------
 // Everything stands along the middle line of the canal in the ground plan (L2.CANAL): s = metres along it, x = metres to the right, y over the water. CANAL.s(n) says where she is
 const CANAL=(()=>{const C={W:13,Q:4,YARD:6.4,S:[132,892],PL:{one:337.8,lock:454.5,two:603.4,swing:656}/* metres along: first bridge, lock, tall bridge, swing bridge (11_ground.js) */};
- C.M=()=>({...L2.M,paint:L2.M.paint??L2.M.enamel,water:L2.M.water??L2.M.glass});
+ C.M=()=>({...L2.M,glass:L2.M.glassdark??L2.M.glass??L2.M.water});
+ // a mesh with plates and planks: P[material] = [along u, along v] in metres (seams and rivets, l2/notes/KIT.md)
+ C.mesh=(g,P={})=>{const D={[L2.M.iron]:[1.3,.62],[L2.M.copper]:[1.1,.8],[L2.M.wood]:[.21,0],[L2.M.paint]:[1.5,.75],[L2.M.verdigris]:[.75,1.1],...P},a=g.v,n=a.length/10,v=[];for(let i=0;i<n;i++){const k=i*10,q=D[a[k+8]];v.push(a[k],a[k+1],a[k+2],a[k+3],a[k+4],a[k+5],a[k+6],a[k+7],q?q[0]:0,q?q[1]:0,a[k+8],1,.25,a[k+9]);}return L2.mesh({st:14,v,i:g.i,n});};
  // a line of the ground plan, its corners rounded: p, d, r at s metres along it; m: matrix there (x to the right, y up, -z ahead); sweep: a long body along it
  C.line=of=>{const F=new Map(),L={len:of().len};const pos=s=>{let x=0,z=0,w=0;for(let k=-7;k<=7;k++){const g=1+Math.cos(k/8*PI),q=of(),t=s+k*3.2,e=clamp(t,0,q.len),a=q.at(e);x+=(a.p[0]+a.d[0]*(t-e))*g;z+=(a.p[1]+a.d[1]*(t-e))*g;w+=g;}return[x/w,z/w];};
   L.at=s=>{const K=Math.round(s*100);let q=F.get(K);if(!q){const p=pos(s),a=pos(s-1),b=pos(s+1),l=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/l,(b[1]-a[1])/l];q={p:[p[0],0,p[1]],d:[d[0],0,d[1]],r:[-d[1],0,d[0]]};if(F.size<60000)F.set(K,q);}return q;};
@@ -31,7 +33,7 @@ const CANAL=(()=>{const C={W:13,Q:4,YARD:6.4,S:[132,892],PL:{one:337.8,lock:454.
   for(let i=0;i<n;i++){const p=O[i],e=O[(i+1)%n];q.quad([p[0],p[1],b/2],[p[0],p[1],-b/2],[e[0],e[1],-b/2],[e[0],e[1],b/2],mat,seed);const P=v=>{const l=Math.hypot(...v);return[v[0]/l*inner,v[1]/l*inner];},c=P(p),d=P(e);q.quad([c[0],c[1],-b/2],[c[0],c[1],b/2],[d[0],d[1],b/2],[d[0],d[1],-b/2],mat,seed);}
   return g.add(q,m);};
  return C;})();
-L2.STAND.push([600,1270]);
+L2.STAND.push([600,1270]);L2.mirror({from:560,to:1300,y:0});
 
 // ---- quays, water, lamps, what stands about on the quays ----
 {const C=CANAL,W=C.W,Q=C.Q,Y=C.YARD,cut=36;
@@ -43,6 +45,8 @@ L2.STAND.push([600,1270]);
  const PANE=()=>C.turned(L2.geo(),[[.140,3.33],[.250,3.81]],C.M().glasslit,.5,6);
  // where the lamps stand: both sides, in turns, every 24 m
  const lampAt=C.lampAt=[];for(let s=150,i=0;s<880;s+=12,i++){const e=i&1?1:-1;if(C.clear(s,e))lampAt.push([s,e*(W+1.05),i]);}
+ // more of them in the open yards
+ C.yard=(s,e)=>e<0?s>656&&s<884:(s>136&&s<205);for(let s=140,i=100;s<884;s+=19,i++)for(const e of[-1,1])for(const x of[25,42]){const t=s+(x>30?9:0);if(!C.yard(t,e))continue;const p=C.pt(t,e*x,Q);if(L2.RAIL.near(p[0],p[2]).d>4&&L2.free([p[0],Q+3,p[2]]).d>6)lampAt.push([t,e*x,i++]);}
  L2.add({id:'s2quay',from:470,to:1300,
   init(){const M_=C.M(),R=rng(3201),k={wall:[],lamps:[]};
    for(let s=C.S[0];s<C.S[1];s+=cut){const g=L2.geo();for(const e of[-1,1]){const x=v=>v.map(([a,b])=>[a*e,b]);
