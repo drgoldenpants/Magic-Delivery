@@ -10,7 +10,7 @@ Shell.slowChain = (ctx, out) => {
 };
 Shell.slowSet = ({ low, shelf, music }, rate, t) => {
   const k = Math.max(0, Math.min(1, (1 - rate) / 0.6)), hurry = Math.max(0, Math.min(1, rate - 1)); // 0 at 1x, 1 at 0.4x
-  low.frequency.setTargetAtTime(10 + 60 * k, t, 0.06); shelf.gain.setTargetAtTime(9 * k, t, 0.06); music.gain.setTargetAtTime((1 - 0.38 * k) * (1 - 0.7 * hurry), t, 0.06);
+  low.frequency.setTargetAtTime(10 + 60 * k, t, 0.06); shelf.gain.setTargetAtTime(9 * k, t, 0.06); music.gain.setTargetAtTime((1 - 0.38 * Math.min(1, 1.5 * k)) * (1 - 0.7 * hurry), t, 0.06);
 };
 
 Shell.Sound = function (url) {
