@@ -44,6 +44,8 @@
  riderParams=function(f,q){q=q||riderPose(f);const P=par0(f,q);if(!on()||q.k!=='L'||f<=F0)return P;const n=inv(f-F0),l=hump(10,38,T.TCH+10,T.TCH+34,n),h=hump(T.TCH+12,T.TCH+36,98,132,n);
   if(P.hpitch==null)P.hpitch=P.lean*.62;P.side=(P.side||0)+.15*l;P.twist=(P.twist||0)+.06*l;P.hyaw=(P.hyaw||0)+.62*l+.14*h;P.hpitch+=-.02*l+.16*h;P.hroll=(P.hroll||0)+.06*l;G.arm(P,f,q,n);return P;};
  riderItem=function(f,cam,pcam,t,extra){const it=item0(f,cam,pcam,t,extra);if(!on()||!it.q||it.q.k!=='L')return it;const n=inv(f-F0);if(n<=0)return it;it.f=F0+cl(n);it.f0=it.f-.5*min(1,1.5*rate(n));G.it=it;return it;};
+ // the wind in her skirt was worked out for the film's own pace: with the clock almost still a gust would hold up the back hem for seconds. A quiet moment of the same wind and the same seat (V 1109 to 1112) blows instead, swaying to and fro (as in do_moon, 69zm_game_moon.js; quiet moments farther off belong to another pose: there her leg comes through the cloth)
+ const far0=G.far0||=DRESSWIND.far;G.calmV=1110.6;DRESSWIND.far=function(D,v,o){const r=far0.call(this,D,v,o),n=at();if(n==null||n<=0)return r;const m=inv(v-B),k=g5(3,22,m)*(1-g5(104,128,m));if(k<=0)return r;const q=G.fb&&G.fb.length===o.length?G.fb:G.fb=new Float32Array(o.length);far0.call(this,D,G.calmV+1.5*Math.sin(m*.10),q);for(let i=0;i<o.length;i++)o[i]+=k*(q[i]-o[i]);return r;};
  // threads of air and the trail of the tail go by the pace of the clock
  const jour0=G.jour0||=drawJourney;drawJourney=function(n,o){const k=at();if(k!=null&&k>0)TEMPO.rate=max(.02,rate(k));return jour0(n,o);};
  // ---- the wave of light: 0..1 for a flower d metres from the one she touched
