@@ -1,5 +1,5 @@
 // draw.mjs <page of page.mjs> <folder> V[:middle] ...: pictures of the flight upright, 720x1280 (SIZE=height). middle = share of the wide picture's width where the strip stands; without it, it follows the girl.
-// Draws the wide picture 1280 high and keeps the strip. STRIP=1: only the strip and a rim beside it is reckoned (gl.scissor), as it would be for a whole film. FULL=1 also writes the wide picture. NP browsers (3).
+// Draws the wide picture 1280 high and keeps the strip. STRIP=1 (only the strip and a rim beside it is reckoned, gl.scissor) does not work yet: the world stays black in many scenes. FULL=1 also writes the wide picture. NP browsers (3).
 import {createRequire} from 'node:module';import {writeFileSync,mkdirSync} from 'node:fs';import {join} from 'node:path';
 const {chromium}=createRequire('/opt/node22/lib/node_modules/')('playwright'),[,,PAGE,OUT,...A]=process.argv,E=process.env,H=+(E.SIZE||1280),W=2*Math.round(H*8/9),SW=2*Math.round(H*9/32),NP=+(E.NP||3),t0=Date.now(),log=s=>console.log(((Date.now()-t0)/1e3).toFixed(0)+' s  '+s);
 mkdirSync(OUT,{recursive:true});const todo=A.map(a=>{const[v,m]=a.split(':');return[+v,m==null?null:+m];});
