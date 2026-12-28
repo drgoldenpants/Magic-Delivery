@@ -45,13 +45,15 @@ button:disabled{cursor:default}
 
 /* the stage is the window; the picture in it is 16:9, covers it and is moved by js/view.js. Nothing in look.css may change this, so it is stronger */
 .game>.stage{position:absolute;inset:0;width:auto;height:auto;transform:none;overflow:hidden;background:#101a33;touch-action:none;outline-offset:-3px;cursor:pointer}
-.game>.stage>.pic{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform}
+.game>.stage>.pic{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform;transform-origin:0 0}
+.game>.stage.is-fit{background:#000}
+.game>.stage:focus,.game>.stage:focus-visible{outline:none} /* nothing lies over the flight; the keyboard has its own mark, .reticle */
 .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:1;background:transparent}
 .stage video.is-front{z-index:2}
 .over,.marks{position:absolute;inset:0;z-index:3;pointer-events:none}
 .game[data-state=load] .stage{visibility:hidden}
 
-/* placed by the page: --x --y in px of the picture */
+/* placed by the page: --x --y in px, of the window for .tapmark (it stays where the finger was, while the picture moves on), of the picture for .reticle */
 .tapmark,.reticle{position:absolute;left:0;top:0;pointer-events:none;transform:translate(calc(var(--x,0)*1px),calc(var(--y,0)*1px))}
 .tapmark::before{content:"";position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%}
 .reticle::before{content:"";position:absolute;width:24px;height:24px;margin:-12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #0008}

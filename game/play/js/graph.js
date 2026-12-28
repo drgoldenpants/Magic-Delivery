@@ -13,12 +13,16 @@ Shell.Graph = function (stage) {
   const end = c => clips[c].from + clips[c].n;
   const finale = flights.find(c => clips[c].from === stage.finale.from);
   const pieceAt = V => flights.find(c => V >= clips[c].from && V < end(c));
+  // the last 172 pictures: black round the cat, who writes the title. Over 55 of them the view goes from covering the window to the whole picture (view.js)
+  const E = stage.finale.to, fit = E - stage.finale.from > 600 ? [E - 172, E - 117] : null;
   const last = rounds[rounds.length - 1];
   // the flight from film picture V on
   const from = V => { const c = pieceAt(V); return c ? c + (V > clips[c].from ? '@' + (V - clips[c].from) : '') : null; };
   // a clip beside the film that leads back into it; one without `join` is of the old kind and is not played
   const side = c => has(c) && clips[c].join > 0 && !!pieceAt(clips[c].join);
-  // the thing whose time is over with the last picture of this clip
+  // B: end of the time in which a right tap leads to the act; until (optional, not before B): end of the time in which the thing counts at all
+  const until = r => Math.max(r.B, r.until || 0);
+  // the thing whose B is the end of this clip
   const roundAt = c => isFlight(c) ? rounds.find(r => r.B === end(c)) : undefined;
   // what is played after c if its thing was tapped (or not); null: nothing but the film
   function act(c, tapped) {
@@ -50,5 +54,5 @@ Shell.Graph = function (stage) {
   }
   // after the flight: she comes out of the portal to the beginning. Not with a stand-in
   const again = () => has('home') && !clips.home.standin ? 'home' : has('start_go') ? 'start_go' : flights[0];
-  return { clips, rounds, flights, finale, has, isFlight, len, end, pieceAt, from, side, act, roundAt, next, ahead, again, miss: c => missing.add(c) };
+  return { clips, rounds, flights, finale, fit, has, isFlight, len, end, pieceAt, from, side, act, until, roundAt, next, ahead, again, miss: c => missing.add(c) };
 };

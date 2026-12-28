@@ -1,6 +1,6 @@
 // node tools/game/shell_play.mjs [all | ten | miss | spam | slow] [out folder for pictures] [folder laid over game/play/]
 // Plays the real stage in Chromium. The long ways are skipped with MD.to, everything round the things is really played, taps are real ones (mouse or finger).
-//   ten: all ten in one flight, Fly again   miss: some missed, then a second flight for them   spam: ten wrong taps   slow: buy slow time, use it, see it end in time
+//   ten: all ten in one flight, Fly again (ten tries for ten things: not one press may miss)   miss: some missed, then a second flight for them   spam: ten wrong taps   slow: buy slow time, use it, see it end in time
 import { createRequire } from 'node:module'; import assert from 'node:assert/strict'; import { serve } from './shell_serve.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const which = process.argv[2] || 'all', out = process.argv[3], s = await serve({ extra: process.argv[4] || '' }), b = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] });
@@ -18,12 +18,14 @@ async function page(view, save) {
   const take = async id => {
     const r = await p.evaluate(id => { const r = MD.graph.rounds.find(r => r.id === id); MD.to(Math.max(r.from, r.B - 110)); return r; }, id);
     await until(r => MD.V >= Math.max(r.from + 6, r.B - 104) && MD.V < r.B && MD.id === r.id, r);
-    for (let k = 0; k < 6; k++) {
-      const at = await p.evaluate(() => { const w = MD.view, l = MD.track.map(e => ({ X: (e[0] - w.x) * w.w + innerWidth / 2, Y: (e[1] - w.y) * w.h + innerHeight / 2, a: Math.min(e[2] * w.w, e[3] * w.h) })).filter(e => e.X > 4 && e.X < innerWidth - 4 && e.Y > 4 && e.Y < innerHeight - 4).sort((a, b) => b.a - a.a); return l[0] || null; });
-      if (at) { await press(at.X, at.Y); await p.waitForTimeout(40); if ((await get(() => MD.found)).includes(id)) { if (out) await p.screenshot({ path: `${out}/${say.name}_${id}.png` }); say.push(`${id} at V ${await get(() => MD.V)}, ${k + 1}. press`); return true; } }
+    let lost = '';
+    for (let k = 0; k < 9; k++) {
+      const at = await p.evaluate(() => { const w = MD.view, t = MD.thing; return t && { deep: t.deep, V: MD.V, X: (t.x - w.x) * w.w + innerWidth / 2, Y: (t.y - w.y) * w.h + innerHeight / 2 }; });
+      if (at && at.deep >= 4) { await press(at.X, at.Y); await p.waitForTimeout(40); if ((await get(() => MD.found)).includes(id)) { if (out) await p.screenshot({ path: `${out}/${say.name}_${id}.png` }); say.push(`${id} at V ${await get(() => MD.V)}, ${await get(() => MD.left)} left${lost}`); return true; }
+        lost += ` (missed at ${await get(() => MD.V)}: aimed ${at.X.toFixed()} ${at.Y.toFixed()}, ${at.deep.toFixed()} px deep, V ${at.V})`; } else lost += ' (not to be seen well)';
       await p.waitForTimeout(150);
     }
-    say.push(id + ' NOT HIT'); bad.push(id + ' not hit'); return false;
+    say.push(id + ' NOT HIT' + lost); bad.push(id + ' not hit'); return false;
   };
   const end = async () => { await p.evaluate(() => MD.to(5545)); await until(() => MD.state === 'done'); if (out) { await p.waitForTimeout(2600); await p.screenshot({ path: `${out}/${say.name}_done.png` }); } return p.evaluate(() => ({ title: document.querySelector('.screen.done .title').textContent, won: MD.won, chow: MD.chow, found: MD.found, left: MD.left, bowl: document.querySelectorAll('.bowl i').length })); };
   return { p, c, bad, say, until, get, start, press, take, end, touch };
@@ -43,7 +45,8 @@ const plans = {
     const g = await page(view, ['magic-delivery-1', { round: 1, tries: 0, found: ['train'], seen: 900, clips: [], sound: false }]); g.say.name = name; await g.start(); // an old game: the train is delivered
     assert.deepEqual(await g.get(() => [MD.found, MD.chow]), [['train'], 10]);
     for (const id of ['washing', 'glow']) await g.take(id);
-    await g.p.evaluate(() => MD.to(1425)); await g.until(() => MD.clip === 'flight_3' && MD.pic > 2); assert.equal(await g.get(() => MD.id), 'liner', 'flowers gone by: the next one is asked for'); // over the join, nothing tapped
+    await g.p.evaluate(() => MD.to(1425)); await g.until(() => MD.clip === 'flight_3' && MD.pic > 2); assert.equal(await g.get(() => MD.id), 'flowers', 'over the join, nothing tapped: still seen, so still asked for');
+    await g.p.evaluate(() => MD.to(MD.graph.rounds.find(r => r.id === 'flowers').until - 8)); await g.until(() => MD.V > MD.graph.rounds.find(r => r.id === 'flowers').until && MD.V < 1700); assert.equal(await g.get(() => MD.id), 'liner', 'flowers gone by: the next one is asked for');
     await g.take('wave'); let r = await g.end(); g.say.push(JSON.stringify(r));
     assert.equal(r.title, '4 of 10 delivered'); assert.equal(r.won, 5 + 3 * 2);
     await (g.touch ? g.p.tap('.btn.replay') : g.p.click('.btn.replay')); await g.until(() => MD.clip === 'flight_1' && MD.pic > 14, null, 15000); assert.equal(await g.get(() => MD.id), 'flowers', 'the second flight asks only for what is missing');

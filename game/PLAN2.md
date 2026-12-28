@@ -66,3 +66,10 @@ The owner: "You can earn tokens called Jiji Chow, look like cat food, every play
 - Phone: portrait is the normal way to hold it. The picture is as high as the screen, and a window as wide as the screen moves softly along it (`tracks/pan.json`: for every clip the middle of the window, share of the width, one number for every 3rd picture). The girl stays in the window, and the thing of the round comes wholly or for the most part into it while it may be tapped. Landscape goes on working.
 - Hits are reckoned in the picture, after the move of the window.
 - Later perhaps: a flight drawn in portrait. Being tried on stills.
+
+## Decided after the first whole flights (test report 4)
+- What is right by eye counts. A thing counts from the moment it can be seen (`from`) until it is gone (`until`, may lie after B). Tapped before B: the act begins at B. Tapped after B: delivered, no act.
+- Things of the same kind count (every racing car for the driver, every big white passenger ship for the liner, all the pink).
+- A tap is judged against the last 6 pictures shown (0.2 s): hand and touch are that late. Margin as before: 0 mouse, 6 px finger.
+- No clue while an act runs; the next one rises when she is back in the flight.
+- The five later things get acts too (glow first); the flight is cut at their B then.
