@@ -4,7 +4,7 @@ const L2HIGH=(()=>{const T0=3488;
  // the air she flies through: a frame that glides along with her, level and without her banking. x right, y up, z back
  const fr=n=>{let d=[0,0,0];for(const k of[-40,-20,0,20,40]){const a=L2.her(n+k-6).p,b=L2.her(n+k+6).p;d=V.add(d,V.sub(b,a));}d[1]*=.6;d=V.norm(d);const z=V.mul(d,-1),x=V.norm(V.cross([0,1,0],z)),y=V.cross(z,x);return M.basis(x,y,z,L2.her(n).p);};
  // the whale: where its middle is in that frame [picture, left, up, back], how it is turned against it [yaw right, nose up, roll] in degrees
- const WK=[[3400,235,-90,-60,20,16,0],[3560,104,-52,-62,23,20,-2],[3640,50,-10,-54,28,17,-9],[3700,33,.5,-38,21,10,-8],[3760,23.5,2.5,-26,8,6,-4],[3820,19,1,-15,0,-5,1],[3860,21,-6,-30,3,-15,3],[3900,23,-21,-50,5,-25,4],[3940,26,-48,-73,5,-30,3],[3980,30,-86,-98,3,-28,1],[4060,44,-150,-150,0,-14,0],[4200,60,-190,-220,0,-4,0]];
+ const WK=[[3400,235,-90,-60,20,16,0],[3560,104,-52,-62,23,20,-2],[3640,51,-7,-55,28,17,-9],[3700,36,6.5,-41,21,10,-8],[3760,31,9,-34,12,5,-5],[3820,31,9,-30,7,-3,0],[3860,35,2,-38,6,-13,3],[3900,37,-14,-54,5,-24,4],[3940,37,-42,-75,5,-30,3],[3980,38,-82,-99,3,-28,1],[4060,44,-150,-150,0,-14,0],[4200,60,-190,-220,0,-4,0]];
  const whale=n=>{let s=[0,0,0,0,0,0],w=0;for(let k=-3;k<=3;k++){const g=1+cos(PI*k/4),q=spline(WK,n+k*7);s=s.map((v,i)=>v+q[i]*g);w+=g;}s=s.map(v=>v/w);const m=M.mul(fr(n),M.mul(M.tr(-s[0],s[1],s[2]),M.mul(M.ry(-rad(s[3])),M.mul(M.rx(rad(s[4])),M.rz(-rad(s[5]))))));
   return{m,P:WHALE.pose((n-T0)/FPS,{dive:0,turn:.40*sstep(3600,3665,n)*sstep(3790,3705,n),fl:.10})};};
  // where its right eye looks: to her, as far as the eye can turn
