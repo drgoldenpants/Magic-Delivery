@@ -18,5 +18,5 @@ Ten stamps and the empty one, wax seal, dust, pocket watch, biscuit `chow.svg`, 
 
 ## Checked
 `node tools/game/look_shots.cjs <stills> <out>`: every state in nine windows (390x844, 360x640, 360x740, 430x932, 844x390, 568x320, 1440x900, 820x1180, 2560x1080): nothing outside the window, no touch area under 44 px, no text under 14 px, nothing over anything else. Looked at on stills.
-`node tools/game/look_live.mjs <w> <h> <out> [touch]`: the running page of claude/shell 0679ba9 with real clips and taps in 390x844, 360x640, 844x390, 1440x900: no errors, nothing outside or over anything else. That page still had five things and stars, so ten stamps, biscuits and bowl were seen only in the tool's own markup. In 1440x900 the tap for a right press came too late there, so no gold circle was seen in that size.
+`node tools/game/look_live.mjs <w> <h> <out> [touch]`: the running page of claude/shell 3074d6c (ten things, Jiji Chow, bowl) with real clips and taps in 390x844, 360x640, 844x390, 1440x900: no errors, nothing outside or over anything else; bought, slowed, pressed wrong and right, biscuits falling, back to the shop. look2.jpg is from the tool's own markup.
 Not checked: motion by eye, a real phone, Safari, Firefox.
