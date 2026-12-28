@@ -67,7 +67,7 @@
  const blow=(i,n)=>{const m=i===2||i===3?1:i===SHEET?.8:.55;return m*(.20*hump(26,42,48,66,n)+.42*hump(T.LIFT-6,T.LIFT+3,T.LIFT+6,T.LIFT+26,n)+.62*hump(100,110,114,130,n))+.05*g5(20,44,n)*sin(n*.17+i);};
  const hang=(i,n)=>{const[u0,u1,len]=LIST[i],f=A0+min(c(n),204),t=(A0+B+n)/30,wv=u=>{const p=V.mix(LA0,LB0,u);p[1]+=-.09*sin(u*PI)+sin(t*7+u*6)*.015*breeze(LA0,f);return p;},a=wv(u0),b=wv(u1),d=Math.hypot(a[0],a[2]),out=[a[0]/d,0,a[2]/d],l=clamp(breeze(a,f)*1.05+blow(i,n),0,1.02),ph=i*2;
   return(u,w)=>{const an=l*1.45+sin(t*9+ph+w*5+u*2.3)*(.05+.32*l)*w;return add(add(V.mix(a,b,u),[0,-cos(an)*len*w,0]),mul(out,sin(an)*len*w+sin(t*6+ph+u*7)*.02*w));};};
- // ---- the white sheet once it is off its pegs: a net of points with threads that do not stretch; the wind carries it on a way of its own to above the cat, there it is let go and falls on what it finds
+ // ---- the white sheet off its pegs: a net with threads that do not stretch; the wind carries it to above the cat, there it falls on what it finds
  const NX=19,NY=27,S0=T.LIFT-10,WIDE=.21*V.len(sub(LB0,LA0)),LONG=1.0;
  // what it can lie on, in her space: [x, y, z, radius]
  const catHead=n=>{return .34*hump(83,86,90,93,n)*sin((n-83)*1.0)+.30*hump(96,99,103,106,n)*sin((n-96)*1.05);};
@@ -112,7 +112,7 @@
   for(let y=0;y<FY;y++)for(let x=0;x<FX;x++){const i=x>>1,j=y>>1;for(let e=0;e<3;e++){const row=k=>x&1?cr(i>0?g(i-1,k,e):2*g(0,k,e)-g(1,k,e),g(i,k,e),g(i+1,k,e),i+2<NX?g(i+2,k,e):2*g(i+1,k,e)-g(i,k,e)):g(i,k,e);o[3*(y*FX+x)+e]=y&1?cr(j>0?row(j-1):2*row(0)-row(1),row(j),row(j+1),j+2<NY?row(j+2):2*row(j+1)-row(j)):row(j);}}
   const k=g5(T.LAND-1,T.LAND+7,n)*(1-g5(T.POP-1,T.POP+5,n));if(k>0){const m=D(n),iv=M.invRigid(m),a=catHead(n),co=cos(a),si=sin(a);for(let v=0;v<FX*FY;v++){const p=M.pt(iv,[o[3*v],o[3*v+1],o[3*v+2]]),X_=p[0]+.004,Z_=p[2]-.735;let top=-9;for(const[ex,h_]of EARS){const cx=co*ex+si*.012,cz=-si*ex+co*.012,d=Math.hypot(X_-cx,(Z_-cz)*.75);top=max(top,.312+h_*1.0+.012-Math.sqrt(d*d+.00010)*1.75);}
     if(top>p[1]&&p[1]>.24){p[1]=mix(p[1],top,k*g5(.24,.36,p[1]));const w=M.pt(m,p);o[3*v]=w[0];o[3*v+1]=w[1];o[3*v+2]=w[2];}}}return o;};G.fine=fine;
- // ---- the picture of the farm: its five cloths are taken out and hung anew; the white one goes over to her layer before it can touch her
+ // ---- the farm's five cloths are taken out and hung anew; the white one goes over to her layer
  const FG=30,out=(a)=>{const n=NOW.n,o=[];const near=i=>a[i]>1.7&&a[i]<6.4&&a[i+2]>-11.2&&a[i+2]<-6.6&&a[i+1]>.2;const b=Float32Array.from(a);
   for(let i=0;i<b.length;i+=39){const cl=near(i)&&Math.round(b[i+9])===2,pg=n>T.LIFT&&near(i)&&abs(b[i+6]*255-190)<1&&abs(b[i+7]*255-150)<1&&V.dot(sub([b[i],b[i+1],b[i+2]],line(.70)),R)>0;if(cl||pg)for(let k=0;k<3;k++)for(const e of[0,1,2,10,11,12])b[i+13*k+e]=-50;}
   for(let i=0;i<5;i++){if(i===SHEET&&n>=FG)continue;const p=hang(i,n),q=hang(i,n-.45),col=LIST[i][3],W=6,s=g5(0,30,n),P=(h_,x,y)=>h_(x/W,y/W);
@@ -139,12 +139,12 @@
  const hair0=G.hair0||=drawHair,draw0=G.draw0||=drawRider;let she=null;drawRider=function(...a){const k=she;she=NOW&&a[0].wash!=null&&!(typeof NORIDER!=='undefined'&&NORIDER)?a:null;try{return draw0(...a);}finally{she=k;}};
  drawHair=function(...a){hair0(...a);if(!she)return;const[it,cam]=she,n=it.wash,o=[];fold=g5(T.LIFT,T.LAND,n);if(n>=FG)net(o,fine(n),fine(n-.45),FX,FY,LIST[SHEET][3]);cardAt(o,it,n);pegs(o,n);if(!o.length)return;
   const b=G.buf||=FARM.buffer([3,3,3,1,3]);b.set(new Float32Array(o));gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);FARM.p.use({...G.U,uVP:cam.vp,uSway:0,uMagic:0});b.draw();};
- // ---- the cat: it looks up as the sheet comes, under it it turns its head this way and that, comes out with a stretch and shakes itself
+ // ---- the cat looks up, turns its head under the sheet, comes out with a stretch and shakes itself
  G.cat=(mv,f,it)=>{if(!it||it.wash==null)return mv;const n=it.wash+(f-it.f),k=hump(T.LIFT+2,T.LIFT+9,134,144,n);if(k<=0)return mv;const up=hump(T.LIFT+2,T.LIFT+10,T.LAND-5,T.LAND,n),un=hump(T.LAND-3,T.LAND+2,T.POP-1,T.POP+4,n),ou=hump(T.POP-6,T.POP,T.POP+8,T.POP+22,n),sk=hump(T.POP+5,T.POP+7,T.POP+13,T.POP+17,n);
   return{...mv,hy:mix(mv.hy,-catHead(n)+.42*sk*sin((n-T.POP)*1.35),k),hp:mix(mv.hp,.45*up-.05*un+.20*ou,k),hr:mix(mv.hr||0,.22*sk*cos((n-T.POP)*1.35),k),eR:mix(mv.eR,-.12*(1-un)+.45*sk,k),eL:mix(mv.eL,-.12*(1-un)+.45*sk,k),bl:mix(mv.bl,sk,k),ex:mv.ex*(1-k),ey:mv.ey*(1-k),sq:mix(mv.sq||0,.13*ou-.02*un,k),tx:mix(mv.tx||0,0,k),tz:mix(mv.tz||0,.1,k),lx:mix(mv.lx,0,k),lz:mix(mv.lz,0,k),cr:mix(mv.cr||0,0,k)};};
  if(!G.catOn){G.catOn=1;CATACT.push((mv,f,it)=>GAMEWASH.cat(mv,f,it));}
- // ---- the light round her edges from what is bright behind her: here the clouds swing by close behind the thin bow and would turn it pink
- {const L=LIGHTS.T,r=L.rim;Object.defineProperty(L,'rim',{configurable:true,enumerable:true,get(){const n=cur();return n==null?r:r*(1-hump(1,13,LA,T.N-5,n));}});}
- // the glow of the take-off hangs under the bristles of the film's way (a fixed step in the world): it goes with the broom as she turns
- {const mk=TLIGHT.make,by=(o,n)=>sub(M.dir(D(n),o),M.dir(fher(c(n)),o));TLIGHT.make=function(){mk.call(this);for(const[p,o]of[[this.p,[0,-.02,.55]],[this.g,[0,-.03,.62]]]){const u=p.use;p.use=function(q){if(act()){q={...q,uHer:add(q.uHer,by(o,NOW.n))};if(q.uHer0)q.uHer0=add(q.uHer0,by(o,NOW.n-.45));}return u.call(this,q);};}};}
+ // ---- light round her edges from behind: the bright clouds swinging by would turn the thin bow pink
+ {const L=LIGHTS.T,r=L.rim;Object.defineProperty(L,'rim',{get(){const n=cur();return n==null?r:r*(1-hump(1,13,LA,T.N-5,n));}});}
+ // the glow under the bristles, a fixed step in the world, goes with the broom as she turns
+ {const mk=TLIGHT.make,o=[0,-.03,.6];TLIGHT.make=function(){mk.call(this);for(const p of[this.p,this.g]){const u=p.use;p.use=function(q){if(act()){const n=NOW.n,d=sub(M.dir(D(n),o),M.dir(fher(c(n)),o));q={...q,uHer:add(q.uHer,d)};if(q.uHer0)q.uHer0=add(q.uHer0,d);}return u.call(this,q);};}};}
  GAME.add(ID,{B,N:T.N,join:END+1,v:n=>n>=LA?205+n-LA:c(n)});}
