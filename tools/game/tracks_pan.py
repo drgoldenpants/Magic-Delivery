@@ -92,7 +92,7 @@ def headbox(o, w=WIN, m=.008):
 FL = [('flight_1', 0, 624), ('flight_2', 624, 816), ('flight_3', 1440, 683), ('flight_4', 2123, 1139), ('flight_5', 3262, 1218), ('flight_6', 4480, 1082)]
 B = {'train': 624, 'flowers': 1440, 'liner': 2123, 'plane': 3262, 'driver': 4480}
 N = {'home': 190, 'start_go': 150, 'start_loop': 240}
-ACT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/play/stage1.json')))['clips']   # do_<id>, pass_driver: {n, join}: begins at B, and the flight goes on at picture join
+ACT = {'do_liner': {'n': 270, 'join': 2262}, 'do_flowers': {'n': 144, 'join': 1542}, 'pass_driver': {'n': 254, 'join': 4734}}; ACT |= {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/play/stage1.json')))['clips'].items() if 'join' in v or k not in ACT}   # do_<id>, pass_driver: {n, join}: begins at B, and the flight goes on at picture join
 def left(v): return next((True for a, b in LEAVE.values() if a <= v <= b), False)
 def thin(x, n): return [round(float(x[min(k, len(x) - 1)]), 4) for k in range(0, (n - 1 + 2) // 3 * 3 + 1, 3)]
 def read(D, names):
