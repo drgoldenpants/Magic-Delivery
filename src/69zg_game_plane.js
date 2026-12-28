@@ -49,7 +49,7 @@
  const arm=(P,T,w,k)=>{const J=RIGDATA,q=J.haR,O=RIG.pose({...P,handR:null}),Q=RIG.pose({...P,handR:T,poleR:T.pole}),S=M.pt(O[1],V.add(J.shR,[0,P.shrug||0,0])),pt=O=>[M.pt(O[7],J.elR),M.pt(O[11],J.wrR)],[E0,W0]=pt(O),[E1,W1]=pt(Q),l=(a,b)=>V.len(V.sub(b,a)),
    e=slerpD(NM(V.sub(E0,S)),NM(V.sub(E1,S)),w[0]),a=slerpD(NM(V.sub(W0,E0)),NM(V.sub(W1,E1)),w[1]),h=slerpD(NM(M.dir(O[11],[q[0],q[1],q[2]])),T.a,w[2]),b=NM(V.mix(NM(M.dir(O[11],[q[4],q[5],q[6]])),T.b,w[2])),p=V.add(V.add(S,V.mul(e,mix(l(S,E0),l(S,E1),w[0]))),V.mul(a,mix(l(E0,W0),l(E1,W1),w[1])));
   return{...P,handR:{p,a:h,b:NM(V.mad(b,h,-V.dot(b,h))),w:1,fist:w[2]<.06?1:0,fx:{k}},poleR:e};};
- const mixK=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
+ const mixK=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));Object.assign(G,{arm,mixK,GRIP,OPEN});   // for 69zm_game_moon.js too
  // what she looks at (axes F): her window, then along the row as the light runs, the airliner before her, at last the way ahead
  const aim=x=>{const p=V.mix([WALL,.10,WZ],[WALL,.3,WZ-1.2],g5(LIT+2,LIT+16,x)),q=V.mix(p,[-2,.9,-3],g5(94,118,x));return q;};
  G.aim=aim;
