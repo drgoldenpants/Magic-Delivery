@@ -8,6 +8,7 @@ void main(){ivec2 q=ivec2(gl_FragCoord.xy)*2;float D=texelFetch(uV,min(q,texture
   vec3 w=vec3(p.x*.021,p.y*.030-uT*.045,p.z*.021);vec4 a4=texture(uNoise,w+.2),b4=texture(uNoise,w*2.9+vec3(.1,-uT*.05,.4));float k=a4.b*.62+b4.b*.38,wis=smoothstep(.45,.66,k);
   float low=exp(-max(p.y,0.)/2.6),top=smoothstep(12.,27.,p.y);float den=.0022+wis*(.0085*low+.0240*top+.0060);
   float riv=exp(-pow((p.x)/6.,2.))*smoothstep(232.,210.,-p.z)*exp(-max(p.y-1.,0.)/3.5);den+=riv*.012*smoothstep(.42,.75,b4.r*.5+k*.5);
+  {float ax=abs(p.x),ro=ax<18.?32.-.522*ax:21.-.364*(ax-18.);den*=smoothstep(ro-.1,ro-1.6,p.y);}/* no smoke above the roofs: steep over the middle, low over the sides */
   vec3 L=mean3(p);float e=exp(-den*dt);S+=T*(1.-e)*L*vec3(.95,.93,.92);T*=e;}
  // steam: balls of it on their way up, torn by noise
  for(int i=0;i<16;i++){vec4 b=uPf[i];if(b.w<=0.)continue;vec3 c=b.xyz-uEye;float tc=dot(c,d),h2=dot(c,c)-tc*tc,R2=b.w*b.w;if(h2>R2||tc<0.)continue;float hw=sqrt(R2-h2);for(int k=0;k<5;k++){float t=tc+hw*((float(k)+.5+(j-.5)*.8)/2.5-1.);if(t>D||t<.3)continue;vec3 p=uEye+d*t,g=(p-b.xyz)/b.w;float f=1.-dot(g,g);vec4 a4=texture(uNoise,(p-b.xyz)*.16+float(i)*.37+vec3(0.,uPd[i]*.0,0.)),b4=texture(uNoise,p*.42+float(i)*.21);float den=smoothstep(.38,1.25,f*1.0+(a4.r-.5)*1.7+(b4.b-.5)*.9)*uPd[i];float e=exp(-den*hw*.4);S+=T*(1.-e)*mean3(p+vec3(0.,.3,0.))*1.5;T*=e;}}
