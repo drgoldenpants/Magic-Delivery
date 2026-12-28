@@ -88,3 +88,9 @@ Up to 512 in a picture, 24 at one place; where there are more, the weakest stay 
 - Kinds of house are now 0..13 (8 to 13: pale walls under tile, verdigris, copper), a seventh number in a house of the list is its shade. New great things: `big` kind 4 market hall, 5 works with a saw roof.
 - Trees, stalls with striped awnings, flags, trams with their steam: all in this file. No people.
 - Tops of small chimneys are black: pale ones were one pixel wide far away and glittered.
+
+## Metals
+
+`marks()` in `23_kit_shader.js`: marks of lathe and brush on brass, gold, copper, steel and painted iron. They run along uv.x (round a wheel or shaft, along a plate), so give uv in metres that way round. Fine ones fade into the roughness with distance.
+`K.gear` of iron has bare steel teeth; another metal for them: `{teeth: K.M.brass}`, or `{teeth: K.M.iron}` for none.
+The engine hall (`34*`) draws with shaders of its own: nothing here reaches it.
