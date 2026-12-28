@@ -40,7 +40,7 @@ const HMACH={SIDE:[-1,1,1,-1],
    const zs=g<2?[.80,.50,.20]:[.74,.30];zs.forEach((t,i)=>{const z=z0+l*t;L.push({k:'train',g,F:F(z,.55,-1.2),s:i*1.7+g});});
    (g<2?[.65,.30]:[.55]).forEach((t,i)=>{const z=z0+l*t;L.push({k:'engine',g,F:F(z,-2.6,0),s:i*2.3+g*.7});});
    (g<2?[.90,.42,.10]:[.88,.44]).forEach((t,i)=>L.push({k:'winch',g,F:F(z0+l*t,-2.0,0),s:i+g}));
-   L.push({k:'gas',g,F:F(z0+l*(g<2?.045:.05)+3,-e*2+3.7,0),s:0});L.push({k:'dial',g,F:M.mul(M.tr(x+(g>1?0:0)+sd*(g<1?3.75:3.4),y+2.5+2.05,g===0?-1853:g===1?-2053:-2252),M.ry(sd*PI/2)),s:0});});return this.L=L;},
+   L.push({k:'gas',g,F:F(z0+l*(g<2?.045:.05)+3,-e*2+3.7,0),s:0});L.push({k:'dial',g,F:M.mul(M.tr(x+sd*(g<1?3.75:3.4),y+4.55,g===0?-1853:g===1?-2050:-2252),M.ry(sd*PI/2)),s:0});});return this.L=L;},
  // what stands still, one shape for each pier
  still(S,g){const b=new HB(),K=KIT;for(const q of this.plan()){if(q.g!==g)continue;const F=q.F;
    if(q.k==='engine'){b.kit(S.boiler,M.mul(F,M.mul(M.tr(5.6,0,-.6),M.ry(PI/2))));b.kit(S.bed,M.mul(F,M.tr(0,0,.6)));b.kit(K.pipe([[4.9,1.4,-2.1],[4.9,.35,-2.1],[-5.4,.35,-2.1],[-5.4,.35,-.6]],.11,2),F);}
