@@ -11,6 +11,8 @@ BROOM = ('R gstraw', 'R rstraw', 'R rstr'); OFF = ('R air', 'R gloose', 'R rloos
 CAT = ('R rcat', 'R catg')
 THING = {'train': (296, 623, ('itnj', 'zzz')), 'liner': (1942, 2122, ('fleet L176',)), 'plane': (3105, 3261, ('plbody',)), 'driver': (4184, 4479, ('rcar no0',))}
 LEAVE = {'washing': (56, 188)}   # girl and thing are too far apart for the narrow window, and the thing comes nowhere nearer: here the window may leave her for a while
+# what the act is about: pictures a to b, and from where to where (shares of the width) the window should show
+SHOW = {'do_flowers': [(66, 112, .315, .50)], 'do_liner': [(76, 140, .37, .63)], 'do_plane': [(36, 100, .385, .65)]}
 TR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/play/tracks')
 def things():   # {picture: share of the thing in each of the 320 columns}, from the exact outlines of the ten things
     from tracks_outline import fill
@@ -92,7 +94,7 @@ def headbox(o, w=WIN, m=.008):
 FL = [('flight_1', 0, 624), ('flight_2', 624, 816), ('flight_3', 1440, 683), ('flight_4', 2123, 1139), ('flight_5', 3262, 1218), ('flight_6', 4480, 1082)]
 B = {'train': 624, 'flowers': 1440, 'liner': 2123, 'plane': 3262, 'driver': 4480}
 N = {'home': 190, 'start_go': 150, 'start_loop': 240}
-ACT = {'do_liner': {'n': 270, 'join': 2262}, 'do_flowers': {'n': 144, 'join': 1542}, 'pass_driver': {'n': 254, 'join': 4734}}; ACT |= {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/play/stage1.json')))['clips'].items() if 'join' in v or k not in ACT}   # do_<id>, pass_driver: {n, join}: begins at B, and the flight goes on at picture join
+ACT = {'do_liner': {'n': 270, 'join': 2262}, 'do_flowers': {'n': 144, 'join': 1542}, 'do_plane': {'n': 189, 'join': 3398}, 'pass_driver': {'n': 254, 'join': 4734}}; ACT |= {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/play/stage1.json')))['clips'].items() if 'join' in v or k not in ACT}   # do_<id>, pass_driver: {n, join}: begins at B, and the flight goes on at picture join
 def left(v): return next((True for a, b in LEAVE.values() if a <= v <= b), False)
 def thin(x, n): return [round(float(x[min(k, len(x) - 1)]), 4) for k in range(0, (n - 1 + 2) // 3 * 3 + 1, 3)]
 def read(D, names):
@@ -111,6 +113,8 @@ if __name__ == '__main__':
         n = N.get(id) or ACT[id]['n']; ks = sorted(int(m[1]) for f in os.listdir(BR) if (m := re.fullmatch(id + r'_(\d+)\.json', f)))
         if not ks or ks[-1] != n - 1: print(id, 'not yet:', len(ks), 'masks'); return
         o = read(BR, [(k, (f'{id}_{k}', None)) for k in ks]); g = np.arange(0, n - 1, 3).tolist() + [n - 1]; J0 = np.array([cost(o[k], False) for k in ks]); J = np.stack([np.interp(g, ks, J0[:, i]) for i in range(len(G))], 1)
+        for a, b, lo, hi in SHOW.get(id, []):
+            q = np.array([min(1, (k - a + 12) / 12, (b + 12 - k) / 12) for k in g]).clip(0)[:, None]; J = J + q * 60 * ((np.maximum(0, G - WIN / 2 - lo) + np.maximum(0, hi - G - WIN / 2)) / WIN)[None]
         if still: c = np.full(n, G[J0.sum(0).argmin()])
         else: c = smooth(np.array(g), way(J, 3 / 30, c0, c1), {k: b for k, b in ((k, headbox(o[k])) for k in ks) if b}, 0, n - 1, pre, post)
         X[id] = c; O[id] = o; clips[id] = thin(np.concatenate([c, post or [c[-1]] * 2]), n)
