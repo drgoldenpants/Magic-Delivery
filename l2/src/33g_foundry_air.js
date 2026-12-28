@@ -2,8 +2,8 @@
 const FS_F3FOG=G_F3+`in vec2 uv;uniform highp sampler2D uV;uniform sampler3D uNoise;uniform mat4 uCamM;uniform vec3 uEye;uniform float uF,uAsp,uT,uSeed;uniform vec4 uPf[12];uniform float uPd[12];out vec4 o;
 void main(){ivec2 q=ivec2(gl_FragCoord.xy)*2;float D=texelFetch(uV,min(q,textureSize(uV,0)-1),0).z;if(D<=0.)D=420.;vec3 r=normalize(vec3((uv*2.-1.)*vec2(uAsp,1.)/uF,-1.));vec3 d=mat3(uCamM)*r;D=min(D,420.);
  float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),T=1.;vec3 S=vec3(0.);const int N=30;float t0=0.;for(int i=0;i<N;i++){float a=(float(i)+1.)/float(N),t1=D*mix(a,a*a,.75),t=mix(t0,t1,.2+.6*j),dt=t1-t0;t0=t1;vec3 p=uEye+d*t;if(p.z>30.||p.z<-440.)continue;float in_=step(abs(p.x),32.)*step(p.z,0.)*step(-396.,p.z);
-  vec3 w=vec3(p.x*.021,p.y*.030-uT*.045,p.z*.021);vec4 a4=texture(uNoise,w+.2),b4=texture(uNoise,w*2.9+vec3(.1,-uT*.05,.4));float k=a4.b*.62+b4.b*.38,wis=smoothstep(.44,.72,k);
-  float low=exp(-max(p.y,0.)/2.6),top=smoothstep(12.,27.,p.y);float den=.0024+wis*(.0075*low+.0150*top+.0050);den*=mix(.25,1.,in_);
+  vec3 w=vec3(p.x*.021,p.y*.030-uT*.045,p.z*.021);vec4 a4=texture(uNoise,w+.2),b4=texture(uNoise,w*2.9+vec3(.1,-uT*.05,.4));float k=a4.b*.62+b4.b*.38,wis=smoothstep(.45,.66,k);
+  float low=exp(-max(p.y,0.)/2.6),top=smoothstep(12.,27.,p.y);float den=.0022+wis*(.0085*low+.0240*top+.0060);den*=mix(.25,1.,in_);
   float riv=exp(-pow((p.x)/6.,2.))*smoothstep(220.,200.,-p.z)*exp(-max(p.y-1.,0.)/3.5);den+=riv*.012*smoothstep(.42,.75,b4.r*.5+k*.5);
   vec3 L=mean3(p);float e=exp(-den*dt);S+=T*(1.-e)*L*vec3(.95,.93,.92);T*=e;}
  // steam: balls of it on their way up, torn by noise
