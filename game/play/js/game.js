@@ -215,7 +215,8 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   }
 
   // ---- presses on the picture
-  function mark(x, y, right) {
+  function mark(x, y, right) { // px of the picture -> of the window: there it stays, whatever the picture does
+    [x, y] = view.window(x, y);
     const m = document.createElement('div'); m.className = 'tapmark' + (right ? ' is-right' : '');
     m.style.setProperty('--x', x.toFixed(1)); m.style.setProperty('--y', y.toFixed(1));
     ui.marks.append(m); setTimeout(() => m.remove(), 500);
@@ -347,6 +348,6 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
 
   Shell.debug && debug && Shell.debug({ S, G, P, loader, tracks, sound, view, tap, begin, startSlow, asked, wrongLength, V, pic: $('.pic'),
     get save() { return save; }, get state() { return state; }, get left() { return left; }, get won() { return won; }, get rest() { return rest; }, get slow() { return slow; },
-    jump(clip, n) { if (!go) newFlight(); rest = 0; slow = null; P.cut(clip, n || 0); },
+    jump(clip, n) { if (!go) newFlight(); leaving = true; rest = 0; slow = null; P.cut(clip, n || 0); },
     set(o) { if (o.found) save.found = o.found; if (o.left >= 0) left = o.left; if (o.chow >= 0) save.chow = o.chow; if (o.slow >= 0) save.slow = o.slow; rest = 0; keep(); show(); plan(); } });
 })();

@@ -13,6 +13,8 @@ Shell.Graph = function (stage) {
   const end = c => clips[c].from + clips[c].n;
   const finale = flights.find(c => clips[c].from === stage.finale.from);
   const pieceAt = V => flights.find(c => V >= clips[c].from && V < end(c));
+  // the last 172 pictures: black round the cat, who writes the title. Over 55 of them the view goes from covering the window to the whole picture (view.js)
+  const E = stage.finale.to, fit = E - stage.finale.from > 600 ? [E - 172, E - 117] : null;
   const last = rounds[rounds.length - 1];
   // the flight from film picture V on
   const from = V => { const c = pieceAt(V); return c ? c + (V > clips[c].from ? '@' + (V - clips[c].from) : '') : null; };
@@ -50,5 +52,5 @@ Shell.Graph = function (stage) {
   }
   // after the flight: she comes out of the portal to the beginning. Not with a stand-in
   const again = () => has('home') && !clips.home.standin ? 'home' : has('start_go') ? 'start_go' : flights[0];
-  return { clips, rounds, flights, finale, has, isFlight, len, end, pieceAt, from, side, act, roundAt, next, ahead, again, miss: c => missing.add(c) };
+  return { clips, rounds, flights, finale, fit, has, isFlight, len, end, pieceAt, from, side, act, roundAt, next, ahead, again, miss: c => missing.add(c) };
 };
