@@ -6,7 +6,7 @@ from sound_portal import *
 import part_sea as SEA, part_sky as SKY
 TRAIN=dict(B=624,PORT=116,P=68,BAG=(13,34),ARM=(18,36),SWINGS=(68,82),QUIET=(80,118),HOOK=54,LET=58,W1=(74,79),W2=(85,106),RING=92,
  EYE=((20,4.05,5.25,4.5),(40,2.92,4.56,1.86),(54,2.66,4.46,1.42),(74,2.68,4.48,1.27),(94,2.80,5.05,-.55),(118,2.72,6.3,-6.05),(150,2.44,7.5,-12.75),(186,2.41,7.8,-17.6)))      # the eye on the train: metres right of the rails, above them, behind the back wall of the cab
-FLOWERS=dict(B=1440,PORT=86,P=70,IN=33,PICK=58,OUT=62,UP=82,PETALS=36,SWAT=(94,102))
+FLOWERS=dict(B=1440,N=144,JOIN=1542,RET=(108,139),REL=110,IN=33,PICK=58,OUT=62,UP=82,PETALS=36,SWAT=(94,102))
 LINER=dict(B=2123,PORT=130,P=72,TURN=(6,80),GRAB=46,BACK=63,LET=70,LAND=100,BOUNCE=(109,114),PAPER=105,HORN=(104,136),WAVE=(116,143),EVERY=11)
 PLANE=dict(B=3262,PORT=125,P=75,SLIDE=(0,38),KNOCK=(43,50,57),LIGHT=64,BLINDS=(68,71,74,77,79,81,122),MEOW=84,LAMPS=(108,122,136),HOP=((70,81),(97,108)),OUT=(78,130),ROCK=(103,123,143),WAVE=(112,144),EVERY=16)
 class Act(Sheet):                                              # D: dry, near her; W: in the open air. Levels are those of the finished film
@@ -55,6 +55,7 @@ def do_flowers():
     # the cat swats at a petal: a paw through the air, past it; the second time it has it, a leaf of silk under the pad
     for i,p in enumerate(M['SWAT']): A.near(swish(.17,900,4200,75+i,.6),p-3,-21.5,.12); A.near(thump(230,150,.02,77+i,.8),p,-25 if i else -33,.12)
     A.near(petals(int(.18*SR),79,np.linspace(1,0,int(.18*SR))**2,1500,6000,9000),M['SWAT'][1],-24,.1)
+    if 'REL' in M: A.near(swish(.85,420,3000,74,.3),M['REL'],-22,-.2); A.near(petals(int(.35*SR),73,np.sin(np.pi*np.linspace(0,1,int(.35*SR)))**2,1300,5200,7000),M['REL']+1,-28,-.15)      # her hand opens, a breath of wind takes the blossom
     # the petals rise after her and wind round her in one wide spiral: silk, thousands of small touches, that goes round the listener
     z=np.clip((f-M['PETALS'])/(A.port+40-M['PETALS']),0,1); e=np.sin(np.pi*np.clip((f-M['PETALS'])/(A.port+62-M['PETALS']),0,1))**1.2; ph=2*np.pi*np.cumsum(.45+.75*z)/SR-1.9
     x=petals(n,70,e*(.5+.5*wander(n,3,71)),1100,5200,9000).mean(1); x=x/loudest(x)*(.68+.32*np.cos(ph)); A.y+=place(x,.85*np.sin(ph))*db(-22); x=sweep(np.random.default_rng(72).standard_normal(n),500+900*z,1.5)*e*(.6+.4*np.cos(ph)); A.y+=place(x/loudest(x),.8*np.sin(ph))*db(-25)
