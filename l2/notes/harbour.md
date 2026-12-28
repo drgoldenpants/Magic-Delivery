@@ -15,5 +15,5 @@ Files: `l2/src/35a` shapes (HB collects triangles, HSHIP airships), `35b` piers,
 - Fitted to the third version of the way: along pier 1 with the striped ship on her right 2860-3040, beside pier 2 and under the freighter's gondola 3140-3250, between the two that cast off (3232 and 3360) 3300-3400. If the way changes there, piers 2 to 4 have to follow.
 - `35g_harbour_machines.js`: engines (flywheel 64 pictures a turn, crank, rod, governor), trains of wheels 18/80/48 teeth, winches 18/32, balls of gas, dials that show the hour of the flight. All are functions of n only.
 - Every ship has a boiler with gauges behind the gondola, steam pipes along the keel, and four rudders on hinges (`HBPLAN.helm`).
-- Key picture: picture 3345.
+- Key picture: picture 3176.
 - Measured with stand-in girl: nearest fixed or moving thing to the eye 6.8 m (a rope, 3278), to her 7.6 m; the wheels, engines and boilers are not in that measurement.
