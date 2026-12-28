@@ -1,6 +1,7 @@
 // One picture out of several video elements that lie on top of each other. The next clip lies underneath, decoded on its
 // first picture; it is started a moment before the running one is over (that moment is learned from every join) and is put
 // on top when the time of the last picture is up. If it is not ready the last picture stays: never black, never a gap.
+// Clips are named by keys: "flight_3", or "flight_3@102" for the clip from its picture 102 on (sought and decoded in advance as well).
 var Shell = globalThis.Shell || (globalThis.Shell = {});
 
 Shell.Player = function (videos, o) {
@@ -13,6 +14,8 @@ Shell.Player = function (videos, o) {
   let lead = 45, frame = 16.7, lastTick = 0, ended = false, waiting = 0, nudged = 0;
 
   const picOf = t => Math.floor(t * FPS + 0.5);
+  const is = (s, key) => { const k = Shell.split(key); return s.clip === k.clip && s.at === k.at; };
+  const keyOf = s => s.clip && s.clip + (s.at ? '@' + s.at : '');
   const isFree = s => s !== front && !s.leaving && !(commit && commit.slot === s) && !(cut && cut.slot === s);
 
   function painted(s, sure) { s.painted = true; if (sure) s.sure = true; }
@@ -20,9 +23,9 @@ Shell.Player = function (videos, o) {
   function shown(s, run, now, meta) {
     if (s.run !== run) return;
     s.pic = picOf(meta.mediaTime); s.disp = Math.abs(meta.expectedDisplayTime - now) < 500 ? meta.expectedDisplayTime : now; s.count++;
-    if (!s.seeking) painted(s, true);
-    if (s.learn && s.pic >= 1 && !paused) { // how late did the clip really begin?
-      const off = s.disp - s.pic * PIC / rate - s.learn.end;
+    if (!s.seeking || s.pic === s.at) painted(s, true);
+    if (s.learn && s.pic > s.at && !paused) { // how late did the clip really begin?
+      const off = s.disp - (s.pic - s.at) * PIC / rate - s.learn.end;
       s.learn.log.off = Math.round(off * 10) / 10;
       if (Math.abs(off) < 400 && s.learn.steady) lead = Math.max(0, Math.min(250, lead + off * 0.5));
       s.learn = null;
@@ -44,7 +47,7 @@ Shell.Player = function (videos, o) {
         if (!mine() || s.ready) return;
         s.ready = true;
         const n = Math.round(v.duration * FPS); if (isFinite(n) && n !== o.len(name)) o.onlength && o.onlength(name, n);
-        if (s.at) { v.currentTime = (s.at + 0.5) / FPS; v.addEventListener('seeked', () => { if (mine()) { s.seeking = false; painted(s, false); } }, { once: true }); return; }
+        if (s.at) { v.currentTime = (s.at + 0.1) / FPS; v.addEventListener('seeked', () => { if (mine()) { s.seeking = false; painted(s, false); } }, { once: true }); return; }
         if (!hasRV) { painted(s, true); return; }
         // Some Safaris paint nothing before the first play or seek: a tiny seek helps
         setTimeout(() => {
@@ -58,17 +61,17 @@ Shell.Player = function (videos, o) {
       setTimeout(() => {
         if (!mine() || s.ready || !v.paused || (commit && commit.slot === s)) return;
         const p = v.play();
-        p && p.then(() => { if (mine() && s !== front && !(commit && commit.slot === s)) { v.pause(); v.currentTime = s.at ? (s.at + 0.5) / FPS : 0; if (!s.at) painted(s, false); } }, () => {});
+        p && p.then(() => { if (mine() && s !== front && !(commit && commit.slot === s)) { v.pause(); v.currentTime = s.at ? (s.at + 0.1) / FPS : 0; if (!s.at) painted(s, false); } }, () => {});
       }, 1200);
     });
   }
 
-  function prepare(names) {
-    wanted = names.slice(0, slots.length - 1);
-    for (const name of wanted) {
-      if (slots.some(s => isFree(s) && s.clip === name && !s.at)) continue;
-      const s = slots.find(x => isFree(x) && !wanted.includes(x.clip)) || slots.find(x => isFree(x) && (x.at || wanted.indexOf(x.clip) !== wanted.lastIndexOf(x.clip)));
-      if (s) load(s, name, 0);
+  function prepare(keys) {
+    wanted = keys.slice(0, slots.length - 1);
+    for (const key of wanted) {
+      if (slots.some(s => isFree(s) && is(s, key))) continue;
+      const s = slots.find(x => isFree(x) && !wanted.includes(keyOf(x))) || slots.find(x => isFree(x) && slots.some(y => y !== x && isFree(y) && keyOf(y) === keyOf(x)));
+      if (s) { const k = Shell.split(key); load(s, k.clip, k.at); }
     }
   }
 
@@ -97,7 +100,7 @@ Shell.Player = function (videos, o) {
     s.learn = { end, log, steady: !!old && end > 0 && now - end < 30 };
     joins.push(log); if (joins.length > 60) joins.shift();
     commit = cut = null; ended = false; waiting = 0; nudged = now;
-    if (old) { const run = old.run; const free = () => { if (old.run !== run || !old.leaving) return; if (front && (front.count < 3 && front.pic < 2)) { setTimeout(free, 60); return; } old.v.pause(); old.leaving = false; old.clip = null; prepare(wanted); }; setTimeout(free, 60); }
+    if (old) { const run = old.run; const free = () => { if (old.run !== run || !old.leaving) return; if (front && (front.count < 3 && front.pic < front.at + 2)) { setTimeout(free, 60); return; } old.v.pause(); old.leaving = false; old.clip = null; prepare(wanted); }; setTimeout(free, 60); }
     o.onwait && o.onwait(null);
     o.onshow(s.clip, old && old.clip);
     if (s.pic >= 0) o.onpic(s.clip, s.pic);
@@ -106,9 +109,9 @@ Shell.Player = function (videos, o) {
   function start(now) { // the end is near: decide what comes next, start it `lead` ms before the end
     const name = o.pick();
     if (name === null) { if (!ended) { ended = true; o.onend(front.clip); } return; }
-    let s = slots.find(x => x !== front && !x.leaving && x.clip === name && !x.at);
-    if (!s) { prepare([name]); s = slots.find(x => x !== front && !x.leaving && x.clip === name && !x.at); if (!s) return; }
-    if (!s.ready) { stall(name, now); return; } // (not readyState: until the new clip is here the element still holds the old one)
+    let s = slots.find(x => x !== front && !x.leaving && is(x, name));
+    if (!s) { prepare([name]); s = slots.find(x => x !== front && !x.leaving && is(x, name)); if (!s) return; }
+    if (!s.ready || s.seeking) { stall(name, now); return; } // (not readyState: until the new clip is here the element still holds the old one)
     commit = { slot: s };
     s.count = 0; s.disp = 0; // picture 0 was decoded long ago: when it is over is known from its next picture on
     const run = s.run, go = () => { if (s.run === run && !paused) play(s); }, wait = endOf(front) - lead - now;
@@ -117,14 +120,15 @@ Shell.Player = function (videos, o) {
   function stall(name, now) {
     if (endOf(front) > now) return;
     if (!waiting) waiting = now;
-    if (now - waiting > 350) o.onwait && o.onwait(name);
+    if (now - waiting > 350) o.onwait && o.onwait(Shell.split(name).clip);
   }
 
   function tick(now) {
     if (lastTick) { const d = now - lastTick; if (d > 4 && d < 40) frame += (d - frame) * 0.05; }
     lastTick = now;
-    if (rate !== target && now - rateAt > 110) {
-      rateAt = now; rate += Math.max(-0.5, Math.min(0.5, target - rate));
+    if (rate !== target && now - rateAt > 95) { // softly: 0.3 s between 1x and 0.4x
+      const step = rate > 1 || target > 1 ? 0.5 : 0.2;
+      rateAt = now; rate = Math.round((rate + Math.max(-step, Math.min(step, target - rate))) * 100) / 100;
       if (front) front.v.playbackRate = rate;
       if (commit) commit.slot.v.playbackRate = rate;
     }
@@ -156,21 +160,21 @@ Shell.Player = function (videos, o) {
 
   return {
     slots, joins, prepare,
-    holds: name => slots.some(s => s !== front && !s.leaving && s.clip === name && s.painted), // decoded and waiting
+    holds: name => slots.some(s => s !== front && !s.leaving && is(s, name) && s.painted), // decoded and waiting
     // the way was chosen a moment ago and is another one now: both are held ready, take the other
     redecide() {
-      if (!commit || commit.slot.clip === o.pick()) return;
+      if (!commit || keyOf(commit.slot) === o.pick()) return;
       const s = commit.slot; commit = null; s.run++; s.v.pause(); s.clip = null;
       start(performance.now());
     },
-    get next() { return commit && commit.slot.clip; },
+    get next() { return commit && keyOf(commit.slot); },
     // straight to a clip (the beginning, home button, tester): the old picture stays until the new one is there
-    cut(name, at) {
+    cut(name, at = 0) {
       if (commit) { commit.slot.v.pause(); commit.slot.run++; commit.slot.clip = null; commit = null; }
       if (cut) { cut.slot.run++; cut.slot.clip = null; cut = null; }
-      const s = slots.find(x => isFree(x) && x.clip === name && !at && !x.at) || slots.find(isFree) || slots.find(x => x !== front);
+      const s = slots.find(x => isFree(x) && x.clip === name && x.at === at) || slots.find(isFree) || slots.find(x => x !== front);
       s.leaving = false; ended = false; waiting = 0;
-      if (s.clip !== name || at || s.at) load(s, name, at || 0);
+      if (s.clip !== name || s.at !== at) load(s, name, at);
       cut = { slot: s };
     },
     rate(r, now) { target = r; if (now) { rate = r; if (front) front.v.playbackRate = r; } },
@@ -185,12 +189,12 @@ Shell.Player = function (videos, o) {
       blocked = false;
       for (const s of slots) {
         if (s === front || (commit && commit.slot === s) || (cut && cut.slot === s)) play(s);
-        else if (s.ready) { const run = s.run, p = s.v.play(); p && p.then(() => { if (s.run === run && s !== front && !(commit && commit.slot === s)) { s.v.pause(); s.v.currentTime = 0; } }, () => {}); }
+        else if (s.ready) { const run = s.run, p = s.v.play(); p && p.then(() => { if (s.run === run && s !== front && !(commit && commit.slot === s)) { s.v.pause(); s.v.currentTime = s.at ? (s.at + 0.1) / FPS : 0; } }, () => {}); }
       }
     },
     using: () => slots.map(s => s.clip).filter(Boolean),
     get clip() { return front && front.clip; }, get pic() { return front ? Math.max(0, front.pic) : 0; }, get run() { return front ? front.i + ':' + front.run : ''; },
-    get now() { return rate; }, get paused() { return paused; }, get blocked() { return blocked; }, get lead() { return lead; }, get ended() { return ended; },
+    get now() { return rate; }, get aim() { return target; }, get paused() { return paused; }, get blocked() { return blocked; }, get lead() { return lead; }, get ended() { return ended; },
     // seconds into the clip that are on the screen now
     seconds() {
       if (!front || front.pic < 0) return 0;
