@@ -150,7 +150,7 @@ Shell.Player = function (videos, o) {
       const end = endOf(front);
       if (!commit && now >= end - Math.max(lead, 3 * frame) - frame) start(now);
       if (commit && !cut) {
-        const s = commit.slot, over = front.v.ended || front.pic >= commit.stop - 2;
+        const s = commit.slot, over = front.v.ended || front.pic >= commit.stop - (now - rateAt > 300 ? 2 : 1) || now > end + 100; // the pace has just changed: `end` is a guess, the last picture must have been there
         const ready = s.sure ? true : hasRV ? s.count > 0 : s.v.currentTime > 0;
         // what is changed now is on the screen two refreshes later (measured), a video picture is not held up like that
         if (over && ready && now + 2 * frame >= end - frame / 2) show(s, end);

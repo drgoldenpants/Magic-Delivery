@@ -25,6 +25,8 @@ await p.evaluate(([plan, fast, ends]) => { // the player: taps the things at the
 }, [plan, fast, S.rounds.filter(r => Object.entries(S.clips).some(([n, c]) => /^flight/.test(n) && c.from + c.n === r.B) || S.clips['do_' + r.id]).map(r => r.id)]);
 await p.waitForFunction(() => MD.joins.some(j => j.from === 'home') && MD.pic > 8, null, { timeout: 100000 }).catch(async () => bad.push('not at the end: ' + await p.evaluate(() => MD.clip + ' ' + MD.pic + ' asked ' + MD.id)));
 await cdp.send('Page.stopScreencast');
+const swapped = shots.filter((x, i) => i && x[0] < shots[i - 1][0]).length; shots.sort((x, y) => x[0] - y[0]); // by the time they were on the screen: the messages do not always come in order
+if (swapped) console.log(swapped + ' messages of the recording came out of order');
 const joins = await p.evaluate(() => MD.joins.map(j => ({ f: j.from, t: j.to, at: j.at || 0, off: j.off, rate: j.rate })));
 const q = await b.newPage(), seen = [];
 for (let i = 0; i < shots.length; i += 60) seen.push(...await q.evaluate(async list => {

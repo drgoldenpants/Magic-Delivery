@@ -69,7 +69,7 @@ Shell.Loader = function ({ url, budget, narrow = true, small = () => false, size
         e.total = keeps ? +r.headers.get('content-length') || 0 : 0;
       }
       e.whole = !keeps; // packed on the way: its bytes cannot be counted, so no parts of it
-      const take = v => { e.parts.push(v); e.got += v.length; e.fresh += v.length; measure(v.length); };
+      const take = v => { e.parts.push(v); e.got += v.length; e.fresh += v.length; e.last = Date.now(); measure(v.length); };
       if (r.body && r.body.getReader) {
         const rd = r.body.getReader();
         for (;;) {
@@ -151,6 +151,11 @@ Shell.Loader = function ({ url, budget, narrow = true, small = () => false, size
     get: name => all.get(name),
     source(name) { const e = entry(name); if (!wish.includes(name)) wish.unshift(name); pump(); return e.promise; },
     lacks(name) { const e = entry(name); return e.state === 'ready' || e.state === 'missing' ? 0 : Math.max(1, weight(e) - e.got); }, // bytes still to come
+    // seconds until it is here, as fast as the line was measured; no promise while its size is unknown or no byte of it has come for a second
+    eta(name) {
+      const e = all.get(name); if (e && e.state === 'ready') return 0;
+      return e && e.state === 'load' && !e.halt && e.fresh && e.total && speed && Date.now() - e.last < 1000 ? (e.total - e.got) / speed : Infinity;
+    },
     ready: name => !!all.get(name) && all.get(name).state === 'ready',
     retry,
     // 0..1 over some clips, null if nobody tells the sizes

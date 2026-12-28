@@ -66,7 +66,7 @@
   {
    "id": "balloons",
    "from": 3500,
-   "B": 3749,
+   "B": 3734,
    "until": 3750,
    "clue": "Let me go and I'm gone forever.",
    "found": "The balloons"
@@ -119,6 +119,10 @@
    "from": 4480,
    "n": 1082
   },
+  "do_train": {
+   "n": 204,
+   "join": 788
+  },
   "do_flowers": {
    "n": 144,
    "join": 1542
@@ -126,6 +130,14 @@
   "do_liner": {
    "n": 270,
    "join": 2262
+  },
+  "do_plane": {
+   "n": 189,
+   "join": 3398
+  },
+  "do_balloons": {
+   "n": 150,
+   "join": 3797
   },
   "pass_driver": {
    "n": 254,

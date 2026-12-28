@@ -14,8 +14,10 @@ const run = (stage, hits, can = () => true) => { // hits: the things that are ta
   }
   return way.filter(Boolean).join(' ').replace(/flight_/g, 'f');
 };
-const only = structuredClone(S); for (const c in only.clips) if (!/^(flight|start_loop)/.test(c)) delete only.clips[c]; only.clips.do_train = { n: 184 }; // of the old kind, no `join`: not played
-const all = structuredClone(S); Object.assign(all.clips, { start_go: { n: 150 }, home: { n: 190 }, do_train: { n: 184, join: 780 }, do_flowers: { n: 156, join: 1542 }, do_liner: { n: 202, join: 2300 }, do_plane: { n: 200, join: 3400 }, pass_driver: { n: 254, join: 4734 } });
+// the tests have their own acts and places, whatever stage1.json has today; `today` at the end is the real one
+const T = structuredClone(S), ENDS = { washing: 205, train: 624, glow: 1113, flowers: 1440, liner: 2123, wave: 2475, plane: 3262, balloons: 3749, moon: 4130, driver: 4480 }; for (const r of T.rounds) r.B = ENDS[r.id]; for (const c in T.clips) if (/^(do|pass)_/.test(c)) delete T.clips[c];
+const only = structuredClone(T); for (const c in only.clips) if (!/^(flight|start_loop)/.test(c)) delete only.clips[c]; only.clips.do_train = { n: 184 }; // of the old kind, no `join`: not played
+const all = structuredClone(T); Object.assign(all.clips, { start_go: { n: 150 }, home: { n: 190 }, do_train: { n: 184, join: 780 }, do_flowers: { n: 156, join: 1542 }, do_liner: { n: 202, join: 2300 }, do_plane: { n: 200, join: 3400 }, pass_driver: { n: 254, join: 4734 } });
 const five = S.rounds.map(r => r.id), F = 'f1 f2 f3 f4 f5 f6';
 assert.equal(run(only, five), F); assert.equal(run(only, []), F);
 assert.equal(run(all, five), 'start_go f1 do_train f2@156 do_flowers f3@102 do_liner f4@177 do_plane f5@138 f6');
