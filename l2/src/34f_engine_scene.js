@@ -41,8 +41,8 @@ const ENGS={
  // only the house throws a shadow for the others
  shadow(vp){const P=this.P.s,m=M.mul(vp,ENG.W);P.use({uVP:m,uPVP:m});P.set('uM',M.id());P.set('uPM',M.id());this.house.draw();gl.bindVertexArray(null);},
  // pass 'air' of the core: only colour bound, blending ONE, SRC_ALPHA
- air(){const g=gl,{cam,cu,zt,uK,U}=this.now,P=this.P,hw=W>>1,hh=H>>1,fb=g.getParameter(g.FRAMEBUFFER_BINDING),b0=this.size('B0',hw,hh),b1=this.size('B1',hw,hh);
-  g.disable(g.BLEND);b0.bind();fsq(P.b,{...U,uZ:zt,uCamM:cam.w,uK});b1.bind();fsq(P.bb,{uC:b0.tex[0],uZ:zt,uPx:[1/hw,1/hh]});
+ air(uD){const g=gl,{cam,cu,zt,uK,U}=this.now,P=this.P,hw=W>>1,hh=H>>1,fb=g.getParameter(g.FRAMEBUFFER_BINDING),b0=this.size('B0',hw,hh),b1=this.size('B1',hw,hh);
+  g.disable(g.BLEND);b0.bind();fsq(P.b,{...U,uD,uZ:zt,uCamM:cam.w,uK});b1.bind();fsq(P.bb,{uC:b0.tex[0],uZ:zt,uPx:[1/hw,1/hh]});
   g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,W,H);g.depthMask(false);g.enable(g.BLEND);g.blendFunc(g.ONE,g.SRC_ALPHA);g.colorMask(true,true,true,false);fsq(P.bc,{uC:b1.tex[0]});g.enable(g.DEPTH_TEST);g.blendFunc(g.ONE,g.ONE);P.f.use({...U,...cu,uCamM:cam.w,uPxm:.9/(cam.F*OH)});this.dust.draw();
   g.colorMask(true,true,true,true);g.depthMask(true);g.disable(g.DEPTH_TEST);g.blendFunc(g.ONE,g.SRC_ALPHA);g.bindVertexArray(null);},
  // does light from direction d reach the place p (own frame) through a window? 0..1, the wheels in between left out
@@ -53,10 +53,10 @@ const ENGS={
  view(n){const o=this.opt||{},w=ENG.way(n),flat=d=>V.norm([d[0],0,d[2]]),h=V.norm(V.mix(flat(ENG.way(n-10).d),flat(w.d),.5)),up=[0,1,0],eye=V.add(V.mad(w.p,h,-(o.back||4.3)),[0,o.up||1.05,0]),
   b=V.sub(ENG.way(n+14).p,w.p),l=Math.hypot(b[0],b[2]),a=V.norm(V.mix(h,flat(b),.45)),f=V.norm([a[0],(o.pitch??0)+.31*b[1]/l,a[2]]),z=V.mul(f,-1),x=V.norm(V.cross(up,z)),y=V.cross(z,x);return{eye,rot:M.mul(M.basis(x,y,z),M.rz(-w.turn*.30)),w};}
 };
-{const FROM=1930,TO=2760,W=ENG.W,yaw=Math.atan2(W[8],W[10]),box=(a,b,o)=>{const m=M.pt(W,V.mul(V.add(a,b),.5)),h=V.mul(V.sub(b,a),.5);L2.room({a:V.sub(m,h),b:V.add(m,h),yaw,soft:4,sky:.12,dust:0,...o});};
+{const FROM=1700,TO=2760,W=ENG.W,yaw=Math.atan2(W[8],W[10]),box=(a,b,o)=>{const m=M.pt(W,V.mul(V.add(a,b),.5)),h=V.mul(V.sub(b,a),.5);L2.room({a:V.sub(m,h),b:V.add(m,h),yaw,soft:4,sky:.12,dust:0,...o});};
 // what she gets of the light of the hall (things of the engine have it from ENL)
 const amb=n=>{const k=mix(.72,1.05,sstep(ENG.RISE,ENG.RISE+170,n));return[.27*k,.265*k,.215*k];};box([-42,0,46],[42,70,214],{amb});box([-46,0,-46],[46,172,46],{amb});
-L2.STAND.push([1950,2720]);
+L2.STAND.push([1890,2720]);
 const sun=L2.sunOnHer;L2.sunOnHer=n=>{const o=sun?sun(n):1;if(n<1940||n>2700)return o;const l=L2.light(n),S=ENL.at(n,l);return ENGS.her(n)*S.uSunC[0]*.55/max(l.sunC[0],.05);};
 L2.add({id:'S4 engine',from:FROM,to:TO,init(){ENGS.init();},frame(n,c){ENGS.prep(n,c.cam,c.pc,c.light);for(const l of ENGS.lamps){const p=M.pt(ENG.W,l.p);if(V.len(V.sub(p,c.her.p))<34)c.lamp({p,col:V.mul([7.5,3.9,1.35],2.2*l.k),r:l.w});}ENX.steam(n,c.plume,ENGS.now.cam.pos[2]);const S=ENL.at(n,c.light),q=ENGS.her(n,1);if(q>.01)c.lamp({p:M.pt(ENG.W,V.mad(V.add(ENG.way(n).p,[0,.3,0]),S.uSun2,3)),col:V.mul(S.uSunC2,q*5.2),r:9,soft:.5});},
- draw(n,c,pass,U,vp){if(pass==='main')ENGS.main();else if(pass==='air')ENGS.air();else if(pass==='shadow'&&(n<1965||n>2640))ENGS.shadow(vp);/* in between nothing of the others stands in its shade */}});}
+ draw(n,c,pass,U,vp){if(pass==='main')ENGS.main();else if(pass==='air')ENGS.air(U.uD);else if(pass==='shadow'&&(n<1965||n>2640))ENGS.shadow(vp);/* in between nothing of the others stands in its shade */}});}
