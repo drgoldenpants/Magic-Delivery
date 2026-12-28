@@ -25,7 +25,7 @@ def mask(id, v, r, s, d, im):
         if v > 2456 and n > 1: m = (lab == 1 + min(range(n - 1), key=lambda i: st[i + 1, 1] + (1e3 if st[i + 1, 4] < 2200 else 0))).astype(np.uint8)   # behind her the crest falls on, high up on the left
         elif v < 2380: m = (g > max(t, 100 if v < 2364 else 0)) & (b > 0); m = big(m.astype(np.uint8), 1)
         else: m = big(m, 2, .15 * m.sum()); m = cv2.morphologyEx(cv2.copyMakeBorder(m, 60, 60, 60, 60, cv2.BORDER_REPLICATE), cv2.MORPH_CLOSE, cv2.getStructuringElement(2, (61, 61)))[60:-60, 60:-60] & b
-    elif id == 'balloons': m = pick(r, s, 'life balloon'); n = cv2.dilate(m, np.ones((15, 15), np.uint8)); m = m & big(n, 1)
+    elif id == 'balloons': m = cv2.morphologyEx(pick(r, s, 'life balloon'), cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8)); n = cv2.dilate(m, np.ones((15, 15), np.uint8)); m = m & big(n, 1)
     elif id == 'moon':
         m = np.zeros((h, w), np.uint8)
         if r.get('moon') and r['moon'][3] > .5: x, y, k, on, F = r['moon'][:5]; cv2.circle(m, (int((x * F * 9 / 16 * .5 + .5) * w * 16), int((.5 - y * F * .5) * h * 16)), int(F / k * .5 * h * 16), 1, -1, 8, 4)

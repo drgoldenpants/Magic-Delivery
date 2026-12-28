@@ -23,8 +23,11 @@ def outline(m, girl, eps=EPS):
         q[:, 0] = np.where(q[:, 0] >= w * U - 1, w * U, q[:, 0]); q[:, 1] = np.where(q[:, 1] >= h * U - 1, h * U, q[:, 1]); out.append([int(round(v)) for x, y in q for v in (x / w / U * 1e4, y / h / U * 1e4)])
     return out
 CLIP = {'plane': {3105: 750, 3106: 760, 3107: 771, 3108: 781, 3109: 792, 3110: 802}}   # where a cloud still hides the rest (the masks know no clouds): nothing to the right of this column of 960
+hid = lambda id, v: id == 'moon' and 3860 <= v <= 3992   # behind the houses: these pictures need no masks
 def one(a):
-    id, v, f, V = a; r, s, d = masks(f)
+    id, v, f, V = a
+    if hid(id, v): return []
+    r, s, d = masks(f)
     if id in MORE: return outline(mask(id, v, r, s, d, cv2.imread(f'{V}/{v:05d}.jpg') if id in ('glow', 'wave') else None), d, 1.6 if id in ('glow', 'wave') else EPS)
     m = np.isin(s, [int(i) for i, k in r['keys'].items() if k.startswith(THING[id][2]) and 'mirror' not in k]) & (d == 0); m[:, CLIP.get(id, {}).get(v, 960):] = 0; return outline(m, d)
 def ellipses(p, K=5):   # the same place in a few ellipses, for the middle and as a fallback: the largest pieces, a long one is cut along its length
@@ -50,7 +53,7 @@ def put(T, id, a, step, P):
 if __name__ == '__main__':
     D, V, T = sys.argv[1:4]
     for id in sys.argv[4:] or [*THING, 'flowers', *MORE]:
-        a, b = MORE[id] if id in MORE else THING[id][:2] if id in THING else (1242, 1439); F = lambda v: f'{D}w/{v}.json' if id == 'washing' else f'{D}/{v}.json'; vs = [v for v in range(a, b + 1) if os.path.exists(F(v))]; step = next((n for n in (1, 2, 4) if set(range(-(-a // n) * n, b - n + 1, n)) <= set(vs)), 2); a = next((v for v in vs if v % step == 0), a) if step > 1 else a; vs = [v for v in vs if (v - a) % step == 0]
+        a, b = MORE[id] if id in MORE else THING[id][:2] if id in THING else (1242, 1439); F = lambda v: f'{D}w/{v}.json' if id == 'washing' else f'{D}/{v}.json'; vs = [v for v in range(a, b + 1) if os.path.exists(F(v)) or hid(id, v)]; step = next((n for n in (1, 2, 4) if set(range(-(-a // n) * n, b - n + 1, n)) <= set(vs)), 2); a = next((v for v in vs if v % step == 0), a) if step > 1 else a; vs = [v for v in vs if (v - a) % step == 0]
         if not vs or vs != list(range(a, vs[-1] + 1, step)) or vs[-1] < b - 4: print(id, 'masks missing'); continue
         if id == 'flowers':
             from tracks_hem import hem, W, H
