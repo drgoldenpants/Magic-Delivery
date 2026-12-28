@@ -9,7 +9,7 @@
  const shape=n=>g5(0,16,n)*(1-g5(LA-22,LA,n));let LOW=0;{const s=table(LA,shape,0).at(-1);LOW=1-(LA-(205-B))/s;}const CT=table(T.N+4,n=>1-(1-LOW)*shape(n),B),c=n=>n<=0?B+n:read(CT,n);
  const H1=104,H2=LA+12,h1=183,rH=.03,h=G.h=n=>{const v=c(n);if(n<=30)return v;if(n>=H2)return v;const s=30,vs=c(30);if(n<H1){const t=(n-s)/(H1-s),L=H1-s,r0=LOW*1;return herm(vs,r0*L,h1,rH*L,t);}const L=H2-H1;return herm(h1,rH*L,c(H2),L,(n-H1)/L);},
   herm=(p,v,q,w,t)=>{const a=t*t,b=a*t;return p*(2*b-3*a+1)+v*(b-2*a+t)+q*(3*a-2*b)+w*(b-a);};
- G.c=c;
+ G.c=c;G.g5=g5;
  const on=()=>{const n=GAME.at(ID);return n!=null&&n<T.N-1;},cur=()=>GAME.at(ID);
  // ---- the line (38f_farm.js), its cloths, the frame everything is measured in
  const LA0=[2.4,1.85,-9.4],LB0=[5.,1.85,-7.6],line=u=>{const p=V.mix(LA0,LB0,u);p[1]-=.09*sin(u*PI);return p;},R=n_(sub(LB0,LA0)),N_=[R[2],0,-R[0]],UP=[0,1,0],YAW=Math.atan2(N_[0],-N_[2]),GAP=.71,CARD=.575,O0=(()=>{const p=line(GAP);return[p[0],0,p[2]];})(),
