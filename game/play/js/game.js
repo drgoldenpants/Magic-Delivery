@@ -36,8 +36,16 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   const G = Shell.Graph(S), rounds = G.rounds;
   if (save.round >= rounds.length) save.round = 0;
   const tracks = Shell.Tracks(n => 'tracks/' + n + '.json', rounds.map(r => r.id));
+  let lineKnown = false, little = phone || !!(navigator.connection && navigator.connection.saveData);
   const loader = Shell.Loader({
-    url: n => base + 'media/' + n + '.mp4', budget: phone ? 110e6 : 220e6,
+    // two sets of the same clips: media_s/ is for phones and slow lines; what is not there is taken from media/
+    url: (n, s) => base + (s ? 'media_s/' : 'media/') + n + '.mp4', small: () => little, narrow: phone, budget: phone ? 110e6 : 220e6, probe: 'stage1.json',
+    // stage1.json may tell the sizes in millions of bytes (mb, mb_s); else a guess from the length
+    size: (n, s, sure) => { const c = G.clips[n]; return c ? (s ? c.mb_s : c.mb) * 1e6 || (sure ? 0 : c.n * (s ? 11e3 : 23e3)) : 0; },
+    onchange: e => { // the first clip measures the line, before the big ones are asked for
+      if (e.state !== 'ready' || lineKnown) return;
+      lineKnown = true; if (!little && loader.speed && loader.speed < 1.5e6) little = true;
+    },
     onmissing: n => { G.miss(n); plan(); }
   });
   const sound = Shell.Sound(n => base + 'sound/' + n + '.mp3');
@@ -85,7 +93,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     if (old && old !== clip && G.isBranch(old, save.round) && state === 'play' && !jumped) {
       if (tapped) { // delivered
         if (!save.found.includes(r.id)) save.found.push(r.id);
-        doneSaid = { text: r.done, id: r.id, at: /^do_/.test(clip) ? 45 : 8 };
+        doneSaid = { text: r.done, id: r.id, clip, at: /^do_/.test(clip) ? Math.min(45, G.len(clip) >> 1) : 8 };
         if (clip !== G.finale) save.round++; else over = true;
         save.tries = 0;
       } else {
@@ -104,12 +112,13 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   // ---- a new picture is on the screen
   function pic(clip, n) {
     const v = V(), r = round();
-    if (doneSaid && n >= doneSaid.at) { toast(doneSaid.text, true); doneSaid = null; sound.ui('stamp'); show(); }
+    if (doneSaid && (n >= doneSaid.at || clip !== doneSaid.clip)) { toast(doneSaid.text, true); doneSaid = null; sound.ui('stamp'); show(); }
     if (markSeen === clip && n > G.len(clip) * 0.8) { save.clips.push(clip); markSeen = null; }
     if (v < 0 || state !== 'play') { hide(ui.glimmer, true); return; }
     if (v > save.seen) { save.seen = v; if (v - lastSave > 90 || v < lastSave) { lastSave = v; keep(); } }
     if (go && !clueShown && v >= CARD_FROM && v < r.from - 60) { clueShown = true; openCard(); }
     if (v >= r.from - 20 && cardMs >= READ_MS) closeCard(); // the thing comes
+    if (n % 3 === 0) fold(v, r);
     // hint
     const list = v >= r.from && v < r.B && !tapped && (save.tries > 0 || v >= r.B - LAST) ? tracks.at(tracks.own[r.id], v) : [];
     const m = list.length ? tracks.middle(list) : null;
@@ -120,6 +129,25 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
       st.setProperty('--x', (m.x * W).toFixed(1)); st.setProperty('--y', (m.y * H).toFixed(1));
       st.setProperty('--gw', Math.max(56, Math.min(W * .5, m.w * W)).toFixed(0)); st.setProperty('--gh', Math.max(56, Math.min(H * .7, m.h * H)).toFixed(0));
     }
+  }
+
+  // The strip lies on the thing of the round: it folds up to its seal, so that the thing can be seen and tapped
+  let paper = null, folded = false, foldAt = 0;
+  function fold(v, r) {
+    const now = performance.now();
+    if (ui.strip.hidden) { paper = null; if (folded) ui.strip.classList.toggle('is-folded', folded = false); return; }
+    const s = stage.getBoundingClientRect();
+    if (!folded) paper = ui.strip.getBoundingClientRect();
+    const list = v >= r.from && v < r.B ? tracks.at(tracks.own[r.id], v) : [];
+    let on = 0, all = 0;
+    if (list.length && paper && paper.right > s.left && paper.left < s.right && paper.bottom > s.top && paper.top < s.bottom)
+      for (let i = 0; i < 24; i++) for (let j = 0; j < 14; j++) {
+        const x = (i + .5) / 24 * s.width, y = (j + .5) / 14 * s.height;
+        if (!tracks.inside(list, x, y, s.width, s.height, 0)) continue;
+        all++; const X = x + s.left, Y = y + s.top; if (X > paper.left && X < paper.right && Y > paper.top && Y < paper.bottom) on++;
+      }
+    const part = all ? on / all : 0, want = folded ? part > .03 : part > .08;
+    if (want !== folded && (want || now - foldAt > 1200)) { folded = want; foldAt = now; ui.strip.classList.toggle('is-folded', folded); }
   }
 
   // ---- how fast
@@ -208,7 +236,8 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     const list = doneSaid ? save.found.filter(i => i !== doneSaid.id) : save.found;
     [...ui.found.children].forEach((li, i) => {
       const f = list.includes(rounds[i].id);
-      li.classList.toggle('is-found', f); li.classList.toggle('is-now', !f && state === 'play' && i === save.round);
+      const now = doneSaid ? rounds[i].id === doneSaid.id : i === save.round; // the gold edge goes on when the stamp is there
+      li.classList.toggle('is-found', f); li.classList.toggle('is-now', !f && state === 'play' && now);
       put(li, '.name', f ? rounds[i].found : '?');
     });
     const some = save.round > 0 || save.tries > 0;
@@ -270,12 +299,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   ui.again.addEventListener('click', () => { restart(); begin(); });
   ui.replay.addEventListener('click', () => { restart(); wake(); sound.ui('start'); go = true; jumped = true; P.cut(G.next('start_loop', 0, false)); });
   ui.home.addEventListener('click', toStart);
-  ui.card.addEventListener('click', e => {
-    const b = stage.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * H, v = V(), r = round();
-    // the letter lies on the thing: a tap there is meant for the thing (not on its button)
-    if (e.detail && !e.target.closest('.btn') && state === 'play' && v >= r.from && v < r.B && x >= 0 && x <= W && y >= 0 && y <= H && tracks.hit(r.id, v, [0, 3], x, y, W, H, 0)) tap(x, y);
-    closeCard(); stage.focus({ preventScroll: true });
-  });
+  ui.card.addEventListener('click', () => { closeCard(); stage.focus({ preventScroll: true }); }); // it only closes, whatever lies under it
   let tapAt = 0;
   ui.strip.addEventListener('click', e => { if (e.detail && performance.now() - tapAt < 400) return; openCard(); });
   ui.fast.addEventListener('click', () => { if (mayFast() || fast) { setFast(!fast); if (fast) sound.ui('fast'); } });

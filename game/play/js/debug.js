@@ -23,6 +23,7 @@ Shell.debug = function (g) {
     get track() { const id = MD.id; return g.tracks.at(g.tracks.own[id], g.V()); }, get tracks() { return Object.keys(g.tracks.own); },
     get joins() { return g.P.joins; }, get loaded() { return g.loader.list(); }, get sound() { return { running: g.sound.running, off: g.sound.off }; },
     get next() { return g.P.next; }, get wrongLengths() { return g.wrongLength; },
+    get speed() { return g.loader.speed; }, get memory() { return g.loader.used(); },
     start: g.begin, jump: (clip, n) => g.jump(clip, n), setRound: i => g.round(i),
     to(V) { const c = g.G.pieceAt(V); g.jump(c, V - g.S.clips[c].from); }, // a film picture
     tap: (x, y) => g.tap(x * g.W, y * g.H),                                 // shares of the picture
