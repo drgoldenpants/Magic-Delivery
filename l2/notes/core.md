@@ -50,7 +50,8 @@ To see something of it, take the stand-in boxes away where your stretch is: `l2/
 Materials: `L2.M.brass, copper, verdigris, iron, steel, brick, slate, cobble, wood, glasslit, linen, stone, hot, water, paint, leaf`.
 
 ## Halls
-`L2.room({a:[x,y,z], b:[x,y,z], soft:6, sky:.1, amb:[.05,.03,.02]})` once, when the file is read: a box the sky does not light. `amb` = light of its own from all sides (may be a function of n). The sun itself is kept out by the roof you build (it throws a shadow). `L2.EXP.push([n,k])`: the eye gets used to a hall, k = factor of the exposure from picture n on (steps are smoothed between two keys).
+`L2.room({a:[x,y,z], b:[x,y,z], yaw:0, soft:3, sky:.1, amb:[.05,.03,.02], dust:.3})` once, when the file is read: a box the sky does not light, turned by `yaw` round its own middle (as `M.ry(yaw)` does, so a hall may stand at any angle). `amb` = light of its own from all sides (may be a function of n). `dust` 0..1 = how strongly the beams of the sun are seen in its air. The sun itself is kept out by the roof you build (it throws a shadow; walls must have a thickness). `L2.EXP.push([n,k])`: the eye gets used to a hall, k = factor of the exposure from picture n on (steps are smoothed between two keys).
+Where things meet it gets dark by itself (`L2.AO`, 0..1, is .85). Steam fades by itself where it meets a wall and just before the eye.
 
 ## What others may put in the place of the stand-ins
 | who | what | file |
@@ -67,4 +68,4 @@ GLSL texts are read at the first picture: set them when the file is read. In the
 12:00 at picture 4960, the sun's edge at 2720 (`L2.CLOCK`, from l2/notes/beat.md). Before 6:12 the light from above is a weak moon; the sun rises exactly in the east (+x) and stands in the south at noon.
 
 ## What it costs
-Rule: what is far away needs few triangles; one mesh used often is cheap, many meshes used once are not.
+At 1920x1080 with four browsers about 5 s a picture with the stand-in boxes (of the 12 s allowed). Rule: what is far away needs few triangles; one mesh used often is cheap, many meshes used once are not.
