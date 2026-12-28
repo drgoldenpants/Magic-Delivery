@@ -31,7 +31,7 @@ const CANAL=(()=>{const C={W:13,Q:4,YARD:6.4,S:[132,892],PL:{one:337.8,lock:454.
   for(let i=0;i<n;i++){const p=O[i],e=O[(i+1)%n];q.quad([p[0],p[1],b/2],[p[0],p[1],-b/2],[e[0],e[1],-b/2],[e[0],e[1],b/2],mat,seed);const P=v=>{const l=Math.hypot(...v);return[v[0]/l*inner,v[1]/l*inner];},c=P(p),d=P(e);q.quad([c[0],c[1],-b/2],[c[0],c[1],b/2],[d[0],d[1],b/2],[d[0],d[1],-b/2],mat,seed);}
   return g.add(q,m);};
  return C;})();
-L2.STAND.push([600,1270]);
+L2.STAND.push([600,1270]);L2.mirror({from:560,to:1300,y:0});
 
 // ---- quays, water, lamps, what stands about on the quays ----
 {const C=CANAL,W=C.W,Q=C.Q,Y=C.YARD,cut=36;
@@ -43,6 +43,8 @@ L2.STAND.push([600,1270]);
  const PANE=()=>C.turned(L2.geo(),[[.140,3.33],[.250,3.81]],C.M().glasslit,.5,6);
  // where the lamps stand: both sides, in turns, every 24 m
  const lampAt=C.lampAt=[];for(let s=150,i=0;s<880;s+=12,i++){const e=i&1?1:-1;if(C.clear(s,e))lampAt.push([s,e*(W+1.05),i]);}
+ // more of them in the open yards
+ C.yard=(s,e)=>e<0?s>656&&s<884:(s>136&&s<205);for(let s=140,i=100;s<884;s+=19,i++)for(const e of[-1,1])for(const x of[25,42]){const t=s+(x>30?9:0);if(!C.yard(t,e))continue;const p=C.pt(t,e*x,Q);if(L2.RAIL.near(p[0],p[2]).d>4&&L2.free([p[0],Q+3,p[2]]).d>6)lampAt.push([t,e*x,i++]);}
  L2.add({id:'s2quay',from:470,to:1300,
   init(){const M_=C.M(),R=rng(3201),k={wall:[],lamps:[]};
    for(let s=C.S[0];s<C.S[1];s+=cut){const g=L2.geo();for(const e of[-1,1]){const x=v=>v.map(([a,b])=>[a*e,b]);

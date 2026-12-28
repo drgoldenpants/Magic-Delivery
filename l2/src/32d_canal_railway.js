@@ -24,6 +24,8 @@
    // windows: warm light, brass frames; a row of portholes in the ends
    for(const e of[-1,1]){for(let i=0;i<7;i++){const z=-3.75+i*1.25,X=e*(w+.004);const a=[X,-2.45,z-.48],b=[X,-2.45,z+.48],d=[X,-1.62,z-.48],t=[X,-1.62,z+.48];e>0?lt.quad(b,a,d,t,M_.glasslit,.5):lt.quad(a,b,t,d,M_.glasslit,.5);for(const[p,q]of[[a,b],[b,t],[t,d],[d,a]])C.bar(c,p,q,.05,.05,M_.brass,.7,[1,0,0]);}
     for(const y0 of[-3.05,-2.58,-1.5])C.bar(c,[e*(w+.01),y0,-L+1.5],[e*(w+.01),y0,L-1.5],.035,.05,M_.brass,.7);for(let i=0;i<24;i++)c.cyl([e*(w-.02),-2.80,-4.1+i*.356],[e*(w+.03),-2.80,-4.1+i*.356],.022,.018,6,M_.brass,.8);}
+   // the belly: ribs of brass, and round panes of warm light in the floor
+   for(let i=0;i<=11;i++){const z=-4.6+i*9.2/11;for(const e of[-1,1])for(let j=0;j<3;j++)C.bar(c,[e*O[j][0]*1.01,O[j][1]-.012,z],[e*O[j+1][0]*1.01,O[j+1][1]-.012,z],.05,.05,M_.brass,.6);if(i<11&&i%2===0){const q=M.mul(M.tr(0,-3.79,z+.42),M.rx(PI));C.turned(lt,[[.27,.02],[0,.05]],M_.glasslit,.8,20,q);C.turned(c,[[.27,-.03],[.35,-.03],[.35,.06],[.27,.06]],M_.brass,.7,20,q);}}
    for(const s of[-1,1]){C.turned(lt,[[.30,.02],[0,.05]],M_.glasslit,.8,24,M.mul(M.tr(0,-2.05,s*(L+.01)),M.rx(s*PI/2)));C.turned(c,[[.30,-.04],[.37,-.04],[.37,.07],[.30,.07]],M_.brass,.7,24,M.mul(M.tr(0,-2.05,s*L),M.rx(s*PI/2)));
     // bogie: frame, two wheels on the rail, spring
     const z=s*(L-2.5);for(const q of[-.72,.72])c.cyl([-.13,.26-.32,z+q],[.13,.26-.32,z+q],.30,.30,24,M_.steel,.6).cyl([.13,.26-.32,z+q],[.17,.26-.32,z+q],.36,.36,24,M_.steel,.5).cyl([.16,-.06,z+q],[.30,-.06,z+q],.09,.09,12,M_.brass,.7);C.bar(c,[.36,-.06,z-1.05],[.36,-.06,z+1.05],.10,.26,I,.4);C.bar(c,[.36,-.06,z],[.36,-.70,z],.14,.5,I,.4,[0,0,1]);C.bar(c,[.40,-.66,z],[-.1,-.66,z],.5,.16,I,.4);C.turned(c,[[.17,-.95],[.17,-.62]],M_.steel,.5,14,M.tr(0,0,z));}
@@ -32,7 +34,7 @@
    k.car=L2.mesh(c);k.lit=L2.mesh(lt);return k;},
   frame(n,c){const k=c.kit;for(const g of k.g)c.solid(g);c.inst(k.frame,k.fs);c.inst(k.mast,k.ms);
    const at=(t,i)=>{const s=RL.head(t)-RL.len/2-i*(RL.len+RL.gap),a=LN.pt(s+3,RL.x,0),b=LN.pt(s-3,RL.x,0),d=V.norm(V.sub(a,b)),p=LN.pt(s,RL.x,RL.y-.42);/* it swings a little out in the bends and after every joint */const sw=.012*sin(t*.071+i*.9)+.008*sin(t*.043+i);return M.mul(M.basis([-d[2],0,d[0]],[0,1,0],V.mul(d,-1),p),M.rz(sw));};
-   for(let i=0;i<RL.cars;i++){const m=at(n,i),pm=at(n-.5,i);c.solid(k.car,m,pm);c.solid(k.lit,m,pm,{glow:1.1});const q=M.pt(m,[0,-3.9,0]);c.lamp({p:M.pt(m,[-1.7,-2.1,0]),col:[4.5,2.4,.9],r:13,soft:.8});for(const e of[-1,1])c.glow({p:M.pt(m,[e*1.25,-2.0,0]),r:2.6,col:[.16,.085,.03]});
+   for(let i=0;i<RL.cars;i++){const m=at(n,i),pm=at(n-.5,i);c.solid(k.car,m,pm);c.solid(k.lit,m,pm,{glow:1.1});const q=M.pt(m,[0,-3.9,0]);c.lamp({p:M.pt(m,[-1.7,-2.1,0]),col:[4.5,2.4,.9],r:13,soft:.8});for(let j=0;j<6;j++)c.glow({p:M.pt(m,[0,-3.95,-4.18+j*1.673]),r:.9,col:[.55,.29,.10]});c.lamp({p:M.pt(m,[0,-5.0,0]),col:[5,2.7,1.0],r:13,soft:.8});for(const e of[-1,1])c.glow({p:M.pt(m,[e*1.25,-2.0,0]),r:2.6,col:[.16,.085,.03]});
     if(i===0){const h=M.pt(m,[0,-2.05,-RL.len/2-.1]);c.glow({p:h,r:1.6,col:[1.3,.85,.42]});c.lamp({p:M.pt(m,[0,-2.4,-RL.len/2-2.5]),col:[14,8.4,3.8],r:24,soft:1});}else if(i===RL.cars-1){const h=M.pt(m,[0,-2.05,RL.len/2+.1]);c.glow({p:h,r:1.2,col:[1.2,.12,.05]});}
     // two small puffs at the bogies
     for(let j=0;j<5;j++){const u=(n/40+j/5+i*.13)%1,p=M.pt(at(n-u*40,i),[.75,-.55,RL.len/2-1.6]);c.steam({p:[p[0],p[1]+u*1.1,p[2]],r:.14+.65*u,dens:.34*(1-u)*sstep(0,.1,u),col:[.85,.85,.92],seed:(j/5+i*.13)%1,age:u*1.4});}}}});}
