@@ -12,7 +12,7 @@ Shell.debug = function (g) {
     let h = '';
     if (layer) {
       const v = g.V(), one = (l, c) => l.map(([x, y, rx, ry, a]) => `<ellipse cx="${+x * 1600}" cy="${+y * 900}" rx="${+rx * 1600}" ry="${+ry * 900}" transform="rotate(${+a || 0} ${+x * 1600} ${+y * 900})" fill="none" stroke="${c}" stroke-width="3"/>`).join('');
-      for (const r of g.S.rounds) h += one(v >= r.from && v < r.B ? g.tracks.of(r.id, v) : [], '#ff0');
+      for (const r of g.S.rounds) { if (v < r.from || v >= r.B) continue; const l = g.tracks.outline(r.id, v); h += l ? l.map(q => `<polygon points="${q.map((z, i) => i % 2 ? z * .09 : z * .16).join(' ')}" fill="none" stroke="#ff0" stroke-width="3"/>`).join('') : one(g.tracks.of(r.id, v), '#ff0'); }
       for (const n in g.tracks.other) for (const t of g.tracks.other[n]) h += one(g.tracks.at(t, v), '#0ff');
     }
     svg.innerHTML = h; requestAnimationFrame(draw);
@@ -28,8 +28,8 @@ Shell.debug = function (g) {
     start: g.begin, jump: (clip, n) => g.jump(clip, n), set: o => g.set(o), slowTime: g.startSlow, // set({found, left, chow, slow})
     to(V) { const c = g.G.pieceAt(V); g.jump(c, V - g.S.clips[c].from); }, // a film picture
     tap: (x, y, reach) => g.tap(x * g.view.width, y * g.view.height, reach),                                 // shares of the picture
-    // in the middle of the largest ellipse of the thing; the point as shares of the picture
-    get thing() { const l = MD.track.slice().sort((a, b) => b[2] * b[3] - a[2] * a[3])[0]; return l ? { x: l[0], y: l[1] } : null; },
+    // the deepest place inside the thing that lies in the window, as shares of the picture; null: nothing of it is to be seen
+    get thing() { const a = g.view.at, w = innerWidth / g.view.width / a.z / 2, h = innerHeight / g.view.height / a.z / 2, c = z => Math.max(0, Math.min(1, z)); return MD.id && g.V() >= g.asked().from ? g.tracks.spot(MD.id, g.V(), g.view.width, g.view.height, [c(a.x - w), c(a.x + w), c(a.y - h), c(a.y + h)]) : null; },
     tapThing() { const m = MD.thing; return m ? MD.tap(m.x, m.y) : 'none'; },
     ellipses(on = !layer) { layer = on; }, player: g.P, graph: g.G, trackData: g.tracks
   };

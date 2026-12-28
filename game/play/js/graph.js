@@ -50,5 +50,5 @@ Shell.Graph = function (stage) {
   }
   // after the flight: she comes out of the portal to the beginning. Not with a stand-in
   const again = () => has('home') && !clips.home.standin ? 'home' : has('start_go') ? 'start_go' : flights[0];
-  return { clips, rounds, flights, finale, has, isFlight, len, end, pieceAt, from, side, act, roundAt, next, ahead, again, miss: c => missing.add(c) };
+  return { clips, rounds, flights, finale, fit: stage.finale.fit, has, isFlight, len, end, pieceAt, from, side, act, roundAt, next, ahead, again, miss: c => missing.add(c) };
 };

@@ -1,4 +1,6 @@
 // The picture is 16:9 and covers the window in every shape; where it is larger than the window, the window moves softly along it.
+// At the end (stage1.json finale.fit: [picture, picture]) the film is black round the cat that writes the title: there the view goes softly
+// from covering the window to showing the whole picture, so that the title fits an upright phone.
 // Where to: tracks/pan.json {step, clips: {<clip>: [middle of the window, share of the width, ...]}}; without it after the thing of the round.
 var Shell = globalThis.Shell || (globalThis.Shell = {});
 
@@ -30,12 +32,20 @@ Shell.View = function ({ stage, pic, graph: G, tracks, url }) {
     const a = r ? film(axis, r.B) : c === 'start_go' && axis === 'x' ? START : 0.5, b = film(axis, k.join || 0);
     return a + (b - a) * t;
   }
+  const fit = G.fit;
+  function zoom() { // 1 = covers the window
+    if (!fit || !G.isFlight(clip)) return 1;
+    const t = soft(Math.max(0, Math.min(1, (G.clips[clip].from + n - fit[0]) / (fit[1] - fit[0]))));
+    return Math.pow(Math.min(W / PW, H / PH), t);
+  }
   function place() {
-    const lx = W / 2 / PW, ly = H / 2 / PH, c = { x: Math.max(lx, Math.min(1 - lx, middle('x', clip, n))), y: Math.max(ly, Math.min(1 - ly, middle('y', clip, n))) };
+    const z = zoom(), w = PW * z, h = PH * z, half = (win, size) => Math.min(0.5, win / 2 / size);
+    const lx = half(W, w), ly = half(H, h), c = { x: Math.max(lx, Math.min(1 - lx, middle('x', clip, n))), y: Math.max(ly, Math.min(1 - ly, middle('y', clip, n))) };
     if (off) { const t = Math.min(1, (performance.now() - since) / 700), k = 1 - soft(t); c.x += off.x * k; c.y += off.y * k; if (t >= 1) off = null; }
-    const X = Math.max(W - PW, Math.min(0, W / 2 - c.x * PW)), Y = Math.max(H - PH, Math.min(0, H / 2 - c.y * PH));
-    at = { x: (W / 2 - X) / PW, y: (H / 2 - Y) / PH };
-    pic.style.transform = `translate3d(${X.toFixed(2)}px,${Y.toFixed(2)}px,0)`;
+    const edge = (win, size, m) => size <= win ? (win - size) / 2 : Math.max(win - size, Math.min(0, win / 2 - m * size)), X = edge(W, w, c.x), Y = edge(H, h, c.y);
+    at = { x: (W / 2 - X) / w, y: (H / 2 - Y) / h, z };
+    stage.classList.toggle('is-fit', z < 1);
+    pic.style.transform = `translate3d(${X.toFixed(2)}px,${Y.toFixed(2)}px,0)` + (z < 1 ? ` scale(${z.toFixed(4)})` : '');
   }
   return {
     size() {

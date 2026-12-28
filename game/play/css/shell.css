@@ -45,7 +45,8 @@ button:disabled{cursor:default}
 
 /* the stage is the window; the picture in it is 16:9, covers it and is moved by js/view.js. Nothing in look.css may change this, so it is stronger */
 .game>.stage{position:absolute;inset:0;width:auto;height:auto;transform:none;overflow:hidden;background:#101a33;touch-action:none;outline-offset:-3px;cursor:pointer}
-.game>.stage>.pic{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform}
+.game>.stage>.pic{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform;transform-origin:0 0}
+.game>.stage.is-fit{background:#000}
 .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:1;background:transparent}
 .stage video.is-front{z-index:2}
 .over,.marks{position:absolute;inset:0;z-index:3;pointer-events:none}

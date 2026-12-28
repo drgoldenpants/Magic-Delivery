@@ -19,7 +19,7 @@ async function page(view, save) {
     const r = await p.evaluate(id => { const r = MD.graph.rounds.find(r => r.id === id); MD.to(Math.max(r.from, r.B - 110)); return r; }, id);
     await until(r => MD.V >= Math.max(r.from + 6, r.B - 104) && MD.V < r.B && MD.id === r.id, r);
     for (let k = 0; k < 6; k++) {
-      const at = await p.evaluate(() => { const w = MD.view, l = MD.track.map(e => ({ X: (e[0] - w.x) * w.w + innerWidth / 2, Y: (e[1] - w.y) * w.h + innerHeight / 2, a: Math.min(e[2] * w.w, e[3] * w.h) })).filter(e => e.X > 4 && e.X < innerWidth - 4 && e.Y > 4 && e.Y < innerHeight - 4).sort((a, b) => b.a - a.a); return l[0] || null; });
+      const at = await p.evaluate(() => { const w = MD.view, t = MD.thing; return t && { X: (t.x - w.x) * w.w + innerWidth / 2, Y: (t.y - w.y) * w.h + innerHeight / 2 }; });
       if (at) { await press(at.X, at.Y); await p.waitForTimeout(40); if ((await get(() => MD.found)).includes(id)) { if (out) await p.screenshot({ path: `${out}/${say.name}_${id}.png` }); say.push(`${id} at V ${await get(() => MD.V)}, ${k + 1}. press`); return true; } }
       await p.waitForTimeout(150);
     }
