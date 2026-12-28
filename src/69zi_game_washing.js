@@ -29,7 +29,7 @@
  const Q=m=>quat([...Array.from(m).slice(0,12),0,0,0,1]),P3=m=>[m[12],m[13],m[14]];
  // where the film draws her at its picture x
  const fher=x=>memo('h'+x+'|'+(EYEBACK.v==null),()=>atPic(x,()=>{const k=F0.cam(A0+x),it=F0.item.call(S,A0+x,k,k,0);return EYEBACK.put(it.m,k);}));
- // from the start on: the way of the film and what is still between the two, which goes softly to nothing
+ // from the start on: the film's way and what is still between the two, going softly to nothing
  const rest=(a,va,n)=>{const L=T.N-3-LA,t=clamp((n-LA)/L),h1_=t-6*t**3+8*t**4-3*t**5,k=1-g5(0,1,t);return add(mul(a,k),mul(va,L*h1_));};
  const LT={},later=(mine,theirs,key)=>{const o=LT[key]||={},e=.5;if(!o.a){o.a=sub(mine(LA),theirs(LA));o.v=mul(sub(sub(mine(LA+e),mine(LA-e)),sub(theirs(LA+e),theirs(LA))),1/(2*e));}return n=>add(theirs(n),rest(o.a,o.v,n));};
  const D=G.D=n=>{if(n<=0||n>=T.N-3)return fher(c(n));const f=fher(c(n));let p,q;if(n<LA){const w=g5(0,T.HOVER,n);p=V.mix(P3(f),own(n),w);p=mad(p,UP,.22*sin(PI*w)**2);q=slerp(Q(f),Q(ownRot(n)),g5(0,T.HOVER-8,n));}
@@ -84,7 +84,7 @@
    const pin=i=>{const t=i/(NX-1);return n<T.LIFT+3*t;};
    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const q=3*id(i,j),u=i/(NX-1),w=j/(NY-1),drag=mix(.004,.09,carry);let ax=0,ay=-G_*mix(1,.62,g5(T.LAND-8,T.LAND,n)*(1-g5(T.LAND+6,T.LAND+12,n))),az=0;
      const vx=X[q]-Y[q],vy=X[q+1]-Y[q+1],vz=X[q+2]-Y[q+2];Y[q]=X[q];Y[q+1]=X[q+1];Y[q+2]=X[q+2];
-     // where the wind wants it: hanging as in the film, then level and rippling on its way over her
+     // where the wind wants it: hanging, then level and rippling on its way over her
      const h_=n<T.LIFT+8?hg(u,w):null,ri=.035*sin(w*7-n*.62+u*2)+.05*sin(PI*u)*sin(PI*w);let tg=h_;if(carry>0){const L=w-.5,a=(u-.5)*WIDE,q_=PI/2*g5(T.LIFT+4,T.LIFT+16,n),e=mad(mad(mad(mid,R,a*cos(q_)-L*LONG*sin(q_)),N_,a*sin(q_)+L*LONG*cos(q_)),UP,L*LONG*sin(k[3])+ri);tg=h_?V.mix(h_,e,g5(T.LIFT,T.LIFT+7,n)):e;}
      const pull=max(mix(.02,0,free),.03*carry);X[q]+=vx*(1-drag)+ax;X[q+1]+=vy*(1-drag)+ay*(1-carry);X[q+2]+=vz*(1-drag)+az;
      if(tg&&pull>0)for(let e=0;e<3;e++)X[q+e]+=(tg[e]-X[q+e])*pull*3;
@@ -121,7 +121,7 @@
   const r=new Float32Array(b.length+o.length);r.set(b);r.set(o,b.length);return r;};
  const hook=()=>{if(G.hook)return;G.hook=1;const d=FARM.dyn,set=d.set;d.set=function(a){return set.call(this,GAMEWASH.live()?GAMEWASH.out(a):a);};const dr=FARM.draw;FARM.draw=function(f,U){GAMEWASH.U=U;hook2();return dr.call(this,f,U);};};let hook2=()=>{};
  G.live=()=>!!act();G.out=out;{const b=FARM.build;if(!G.b0){G.b0=b;FARM.build=function(...a){GAMEWASH.hooks();return b.apply(this,a);};}}G.hooks=hook;
- // ---- the postcard: written side to the eye, a red stamp; a wooden peg on its upper edge. Hangs from p; x along its edge, d down, w its thickness side
+ // ---- the postcard, a wooden peg on its upper edge. Hangs from p; x along its edge, d down, w its thickness
  const CW=.30,CH=.205,box=(o,p,ax,s,col)=>{const c_=(a,b,e)=>mad(mad(mad(p,ax[0],a*s[0]),ax[1],b*s[1]),ax[2],e*s[2]);for(let k=0;k<3;k++)for(const g of[-1,1]){const u=(k+1)%3,v=(k+2)%3,q=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]].map(([a,b])=>{const z=[0,0,0];z[k]=g;z[u]=a;z[v]=b;return c_(...z);});for(const e of q)V13(o,e,e,mul(ax[k],g),col,0);}};
  const card=(o,p,x,d,bend)=>{const w=n_(V.cross(x,d)),pt=(a,b)=>mad(mad(mad(p,x,(a-.5)*CW),d,b*CH-.012),w,bend*(b*b)*CH-.010*sin(PI*a)),rect=(a0,b0,a1,b1,col,e)=>{const M_=4;for(let i=0;i<M_;i++)for(let j=0;j<M_;j++){const P=(u,v)=>mad(pt(mix(a0,a1,(i+u)/M_),mix(b0,b1,(j+v)/M_)),w,-e);for(const[u,v]of[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){const q=P(u,v);V13(o,q,q,mul(w,-1),col,0);}}};
   rect(0,0,1,1,[250,244,226],0);rect(.02,.03,.98,.97,[255,250,236],.0008);rect(.49,.14,.505,.88,[150,130,120],.0016);rect(.70,.08,.95,.50,[255,246,236],.0016);rect(.72,.11,.93,.47,[206,36,44],.0024);
