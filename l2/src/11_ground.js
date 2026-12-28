@@ -58,7 +58,7 @@ L2.THINGS={
  lamp:{p:L2.HOME.lamp,r:.6,near:[0,130],see:[20,100]},
  railway:{p:n=>{const q=RAILW.at(RAILW.head(n)-RAILW.carL*1.5-RAILW.gap);return[q.p[0],17.5,q.p[1]];},r:6,near:[840,1080],see:[880,1000]},
  swing:{p:[L2.SWING.pivot[0]-6,L2.SWING.y+1,L2.SWING.pivot[1]],r:9,near:[1010,1170],see:[1060,1130]},
- ladle:{p:L2.HALL.at(236,3,17),r:4.5,near:[1500,1640],see:[1550,1630]},
+ ladle:{/* its crane carries it slowly along the hall, the way she flies */p:n=>L2.HALL.at(cl(228+5*(n-1570)/30,200,256),3,17),r:4.5,near:[1500,1640],see:[1550,1630]},
  red:{p:L2.WHEELS[4].c,r:9,near:[2180,2340],see:[2220,2310]},
  pendulum:{p:n=>L2.bob(n),r:4,near:[2330,2500],see:[2390,2470]},
  striped:{p:n=>L2.ship(L2.SHIPS[0],n),r:21,near:[2800,3070],see:[2880,3010]},
