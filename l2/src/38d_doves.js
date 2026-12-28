@@ -1,12 +1,12 @@
 // ---------- level 2, S8, the noon clock 4: the brass doves. They wait behind the hatches, burst out at 4960 and fly in wide rounds over the city ----------
 (()=>{const T=KIT.M,K=KIT,N=NOON,tr=M.tr,D=N.D={n:196,T0:4960};
  // a dove of 1.1 m, nose to -z: sheets of brass in rows, a little wheel at the shoulder
- D.body=()=>{const s=[[.0,-.36],[.055,-.33],[.10,-.26],[.115,-.17],[.10,-.10],[.15,0],[.175,.14],[.15,.32],[.085,.48],[.03,.56],[0,.57]],g=K.at(K.lathe(s.map(([r,z])=>[r,-z]).reverse(),{m:T.brass,seg:14,hard:180}),M.mul(M.sc(1,.92,1),M.rx(-PI/2)));
+ D.body=()=>{const s=[[.0,-.36],[.055,-.33],[.10,-.26],[.115,-.17],[.10,-.10],[.15,0],[.175,.14],[.15,.32],[.085,.48],[.03,.56],[0,.57]],g=K.at(K.lathe(s.map(([r,z])=>[r,-z]).reverse(),{m:T.gold,seg:14,hard:180}),M.mul(M.sc(1,.92,1),M.rx(-PI/2)));
   g.add(K.at(K.lathe([[.035,0],[.0,.12]],{m:T.copper,seg:8}),M.mul(tr(0,-.01,-.34),M.rx(-PI/2))));for(const x of[-1,1]){g.add(K.at(K.lathe([[.026,0],[.02,.012],[0,.014]],{m:T.iron,seg:10}),M.mul(tr(x*.088,.03,-.27),M.rz(-x*PI/2))));g.add(K.at(K.gear(12,.011,.02,0,'web',{m:T.gold}),M.mul(tr(x*.165,.05,.05),M.ry(x*PI/2))));}
-  for(let i=0;i<7;i++){const a=(i-3)*.155,q=new K.Geo();q.add(K.prism([[-.035,0],[.035,0],[.058,-.42],[0,-.45],[-.058,-.42]].reverse(),-.006,.006,{m:i%2?T.brass:T.copper}));g.add(q,M.mul(tr(0,.012*(i%2),.46),M.mul(M.ry(a),M.rx(PI/2))));}return g;};
+  for(let i=0;i<7;i++){const a=(i-3)*.155,q=new K.Geo();q.add(K.prism([[-.035,0],[.035,0],[.058,-.42],[0,-.45],[-.058,-.42]].reverse(),-.006,.006,{m:i%2?T.gold:T.brass}));g.add(q,M.mul(tr(0,.012*(i%2),.46),M.mul(M.ry(a),M.rx(PI/2))));}return g;};
  // right wing from the shoulder along +x: nine long feathers and a row of short ones over them
  D.wing=()=>{const g=new K.Geo(),fe=(x,z,a,l,w,y,m)=>g.add(K.prism([[-w*.4,0],[w*.4,0],[w*.55,l*.8],[0,l],[-w*.55,l*.8]].reverse(),-.004,.004,{m}),M.mul(tr(x,y,z),M.mul(M.ry(a),M.rx(PI/2))));
-  for(let i=0;i<11;i++){const u=i/10;fe(.06+u*.62,-.02-.10*sin(u*2.6),mix(0,1.15,u*u),mix(.34,.52,sin(u*2.2)),.10,.006*(i%2),i%2?T.gold:T.brass);}for(let i=0;i<8;i++){const u=i/7;fe(.05+u*.55,-.06-.10*sin(u*2.6),mix(0,.8,u*u),.20,.10,.02+.004*(i%2),T.copper);}
+  for(let i=0;i<11;i++){const u=i/10;fe(.06+u*.62,-.02-.10*sin(u*2.6),mix(0,1.15,u*u),mix(.34,.52,sin(u*2.2)),.10,.006*(i%2),T.gold);}for(let i=0;i<8;i++){const u=i/7;fe(.05+u*.55,-.06-.10*sin(u*2.6),mix(0,.8,u*u),.20,.10,.02+.004*(i%2),i%2?T.gold:T.brass);}
   g.add(K.tube([[0,0,-.03],[.22,.01,-.13],[.45,.01,-.15],[.70,0,-.09]],.022,{m:T.brass,seg:8,scale:t=>1-.6*t}));return g;};
  // way of dove i, u seconds after it leaves its hatch
  const R=rng(1212),B=[];for(let i=0;i<D.n;i++){const side=i%4,h=floor(i/4)%7,late=(i<112?R()*34:34+R()*90);B.push({side,h,t0:D.T0-3+late+(h%3),out:15+R()*14,up:4+R()*13,rad:30+R()*62,ry:R()*26-6,turn:(8.5+R()*4),dir:R()<.86?1:-1,ph:R()*TAU,wob:R()*TAU,beat:6.4+R()*2.2,sc:1.25+.5*R(),bank:R()});}D.B=B;
