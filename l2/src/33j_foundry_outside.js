@@ -5,6 +5,7 @@
  const front=(z,d,open)=>{const g=new K.Geo(),b={m:m.brick,seed:.3},P=(x,y,q)=>[x,y,q];const X=[];for(let x=-W;x<W-.01;){X.push(x);x+=abs(x+.5)<13?.5:1.5;}X.push(-C-.9,C+.9,-12,12,W);X.sort((p,q)=>p-q);
   for(let i=1;i<X.length;i++){const a=X[i-1],c=X[i];if(c-a<.01)continue;const u=(a+c)/2,sd=abs(u)>C+.9?1:0,h=x=>open?(abs(u)<12?hole(x):-6):-6,t=x=>sd?top(Math.sign(x)*max(abs(x),C+.901)):top(Math.sign(x||1)*min(abs(x),C+.899));
    const q=d>0?[P(a,h(a),z),P(c,h(c),z),P(c,t(c),z),P(a,t(a),z)]:[P(c,h(c),z),P(a,h(a),z),P(a,t(a),z),P(c,t(c),z)];g.quad(...q,b,q.map(p=>[p[0],p[1]]));
+   {const w=z-d*1.1,y=t(u)-4.5,e=[P(a,y,w),P(c,y,w),P(c,t(c),w),P(a,t(a),w)],o=d>0?[e[1],e[0],e[3],e[2]]:e;/* the back of the coping wall */g.quad(...o,b,o.map(p=>[p[0],p[1]]));}
    const v=[[a,z],[c,z],[c,z-d*1.1],[a,z-d*1.1]].map(([x,w])=>P(x,t(x)+.0,w));g.quad(...(d>0?v:[v[1],v[0],v[3],v[2]]),{m:m.stone,pl:[1.2,1.2]});}
   // stones along the slopes, steps where the side roofs begin
   for(const s of[-1,1]){const rail=[[0,R+1.75],[C+.9,E+3.15]],r2=[[C+.9,E+1.15],[W+.2,E-4.0]];for(const q of[rail,r2])g.add(K.sweep(q.map(p=>[s*p[0],p[1],z-d*.45]),K.rect(1.7,.38,.06),{m:m.stone,pl:[1.4,0]}));
@@ -31,9 +32,9 @@
  // chimneys of the furnaces and of the boilers
  k.big=K.gpu(K.chimney(62,6,'stack'));k.small=K.gpu(K.chimney(30,1.7,'iron'));Fo.big=F3.FUR.map((s,i)=>[-W-6.5,-4,-s,62]);Fo.big.push([W+6.5,-4,-192,62]);Fo.small=[60,100,240,276].flatMap(s=>[[-W-1.6,0,-s,30],[W+1.6,0,-s-9,30]]);return k;};
 L2.add({id:'S3 outside',from:560,to:5400,init(){return F3.outside();},frame(n,c){const k=c.kit,H=F3.HM,at=(x,y,z)=>M.mul(H,M.tr(x,y,z)),W=p=>M.pt(H,p),e=M.pt(F3.HI,c.eye),far=e[2]>-200?e[2]:0;
- if(n<1300||n>1840){c.solid(k.front,H);const a=q=>q/16*TAU/40,t=q=>M.mul(at(0,26.7,2.1),M.rz(a(q)));c.solid(k.w1,t(n),t(n-.5));const r=5.6,p=-.62,u=q=>M.mul(at(cos(p)*r,26.7+sin(p)*r,2.1),M.rz(KIT.meshAngle(40,a(q),16,p)));c.solid(k.w2,u(n),u(n-.5));}
- if(n<1300||n>1690){c.solid(k.back,H);c.inst(k.bay,k.A);c.inst(k.roof,k.B);c.inst(k.open,k.D);for(const q of Fo.small){c.solid(k.small,at(q[0],q[1],q[2]));}for(const q of Fo.big)c.solid(k.big,at(q[0],q[1],q[2]));}
- if(n<1290)for(const l of Fo.lamps)c.lamp({p:W(l),col:[14,7.5,2.6],r:14});
+ if(n<1340||n>1840){c.solid(k.front,H);const a=q=>q/16*TAU/40,t=q=>M.mul(at(0,26.7,2.1),M.rz(a(q)));c.solid(k.w1,t(n),t(n-.5));const r=5.6,p=-.62,u=q=>M.mul(at(cos(p)*r,26.7+sin(p)*r,2.1),M.rz(KIT.meshAngle(40,a(q),16,p)));c.solid(k.w2,u(n),u(n-.5));}
+ if(n<1340||n>1640){c.solid(k.back,H);c.inst(k.bay,k.A);c.inst(k.roof,k.B);c.inst(k.open,k.D);for(const q of Fo.small){c.solid(k.small,at(q[0],q[1],q[2]));}for(const q of Fo.big)c.solid(k.big,at(q[0],q[1],q[2]));}
+ {const w=1-sstep(1225,1285,n);if(w>0)for(const l of Fo.lamps)c.lamp({p:W(l),col:V.mul([14,7.5,2.6],w),r:14});}
  // light of the fire that falls out of the gate, and the glow in the smoke over the open roof
- if(n<1275)c.lamp({p:W([0,6,5]),col:[46,17,4.5],r:40,soft:9});
+ {const w=1-sstep(1200,1262,n);if(w>0)c.lamp({p:W([0,6,5]),col:V.mul([46,17,4.5],w),r:40,soft:9});}
  if(typeof L2AIR!=='undefined'&&(n<1290||n>1760))for(const[i,q]of[...Fo.big,...Fo.small.slice(0,4)].entries())c.plume({p:W([q[0],q[1]+q[3],q[2]]),v:3,tau:.8,r0:q[3]>40?1.9:.55,r1:q[3]>40?13:5,life:q[3]>40?11:7,rate:q[3]>40?1.6:1.2,rise:1.6,dens:.75,seed:i*.17+.2});}});}
