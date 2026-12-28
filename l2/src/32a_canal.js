@@ -2,6 +2,8 @@
 // Everything stands along the middle line of the canal in the ground plan (L2.CANAL): s = metres along it, x = metres to the right, y over the water. CANAL.s(n) says where she is
 const CANAL=(()=>{const C={W:13,Q:4,YARD:6.4,S:[132,892],PL:{one:337.8,lock:454.5,two:603.4,swing:656}/* metres along: first bridge, lock, tall bridge, swing bridge (11_ground.js) */};
  C.M=()=>({...L2.M,glass:L2.M.glassdark??L2.M.glass??L2.M.water});
+ // a lamp of the light things: comes up softly between far and .7 far, so that none switches on
+ C.lamp=(c,q,far)=>{const d=V.len(V.sub(q.p,c.eye)),k=1-sstep(far*.70,far,d);if(k>.004)c.lamp({...q,col:V.mul(q.col,k)});};
  // a mesh with plates and planks: P[material] = [along u, along v] in metres (seams and rivets, l2/notes/KIT.md)
  C.mesh=(g,P={})=>{const D={[L2.M.iron]:[1.3,.62],[L2.M.copper]:[1.1,.8],[L2.M.wood]:[.21,0],[L2.M.paint]:[1.5,.75],[L2.M.verdigris]:[.75,1.1],...P},a=g.v,n=a.length/10,v=[];for(let i=0;i<n;i++){const k=i*10,q=D[a[k+8]];v.push(a[k],a[k+1],a[k+2],a[k+3],a[k+4],a[k+5],a[k+6],a[k+7],q?q[0]:0,q?q[1]:0,a[k+8],1,.25,a[k+9]);}return L2.mesh({st:14,v,i:g.i,n});};
  // a line of the ground plan, its corners rounded: p, d, r at s metres along it; m: matrix there (x to the right, y up, -z ahead); sweep: a long body along it
@@ -49,7 +51,7 @@ L2.STAND.push([600,1270]);L2.mirror({from:560,to:1300,y:0});
  // where the lamps stand: both sides, in turns, every 24 m
  const lampAt=C.lampAt=[];for(let s=150,i=0;s<880;s+=12,i++){const e=i&1?1:-1;{const p=C.pt(s,e*(W+1.05),Q);if(C.clear(s,e)&&!C.inHall(p[0],p[2],0))lampAt.push([s,e*(W+1.05),i]);}}
  // more of them in the open yards
- C.yard=(s,e)=>e<0?s>656&&s<884:(s>136&&s<268);for(let s=140,i=100;s<884;s+=19,i++)for(const e of[-1,1])for(const x of[25,42]){const t=s+(x>30?9:0);if(!C.yard(t,e))continue;const p=C.pt(t,e*x,Q);if(!C.inHall(p[0],p[2])&&L2.RAIL.near(p[0],p[2]).d>4&&L2.free([p[0],Q+3,p[2]]).d>6)lampAt.push([t,e*x,i++]);}
+ C.yard=(s,e)=>e<0?s>656&&s<884:(s>136&&s<268);for(let s=140,i=100;s<884;s+=s<270?12:19,i++)for(const e of[-1,1])for(const x of s<270?[22,31,40]:[25,42]){const t=s+(x>30?s<270&&x<35?6:9:0);if(s<270&&e<0)continue;if(!C.yard(t,e))continue;const p=C.pt(t,e*x,Q);if(!C.inHall(p[0],p[2])&&L2.RAIL.near(p[0],p[2]).d>4&&L2.free([p[0],Q+3,p[2]]).d>6)lampAt.push([t,e*x,i++]);}
  L2.add({id:'s2quay',from:470,to:1300,
   init(){const M_=C.M(),R=rng(3201),k={wall:[],lamps:[]};
    for(let s=C.S[0];s<C.S[1];s+=cut){const g=L2.geo();for(const e of[-1,1]){const x=v=>v.map(([a,b])=>[a*e,b]);
@@ -76,4 +78,4 @@ L2.STAND.push([600,1270]);L2.mirror({from:560,to:1300,y:0});
    Object.assign(k,{post:L2.mesh(LAMP()),pane:L2.mesh(PANE()),lamps:lampAt.map(([s,x,i])=>({m:M.mul(C.m(s,x,Q),M.ry(hash1(i)*2)),k:[hash1(i+5),0,0,0]})),F:L2.set(F),B:L2.set(B),Rg:L2.set(Rg),St:L2.set(St),Cr:L2.set(Cr),Ba:L2.set(Ba),
     fender:L2.mesh(fender),bol:L2.mesh(bol),ring:L2.mesh(ring),stair:L2.mesh(stair),crate:L2.mesh(crate),bar:L2.mesh(bar)});k.ls=L2.set(k.lamps);k.lp=lampAt.map(([s,x,i])=>[C.pt(s,x,Q+3.56),i]);return k;},
   frame(n,c){const k=c.kit;for(const m of k.wall)c.solid(m);c.solid(k.water,undefined,undefined,{shade:0,mirror:0,wet:1});c.inst(k.post,k.ls);c.inst(k.pane,k.ls,{glow:1.5});c.inst(k.fender,k.F);c.inst(k.bol,k.B);c.inst(k.ring,k.Rg);c.inst(k.stair,k.St);c.inst(k.crate,k.Cr);c.inst(k.bar,k.Ba);
-   for(const[p,i]of k.lp){const d=V.len(V.sub(p,c.eye));if(d>420)continue;const b=1+.03*sin(n*.21+i*2.1)+.02*sin(n*.37+i);if(d<90)c.lamp({p,col:[9*b,5.0*b,1.9*b],r:17,soft:.3});c.glow({p,r:1.15+d*.004,col:[.95*b,.50*b,.17*b]});c.glow({p,r:.13,col:[3.2*b,1.9*b,.8*b],hard:1});}}});}
+   for(const[p,i]of k.lp){const d=V.len(V.sub(p,c.eye));if(d>420)continue;const b=1+.03*sin(n*.21+i*2.1)+.02*sin(n*.37+i);C.lamp(c,{p,col:[9*b,5.0*b,1.9*b],r:i>=100?22:17,soft:.3},95);c.glow({p,r:1.15+d*.004,col:[.95*b,.50*b,.17*b]});c.glow({p,r:.13,col:[3.2*b,1.9*b,.8*b],hard:1});}}});}

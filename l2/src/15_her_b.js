@@ -15,7 +15,7 @@ const HER2=(()=>{
  // the cloth: worked out for level 2 with the cloth solver of the project (l2/tools/her_dump.cjs, then tools/rider/windsim.mjs, windcalm.mjs, windpack.py -> l2/assets/her_wind.bin.gz), a row for every picture.
  // Without that file the calmest wind of the film (V 1203 to 1290, over the hills). The hair is the film's of a quiet place
  const WIND=[1203,1290],HAIR=[2532,2806];
- const cloth=()=>{const W=DRESSWIND,far=W.far;W.film=k=>clamp(k+HERWAY.OFF,0,N-1);W.share=()=>1;if(ASSET['her_wind.bin']){W.file='her_wind.bin';W.S=undefined;return;}
+ const cloth=()=>{const W=DRESSWIND,far=W.far;W.film=k=>clamp(k+HERWAY.OFF,0,N-1);W.share=()=>1;if(ASSET['her_wind.bin']){W.file='her_wind.bin';W.S=undefined;DRESSTWO.on=false;/* level 1 has another cloth for two stretches of the film */return;}
   W.far=function(D,n,o){const q=two(n,WIND,78,3),b=W.b2&&W.b2.length===o.length?W.b2:W.b2=new Float32Array(o.length);far.call(this,D,q[0][0],o);far.call(this,D,q[1][0],b);for(let i=0;i<o.length;i++)o[i]=o[i]*q[0][1]+b[i]*q[1][1];return o;};};
  let ready=0;const init=()=>{if(ready)return;ready=1;HERWAY.on();cloth();};
  const item=(n,cam,pcam)=>{init();HERWAY.set(n);const m=place(n),pm=place(n-.5),h=two(n,HAIR,200,7),q={k:'L2',K:null,tl:1,broom:[0,0]};
