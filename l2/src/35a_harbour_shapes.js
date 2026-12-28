@@ -65,6 +65,11 @@ const HSHIP={
    b.bar([0,y(z0+.10*L,1),z0+.10*L],[0,y(z1,1),z1],.42,.30,'wood');b.tube([[0,r(z1),z1+.2],[0,H+.7,z1+.2]],.16,8,'steel');});
   // belly: keel of lattice work, and curtains of ropes that carry the car
   const kz0=-.27*L,kz1=.34*L,kn=22;for(let i=0;i<kn;i++){const za=mix(kz0,kz1,i/kn),zb=mix(kz0,kz1,(i+1)/kn),A=[0,-r(za)-1.5,za],B=[0,-r(zb)-1.5,zb];b.bar(A,B,.26,.26,'iron');for(const s of[1,-1]){const c=on(za,PI-s*.085*20/R,.02),d=on(zb,PI-s*.085*20/R,.02);b.bar(c,d,.18,.18,'iron');b.bar(A,c,.12,.12,'iron');b.bar(A,d,.09,.09,'iron');}}
+  // outriggers: struts from two rings to each engine, a walk of planks, pipes
+  for(const[z,sd]of o.eng||[]){const a=PI-sd*.95,E=(d,u,w)=>{const q=r(z)+d;return[q*sin(a)+u*cos(a),q*cos(a)-u*sin(a),z+w];};for(const w of[-1.7,1.1])for(const u of[-2.4,2.4])b.bar(on(z+w*2.2,a+u/r(z),-.1),E(2.7,u*.25,w),.16,.16,'iron');for(const w of[-1.7,1.1])b.bar(E(-.1,0,w),E(2.8,0,w),.2,.2,'iron');for(const u of[-.5,.5])b.tube([E(-.2,u,-.4),E(1.4,u*1.3,-.4),E(2.9,u,-.4)],.12,6,'copper');for(const u of[-.55,.55])b.bar(E(-.1,u,-1.7),E(2.7,u,1.1),.08,.08,'steel');b.at(M.mul(M.tr(...on(z,a,-.02)),M.rz(-a)),b=>b.lathe([[1.5,.0],[1.5,.10],[1.5,.10],[0,.16]],20,'brass'));}
+  // ladder of rungs and two ropes over the back, vents of brass along it
+  for(let i=0;i<5;i++){const z=mix(-.22*L,.26*L,i/4);b.at(M.tr(0,r(z)-.05,z),b=>b.lathe([[.9,0],[.9,.25],[.9,.25],[.5,.4],[.5,.9],[.5,.9],[.75,.95],[.4,1.3],[.02,1.4]],16,'brass'));}
+  for(const s of[1,-1]){const P=[];for(let i=0;i<=40;i++)P.push(on(mix(-.33*L,.36*L,i/40),s*.10,.35));b.tube(P,.03,4,'rope');}
   return b;},
  // the car under the keel: a long narrow ship's body of wood and brass with a row of windows, a bow of glass, a deck with a railing. Middle of its roof at 0
  car(l,w=5.2,h=4.4){const b=new HB(),hz=l/2,W=t=>w/2*Math.pow(max(0,1-Math.pow(abs(t),5)),.5),n=46,

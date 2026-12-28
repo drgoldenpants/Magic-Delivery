@@ -35,7 +35,7 @@ void main(){vec3 p=vL;float r=length(p.xy),s=vS.x,z=p.z,g=vS.y;vec3 er=vec3(p.xy
  vec3 dq=dye(floor(qg)+.5,.5,q.z);float ent=smoothstep(.02,.65,-nl0);
  // gas cells: big soft bags between the strong rings, their folds
  float cell=q.z/(uRing*3.),cf=abs(fract(cell+.5)-.5)*2.,bag=mix(.66,1.,smoothstep(.0,.35,cf))*(.86+.28*n3(vec3(q.z*.35,qg*.6,3.)));
- vec3 thr=pow(max(dy,vec3(.02)),vec3(.75))*vec3(1.,.70,.42);vec3 beam=uSunC*thr*mix(vec3(1.),dq/max(max(dq.r,dq.g),dq.b),.45)*ent*(1.-.80*far)*bag*inside*sunShadow(q+0.*N,l);
+ vec3 thr=dy*(.35+.65*dy)*vec3(1.05,.80,.58);vec3 beam=uSunC*thr*mix(vec3(1.),dq/max(max(dq.r,dq.g),dq.b),.45)*ent*(1.-.80*far)*bag*inside*sunShadow(q+0.*N,l);
  // what wanders about inside gives every place a little
  float am=.16*smoothstep(-.7,.5,-nl0)+.05;vec3 glow=uSunC*thr*am;
  c+=uThru*(beam+glow)*(1.-.86*mine)*(.93+.14*grain*near);c+=al*uSunC*.012*(1.-mine);

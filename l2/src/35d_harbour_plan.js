@@ -25,6 +25,9 @@ const HARB={
     if(n>1){const m=Math.round(l/24);for(let k=0;k<=m;k++){const p=V.mix(d.a,d.b,(k+.5)/(m+1));this.lamps.push(...HPIER.lamp(b,V.add(p,[-(d.w/2-1.0),0,0]),6.4,k%2?1:2));}
      for(let k=0;k<m;k++)for(const s of[1,-1])HPIER.bollard(b,V.add(V.mix(d.a,d.b,(k+1)/(m+1)),[s*(d.w/2-1.0),0,3]));}}
    this.dress(b,g);});
+  // far berths: a tower, a small deck and a mast for every moored ship
+  add(9,b=>{for(const[x,y,z,l,k,h,m]of this.FAR){if(!m)continue;const Z=z-.4*l-9,q=y-44;HPIER.tower(b,x,Z,70,q,13,{k:1.7,bay:16,c:1.0});b.box([x,q,Z],[9,.35,9],'planks');HPIER.mast(b,[x,q,Z],44,[0,0,1]);
+    HPIER.deck(b,[x-14,q-3,Z],[x-14,q-3,Z+130],11,{arch:2,rail:false});for(const e of[14,70,122])HPIER.tower(b,x-14,Z+e,70,q-3.6,8.5,{k:1.7,bay:16,c:.9});}});
   this.parts=T;return T;},
  // stacks of goods round p, inside half widths w,l
  goods(b,p,w,l,n){const r=this.r;for(let i=0;i<n;i++){const x=(r()*2-1)*w,z=(r()*2-1)*l,k=r();if(k<.62){const s=[.5+.55*r(),.42+.45*r(),.5+.8*r()],y=r()*.5-.25;HPIER.crate(b,V.add(p,[x,0,z]),s,y);if(r()<.45)HPIER.crate(b,V.add(p,[x+.1,2*s[1]+.02,z-.1]),[s[0]*.75,s[1]*.7,s[2]*.7],y+r()-.5);}else if(k<.9)for(let j=0;j<3;j++)HPIER.barrel(b,V.add(p,[x+(j%2)*.95,0,z+(j>>1)*.95]));else HPIER.winch(b,V.add(p,[x,0,z]),r()*3);}},
