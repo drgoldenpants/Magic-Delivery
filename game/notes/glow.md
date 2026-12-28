@@ -12,11 +12,19 @@ What happens, by picture:
 | 0-21 | the clock slows from full speed to about 1/30; she moves over to the violet flower on the right |
 | 28-52 | she leans down to it with her right hand; the fingertips rest on it from about 37 to 50 |
 | 48-66 | the flower opens wide and shines |
-| 50-90 | the light runs away from her through the wood, 0.6 m a picture: the flowers there light up, floor and trunks turn violet, small flowers open out of the moss, seeds of light rise |
+| 50-92 | the light runs away from the flower: the near floor by 62, the foot of the hill by 71, the depth of the wood by about 90. The flowers there light up, floor and trunks turn violet, small flowers open out of the moss, seeds of light rise |
 | 52-134 | one seed floats to the cat's nose (84-94), rises past it and away over her head; the cat looks after it (70-130) |
-| 96-128 | the light sinks back, the small flowers close and are gone |
+| 92-132 | the light sinks back, the small flowers close and are gone |
 | 107-147 | the clock runs up to full speed; out of the wood into the field |
 
-Portrait (window 0.26 of the width), middle of hand, flower and head, as a share of the width: 0.50 at n 0-20, 0.62 at n 36-66, 0.58 at n 80, 0.52 from n 98 on.
+Portrait (window 0.26 of the width), middle of the window as a share of the width, read off the pictures: 0.50 at n 0-14, 0.64 at n 36-70 (head 0.60, hand 0.67, flower 0.71), 0.60 at n 80, 0.55 at n 92, 0.51 from n 100 on.
 
 Sound, if wanted: a soft whoosh down at 0-20, a small clear bell at 46, a rising shimmer 50-90, one tiny note at 90 (the seed), wind back up from 110.
+
+## How it is made
+- All in room 2 of the wood; film picture 1095+x is its picture 2995+x. The flower is one of the wood's own (number 32 of the near ones). She, the hand and the eye go by its measured place.
+- `arr(d)`: after how many pictures the light is d metres away; `wave(d,n)`: how bright a flower there is. The same formula stands in the programs of flowers, halos, floor, roots and leaves (`GL`, laid into the wood's own programs by `alter`), so all follow one wave.
+- `cl(n)`: hair and cloth have a clock of their own that never stands still (at least about 1/14 of full speed), with the film's picture at both ends.
+- The small flowers (`young`) are in the list of the wood's flowers only while these are drawn. They have size 0 before the light reaches them and after 132.
+
+`CRF=23 node tools/game/draw.mjs <folder> do_glow:0-150 --size 1920x1080 --mp4 game/play/media/do_glow.mp4`
