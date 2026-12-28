@@ -54,7 +54,7 @@ How: `FINE=3 node tools/game/tracks_mask.cjs <page> <folder> 1 296-622:2 ...` (m
 
 | id | from | B | what counts |
 |---|---|---|---|
-| washing | 12 | 205 | each cloth by itself, not the line, not the posts (masks of a page whose function `farm` draws only `washing` without `pole`, `limb`, `box`; folder `<folder>w`) |
+| washing | 12 | 165 | each cloth by itself, not the line, not the posts (masks of a page whose function `farm` draws only `washing` without `pole`, `limb`, `box`; folder `<folder>w`) |
 | train | 296 | 624 | the whole train, not the steam |
 | glow | 880 | 1113 | every violet flower, by its colour (`tracks_more.py`); nothing 940-958 |
 | flowers | 1250 | 1440 | where the bed is really pink (`tracks_hem.py`), not the green and yellow, not the streaks at the bottom |
@@ -75,7 +75,7 @@ Looked at on stills only, not in motion.
 
 | id | from | B | until | what counts |
 |---|---|---|---|---|
-| washing | 12 | 205 | 210 | all cloths on the line |
+| washing | 12 | 165 | 210 | all cloths on the line |
 | train | 228 | 624 | 692 | the train; up to 348 her white steam too, for far off nothing else can be seen |
 | glow | 856 | 1095 | 1128 | every shining flower, the small pale ones and the big white ones too; none in sight 940-959 |
 | flowers | 1244 | 1440 | 1562 | the bed wherever pink flowers stand in it, foreground too |
@@ -101,3 +101,7 @@ Phones load the whole folder at the start: it may hold 1.2 MB, it holds 1.06. So
 Now and then, above all in the first picture of a job of `tracks_mask.cjs`, the scene gets into the mask of the rider and cuts holes into the outlines (1040 and 1114 of the shining flower). `python3 tools/game/tracks_mend.py <folder of masks>` finds and mends them; run it before `tracks_outline.py` and `tracks_pan.py`.
 
 Of girl, cat and broom together two thirds shall be in the window (`WHOLE`): so she stays whole at 422-546, 2428-2468, 4176-4270 and 4396-4434; the price: the train is out of the window for 0.7 s (426-446), the red car for 0.5 s (4200-4215). `do_train`: the window shows hook, hand and bag from 28 to 86.
+
+Windows from the drafts: do_moon (n 140, join 4122: her, the hand and the whole moon 46 to 94), do_balloons (n 150, join 3797: head, bunch, white balloon at the mast), do_glow (n 150, join 1138: hand and flower 33 to 77). If one of these acts changes, its masks have to be drawn again (`tracks_mask.cjs <page> <out> 1 do_moon:0-139:6 do_moon:139`).
+
+do_washing (n 182, join 253): the film's own window leaves the line from about 140 on (`LEAVE`), so she is whole in it when the act begins at 165; then card 40 to 66, sheet 72 to 81, the cat under it 90 to 117.
