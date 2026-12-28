@@ -1,11 +1,11 @@
 // ---------- S1: the works on the roofs: great wheels on walls and gables, pipe bridges over the street, ventilators, vanes, lines of lamps ----------
 {const tr=M.tr;
 L2.add({id:'S1 works',from:0,to:S1.to,
- init(K){const T=K.M,S=L2.STREET,g=new K.Geo(),mo=.105;
+ init(K){const T=K.M,S=L2.STREET,g=new K.Geo(),mo=.13;
   // trains of wheels on the fronts: [s, side, y over the street, turn of the train]; big brass wheel, steel pinion, copper wheel; one tooth in 16 pictures
   const t=[36,14,22],st=['cross','web','curve'],mt=[T.brass,T.steel,T.copper],G=t.map((q,i)=>L2.mesh(K.gear(q,mo,.22,[6,0,5][i],st[i],{m:mt[i],seed:i,pl:0}))),r=K.pitchR,f1=-.7,f2=.62,d1=r(t[0],mo)+r(t[1],mo),d2=r(t[1],mo)+r(t[2],mo),P=[[0,0],[d1*cos(f1),d1*sin(f1)]];P.push([P[1][0]+d2*cos(f2),P[1][1]+d2*sin(f2)]);
   const tr3=[];for(const[s,k,y]of[[33.5,1,17.4],[71,-1,14.6],[108,1,13.2],[134,-1,12.4],[158.5,1,11.6]]){const q=S.at(s),a=Math.atan2(-q.r[0]*k,-q.r[1]*k),e=S.w/2-.22,m=M.mul(tr(q.p[0]+q.r[0]*k*e,S.y(s)+y,q.p[1]+q.r[1]*k*e),M.ry(a));tr3.push(m);
-   P.forEach((p,i)=>{g.add(K.at(K.lathe([[.34,-.55],[.34,-.3],[.16,-.26],[.12,.22],[.16,.24],[.16,.30],[0,.34]],{m:T.iron,seg:16}),M.mul(m,M.mul(tr(p[0],p[1],0),M.rx(PI/2)))));});for(const[a2,b]of[[0,1],[1,2]])g.add(K.at(K.bar([...P[a2],-.24],[...P[b],-.24],.34,.12,{m:T.iron,pl:[.34,.34]}),m));g.add(K.at(K.pipe([[P[2][0],P[2][1]+.2,-.28],[P[2][0],P[2][1]+3.6,-.28]],.09,1.1),m));}
+   P.forEach((p,i)=>{g.add(K.at(K.lathe([[.34,-.55],[.34,-.3],[.16,-.26],[.12,.22],[.16,.24],[.16,.30],[0,.34]],{m:T.iron,seg:16}),M.mul(m,M.mul(tr(p[0],p[1],0),M.rx(PI/2)))));});for(const[a2,b]of[[0,1],[1,2]])g.add(K.at(K.bar([...P[a2],-.24],[...P[b],-.24],.34,.12,{m:T.iron,pl:[.34,.34]}),m));g.add(K.at(K.lampPost(.6,'wall',{w:.36}),M.mul(m,tr(1.6,1.75,-.2))));g.add(K.at(K.pipe([[P[2][0],P[2][1]+.2,-.28],[P[2][0],P[2][1]+3.6,-.28]],.09,1.1),m));}
   // pipes from house to house, over the street or under her way
   for(const[s,y,rr,m]of[[24,13.2,.26,T.copper],[27,13.9,.14,T.verdigris],[84,15.8,.24,T.copper],[86,16.6,.12,T.brass],[146,23.5,.26,T.copper],[148.4,24.4,.13,T.verdigris],[182,21.6,.22,T.copper]]){const q=S.at(s),Y=S.y(s)+y,p=(k,h=0)=>[q.p[0]+q.r[0]*k,Y+h,q.p[1]+q.r[1]*k];g.add(K.pipe([p(-9.2,-3),p(-7.55,-3),p(-7.55),p(7.55),p(7.55,-3),p(9.2,-3)],rr,2.6,{m,bend:rr*2.6}));if(rr>.2){for(const k of[-1,1])g.add(K.bar(p(k*8.1,-1.4),p(k*4.6,-.15),.09,.12,{m:T.iron}));}}
   // lines of small lamps low over the street
@@ -16,6 +16,7 @@ L2.add({id:'S1 works',from:0,to:S1.to,
   const v=K.vane(2.0),fans=[],vanes=[];return{g:L2.mesh(g),G,t,P,f1,f2,tr3,bulb:L2.mesh(bulb),bs:K.instances(lamps.map((p,i)=>({m:tr(...p),seed:hash1(i)}))),lamps,fan:L2.mesh(fan),ring:L2.mesh(ring),vf:L2.mesh(v.foot),vt:L2.mesh(v.top),fans,vanes};},
  frame(n,c){const k=c.kit;c.solid(k.g);const A=(n,m)=>{const a=n/16*TAU/k.t[0],b=KIT.meshAngle(k.t[0],a,k.t[1],k.f1),d=KIT.meshAngle(k.t[1],b,k.t[2],k.f2);return[a,b,d].map((q,i)=>M.mul(m,M.mul(tr(k.P[i][0],k.P[i][1],0),M.rz(q))));},B=[[],[],[]];
   for(const m of k.tr3){const a=A(n,m),b=A(n-.5,m);a.forEach((q,i)=>B[i].push({m:q,pm:b[i]}));}B.forEach((l,i)=>c.inst(k.G[i],l));
+  for(const m of k.tr3){const l=KIT.lit(n);c.lamp({p:M.pt(m,[1.6,1.9,1.9]),col:[11*l,6.4*l,2.6*l],r:9});c.glow({p:M.pt(m,[1.6,2.0,1.0]),r:.6,col:[.42*l,.23*l,.08*l]});}
   const lit=KIT.lit(n);c.inst(k.bulb,k.bs);k.lamps.forEach((p,i)=>{c.glow({p,r:.42,col:[.42*lit,.23*lit,.08*lit]});if(i%2)c.lamp({p,col:[4.4*lit,2.5*lit,1*lit],r:8});});
   // ventilators stand on the chimneys' neighbours: known once the street has placed its houses
   const st=L2.list.find(q=>q.id==='S1 street');if(st&&st.kit){if(!k.fans.length)st.kit.at.forEach((q,i)=>{const F=[6,7,5,6,7,5][q.v],h=S1.BASE+F*3.1,y=[5.0,6.2,5.0,5.6,5.0,6.8][q.v];if(i%2===0)k.fans.push(M.mul(q.m,M.mul(tr(.6,h+y+1.6,.2),M.ry(i*1.3))));if(i%3===1)k.vanes.push([M.mul(q.m,tr(-1.6,h+y-.6,0)),i]);});

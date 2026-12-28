@@ -54,7 +54,7 @@ void material(int m,vec3 lp,vec3 wp,vec2 uv,float sd,float dist,inout Surf s){
  else if(m==26){s.alb=(own?vec3(.075,.150,.035):tint)*(.6+.8*med);s.rough=.6;s.thin=.6;por=.3;}
  if(m==6||m==7||m==8||m==23)s.alb*=tint;
  vec3 r1=cross(p2,N),r2=cross(N,p1),T=r1*dx.x+r2*dy.x,Bt=r1*dx.y+r2*dy.y;float im=max(dot(T,T),dot(Bt,Bt));im=im>1e-24?inversesqrt(im):0.;T*=im;Bt*=im;
- if(m==11&&vPl.x<=0.){s.emit=vec3(1.,.55,.20)*3.4*uLit;s.alb=vec3(.10,.08,.05);}
+ if(m==11&&vPl.x<=0.){s.emit=vec3(1.,.55,.20)*2.3*uLit;s.alb=vec3(.10,.08,.05);}
  else if(m==11||(m==10&&uLit>0.)){ // a room behind the pane: back wall, side walls, curtains, a lamp
   vec2 P=max(vPl,vec2(.3));vec3 v=-vec3(dot(Vw,T),dot(Vw,Bt),dot(Vw,N));float h=fract(sin(sd*91.7+3.1)*437.5),h2=fract(h*17.3),h3=fract(h*53.9),D=1.3+1.6*h2;vec2 lo=vec2(-.5-.6*h,-.7),hi=P+vec2(.5+.6*h2,.6);v.z=min(v.z,-.02);vec2 tw=(mix(lo,hi,step(0.,v.xy))-uv)/(v.xy+sign(v.xy)*1e-4+1e-6);float tb=D/-v.z,t=min(tb,min(tw.x,tw.y));vec3 q=vec3(uv,0.)+v*t,L=vec3(P.x*(.2+.6*h3),P.y*(.55+.3*h2),-D*.55);
   vec3 wc=mix(vec3(.62,.34,.16),h3>.55?vec3(.34,.42,.30):vec3(.66,.26,.17),.55*h2),rc=wc*(t==tb?.9+.25*step(.5,fract(q.x*3.1))*step(q.y,P.y*.9):t==tw.y?(v.y<0.?.35:.95):.72);float dl=dot(q-L,q-L);rc*=.22+1.25/(.55+dl);if(t==tb){float sh=step(q.y,.55+.5*h2)*step(h3*P.x*.5,q.x)*step(q.x,h3*P.x*.5+.8);rc*=1.-.72*sh;}
