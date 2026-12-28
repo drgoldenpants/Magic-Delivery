@@ -1,6 +1,6 @@
 // ---------- the game: do_washing. She glides over the fence to the washing on the line and pegs a postcard between the cloths; the wind of her broom takes the white sheet off its pegs, it sails over her and settles on the cat ----------
-// (a small ghost with two ears), the cat pops out, she hops over the line, the sheet slides off behind her and stays hanging over the line. Then the start of the film comes, only that she is a few metres ahead of it already.
-// Branch picture n; c(n): the picture of the film whose clock runs (7500+c is the scene's own); h(n): the picture of the film whose pose, dress and hair she has, it waits before the crouch until she has done her errand.
+// (a ghost with two ears), she hops over the line, the sheet slides off the cat and stays on the line. Then comes the start of the film.
+// n: picture of the branch; c(n): the film's clock (scene picture 7500+c); h(n): the film picture of her pose, dress and hair, it waits before the crouch until she is done.
 // All places are where she is DRAWN (EYEBACK, 69g): what she touches stands in the world. R right along the line, N across it (away from the start), y up; measured from the gap in the washing above which she stops.
 {const ID='do_washing',B=165,A0=7500,LA=134,END=252,g5=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*t*(t*(t*6-15)+10);},hump=(a,b,c,d,x)=>g5(a,b,x)*(1-g5(c,d,x)),n_=V.norm,add=V.add,sub=V.sub,mul=V.mul,mad=V.mad;
  const G=globalThis.GAMEWASH=globalThis.GAMEWASH||{},T=G.T={N:LA+END-205+1,LA,HOVER:46,TAKE:20,PEG:55,OFF:61,LIFT:58,LAND:78,POP:111,HANG:117};
@@ -9,12 +9,12 @@
  const shape=n=>g5(0,16,n)*(1-g5(LA-22,LA,n));let LOW=0;{const s=table(LA,shape,0).at(-1);LOW=1-(LA-(205-B))/s;}const CT=table(T.N+4,n=>1-(1-LOW)*shape(n),B),c=n=>n<=0?B+n:read(CT,n);
  const H1=104,H2=LA+12,h1=183,rH=.03,h=G.h=n=>{const v=c(n);if(n<=30)return v;if(n>=H2)return v;const s=30,vs=c(30);if(n<H1){const t=(n-s)/(H1-s),L=H1-s,r0=LOW*1;return herm(vs,r0*L,h1,rH*L,t);}const L=H2-H1;return herm(h1,rH*L,c(H2),L,(n-H1)/L);},
   herm=(p,v,q,w,t)=>{const a=t*t,b=a*t;return p*(2*b-3*a+1)+v*(b-2*a+t)+q*(3*a-2*b)+w*(b-a);};
- Object.assign(G,{c,LOW,g5});
+ G.c=c;
  const on=()=>{const n=GAME.at(ID);return n!=null&&n<T.N-1;},cur=()=>GAME.at(ID);
  // ---- the line (38f_farm.js), its cloths, the frame everything is measured in
  const LA0=[2.4,1.85,-9.4],LB0=[5.,1.85,-7.6],line=u=>{const p=V.mix(LA0,LB0,u);p[1]-=.09*sin(u*PI);return p;},R=n_(sub(LB0,LA0)),N_=[R[2],0,-R[0]],UP=[0,1,0],YAW=Math.atan2(N_[0],-N_[2]),GAP=.71,CARD=.575,O0=(()=>{const p=line(GAP);return[p[0],0,p[2]];})(),
   at=(x,y,z)=>mad(mad([O0[0],y,O0[2]],R,x),N_,z),rel=p=>{const d=sub(p,O0);return[V.dot(d,R),p[1],V.dot(d,N_)];};
- Object.assign(G,{line,at,rel,R,N_});
+ Object.assign(G,{line,rel});
  // ---- her way while it is her own: x along the line, height, z across it
  const WAY=[[40,0,1.75,-.15],[88,0,1.75,-.15],[94,.01,1.75,-.25],[106,.06,2.42,-.08],[114,.12,2.52,.50],[122,.15,2.45,1.03],[LA,.18,2.36,2.05],[LA+8,.20,2.33,2.85]];
  const own=n=>{const k=spline(WAY,clamp(n,40,LA+8)),b=1-g5(LA-12,LA,n);return at(k[0]+.012*sin(n*.071+1)*b,k[1]+(.012*sin(n*.093)+.006*sin(n*.171+1))*b,k[2]+.010*sin(n*.06)*b);};
@@ -23,32 +23,35 @@
  // ---- the film's own
  let film=0;const S=SCENES.T,F0=G.film||={cam:TAKEOFF.cam,her:TAKEOFF.her,pos:TAKEOFF.pos,item:S.item,frame:S.frame};
  const asFilm=fn=>{const k=film;film=1;try{return fn();}finally{film=k;}};
- const fcam=x=>asFilm(()=>F0.cam(A0+x)),MS=new Map(),memo=(k,fn)=>{if(MS.has(k))return MS.get(k);if(MS.size>600)MS.clear();const r=fn();MS.set(k,r);return r;};
+ // fn as it is at the film's picture x: with the step of the eye that belongs to x (EYEBACK, SWING), not to the picture that is being drawn
+ const atPic=(x,fn)=>{const s=SWING,v=EYEBACK.v;return EYEBACK.then(v==null?0:TEMPO.at(x)-TEMPO.at(v),()=>{SWING=EYEBACK.swing(swingOf('T',A0+x),'T');try{return asFilm(fn);}finally{SWING=s;}});},bare=fn=>{const k=[SWING,CAMX,CAMO];SWING=CAMX=CAMO=null;try{return fn();}finally{[SWING,CAMX,CAMO]=k;}};
+ const fcam=x=>memo('k'+x+'|'+(EYEBACK.v==null),()=>atPic(x,()=>F0.cam(A0+x))),MS=new Map(),memo=(k,fn)=>{if(MS.has(k))return MS.get(k);if(MS.size>600)MS.clear();const r=fn();MS.set(k,r);return r;};
  const Q=m=>quat([...Array.from(m).slice(0,12),0,0,0,1]),P3=m=>[m[12],m[13],m[14]];
  // where the film draws her at its picture x
- const fher=x=>memo('h'+x+'|'+EYEBACK.v,()=>asFilm(()=>{const k=F0.cam(A0+x),it=F0.item.call(S,A0+x,k,k,0);return EYEBACK.put(it.m,k);}));
+ const fher=x=>memo('h'+x+'|'+(EYEBACK.v==null),()=>atPic(x,()=>{const k=F0.cam(A0+x),it=F0.item.call(S,A0+x,k,k,0);return EYEBACK.put(it.m,k);}));
  // from the start on: the way of the film and what is still between the two, which goes softly to nothing
  const rest=(a,va,n)=>{const L=T.N-3-LA,t=clamp((n-LA)/L),h1_=t-6*t**3+8*t**4-3*t**5,k=1-g5(0,1,t);return add(mul(a,k),mul(va,L*h1_));};
- const later=(mine,theirs,key)=>{const o=G[key]||={},e=.5;if(!o.a){o.a=sub(mine(LA),theirs(LA));o.v=mul(sub(sub(mine(LA+e),mine(LA-e)),sub(theirs(LA+e),theirs(LA))),1/(2*e));}return n=>add(theirs(n),rest(o.a,o.v,n));};
+ const LT={},later=(mine,theirs,key)=>{const o=LT[key]||={},e=.5;if(!o.a){o.a=sub(mine(LA),theirs(LA));o.v=mul(sub(sub(mine(LA+e),mine(LA-e)),sub(theirs(LA+e),theirs(LA))),1/(2*e));}return n=>add(theirs(n),rest(o.a,o.v,n));};
  const D=G.D=n=>{if(n<=0||n>=T.N-3)return fher(c(n));const f=fher(c(n));let p,q;if(n<LA){const w=g5(0,T.HOVER,n);p=V.mix(P3(f),own(n),w);p=mad(p,UP,.22*sin(PI*w)**2);q=slerp(Q(f),Q(ownRot(n)),g5(0,T.HOVER-8,n));}
   else{p=later(own,m=>P3(fher(c(m))),'oh')(n);q=slerp(Q(ownRot(n)),Q(f),g5(LA-2,T.N-5,n));}return unquat(q,p);};
  // ---- the eye
  const EO=[[40,-.24,.74,-1.95],[54,-.32,.72,-1.72],[62,-.30,.76,-1.80],[74,-.18,.86,-2.20],[84,-.10,.88,-2.26],[98,.10,.86,-2.30],[116,.34,.76,-2.40],[LA,.46,.62,-2.50],[LA+8,.46,.62,-2.55]],EA=[[40,-.10,.20,.30],[54,-.17,.22,.30],[62,-.15,.22,.30],[74,-.06,.24,.20],[84,-.04,.20,.20],[98,-.02,.22,.30],[116,0,.26,.5],[LA,0,.34,1.2],[LA+8,0,.34,1.2]];
  const eyeP=n=>{const a=[0,0,0];let s=0;for(let i=-3;i<=3;i++){const w=4-abs(i),p=own(n+i);for(let k=0;k<3;k++)a[k]+=w*p[k];s+=w;}const o=mul(a,1/s),e=spline(EO,n),g=spline(EA,n);return{p:mad(mad(mad(o,R,e[0]+.02*sin(n*.05)),UP,e[1]+.012*sin(n*.067+1)),N_,e[2]),t:mad(mad(mad(o,R,g[0]),UP,g[1]),N_,g[2]),};};
  const look=d=>{const y=Math.atan2(d[0],-d[2]),p=Math.asin(clamp(d[1],-1,1));return M.mul(M.ry(-y),M.rx(p));},eyeR=n=>{const e=eyeP(n);return look(n_(sub(e.t,e.p)));};
- const eye=G.eye=n=>{const f=fcam(c(n));if(n<=0||n>=T.N-3)return f;let p,q,F;if(n<LA){const w=g5(0,T.HOVER,n);p=mad(V.mix(f.pos,eyeP(n).p,w),UP,.26*sin(PI*w)**2);q=slerp(Q(f.w),Q(eyeR(n)),g5(0,T.HOVER,n));F=mix(f.F,1.60,g5(0,T.HOVER,n));}
-  else{p=later(m=>eyeP(m).p,m=>fcam(c(m)).pos,'oe')(n);const w=g5(LA-1,T.N-5,n);q=slerp(Q(eyeR(n)),Q(f.w),w);F=mix(1.60,f.F,w);}return mkCam(unquat(q,[0,0,0]),p,F,.05,60000);};
+ const eye=G.eye=n=>{if(n<=0||n>=T.N-3)return asFilm(()=>F0.cam(A0+c(n)));const f=fcam(c(n));let p,q,F;if(n<LA){const w=g5(0,T.HOVER,n);p=mad(V.mix(f.pos,eyeP(n).p,w),UP,.26*sin(PI*w)**2);q=slerp(Q(f.w),Q(eyeR(n)),g5(0,T.HOVER,n));F=mix(f.F,1.60,g5(0,T.HOVER,n));}
+  else{p=later(m=>eyeP(m).p,m=>fcam(c(m)).pos,'oe')(n);const w=g5(LA-1,T.N-5,n);q=slerp(Q(eyeR(n)),Q(f.w),w);F=mix(1.60,f.F,w);}return bare(()=>mkCam(unquat(q,[0,0,0]),p,F,.05,60000));};
  // her place as the film reckons it: drawn, it comes to stand at D
- const unput=(m,k)=>{const q=EYEBACK.at(EYEBACK.v);if(!q)return m;const r=M.mul(camTurn([q[1],q[2],0]),M.mul(M.invRigid(k.w),m)).slice();for(let e=12;e<15;e++)r[e]/=1+q[0];return M.mul(k.w,r);};
+ const unput=(m,k)=>{const q=EYEBACK.at(EYEBACK.v);if(!q)return m;const X=k.step||SWING&&SWING.step;let r=M.mul(camTurn([q[1],q[2],0]),M.mul(M.invRigid(k.w),m)).slice();for(let e=12;e<15;e++)r[e]/=1+q[0];if(X)r=M.mul(M.invRigid(X),r);return M.mul(k.w,r);},edge=n=>n<=0||n>=T.N-3,
+  off=x=>memo('o'+x+'|'+(EYEBACK.v==null),()=>atPic(x,()=>{const k=F0.cam(A0+x);return M.mul(M.invRigid(F0.item.call(S,A0+x,k,k,0).m),F0.her(A0+x));}));/* light and dust take her a little beside where the film draws her */
  let NOW=null;const nof=f=>NOW.n+(f-NOW.f);
  const act=()=>NOW&&!film;
- TAKEOFF.cam=function(f){return act()?eye(nof(f)):F0.cam(f);};TAKEOFF.her=function(f){if(!act())return F0.her(f);const n=nof(f);return unput(D(n),eye(n));};TAKEOFF.pos=function(f){return act()?P3(TAKEOFF.her(f)):F0.pos(f);};
+ TAKEOFF.cam=function(f){return act()?eye(nof(f)):F0.cam(f);};TAKEOFF.her=function(f){if(!act())return F0.her(f);const n=nof(f);return edge(n)?asFilm(()=>F0.her(A0+c(n))):M.mul(unput(D(n),eye(n)),off(c(n)));};TAKEOFF.pos=function(f){return act()?P3(TAKEOFF.her(f)):F0.pos(f);};
  S.frame=function(f,t){if(!on())return F0.frame.call(this,f,t);if(!G.warm){G.warm=1;asFilm(()=>{for(const x of[7590,7690,7701,7760]){const k=F0.cam(x);F0.item.call(this,x,k,k,t);}});}NOW={n:cur(),f};G.NOW=NOW;try{return F0.frame.call(this,f,t);}finally{NOW=null;}};
  // ---- she
- S.item=function(f,k,pk,t){if(!act())return F0.item.call(this,f,k,pk,t);const n=NOW.n,it=asFilm(()=>F0.item.call(this,A0+h(n),k,pk,t));it.m=unput(D(n),k);it.pm=unput(D(n-.45),pk);
+ S.item=function(f,k,pk,t){if(!act())return F0.item.call(this,f,k,pk,t);const n=NOW.n,it=asFilm(()=>F0.item.call(this,A0+h(n),k,pk,t));if(!edge(n)){it.m=unput(D(n),k);it.pm=unput(D(n-.5),pk);}
   it.P=body(it.P,n,D(n));it.P0=body(it.P0,n-.5,D(n-.5));it.wash=n;return it;};
  // the way of the left hand (where thumb and finger meet, in her space): from the stick to the pocket before her, out with the card, to the line, back. fingers a, palm b
- const PK=[-.10,.20,.02],RD=[-.29,.36,-.10],CP=mad(mad(line(CARD),UP,.004),N_,-.014);G.CP=CP;
+ const PK=[-.10,.20,.02],RD=[-.29,.36,-.10],CP=mad(mad(line(CARD),UP,.004),N_,-.014);
  const EASE=[18,20,12,2,24,25,14,0,30,29,15,-1,36,33,17,-2,6,8,6,8,3],PINCH=[40,40,15,2,50,46,18,0,56,52,20,-1,60,54,22,-2,14,10,9,15,15];
  const body=(P,n,m)=>{const o={...P},w=g5(8,20,n)*(1-g5(T.OFF+3,T.OFF+20,n));if(o.hpitch==null)o.hpitch=o.lean*.62;const r=hump(34,T.PEG-3,T.OFF,T.OFF+16,n),sh=hump(80,86,97,108,n),jump=hump(88,94,96,108,n);
   o.lean+=.42*r+.10*jump;o.hpitch+=-.10*r-.04*jump+.10*sh;o.twist=(o.twist||0)-.05*r;o.side=(o.side||0)-.05*r;o.hyaw=(o.hyaw||0)*(1-r)-.30*r-.10*sh;o.hroll=(o.hroll||0)-.05*r;
@@ -64,15 +67,13 @@
  const blow=(i,n)=>{const m=i===2||i===3?1:i===SHEET?.8:.55;return m*(.20*hump(26,42,48,66,n)+.42*hump(T.LIFT-6,T.LIFT+3,T.LIFT+6,T.LIFT+26,n)+.62*hump(100,110,114,130,n))+.05*g5(20,44,n)*sin(n*.17+i);};
  const hang=(i,n)=>{const[u0,u1,len]=LIST[i],f=A0+min(c(n),204),t=(A0+B+n)/30,wv=u=>{const p=V.mix(LA0,LB0,u);p[1]+=-.09*sin(u*PI)+sin(t*7+u*6)*.015*breeze(LA0,f);return p;},a=wv(u0),b=wv(u1),d=Math.hypot(a[0],a[2]),out=[a[0]/d,0,a[2]/d],l=clamp(breeze(a,f)*1.05+blow(i,n),0,1.02),ph=i*2;
   return(u,w)=>{const an=l*1.45+sin(t*9+ph+w*5+u*2.3)*(.05+.32*l)*w;return add(add(V.mix(a,b,u),[0,-cos(an)*len*w,0]),mul(out,sin(an)*len*w+sin(t*6+ph+u*7)*.02*w));};};
- G.hang=hang;
  // ---- the white sheet once it is off its pegs: a net of points with threads that do not stretch; the wind carries it on a way of its own to above the cat, there it is let go and falls on what it finds
  const NX=19,NY=27,S0=T.LIFT-10,WIDE=.21*V.len(sub(LB0,LA0)),LONG=1.0;
  // what it can lie on, in her space: [x, y, z, radius]
- const catHead=n=>{return .34*hump(83,86,90,93,n)*sin((n-83)*1.0)+.30*hump(96,99,103,106,n)*sin((n-96)*1.05);};G.catHead=catHead;
+ const catHead=n=>{return .34*hump(83,86,90,93,n)*sin((n-83)*1.0)+.30*hump(96,99,103,106,n)*sin((n-96)*1.05);};
  const BALLS=n=>{const y=catHead(n),up=.035*hump(T.POP-6,T.POP,T.POP+8,T.POP+22,n),o=[];const cx=-.004,cz=.735,hy=.312+up,put=(x,yy,z,r)=>{const co=cos(y),s=sin(y);o.push([cx+co*x+s*z,hy+yy,cz-s*x+co*z,r]);};
   put(0,0,0,.082);put(0,-.012,-.055,.055);for(const s of[-1,1]){put(s*.042,.070,.004,.026);put(s*.050,.098,.006,.020);}o.push([cx,.19+up*.5,.755,.078],[cx,.115,.79,.088],[-.03,.10,.87,.07],[-.09,.10,.90,.075],[-.13,.13,.90,.08],[-.155,.18,.885,.078],[-.165,.225,.87,.065]);
   for(let z=.60;z<1.75;z+=.12)o.push([0,-.035-.0*z,z,.075+.055*sstep(.7,1.5,z)]);o.push([0,.33,.40,.165],[0,.50,.34,.165],[-.03,.72,.10,.175],[0,.12,.40,.16]);return o;};
- G.BALLS=BALLS;
  const FLY=[[S0,.41,0,0,0],[T.LIFT,.41,0,0,0],[T.LIFT+6,.34,2.34,.26,.16],[T.LIFT+11,.16,2.86,-.30,.10],[T.LIFT+15,.03,2.80,-.92,.02],[T.LAND-1,0,2.40,-1.10,0],[T.LAND+8,0,2.2,-1.10,0]];   // middle: x, height, z; tilt of the sheet
  let CL=null;const sim=()=>{if(CL)return CL;const E=[],n0=NX*NY,X=new Float64Array(3*n0),Y=new Float64Array(3*n0),id=(i,j)=>j*NX+i,dx=WIDE/(NX-1),dy=LONG/(NY-1),C_=[],BEND=.15;CL={X:E};
   for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const L=(a,b,r,s)=>{if(a<NX&&b<NY&&a>=0)C_.push([id(i,j),id(a,b),r,s,s===BEND]);};L(i+1,j,dx,1);L(i,j+1,dy,1);L(i+1,j+1,Math.hypot(dx,dy),.35);L(i-1,j+1,Math.hypot(dx,dy),.35);L(i+2,j,2*dx,BEND);L(i,j+2,2*dy,BEND);}
