@@ -36,7 +36,7 @@ const ENG=(()=>{
  const b1=E.on(g1,'axleBevel',.4,60,-24,{b:1.7,style:'bevel',bev:1,mat:'green',k:8}),b2=E.bevel(b1,'mainBevel',30,[0,-1,0],{side:-1,a:Y,mat:'steel',b:1.7,k:0});
  const storey=(id,m,z,y,o)=>E.on(b2,id,m,z,y-b2.c[1],o),P=(p,id,z,deg,o)=>{const g=rad(deg),c=V.mad(p.c,[-cos(g),0,-sin(g)],p.r+p.m*z/2);return E.spur(p,id,z,at(p,c),o);};   // deg: 0 = left of the shaft (-x), 90 = ahead (-z), 180 = right, 270 = behind: the way she goes round
  const s1=storey('storey1',.5,60,62,{b:1.3,k:6,style:'curved',mat:'brass'}),s1a=P(s1,'s1a',36,176,{k:5,mat:'iron'}),s1b=P(s1,'s1b',26,228,{k:5,mat:'brass',style:'holes'});
- const s2=storey('storey2',.6,60,88,{b:1.4,k:8,style:'spoke',mat:'green'}),s2a=P(s2,'s2a',40,300,{k:6,style:'curved',mat:'brass'}),s2b=P(s2,'s2b',24,20,{k:5,style:'holes',mat:'iron'});
+ const s2=storey('storey2',.6,60,90,{b:1.4,k:8,style:'spoke',mat:'green'}),s2a=P(s2,'s2a',40,300,{k:6,style:'curved',mat:'brass'}),s2b=P(s2,'s2b',24,20,{k:5,style:'holes',mat:'iron'});
  const s3=storey('storey3',.45,60,119,{b:1.3,k:6,style:'curved',mat:'brass'}),s3a=P(s3,'s3a',48,62,{k:6,mat:'green'}),s3b=P(s3,'s3b',34,124,{k:5,style:'holes',mat:'brass'});
  const s4=storey('storey4',.56,60,148.5,{b:1.4,k:8,mat:'green'}),s4a=P(s4,'s4a',32,180,{k:5,style:'curved',mat:'brass'}),s4b=P(s4,'s4b',36,100,{k:6,mat:'brass'});
  // small wheels on the shafts of the side wheels, each with its own little train
@@ -47,7 +47,7 @@ const ENG=(()=>{
  const f1=E.on(c2,'front1',.62,60,30,{b:1.4,k:8,style:'curved',mat:'green'});   // stands at z about -37
  const U=(p,id,z,deg,o)=>{const g=rad(deg),c=V.add(p.c,V.mul(V.add(V.mul(E.right(p),cos(g)),[0,sin(g),0]),p.r+p.m*z/2));return E.spur(p,id,z,at(p,c),o);};   // deg as seen from inside the tower: 0 = right, 90 = up
  E.right=p=>{const k=abs(p.a[2])>.9?(p.c[2]<0?X:[-1,0,0]):(p.c[0]>0?Z:[0,0,-1]);return k;};
- const rg=U(f1,'redgold',24,247,{b:1.5,k:7,style:'gem',mat:'redgold'}),f2=U(rg,'front2',36,196,{k:6,mat:'brass'}),f3=U(f1,'front3',28,-32,{k:5,style:'holes',mat:'brass'}),f4=U(f3,'front4',42,-68,{k:6,mat:'iron'}),f5=U(f1,'front5',32,128,{k:6,mat:'brass'}),f6=U(f1,'front6',18,48,{style:'holes',k:5,mat:'steel'}),f7=U(f6,'front7',32,72,{k:6,style:'curved',mat:'iron'});
+ const rg=U(f1,'redgold',24,240,{b:1.5,k:7,style:'gem',mat:'redgold'}),f2=U(rg,'front2',36,196,{k:6,mat:'brass'}),f3=U(f1,'front3',28,-32,{k:5,style:'holes',mat:'brass'}),f4=U(f3,'front4',42,-68,{k:6,mat:'iron'}),f5=U(f1,'front5',32,128,{k:6,mat:'brass'}),f6=U(f1,'front6',18,48,{style:'holes',k:5,mat:'steel'}),f7=U(f6,'front7',32,72,{k:6,style:'curved',mat:'iron'});
  const f8=E.on(f4,'front8',.24,42,-1.9,{b:.6,style:'pinion',mat:'steel'}),f9=U(f8,'front9',84,158,{b:.55,k:6,mat:'brass'}),f10=E.on(f2,'front10',.24,36,-1.9,{b:.6,style:'pinion',mat:'steel'}),f11=U(f10,'front11',76,104,{b:.55,k:6,style:'curved',mat:'brass'});
  // ---- right (wall +x): cross shaft high up, the wheel of the clock, the escape wheel and the pendulum of 40 m
  const d1=storey('cross2',.48,30,131,{b:1.5,style:'bevel',bev:1,mat:'steel'}),d2=E.bevel(d1,'cross2b',30,[1,0,0],{mat:'steel',b:1.5});

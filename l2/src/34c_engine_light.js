@@ -47,7 +47,7 @@ void main(){int m=int(vM+.5);vec3 N=normalize(vN),V=normalize(uEye-vP),r=vR+vA.y
  else if(m==2){F0=mix(vec3(.105,.105,.10),vec3(.17,.165,.155),b.b);ro=mix(.42,.62,grime);mt=1.;F0=mix(F0,vec3(.42,.40,.37),wear*.7);F0=mix(F0,vec3(.20,.095,.045),.55*smoothstep(.56,.74,a.b+.25*(c.b-.5)));}
  else if(m==3){F0=vec3(.60,.60,.58)*mix(1.,.6,grime);ro=mix(.17,.38,grime);mt=1.;bk=.04;}
  else if(m==4){al=mix(vec3(.018,.046,.031),vec3(.030,.064,.043),b.b);al=mix(al,vec3(.10,.085,.06),.30*smoothstep(.60,.78,c.b+.3*(a.b-.5)));ro=mix(.20,.42,grime);F0=vec3(.055);bk=.05;}
- else if(m==5){F0=mix(vec3(.98,.33,.17),vec3(1.,.42,.22),b.b);ro=.19+.10*grime;mt=1.;bk=.04;}
+ else if(m==5){F0=mix(vec3(.92,.085,.030),vec3(1.,.15,.050),b.b);ro=.24+.10*grime;mt=1.;bk=.04;em=vec3(.115,.012,.003)*(.35+.65*ao)*(.7+.6*b.b)*uDay;/* the one red wheel: it must be found in the haze */}
  else if(m==6||m==7){// brick / stone on whatever way the wall looks
   vec3 q=abs(vRN);vec2 u=q.x>q.z&&q.x>.5?vR.zy:q.y>.7?vR.xz:vR.xy;vec2 s=m==6?vec2(.52,.17):vec2(1.9,.95);if(m==6)s*=2.;float row=floor(u.y/s.y);u.x+=mod(row,2.)*s.x*.5;vec2 f=vec2(fract(u.x/s.x),fract(u.y/s.y));vec2 id=vec2(floor(u.x/s.x),row);float h=h12(ivec2(id)+77),lod=smoothstep(60.,20.,dist),jt=min(min(f.x,1.-f.x)*s.x,min(f.y,1.-f.y)*s.y);
   al=m==6?mix(vec3(.105,.050,.030),vec3(.205,.098,.056),mix(.5,h,.4+.6*lod)):mix(vec3(.20,.18,.145),vec3(.30,.275,.22),mix(.5,h,lod));al=mix(al,m==6?vec3(.13,.115,.095):al*.45,lod*(1.-smoothstep(.012,.035,jt)));al*=.62+.76*a.b;al*=mix(1.,.42,grime);al=mix(al,vec3(.035,.055,.034),.45*smoothstep(.55,.72,a.r));ro=.85;bk=.35;}
@@ -59,6 +59,7 @@ void main(){int m=int(vM+.5);vec3 N=normalize(vN),V=normalize(uEye-vP),r=vR+vA.y
  else if(m==10){vec2 gq=vec2(vR.x+vR.z,vR.y)/vec2(.60,.80),gf=abs(fract(gq)-.5);float g=mix(.5,h12(ivec2(floor(gq))+9),.55*smoothstep(90.,30.,dist)),ld=smoothstep(.035,.012,.5-max(gf.x,gf.y))*smoothstep(55.,18.,dist);vec3 d=-V;float s=max(0.,dot(d,uSun));vec3 k=skyC(normalize(d+(g-.5)*.10));float dirt=smoothstep(.34,.68,b.b*.5+a.b*.5),h2=fract(g*7.3);vec3 tn=h2>.93?vec3(.35,.80,.50):h2>.86?vec3(1.10,.62,.22):mix(vec3(.62,.80,.70),vec3(1.,.90,.70),g);em=k*tn*(.55+.45*g)*mix(1.,.25,dirt)*.50;em+=(uSunC*.022*max(0.,dot(uSun,-N))+uSunC2*.016*max(0.,dot(uSun2,-N)))*tn*(.3+1.3*dirt);if(out_)em=vec3(.30,.17,.07)*(.5+.8*g)+skyC(reflect(d,N))*.10;em*=1.-.85*ld;al=vec3(.02);ro=.15;}
  else if(m==11){al=vec3(.010,.008,.006);ro=.18;F0=vec3(.05);}
  else if(m==12){F0=mix(vec3(.72,.33,.19),vec3(.85,.45,.28),b.b);ro=mix(.24,.45,grime);mt=1.;float g=smoothstep(.56,.72,a.b*.7+c.b*.3);F0=mix(F0,vec3(.10,.17,.13),g*.6);}
+ else if(m==18){F0=mix(vec3(.95,.68,.27),vec3(1.,.80,.40),b.b);ro=.22+.08*grime;mt=1.;bk=.03;em=vec3(.155,.066,.012)*(.35+.65*ao)*(.35+.65*max(0.,dot(N,V)))*uDay;/* the pendulum, kept bright */}
  else if(m==13){F0=mix(vec3(.90,.62,.23),vec3(1.,.76,.36),b.b);ro=.20+.14*grime;mt=1.;bk=.04;}
  else if(m==14){F0=vec3(.12,.12,.115);mt=1.;vec2 f=fract((mat2(.707,.707,-.707,.707)*vR.xz)*vec2(4.,8.))-.5;float k=smoothstep(.30,.20,length(f*vec2(.8,1.7)));k*=smoothstep(30.,8.,dist);F0+=.18*k;ro=mix(.45,.30,k);al=vec3(.0);F0*=mix(1.,.5,grime);}
  else if(m==15){al=vec3(.78,.74,.62);ro=.15;F0=vec3(.05);bk=.0;}

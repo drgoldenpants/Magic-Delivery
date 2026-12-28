@@ -47,7 +47,7 @@ class ENS{constructor(){this.v=[];this.i=[];this.m=null;this.seed=.5;this.wear=0
  mesh(){const m=new Mesh(new Float32Array(this.v),[3,3,4],this.i);m.tris=this.i.length/3;return m;}
  add(o){const n=this.n;for(const x of o.v)this.v.push(x);for(const x of o.i)this.i.push(x+n);return this;}
 }
-ENS.M={brass:0,gun:1,iron:2,steel:3,green:4,redgold:5,brick:6,stone:7,wood:8,lamp:9,window:10,oil:11,copper:12,gilt:13,plate:14,dial:15,slate:16,tile:17};
+ENS.M={brass:0,gun:1,iron:2,steel:3,green:4,redgold:5,brick:6,stone:7,wood:8,lamp:9,window:10,oil:11,copper:12,gilt:13,plate:14,dial:15,slate:16,tile:17,bob:18};
 
 // ---- wheel q of the train (34a) as a body about local z, tooth 0 on +x
 function engineWheel(q){const S=new ENS(),K=ENS.M,m=q.m,z=q.z,R=q.r,b=q.b,h=b/2,rr=R-ENG.DE*m,rt=max(.32*m,R*.035),ri=rr-rt*1.5,c=min(.05*m+.01,.06),big=q.id==='great';

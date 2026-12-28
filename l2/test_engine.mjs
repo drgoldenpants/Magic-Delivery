@@ -26,7 +26,7 @@ const per=q=>Math.abs(ENG.T/q.w/q.z);{const w=ENG.WH.filter(q=>!/crank|drive|^gr
 // 6 her way
 if(ENG.way){let w=[1e9,''];for(let n=1950;n<=2700;n+=1){const P=ENG.way(n).p;for(const q of ENG.WH){if(q.id==='great'){const d=V.sub(P,q.c);if(Math.abs(d[2])<q.b/2+3){const a=Math.atan2(V.dot(d,q.v),V.dot(d,q.u))-ENG.ang(q,n)-(q.arm||0),k=TAU/q.k,g=Math.abs(a-k*(Math.floor(a/k)+.5)),r=Math.hypot(d[0],d[1]),e=Math.min((k/2-g)*r-1.2,24.5-r,r-5);if(e<w[0])w=[e,'great, picture '+n];}continue;}
  const d=V.sub(P,q.c),h=V.dot(d,q.a),e=Math.hypot(Math.max(0,Math.abs(h)-q.b/2),Math.max(0,V.len(V.mad(d,q.a,-h))-q.r-q.m));if(e<w[0])w=[e,q.id+', picture '+n];}
- const a=ENG.pend(n),b=V.sub(P,V.add(ENG.PEN.p,[0,-ENG.PEN.L*Math.cos(a),ENG.PEN.L*Math.sin(a)])),e=V.len(b)-3;if(e<w[0])w=[e,'pendulum, picture '+n];
+ const a=ENG.pend(n),b=V.sub(P,V.add(ENG.PEN.p,[0,-ENG.PEN.L*Math.cos(a),ENG.PEN.L*Math.sin(a)])),e=V.len(b)-4.1;if(e<w[0])w=[e,'pendulum, picture '+n];
  for(const s of ENG.SH){const ab=V.sub(s.b,s.a),t=Math.min(1,Math.max(0,V.dot(V.sub(P,s.a),ab)/V.dot(ab,ab))),e=V.len(V.sub(P,V.mad(s.a,ab,t)))-s.r;if(e<w[0])w=[e,'shaft '+s.id+', picture '+n];}}
  say(w[0]>2.2,'she keeps clear of everything: nearest '+w[0].toFixed(1)+' m ('+w[1]+')');}
 console.log(ENG.WH.length+' wheels from '+Math.min(...TT.map(t=>t.D)).toFixed(1)+' to '+Math.max(...TT.map(t=>t.D))+' m, '+ENG.SH.length+' shafts; one turn: '+TT.filter(t=>/crankR|driveR|great|main|storey1|redgold|front1|right1|t1b/.test(t.id)).map(t=>t.id+' '+t.s.toFixed(1)+' s').join(', ')+'; pendulum '+ENG.PEN.L.toFixed(2)+' m, '+(ENG.PEN.T/30)+' s');
