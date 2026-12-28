@@ -35,7 +35,7 @@ What the sound takes for granted. **Who builds one of these differently, please 
 | where | what is heard | pictures |
 |---|---|---|
 | S1 | lamp by her ear 0-420; street lamps left and right from 300, every 34 | |
-| S1 | steam tram comes up the street, two strokes of its bell 406, 414, beside her | **470** (guess, the tram is not drawn yet) |
+| S1 | steam tram comes up the street (place of `31c_tram.js`), a puff every 8, two strokes of its bell at 384, 392; she flies over it | 450 |
 | S2 | under the arches | 780, 1075 |
 | S2 | paddle boat on the right (place of `32e_canal_boat.js`), a blade every 16 | 752-1104, nearest where she overtakes it |
 | S2 | hanging railway, a joint every 32 | 864-1300 |
@@ -44,7 +44,7 @@ What the sound takes for granted. **Who builds one of these differently, please 
 | S3 | ladle pours; rolling mill | 1536-1700; 1690-1850 |
 | S4 | a tooth every 16, each wheel with its own voice; steam every 48 (the crank turns in 96); pendulum fastest at 2048 + 192k | she passes it at about 2430 |
 | S5 | striped ship's screws run; west ship casts off, east ship casts off; winches, gulls | 2790-3110; 3232; 3360 |
-| S6 | the whale: fins 3488 + 96k, blows | 3680, 4064; cloud 3850-3990 |
+| S6 | the whale: fins 3488 + 96k, calls and blows; the second time dull, from inside the cloud | 3680, 4064; cloud 3850-3990 |
 | S7 | in and out of the palm house; water wheel left, fountain right, brass birds, the butterfly beside her every 48 | 4196, 4511 |
 | S8 | the escapement every 16, hatches, doves | 4544 on; 4928-4952; 4960 |
 
