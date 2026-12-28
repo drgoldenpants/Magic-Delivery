@@ -11,7 +11,7 @@ Source: `src/69zc_game_start.js` (branches `start_loop`, `start_go`). Still: `ga
 
 ## Free places (share of the picture)
 Sheet with the phone window drawn in: `game/notes/start_sheet.jpg` (yellow 0.26, white 0.32 of the width; red: where the lower third begins).
-- Phone upright: the middle of the window is **0.5 for every picture of both clips** (V 0 needs no other). In `start_loop` she, broom and cat lie between x 0.44 and 0.56; in `start_go` between 0.39 and 0.61.
+- Phone upright: the middle of the window is 0.5 in `start_loop`; in `start_go` `tracks/pan.json` lets it glide from 0.5 to 0.5585, where the flight's window begins. Measured against that way she and the cat stay inside at 0.26 width; only on the very last picture her side touches the left edge. In `start_loop` she, broom and cat lie between x 0.44 and 0.56; in `start_go` between 0.39 and 0.61.
 - Title: above y 22 %, sky and tree tops. The end of the broomstick reaches y 23 %, her bow y 31 %.
 - Start and shop: below y 67 % only lane, grass and flowers. Her shoes end at y 64 %, the cat's paws at y 66 %.
 
@@ -40,10 +40,31 @@ Sheet with the phone window drawn in: `game/notes/start_sheet.jpg` (yellow 0.26,
 - Wind, grass, washing, hens, smoke: two takes of the same world, N pictures apart, mixed over the first 100 pictures in the *movement* (corners, leans), not in the picture, so nothing is ever seen twice. Clouds: mixed as pictures, at a third of their pace.
 - Go: the goodbye and the landing of the film told backwards (`WAVE`, `NIGHTFALL`), over the last 50 pictures mixed with the film's own seat (`TAKEACT`); the cat has a run of its own up to where `CATL.run` begins.
 - The eye stands about a metre farther back than at V 0; the meadow behind the film's eye is sown for these pictures only.
-- After a start picture has been drawn the film's own pictures are the same as before (V 0 with and without: difference 0).
+- After a start picture has been drawn V 0 is the same as before (difference 0). V 60 is too if the page drew the film first; if the start picture was the very first of a page, the cat's light differs a little at V 60 (the film sets it up only once).
+- The film itself depends on the order as well: a page that begins with a late picture (tried: V 2500) plants some trees beside the lane differently at V 60. Draw the lane from a fresh page.
 
 ## Make them again
     node tools/build.mjs /scratch/page.html
-    PAGE=/scratch/page.html node tools/game/draw.mjs /scratch/out start_loop:0-240 --size 1920x1080 --mp4 game/play/media/start_loop.mp4
-    PAGE=/scratch/page.html node tools/game/draw.mjs /scratch/out start_go:0-150 --size 1920x1080 --mp4 game/play/media/start_go.mp4
+    PAGE=/scratch/page.html node tools/game/draw.mjs /scratch/out start_loop:0-240 --size 1920x1080      (31 min with 3 browsers)
+    PAGE=/scratch/page.html node tools/game/draw.mjs /scratch/out start_go:0-150 --size 1920x1080        (20 min)
+    tools/game/start_encode.sh /scratch/out/start_loop 240 game/play/media/start_loop.mp4 && tools/game/start_encode.sh /scratch/out/start_go 150 game/play/media/start_go.mp4
     python3 tools/game/start_measure.py
+Not with `--mp4` of draw.mjs: that gave 18 MB for the loop.
+
+## Measured (28 December)
+Mean difference of neighbouring pictures, 0-255:
+| place | drawn pictures | finished videos (neighbours) |
+|---|---|---|
+| loop 239 -> 0 | 2.3, like its neighbours | 5.3 (1.4-2.2): only the compression begins afresh; fine detail 4 % sharper |
+| loop 239 -> go 0 | 2.3 | 5.3 (1.4-2.2), the same step |
+| go 0 against loop 0 | 0 | 0 |
+| go 149 -> V 0 | like its neighbours | 7.7 (3.3-9.6) |
+
+Played in the real game (`start_play.mjs`: 1440x900, 390x844, 844x390; `shell_play.mjs` ten and miss): no stall, no error, all joins without a gap. From the tap on Start to the first picture of `start_go` up to 2.8 s, to the flight up to 8 s. Nobody has watched the motion or heard anything.
+
+## Critique
+- Phone upright: the title lies over the end of the broomstick and touches the bow, while the sky above y 20 % is empty. Start stands at 62 % of the width.
+- Phone upright: from about V 60 to V 130 she is out of the window, it follows the washing. Only just mounted, the heroine is gone.
+- From the tap to the flight up to 8 s; the first 2.8 s of them she only waves faster. On a second flight that may feel long.
+- She is small on a wide screen (a third of the height); her face is hard to read there.
+- The upper end of the broomstick has a pink sheen against the sky; pieces of grass look like a row of blades in the middle of the lane.

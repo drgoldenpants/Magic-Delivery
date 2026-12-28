@@ -102,7 +102,9 @@ const gallop=m=>{const d=dist(m),[x,z]=pt(d),[u,w]=dr(d),sp=clamp((dist(m+.5)-di
  return make_({c:[x,gy(x,z)+.150+sp*(.005+.028*sin(TAU*(ph-.28))),z],yaw:Math.atan2(u,-w),pit:.13*sin(TAU*(ph+.22))*sp,len:1-.17*ga,arch:.052*max(0,ga)-.008,paws:[0,1,2,3].map(i=>V.mix(rest(i),paw(i,d),go)),head:[0,-.06-.10*sp,0],reach:.012*sp,neck:-.012*sp,ears:.55*sp,
   tail:(tb,at,H)=>[tb,at(H,.02*sin(TAU*ph)*sp,.05-.015*sp,-.14),at(H,.04*sin(TAU*ph-1.2)*sp,.11-.05*sp+.035*sin(TAU*(ph-.3))*sp,-.20-.05*sp),at(H,.05*sin(TAU*ph-2.3)*sp,.19-.09*sp+.06*sin(TAU*(ph-.45))*sp,-.20-.11*sp)]});},make_=o=>TAKECAT.make(o);
 const runP=m=>{const s=sitS(m),u=1-g5(4,24,m),v=g5(124,138,m);let p=u>=1?TAKECAT.joints(s):null;if(u>=1)return{p:CATL.whole(p),s,w:1};p=full(gallop(m));if(u>0)p=CATL.blend(p,CATL.whole(TAKECAT.joints(s)),u);if(v>0)p=CATL.blend(p,CATL.run(m<128?-16:m<140?(u=>12*(u**3-u**4/2)-16)((m-128)/12):m-GO),v);return{p,s,w:g5(0,.9,u),g:1};};
-{const own=CATR.update;CATR.update=function(cat,it,O,O0){if(!it.stcat)return own.call(this,cat,it,O,O0);const[a,b]=it.stcat,put=(c,m)=>{const i=M.invRigid(m),p=TAKECAT.into(c.p,i);if(p.h.C)p.h.C=M.pt(i,c.p.h.C);p.tail=c.p.tail.map(v=>M.pt(i,v));p.up=M.dir(i,[0,1,0]);if(c.w>0)p.cl={w:c.w,s:CATR.move(c.s,i)};return p;};
+// (27e gives the cat a coat of its own when it first comes on: what is changed at the cat here is put back before the film's own cat and after the picture, or the film would leave that out)
+let WAS=null;const asWas=()=>{if(!WAS)return;const[c,s]=WAS;for(const k of Object.keys(c))if(!(k in s))delete c[k];Object.assign(c,s);WAS=null;};
+{const own=CATR.update;CATR.update=function(cat,it,O,O0){if(!it.stcat){asWas();return own.call(this,cat,it,O,O0);}if(!WAS){WAS=[cat,{...cat}];delete cat.draw;}const[a,b]=it.stcat,put=(c,m)=>{const i=M.invRigid(m),p=TAKECAT.into(c.p,i);if(p.h.C)p.h.C=M.pt(i,c.p.h.C);p.tail=c.p.tail.map(v=>M.pt(i,v));p.up=M.dir(i,[0,1,0]);if(c.w>0)p.cl={w:c.w,s:CATR.move(c.s,i)};return p;};
  return CATR.put(cat,put(a,it.m),put(b,it.pm||it.m),it.t);};}
 // ---- the eye: it stands still in the loop and goes over to the film's own way
 const EY={p:[.57,1.46,3.79],t:[-.09,.66,-.2],F:1.62};   // sky above for the title; on a phone only the middle of the picture is seen (.26 of its width) and the lower third lies under Start and the shop: she and the cat stand above it
@@ -122,6 +124,6 @@ let SOWN=null;const sow=()=>{const Z=GLADE.init(),R=rng(7502),I=[],L=[[],[],[],[
 // ---- the scene, drawn by its own clock
 {const own=T.frame;T.frame=function(f,t,...r){const w=GAME.now,go=w&&w.id==='start_go';if(!w||!go&&w.id!=='start_loop'||JX&&JX.peek){const k=on;on=null;try{return own.call(this,f,t,...r);}finally{on=k;}}
   const n=w.n,m=go?n:((n%N)+N)%N,s=go?0:g5(0,100,m),back=s>=1,g=S0+m-(back?N:0);on={n:go?null:m,m,s:back?0:s,c:go?0:g5(8,N-20,m)};used=true;try{if(!SOWN&&!PEEK())sow();return own.call(this,g,g/FPS,...r);}finally{on=null;}};}
-const draw=(v,opt,n)=>{const e=EYEBACK.on;try{drawFlight(v,{seed:floor((((n%N)+N)%N)*7)%997,...opt});}finally{EYEBACK.on=e;}};
+const draw=(v,opt,n)=>{const e=EYEBACK.on;try{drawFlight(v,{seed:floor((((n%N)+N)%N)*7)%997,...opt});}finally{EYEBACK.on=e;asWas();}};
 GAME.add('start_loop',{B:0,N,v:()=>0,draw});GAME.add('start_go',{B:0,N:GO,v:()=>0,draw});
 }
