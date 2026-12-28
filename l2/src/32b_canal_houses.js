@@ -64,5 +64,5 @@
    k.far=FAR.map(g=>L2.mesh(g));k.fs=FAR.map((g,v)=>L2.set(L.filter(q=>q.v===v)));k.stack=L2.mesh(stack);k.ss=L2.set(S);return k;},
   frame(n,c){const k=c.kit;for(const q of k.roof)c.solid(q.g,q.m);for(const q of['win','gate','door','pil','band','foot','corn','hoist','pot','cowl','tank'])c.inst(k[q].g,k[q].s);c.inst(k.lit.g,k.lit.s,{glow:.9});c.inst(k.dark.g,k.dark.s);k.far.forEach((g,v)=>c.inst(g,k.fs[v]));c.inst(k.stack,k.ss);
    const rope=[],hk=[];for(const q of k.hook){const a=t=>M.mul(q.m,M.rx(.035*sin(t*.045+q.p))),l=q.l;for(const[L,f]of[[rope,t=>M.mul(a(t),M.sc(1,l,1))],[hk,t=>M.mul(a(t),M.tr(0,-l,0))]])L.push({m:f(n),pm:f(n-.5),k:[q.p/9,0,0,0]});}c.inst(k.rope,rope);c.inst(k.hk,hk);
-   for(const p of k.warm)if(V.len(V.sub(p,c.eye))<60)c.lamp({p,col:[2.2,1.15,.42],r:7,soft:.6});
+   for(const p of k.warm)C.lamp(c,{p,col:[2.2,1.15,.42],r:7,soft:.6},64);
    for(const q of k.smoke){const d=V.len(V.sub(q.p,c.eye));if(d>330)continue;const N=q.big?9:6,S=q.big?1.7:1;for(let i=0;i<N;i++){const u=(n/(210*S)+i/N+q.q)%1;c.steam({p:[q.p[0]+u*u*5*S+u,q.p[1]+u*9*S,q.p[2]+u*1.5],r:(.35+2.3*u)*S,dens:.42*(1-u)*sstep(0,.08,u),col:[.55,.55,.60],seed:(i/N+q.q)%1,age:u*6});}}}});}
