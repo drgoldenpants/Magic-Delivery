@@ -72,5 +72,5 @@ L2.add({id:'S1 street',from:S1.from,to:S1.to,
 }
 
 // ---- light upon her: the moon stronger than on the walls, blue from the open sky, warm from the street below
-{const old=L2.sunOnHer;L2.sunOnHer=n=>(old?old(n):1)*(1+2.6*(1-sstep(480,680,n)));
-L2.rooms.push({a:[-90,-10,-262],b:[120,95,40],soft:16,yaw:0,sky:1,amb:[0,0,0],dust:0,light:(p,n)=>{const w=1-sstep(520,700,n),s=sstep(-24,-60,p[2])*w,q=KIT.lit(n);return d=>{const u=max(d[1],0),l=max(-d[1],0),h=1-u-l;return V.add(V.mul([.055,.085,.165],(u+.5*h)*w),V.mul([.34,.19,.075],(l*1.0+h*.35)*s*q));};}});}
+{const old=L2.sunOnHer;L2.sunOnHer=n=>(old?old(n):1)*(1+2.6*(1-sstep(480,680,n))+9*(1-sstep(120,260,n)));
+L2.rooms.push({a:[-90,-10,-262],b:[120,95,40],soft:16,yaw:0,sky:1,amb:[0,0,0],dust:0,light:(p,n)=>{const w=1-sstep(520,700,n),s=sstep(-24,-60,p[2])*w,q=KIT.lit(n);return d=>{const u=max(d[1],0),l=max(-d[1],0),h=1-u-l;return V.add(V.mul([.055,.085,.165],(u+.5*h)*w*(1+3.6*(1-sstep(120,260,n)))),V.mul([.34,.19,.075],(l*1.0+h*.35)*s*q));};}});}
