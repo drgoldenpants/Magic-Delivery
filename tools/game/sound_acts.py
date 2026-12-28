@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sound_acts.py [name ...] - the four deliveries: do_train, do_flowers, do_liner, do_plane. Each begins with the film's own sound at B, goes over into the same place without what the film would pass next, has the sounds of what she does, then the portal (sound_portal.py).
+"""sound_acts.py [name ...] - the four deliveries: do_train, do_flowers, do_liner, do_plane. Each begins with the film's own sound at B, goes over into the same place without what the film would pass next, has the sounds of what she does, then goes back into the film: with N (pictures) and JOIN (film picture V at which the flight goes on) at its head its end is the film's own sound up to JOIN-1, RET=(a,b): the pictures over which it goes over (else the last 44 but 5). A head that still has PORT and P ends in the portal as in version 1.
 The moments (pictures of the clip) stand here at the head: they are those of src/69zd..69zg; when they change there, change them here and run it again (seconds)."""
 import sys
 from sound_portal import *
@@ -10,11 +10,12 @@ FLOWERS=dict(B=1440,PORT=86,P=70,IN=33,PICK=58,OUT=62,UP=82,PETALS=36,SWAT=(94,1
 LINER=dict(B=2123,PORT=130,P=72,TURN=(6,80),GRAB=46,BACK=63,LET=70,LAND=100,BOUNCE=(109,114),PAPER=105,HORN=(104,136),WAVE=(116,143),EVERY=11)
 PLANE=dict(B=3262,PORT=125,P=75,SLIDE=(0,38),KNOCK=(43,50,57),LIGHT=64,BLINDS=(68,71,74,77,79,81,122),MEOW=84,LAMPS=(108,122,136),HOP=((70,81),(97,108)),OUT=(78,130),ROCK=(103,123,143),WAVE=(112,144),EVERY=16)
 class Act(Sheet):                                              # D: dry, near her; W: in the open air. Levels are those of the finished film
-    def __init__(s,M,air,share): s.M=M; s.N=M['PORT']+M['P']; super().__init__(s.N/FPS); s.W=Sheet(s.sec); s.air=(air,share); s.r=np.random.default_rng(M['B'])
+    def __init__(s,M,air,share): s.M=M; s.N=M['N'] if 'JOIN' in M else M['PORT']+M['P']; s.port=M['N']-44 if 'JOIN' in M else M['PORT']; super().__init__(s.N/FPS); s.W=Sheet(s.sec); s.air=(air,share); s.r=np.random.default_rng(M['B'])
     def near(s,x,p,level,pan=0.): s.put(x,p/FPS,level,pan)
     def wide(s,x,p,level,pan=0.): s.W.put(x,p/FPS,level,pan)
     def curve(s,pts): return np.interp(s.t*FPS,*zip(*pts))
-    def done(s,place_,hold,d): M=s.M; f=cut(M['B'],min(s.sec,hold+d+.1)); y=over(f,place_,hold,d)[:s.n]; e=s.y+room(s.W.y,s.air[0],s.air[1],lo=200,hi=4500)[:s.n]; e=band(e,35,None); e[:PIC]*=np.linspace(0,1,PIC)[:,None]; y=y+e; m=.80; a=np.abs(y); y=np.where(a>.55,np.sign(y)*(.55+(m-.55)*np.tanh((a-.55)/(m-.55))),y); y[:PIC]=f[:PIC]+e[:PIC]; return into(y,M['PORT'],M['P'])
+    def done(s,place_,hold,d): M=s.M; f=cut(M['B'],min(s.sec,hold+d+.1)); y=over(f,place_,hold,d)[:s.n]; e=s.y+room(s.W.y,s.air[0],s.air[1],lo=200,hi=4500)[:s.n]; e=band(e,35,None); e[:PIC]*=np.linspace(0,1,PIC)[:,None]; y=y+e; m=.80; a=np.abs(y); y=np.where(a>.55,np.sign(y)*(.55+(m-.55)*np.tanh((a-.55)/(m-.55))),y); y[:PIC]=f[:PIC]+e[:PIC]; return s.back(y) if 'JOIN' in M else into(y,M['PORT'],M['P'])
+    def back(s,y): M=s.M; a,b=M.get('RET',(s.N-49,s.N-5)); f=cut(M['JOIN']-s.N,s.sec)[:s.n]; w=np.interp(np.arange(s.n)/PIC,[a,b],[0,np.pi/2])[:,None]; o=y*np.cos(w)+f*np.sin(w); k=int(b*PIC)+1; o[k:]=f[k:]; return o
 def pipe(s,f,seed):                                            # the whistle of the film's engine (part_opening.py, train): one pipe with a rough edge, breath in it
     m=int(s*SR); t=np.arange(m)/SR; r=np.random.default_rng(seed); e=np.minimum(1,t/.07)**1.3*np.minimum(1,(s-t)/.16)**1.2; b=1-.07*np.exp(-t/.10)-.06*np.clip((t-s+.25)/.25,0,1)**2+.004*np.sin(2*np.pi*5.1*t+1)*np.minimum(1,t/.5)+.005*wander(m,8,seed,-1,1)
     o=tone(f*b,seed,((1,1.),(2,.34),(3,.20),(4,.08),(5,.05)))*wander(m,13,seed+1,.75,1)+.55*tone(f*1.031*b*(1+.004*wander(m,6,seed+2,-1,1)),seed+3,((1,1.),(2,.3),(3,.15))); return (o+.8*band(r.standard_normal(m),f*.9,f*1.15,1)+.45*band(r.standard_normal(m),500,2600))*e
@@ -55,9 +56,9 @@ def do_flowers():
     for i,p in enumerate(M['SWAT']): A.near(swish(.17,900,4200,75+i,.6),p-3,-21.5,.12); A.near(thump(230,150,.02,77+i,.8),p,-25 if i else -33,.12)
     A.near(petals(int(.18*SR),79,np.linspace(1,0,int(.18*SR))**2,1500,6000,9000),M['SWAT'][1],-24,.1)
     # the petals rise after her and wind round her in one wide spiral: silk, thousands of small touches, that goes round the listener
-    z=np.clip((f-M['PETALS'])/(M['PORT']+40-M['PETALS']),0,1); e=np.sin(np.pi*np.clip((f-M['PETALS'])/(M['PORT']+62-M['PETALS']),0,1))**1.2; ph=2*np.pi*np.cumsum(.45+.75*z)/SR-1.9
+    z=np.clip((f-M['PETALS'])/(A.port+40-M['PETALS']),0,1); e=np.sin(np.pi*np.clip((f-M['PETALS'])/(A.port+62-M['PETALS']),0,1))**1.2; ph=2*np.pi*np.cumsum(.45+.75*z)/SR-1.9
     x=petals(n,70,e*(.5+.5*wander(n,3,71)),1100,5200,9000).mean(1); x=x/loudest(x)*(.68+.32*np.cos(ph)); A.y+=place(x,.85*np.sin(ph))*db(-22); x=sweep(np.random.default_rng(72).standard_normal(n),500+900*z,1.5)*e*(.6+.4*np.cos(ph)); A.y+=place(x/loudest(x),.8*np.sin(ph))*db(-25)
-    for i in range(22): q=(i+.5)/22; p=I+12+q*(M['PORT']+34-I-12); a=np.interp(p,f,ph); A.wide(bell(SCALE[(i*2)%5]*2**(1+i%3),.12+.14*q,80+i,0.),p,-37+3*np.sin(np.pi*q),.8*np.sin(a))
+    for i in range(22): q=(i+.5)/22; p=I+12+q*(A.port+34-I-12); a=np.interp(p,f,ph); A.wide(bell(SCALE[(i*2)%5]*2**(1+i%3),.12+.14*q,80+i,0.),p,-37+3*np.sin(np.pi*q),.8*np.sin(a))
     for p,s,at,l in ((14,1.9,.8,-31),(74,1.8,1.,-33)): b=OPEN.bee(r,s,at); A.near(b if p<50 else b[:,::-1],p,l)                                                             # the bees of the blanket
     return A.done(bed,.5,1.4)
 def do_liner():
@@ -117,4 +118,4 @@ def do_plane():
 DO=dict(do_train=do_train,do_flowers=do_flowers,do_liner=do_liner,do_plane=do_plane); MOM=dict(do_train=TRAIN,do_flowers=FLOWERS,do_liner=LINER,do_plane=PLANE)
 if __name__=='__main__':
     for k in sys.argv[1:] or DO:
-        y=DO[k](); write(y,k,pre=cut(MOM[k]['B']-3,.1),post=after_swirl()); report(k,read(OUT/(k+'.mp3'))); print('    quarter seconds:',' '.join('%.0f'%dB(rms(y[i:i+SR//4])) for i in range(0,len(y)-SR//8,SR//4)))
+        y=DO[k](); write(y,k,pre=cut(MOM[k]['B']-3,.1),post=cut(MOM[k]['JOIN'],.1) if 'JOIN' in MOM[k] else after_swirl()); report(k,read(OUT/(k+'.mp3'))); print('    quarter seconds:',' '.join('%.0f'%dB(rms(y[i:i+SR//4])) for i in range(0,len(y)-SR//8,SR//4)))

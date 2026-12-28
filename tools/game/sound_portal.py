@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
-"""sound_portal.py [name ...] - the portal, the way home, the ways back into the flight and the five ways of missing: miss_*.mp3, home.mp3, back_*.mp3, and flight_1..6.mp3: the film as it is, only flight_1 with an open beginning (the film's begins out of silence).
+"""sound_portal.py [name ...] - the portal, the way home (home.mp3), the race without the letter (pass_driver.mp3) and flight_1..6.mp3: the film as it is, only flight_1 with an open beginning (the film's begins out of silence).
 
 The film is taken as it sounds in game/media/flight_540p.mp4, so a clip begins with exactly its sound at B. The portal is that of the film (part_end.py), on the portal's clock 5020-5127 (src/69zb_game_portal.js; part_end's numbers less 704).
-MASTER is one unbroken piece: portal of 80 pictures, picture 0 of home, and what of the swirl still rings in home. The last 6 pictures of every do_ and miss_ are cut out of it, home goes on with the very next sample."""
+MASTER is one unbroken piece: portal of 80 pictures, picture 0 of home, and what of the swirl still rings in home. home goes on where its 80th picture ends (an act that still ends in the portal has its last 6 pictures out of it)."""
 import sys,functools
 from sound_kit import *
 import part_opening as OPEN
 GAIN=.6                                                        # dB: film against the numbers of the parts; set below by measuring
 PIC=SR//FPS                                                    # samples of a picture
 # ---- moments: pictures of the clip
-MISS=dict(train=624,flowers=1440,liner=2123,plane=3262,driver=4480); MISSN,FROMX,LONG=84,4,80              # pictures, where the portal begins, how long it is
+LONG=80                                                        # pictures: how long the portal is
 HOME=dict(N=190,LIGHT=(2,30),THREAD=36,WHOLE=79,SHUT=84,DOWN=((77,0),(82,.30),(88,.70),(95,.96),(110,1),(125,.96),(133,.70),(141,.35),(150,.10),(156,0)),NEAR=100,CHIPS=(135,150),LEAP=143,LANDS=155)  # game/notes/portal.md 5644c70. The way out opens on the land, first sparks of her, she is whole, the hole closes, her speed on the way down, the land is near, chips of straw and dew fly past; the cat leaps off the straw, lands running
-BACK=dict(train=dict(N=45,JOIN=669),flowers=dict(N=45,JOIN=1485),liner=dict(N=45,JOIN=2168),plane=dict(N=45,JOIN=3307))   # PROVISIONAL till the portal helper names them: pictures of back_*, and the film picture V at which the flight goes on behind it. Picture p of the clip is film picture JOIN-N+p
-OPENS=dict(LIGHT=.05,LAND=.60,SHUT=.66,GONE=.93)              # shares of N: the first light of the place, it is all there, the hole closes, nothing but the film is left
+PASS=dict(B=4480,JOIN=4690)                                     # pass_driver: from V 4480 to JOIN-1 (PROVISIONAL till the portal helper names it); the last sound of the letter is over at V 4683
 RING=2.2                                                       # seconds the swirl rings on in home
 @functools.lru_cache(None)
 def film(): return read(ROOT/'game/media/flight_540p.mp4')
@@ -69,7 +68,6 @@ def dawn(t0,t1):                                                # the morning on
 def paws():                                                    # the gallop of the cat on the lane after it has landed: (picture, side, weight), worked out as in 69zba_game_home.js, CAT
     b=lambda u: np.array([sum(c*q[i] for c,q in zip(((1-u)**3,3*(1-u)**2*u,3*(1-u)*u*u,u**3),((-.95,-5.4),(-2.52,.01),(-1.13,1.09),(-.60,.90)))) for i in (0,1)]); q=np.stack([b(u) for u in np.linspace(0,1,201)]); d0=np.hypot(*np.diff(q,axis=0).T).sum()-5.1
     E,rate=HOME['N'],.15/1.24; ph=(d0+3)/1.24; o=[(E+(n+h-ph)/rate,(-1,1,-1,1)[i],1. if i<2 else .8) for n in range(-3,30) for i,h in enumerate((.56,.46,0,.10))]; return sorted(p for p in o if HOME['LANDS']-.5<=p[0]<E-.2)
-def miss(k): B=MISS[k]; return into(cut(B,MISSN/FPS),FROMX,LONG)
 def home():
     H=HOME; n=H['N']*PIC; sec=n/SR; S=Sheet(sec); W=Sheet(sec); t=S.t; r=np.random.default_rng(137); p=lambda x: x/FPS
     m=portal()[LONG*PIC:][:n]; tail=np.pad(m,((0,n-len(m)),(0,0)))
@@ -92,13 +90,15 @@ def home():
     C=Sheet(sec); L,D_=H['LEAP'],H['LANDS']; C.put(swish(.2,700,3000,800),p(L-3),-33,.05).put(OPEN.creak(r,.25,40,90,(300,700,1400)),p(L-1),-35,0.).put(swish(.42,500,2200,801,.5),p(L),-36,-.1).put(thump(180,100,.035,802,.6),p(D_),-28,-.12).put(crunch(.09,803,700,3600,9),p(D_),-32,-.12)
     for i,(q,z,g) in enumerate(paws()): C.put(thump(200,118,.022,810+i,.6),p(q),-34+3*(g-1)+r.uniform(-1.5,1),-.1+.05*z).put(crunch(.05,840+i,800,3800,5),p(q),-37+r.uniform(-2,1.5),-.1+.05*z)
     C=C.y*np.clip((sec-t)/.03,0,1)[:,None]*db(2+GAIN); e=room(W.y,2.1,.5,lo=250,hi=5200)[:S.n]; w=np.interp(t,[sec-.7,sec-.1],[1,0])[:,None]; return band((S.y+e)*w,35,None)*db(2+GAIN)+tail*w+land+C      # all but the morning itself has gone just before picture 0
-def back_(k):                                                   # the swirl opens on the flight again: goes on with the next sample of MASTER as home does, ends in the film as it is
-    M=BACK[k]; N=M['N']; n=N*PIC; sec=n/SR; S=Sheet(sec); W=Sheet(sec); q={a:b*sec for a,b in OPENS.items()}; t=S.t; r=np.random.default_rng(M['JOIN']); m=portal()[LONG*PIC:][:n]; tail=np.pad(m,((0,n-len(m)),(0,0)))
-    F=cut(M['JOIN']-N,sec); lo=band(F,0,420,2); a=np.interp(t,[q['LIGHT'],q['LAND']],[0,np.pi/2])[:,None]; b=np.interp(t,[q['LAND']*.45,q['GONE']],[0,np.pi/2])[:,None]
-    land=lo*(np.sin(a)*np.cos(b))+F*np.sin(b)                   # first dull and far, then open
-    for i in range(18): z=(i+.5)/18; W.put(bell(SCALE[(i*2)%5]*2**(2 if i%3 else 1),.10+.12*(1-z),900+i,.02),q['LIGHT']+z*(q['SHUT']-q['LIGHT']),-43+5*np.sin(np.pi*z),.75*np.sin(6.283*1.1*z+1.)*(1-.6*z))        # the light of the rim runs outward past her
-    S.put(thump(70,44,.12,930,.4),q['SHUT'],-31); d=sec-q['SHUT']+.12; j=int(d*SR); u=np.arange(j)/j; x=sweep(noise(j,931,1.),np.interp(u,[0,.3,1],[700,1500,420]),1.5); S.put(x/rms(x)*(np.minimum(1,u/.25)*(1-u)**1.6)[:,None],q['SHUT']-.12,-31)      # the hole closes, its wave runs past
-    e=S.y+room(W.y,1.4,.4,lo=250,hi=5200)[:n]; e=band(e,35,None)*db(2+GAIN); e[:PIC//2]*=np.linspace(0,1,PIC//2)[:,None]; w=np.cos(np.interp(t,[q['LAND'],sec-2/FPS],[0,np.pi/2]))[:,None]**2; return e*w+tail*w+land
+@functools.lru_cache(None)
+def letter():                                                   # what the letter for the driver sounds like in the film, alone, on the film's own time: these lines of part_city.py computed by themselves (1 second)
+    import mix,types; from kit import SKIPS,PICTURES
+    src=(ROOT/'tools/sound/part_city.py').read_text().split('\n'); f=lambda q: next(i for i,l in enumerate(src) if q in l); a,b=f('# the letter for the driver (39p_letter.js'),f('the arm comes up once more: the thumb')
+    m=types.ModuleType('letter'); exec('\n'.join(src[:f('def make():')]+['def make():','    T=Track(FROM,TO)']+src[a:b+1]+['    return T']),m.__dict__); T=m.make(); n=int(round(PICTURES/FPS*SR)); x=np.zeros((n,2)); i=int(round(T.t0*SR)); k=min(len(T.y),n-i); x[i:i+k]=T.y[:k]
+    for q in sorted(SKIPS,reverse=True): a,b=(int(round(p/FPS*SR)) for p in q[:2]); x=x[:a] if b>=len(x) else mix.leave_out(x,a,b,int(SR*(q[2] if len(q)>2 else 1)))
+    return band(x,35,None)*db(LETTERGAIN)
+LETTERGAIN=.65                                                 # dB, found by laying it over the film (delay 0 samples)
+def passed(): a,b=PASS['B']*PIC,PASS['JOIN']*PIC; return film()[a:b]-letter()[a:b]       # the race as it is in the film, less the letter: straps, lid, paper, glove, thumb
 def flight_1():                                                 # the film from picture 0, but the morning is there already: the first second goes over from dawn into the film
     y=cut(0,624/FPS); t=np.arange(int(.9*SR))/SR; k=len(t); a,b=(np.clip(t/q,0,1)[:,None]*np.pi/2 for q in (.3,.9)); y[:k]=y[:k]*np.sin(a)+dawn(0,.9)*np.cos(b); return y      # the paws of the cat are heard from the first moments on
 def flight(k):                                                  # a piece of the film as it is
@@ -107,8 +107,8 @@ import json; PIECES={k:(v['from'],v['n']) for k,v in json.loads((ROOT/'game/play
 E_=.1
 def after_swirl(): return portal()[LONG*PIC:]
 def before_home(): return portal()[:LONG*PIC]
-ALL={**{'miss_'+k:lambda k=k: dict(y=miss(k),pre=cut(MISS[k]-3,E_),post=after_swirl()) for k in MISS},'home':lambda: dict(y=home(),pre=before_home(),post=dawn(0,E_)),
- **{'back_'+k:lambda k=k: dict(y=back_(k),pre=before_home(),post=cut(BACK[k]['JOIN'],E_)) for k in BACK},
+ALL={'home':lambda: dict(y=home(),pre=before_home(),post=dawn(0,E_)),
+ 'pass_driver':lambda: dict(y=passed(),pre=cut(PASS['B']-3,E_),post=cut(PASS['JOIN'],E_)),
  **{k:lambda k=k: dict(y=flight(k),pre=cut(PIECES[k][0]-3,E_) if PIECES[k][0] else dawn(-E_,0),post=cut(PIECES[k][0]+PIECES[k][1],E_)) for k in PIECES}}
 if __name__=='__main__':
     for k in sys.argv[1:] or ALL: write(name=k,**ALL[k]()); report(k,read(OUT/(k+'.mp3')))
