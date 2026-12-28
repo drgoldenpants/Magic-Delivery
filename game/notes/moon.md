@@ -19,5 +19,11 @@ The fireworks burn lower and smaller between about 8 and 130, so that the eye go
 
 ## How it is made
 
-Beside the film's own way lie a way to the right and up, a look towards the moon and a longer lens, all with weights that are nothing at picture 0 and from picture 137 on. Her place is reckoned from the picture: the lower edge of the moon on her palm. The eye stays above her stick and behind her.
-Checked: the first and the last picture equal film pictures 4046 and 4121 exactly, drawn in another browser; no step between neighbouring pictures sticks out (largest 1.02 x its neighbours, small size, all 140); nothing solid comes nearer to the eye than 11 m (every 5th picture). Motion and sound cannot be judged here.
+Beside the film's own way lie a way to the right and up, a look towards the moon and a longer lens, all with weights that are nothing at picture 0 and from picture 137 on. Her place is reckoned from the picture: the lower edge of the moon on her palm. The eye stays above her stick (5 degrees at the least, picture 96 to 100; the film about 15) and behind her. After about 98 the moon is above the picture and comes back into it at about 118.
+
+The skirt: her shins hang lower than in the film, else the tips of her shoes come through the cloth. The wind of the cloth was worked out for the film's pace; with the slow clock its gusts (V 4056, 4068, 4090) would hold up the back hem for many pictures, so between about 5 and 119 the quiet stretch V 4078 to 4085 blows instead (`DRESSWIND.far`).
+
+## The clip
+
+140 pictures drawn at 1920x1080, scaled to 1280x720, one coding from all PNGs; stills: `moon.jpg`.
+Checked: the first and the last picture equal film pictures 4046 and 4121 (drawn), and stand at the right pictures of the flight video; no step between neighbouring pictures sticks out (largest 1.03 x its neighbours, all 140); the skirt from close up in 34 pictures of the clip and 40 of the small run; nothing solid nearer to the eye than 11 m (every 5th picture, measured on the draft; the way of the eye is the same since). Motion and sound cannot be judged here.
