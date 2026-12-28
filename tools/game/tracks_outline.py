@@ -10,7 +10,7 @@ from tracks_more import MORE, mask, pick
 EPS = 1.4                                        # an outline may leave the edge of the thing by so many px of 960
 SMALL = 260                                      # px of 960x540: a piece smaller than this (a car far off) becomes a leaning box
 def masks(f, w0=960):
-    if not os.path.exists(f):   # an odd picture of the glow, found by its colour: only the rider is asked for, and that is where she was a picture before or is a picture later
+    if not os.path.exists(f) and int(os.path.basename(f)[:-5]) % 2:   # an odd picture of the glow, found by its colour: only the rider is asked for, and that is where she was a picture before or is a picture later
         p, v = os.path.split(f); r, s, d = masks(f'{p}/{int(v[:-5]) - 1}.json'); return r, s, np.maximum(d, masks(f'{p}/{min(int(v[:-5]) + 1, 1126)}.json')[2])
     r = json.load(open(f)); a = np.frombuffer(base64.b64decode(r['scene']), np.uint8); h = int(round((len(a) * 9 / 16) ** .5)); w = len(a) // h
     z = lambda m: m if w >= w0 else cv2.resize(m, (960, 540), interpolation=cv2.INTER_NEAREST)
