@@ -1,3 +1,22 @@
+# Report 5: the line breaks off for 20 s, and the new way home (main 93d9112)
+
+Three whole flights in real time, small set, 5 Mbit/s, the line gone for 20 s (`CUT=8,20,dead node tools/game/test_flight.mjs ...`). **Every flight came back by itself and to its end**, all ten delivered, +25, no page error, no press needed.
+
+| line gone | what then | standstill |
+|---|---|---|
+| 8 s after the beginning, connections end (390x844) | on the bridge "The connection is gone." with "Try again", 0.1 s after the line is back "One moment 15 %" | 26.0 s at V 623 |
+| 8 s after the beginning, connections stay open, nothing comes (844x390) | "One moment" without a number for 7 s, then slowly up | **37.4 s** at V 623 |
+| 45 s after the beginning, connections end (390x844) | nothing seen during the cut; a short wait later | 6.2 s at V 2122 |
+
+A wait is not to be avoided in the first two (the next piece was not here yet), but it is longer than it need be:
+
+1. **After a silent line two pieces load side by side (middle).** `flight_2` gave up after 12 s, `flight_3` was begun in its place; when `flight_2` was begun again `flight_3` went on, so the piece she waits for had half the line: 30 s instead of about 18.5. Expected: what is less urgent stops, or waits, while a piece is waited for. File: `loader.js` (`pump`: "one more only if ...").
+2. **What was already here is thrown away (small to middle).** Third flight: 8.7 of 12.7 s of `flight_4` were loaded, then all from the beginning; with the rest only (`Range`) there would have been no wait. In the first flight about 8 s less. Whether the place where the game lies can send a part of a file I have not tested. File: `loader.js`.
+
+The panel stands in the middle, over the girl; readable, button large enough, the clue stays. Clear.
+
+**New `home`** (played after "Fly again" at 390x844 and 1440x900): first picture 28 ms after the press, no single jump, 17-34 ms into `flight_1`, no standstill; portal, girl and house are in the upright window. Nothing to report. New sound of `do_train`: not heard.
+
 # Report 4: version 2, main 0816bfa
 
 Played in real time by touch or mouse, without jumping: 390x844 on a shared line of 5 Mbit/s (two whole flights, 7 and then 2 delivered) and 844x390 without a limit (two whole flights: all ten, then again from the beginning). The other cases one by one, tools at the end.
