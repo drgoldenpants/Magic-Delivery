@@ -47,6 +47,12 @@ At a parting both ways are held ready; which one is decided about 0.07 s before 
     node tools/game/shell_play.mjs hmhhhh                  the real stage, long ways skipped
 `#debug`: `MD.to(V)`, `MD.jump(clip, picture)`, `MD.setRound(i)`, `MD.tapThing()`, `MD.tap(x, y)`, `MD.ellipses()`, and `MD.clip .pic .V .round .tapped .tries .track .joins .loaded .sound`. `MD.wrongLengths` and a line on the picture tell when a file has another number of pictures than `n`. `#debug-ellipses` shows the tracks from the start. `#debug,media=../x/` takes media/ and sound/ from another folder (not tried).
 
+## Whole plays on a slow line (emulated phone in Chromium, 5 Mbit/s, `test_line.mjs 5 h,m,hf,hf,hf,hf`, 28 December)
+
+- With a full small set (stand-ins, 58 MB): flight 12 s after Start, no waits, nothing loaded twice, at most 58 MB in memory.
+- Without a small set (the large files): flight 27 s after Start, no waits, 16 MB loaded again, at most 108 MB in memory (budget 110).
+- With the files in the repo (home and start_loop still only large), first way only: flight 14 s after Start, no waits.
+
 ## Not tested
 - Safari and the iPhone: nothing. Written for it: muted, playsinline, elements used again, the first picture asked for by a tiny seek or play() if it does not come, play() inside the tap if autoplay is refused, film taken up again if the system stops it, sound type "playback" so that the ring switch does not silence it. Look first at: the joins, the start in low power mode, sound after a phone call.
 - A load without a byte for 12 s is begun again: not tested.
