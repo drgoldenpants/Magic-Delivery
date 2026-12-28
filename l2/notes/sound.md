@@ -45,8 +45,9 @@ What the sound takes for granted. **Who builds one of these differently, please 
 | S3 | ladle pours; rolling mill | 1536-1700; 1690-1850 |
 | S4 | a tooth every 16, each of the great wheels at its own place with its own voice (`10z_blocks.js`); the engines in the nave, one every 8, 2016-2312; between the spokes 2296; steam every 48 (the crank turns in 96); pendulum fastest at 2048 + 192k | she passes it 2390-2570 |
 | S5 | screws of the striped ship and of the freighter; west ship casts off, east ship casts off; winches, gulls | 2790-3110, 3040-3330; 3232; 3360 |
-| S6 | the whale: fins 3488 + 96k, calls and blows; the second time dull, from inside the cloud | 3680, 4064; cloud 3850-3990 |
+| S6 | the whale: fins 3488 + 96k, calls and blows (its course is read out of `36z_high_scene.js`); a flock of thirteen, a stroke every 32, 3424-3920; the second blow dull, far off on the right; she passes a cloud | 3680, 4064; cloud 3930-4070 |
+| S7 | outside: cascades, water wheels (a bucket every 16), falls from the aqueducts (`37h`, `37i`) | 4040-4180, 4430-4720 |
 | S7 | in and out of the palm house; three fountains in the pond at 62, 99, 136 m, four watering machines (`37z_garden_scene.js`), brass birds (heard, not drawn), the butterfly beside her every 48 | 4160, 4451 (read from the way) |
-| S8 | the escapement every 16, hatches, doves, steam at every stroke, twelve small bells | 4544 on; 4928-4952; 4960; 4960 + 32k; 4976-5390 |
+| S8 | the escapement every 16, hatches, doves, nine of which stay beside her, steam at every stroke, twelve small bells | 4544 on; 4928-4952; 4960; 4960 + 32k; 4976-5390 |
 
-Measured: each of 42 moments of the places stands above the music in at least two of 24 bands at its moment, most in ten or more; no step that looks like a click. Not measured and not known: whether one recognises each thing by ear, and whether the whole is too full.
+Measured: of 50 moments of the places all but one (the last breath of wind under the ringing chord) stand above the music in at least four of 24 bands, most in ten or more; no step that looks like a click. Not measured and not known: whether one recognises each thing by ear, and whether the whole is too full.

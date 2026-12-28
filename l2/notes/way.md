@@ -29,8 +29,14 @@ Changing it: `l2/tools/way_keys.py` and `way_place.json`, then `node l2/tools/wa
 
 Checked by numbers (`way_check.mjs`)
 - The eye leans 5 degrees at most and is always at least .56 m above her. Speed-up at most 8.9 m/s2 outside the engine; in the engine 16 (20 m/s round a circle of 24.5 m asks for that).
-- Seen clearly, wide / upright, in seconds: lamp 3.2/2.9, railway 8.9/8.9, swing bridge 4.8/4.3, ladle 3.8/3.5, red wheel 2.1/2.1, pendulum 2.8/2.3, striped ship 5.9/4.0, whale 7.6/5.1, butterfly 9.0/9.0, clock 17.8/14.7. So the red wheel, the pendulum and, upright, the lamp are UNDER the wished 3 s.
+- Seen clearly, wide / upright, in seconds: lamp 3.2/2.9, railway 8.9/8.9, swing bridge 4.8/4.3, ladle 3.8/3.5, red wheel 3.2/3.2, pendulum 3.0/2.3, striped ship 5.9/4.0, whale 7.6/5.1, butterfly 9.0/9.0, clock 17.8/14.7. So only the upright window falls short of the wished 3 s: lamp 2.9, pendulum 2.3.
 - Less than 3 m of air: only the terrace at the start (1.6 m, she stands on it).
 - She is seen from beside straight behind by 34 to 48 degrees from 4860 to 5040 (looking at the clock, most at 5040) and by 36 at 3840 (whale); else by 30 at most (measured every 60th picture).
 
 Looked at: single real pictures, 640x360, about two in each stretch. NOT looked at: motion, the upright window with real things, the inside of the engine with its real wheels.
+
+# The city (l2/src/31c_city_land.js), pictures 1720-5400
+- `LAND.f(x,z)` metres to the nearest water (minus: in it), `LAND.hole(x,z,r)` places left free for foundry, engine, garden, clock; `LAND.town(x,z)` the quarter; `LAND.RAILS`, `LAND.MOLES` lines on the ground.
+- `LAND.plan()` makes the lists once: houses, great things, smoke, lots, trees, squares. They go to `L2.CITY.parts`. The plain houses are drawn here until somebody draws the parts better and sets `L2.CITY.draws=1`.
+- Every house keeps 14 m from the way. Under foundry and engine the ground lies at 3.2, else at 4.
+- Looked at on single pictures of 960x540. Not looked at in motion; speed of drawing not measured.

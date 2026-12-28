@@ -63,7 +63,7 @@ L2.add({id:'S1 street',from:S1.from,to:S1.to,
   const shows=[],awn=[[],[],[]];for(const q of at)for(const i of[0,2]){const x=(i-1)*(S1.LOT-.5)/3;shows.push(M.mul(q.m,tr(x-.45,2.15,S1.DEEP/2-1.15)));if((q.i*2+i/2)%3<2)awn[(q.i+i)%3].push({m:M.mul(q.m,tr(x,3.35,S1.DEEP/2+.18)),seed:q.i*.17});}
   return{road,H,at,sets:H.map((_,v)=>K.instances(at.filter(q=>q.v===v).map(q=>({m:q.m,seed:(q.i*.377)%1,tint:(q.i*.618%1-.5)*.36})))),L,br,bm,G,t,mo,shows,aw,awn:awn.map(a=>K.instances(a))};},
  frame(n,c){const k=c.kit;c.solid(k.road);k.H.forEach((h,i)=>c.inst(h,k.sets[i]));for(const l of k.L){c.solid(l.l,l.m);KIT.lamps(c,l.l,l.m,n,{r:19,col:[30,16.5,6.3],glow:.9});}k.br.forEach((b,i)=>c.solid(b,k.bm[i]));
-  for(const q of k.at){const h=k.H[q.v],lit=KIT.lit(n);h.lamps.forEach((p,i)=>{const w=M.pt(q.m,p),wall=i>=2,far=i<2?1-sstep(45,75,V.len(V.sub(w,c.eye))):1;if(far>0)c.lamp({p:w,col:V.mul(i===2?[9,5,1.9]:wall?[10.5,6,2.4]:[5.2,3.2,1.35],lit*far),r:i===2?9:wall?16:4.2});if(wall)c.glow({p:w,r:.7,col:[.4*lit,.22*lit,.07*lit]});});}
+  for(const q of k.at){const h=k.H[q.v],lit=KIT.lit(n);h.lamps.forEach((p,i)=>{const w=M.pt(q.m,p),wall=i>=2,far=i<2?1-sstep(45,75,V.len(V.sub(w,c.eye))):1;if(far>0)c.lamp({p:w,col:V.mul(i===2?[9,5,1.9]:wall?[8,4.5,1.8]:[5.2,3.2,1.35],lit*far),r:i===2?9:wall?16:4.2});if(wall)c.glow({p:w,r:.7,col:[.4*lit,.22*lit,.07*lit]});});}
   const A=(n,m)=>{const a=S1.tick(n)*TAU/k.t[0],r=KIT.pitchR,f1=-.35,f2=1.25,d1=r(k.t[0],k.mo)+r(k.t[1],k.mo),d2=r(k.t[0],k.mo)+r(k.t[2],k.mo);return[M.mul(m,M.rz(a)),M.mul(m,M.mul(tr(d1*cos(f1),d1*sin(f1),0),M.rz(KIT.meshAngle(k.t[0],a,k.t[1],f1)))),M.mul(m,M.mul(tr(d2*cos(f2),d2*sin(f2),0),M.rz(KIT.meshAngle(k.t[0],a,k.t[2],f2))))];};
   const B=[[],[],[]];for(const m of k.shows){if(V.len(V.sub([m[12],m[13],m[14]],c.eye))>75)continue;const a=A(n,m),b=A(n-.5,m);for(let i=0;i<3;i++)B[i].push({m:a[i],pm:b[i],k:[i*.3,0,0,0]});}B.forEach((l,i)=>c.inst(k.G[i],l));
   // steam and smoke of the roofs near her
@@ -72,5 +72,5 @@ L2.add({id:'S1 street',from:S1.from,to:S1.to,
 }
 
 // ---- light upon her: the moon stronger than on the walls, blue from the open sky, warm from the street below
-{const old=L2.sunOnHer;L2.sunOnHer=n=>(old?old(n):1)*(1+2.6*(1-sstep(480,680,n)));
-L2.rooms.push({a:[-90,-10,-262],b:[120,95,40],soft:16,yaw:0,sky:1,amb:[0,0,0],dust:0,light:(p,n)=>{const w=1-sstep(520,700,n),s=sstep(-24,-60,p[2])*w,q=KIT.lit(n);return d=>{const u=max(d[1],0),l=max(-d[1],0),h=1-u-l;return V.add(V.mul([.055,.085,.165],(u+.5*h)*w),V.mul([.34,.19,.075],(l*1.0+h*.35)*s*q));};}});}
+{const old=L2.sunOnHer;L2.sunOnHer=n=>(old?old(n):1)*(1+2.6*(1-sstep(480,680,n))+9*(1-sstep(120,260,n)));
+L2.rooms.push({a:[-90,-10,-262],b:[120,95,40],soft:16,yaw:0,sky:1,amb:[0,0,0],dust:0,light:(p,n)=>{const w=1-sstep(520,700,n),s=sstep(-24,-60,p[2])*w,q=KIT.lit(n);return d=>{const u=max(d[1],0),l=max(-d[1],0),h=1-u-l;return V.add(V.mul([.055,.085,.165],(u+.5*h)*w*(1+3.6*(1-sstep(120,260,n)))),V.mul([.34,.19,.075],(l*1.0+h*.35)*s*q));};}});}

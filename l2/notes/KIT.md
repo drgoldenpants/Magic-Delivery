@@ -66,3 +66,25 @@ The beat (`beat.md`): great slow train one tooth every 16 pictures: `angle = n/1
 - A shape has 14 numbers a point: place 3, normal 3, `u v plateU plateV`, `material shade edge seed`; `L2.mesh` takes it, and the ten of `L2.geo()` too (no plates, shade 1, edge 0: `L2.geo()` boxes get bricks, slates and planks, but no rivets).
 - `L2.MATERIAL` and `L2.LIT` (23_kit_shader.js) are the shader texts. Up to 256 lamps a picture; each place takes the up to 12 that reach it (net of 8 m round the eye), far ones go dim before they drop out: give every lamp the `r` it needs, not more.
 - Sunlight counts as in level 1 and on her: colour * sunC * .318.
+
+## The city (`31b_city.js`)
+One city for the whole run. `L2.CITY.parts.push({id, from, to, make})`; `make()` is called when the stretch begins to load and gives
+`{houses:[[x,y,z,turn,scale,kind 0..7],...], big:[[x,y,z,turn,scale,kind 0..3],...], smoke:[[x,y,z,strength],...]}`.
+`y` is the foot (walls reach 14 m below it), `turn` as in `M.ry`. Houses are 11-13 m square and 12-26 m high; kinds 0,1,3,5,7 brick, 2,6 plaster, 4 stone; roofs 3 green copper, 5 tile, 7 copper, the others slate. `big`: 0 tower with a lit crown (55 m), 1 dome (35 m), 2 gas holder, 3 stack (mouth 46 m above the foot).
+Smoke below strength 1 is a chimney and gone at 420 m, from 1 on a factory stack, seen up to 1700 m.
+Nobody checks these lists: keep 14 m from the way yourself. Up to `L2.CITY.far` = 300 m a house has real windows, beyond that 35 triangles with painted ones (material `L2.M.front`), the same windows lit.
+
+## Lamps
+Up to 512 in a picture, 24 at one place; where there are more, the weakest stay out, the same ones in every picture. Small lamps (shop windows) should fade out by themselves with distance.
+
+## Varnish and shade
+`u.free` 0..1 on wood: varnish. The `tint` of an instance (-.5 .. .5) makes brick, slate, tile, cobbles, plaster lighter or darker.
+
+## Order and life in the bright city (`31e_city_life.js`)
+
+`LIFE` takes the lists of `LAND.plan()` once they are made and changes them; nothing in `31c_city_land.js` is touched.
+- `LIFE.AV`: the avenues `[closed, trams each way, points [x,z]]`. The first is the ring round garden and clock. No house stands within `LIFE.W` = 13 m of the middle. `LIFE.AV[i].at(s)` gives place and direction at s metres.
+- `LIFE.fam(quarter)`: 0 tile red, 1 slate, 2 copper green, 3 brick and copper; quarters round foundry and engine are plain brick. A few houses in each are of another kind.
+- Kinds of house are now 0..13 (8 to 13: pale walls under tile, verdigris, copper), a seventh number in a house of the list is its shade. New great things: `big` kind 4 market hall, 5 works with a saw roof.
+- Trees, stalls with striped awnings, flags, trams with their steam: all in this file. No people.
+- Tops of small chimneys are black: pale ones were one pixel wide far away and glittered.

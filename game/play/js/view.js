@@ -6,7 +6,9 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
 
 Shell.View = function ({ stage, pic, graph: G, tracks, url }) {
   const START = 0.47; // girl and cat of the start page
-  let W = 1, H = 1, PW = 1, PH = 1, pan = null, way = null, clip = null, n = 0, at = null, off = null, since = 0;
+  let W = 1, H = 1, PW = 1, PH = 1, pan = null, way = null, clip = null, n = 0, at = null, off = null, since = 0, glide = 700;
+  let hold = null, held = false, freed = 0; // the player has drawn the window aside: its middle; is the finger still down; when it was let go
+  const STAY = 3000, HOME = 1400;       // ms the window stays there after that, ms it takes to glide back to its way
   fetch(url).then(r => r.ok ? r.json() : null).then(p => { if (p && p.clips && p.step > 0) pan = p; }).catch(() => {});
 
   // A way over the whole film out of the tracks: at the thing while it may be tapped, else in the middle; blurred over 1.5 s to both sides
@@ -41,7 +43,9 @@ Shell.View = function ({ stage, pic, graph: G, tracks, url }) {
   function place() {
     const z = zoom(), w = PW * z, h = PH * z, half = (win, size) => Math.min(0.5, win / 2 / size);
     const lx = half(W, w), ly = half(H, h), c = { x: Math.max(lx, Math.min(1 - lx, middle('x', clip, n))), y: Math.max(ly, Math.min(1 - ly, middle('y', clip, n))) };
-    if (off) { const t = Math.min(1, (performance.now() - since) / 700), k = 1 - soft(t); c.x += off.x * k; c.y += off.y * k; if (t >= 1) off = null; }
+    if (hold && !held && (z < 1 || performance.now() - freed > STAY)) { off = { x: hold.x - c.x, y: hold.y - c.y }; since = performance.now(); glide = HOME; hold = null; }
+    if (hold) { c.x = hold.x = Math.max(lx, Math.min(1 - lx, hold.x)); c.y = hold.y = Math.max(ly, Math.min(1 - ly, hold.y)); }
+    else if (off) { const t = Math.min(1, (performance.now() - since) / glide), k = 1 - soft(t); c.x += off.x * k; c.y += off.y * k; if (t >= 1) off = null; }
     const edge = (win, size, m) => size <= win ? (win - size) / 2 : Math.max(win - size, Math.min(0, win / 2 - m * size)), X = edge(W, w, c.x), Y = edge(H, h, c.y);
     at = { x: (W / 2 - X) / w, y: (H / 2 - Y) / h, z };
     stage.classList.toggle('is-fit', z < 1);
@@ -54,9 +58,15 @@ Shell.View = function ({ stage, pic, graph: G, tracks, url }) {
     },
     // picture i of a clip is on the screen; the first of another clip: no jump of the window, it glides over
     to(c, i) {
-      if (c !== clip && clip && at) { const was = at; off = null; clip = c; n = i; place(); if (Math.abs(was.x - at.x) + Math.abs(was.y - at.y) > 0.002) { off = { x: was.x - at.x, y: was.y - at.y }; since = performance.now(); } }
+      if (c !== clip && clip && at) { const was = at; off = null; if (!held && !G.isFlight(c)) hold = null; clip = c; n = i; place(); if (Math.abs(was.x - at.x) + Math.abs(was.y - at.y) > 0.002) { off = { x: was.x - at.x, y: was.y - at.y }; since = performance.now(); glide = 700; } }
       clip = c; n = i; place();
     },
+    // the player looks round: is there anything beyond the window; from here on by so many px; let go
+    get wide() { return zoom() === 1 && (PW > W * 1.08 || PH > H * 1.08); },
+    grab() { held = true; hold = { x: at.x, y: at.y }; off = null; },
+    drag(dx, dy) { if (!hold) return; hold.x -= dx / PW; hold.y -= dy / PH; place(); },
+    free(now) { if (!held) return; held = false; freed = now ? -1e9 : performance.now(); },
+    forget() { hold = off = null; held = false; },
     middle, get at() { return at; }, get width() { return PW; }, get height() { return PH; }, get panned() { return !!pan; },
     // px of the picture -> px of the window, and back
     // (back: with the place of the window at another moment)

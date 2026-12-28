@@ -4,16 +4,16 @@ const HERLIFE=(()=>{
  const g5=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*t*(t*(t*6-15)+10);},env=(a,b,c,d,n)=>g5(a,b,n)*(1-g5(c,d,n)),hs=(i,s)=>{const q=Math.sin(i*127.1+s*311.7)*43758.5453;return q-Math.floor(q);};
  // what she looks at: [first picture, whole from, whole till, last, how much, the place (thing of 11_ground.js, or a function of n)]
  const far=(d,k=400)=>n=>V.mad(L2.her(n).p,V.norm(d(n)),k),
-  LOOKS=[[14,44,84,104,.55,'lamp'],[870,900,985,1030,.55,'railway'],[1052,1078,1112,1132,.6,'swing'],[1530,1560,1604,1632,.75,'ladle'],
-   [2060,2092,2150,2190,.7,n=>L2.WHEELS[2].c],[2206,2238,2288,2312,.75,'red'],[2386,2412,2436,2458,.7,'pendulum'],
-   [2738,2776,2850,2886,.6,far(n=>L2.light(n).sun)],[2888,2922,2985,3015,.6,'striped'],[3585,3625,3790,3835,.8,'whale'],[4252,4280,4408,4440,.85,'butterfly'],[4735,4775,4870,4915,.7,'clock'],[4965,4995,5030,5065,.6,'clock']];
+  see=(k,w)=>{const[a,b]=L2.THINGS[k].see;return[a-8,a+26,b-14,b+16,w,k];},   // the pictures in which the way leads her past it
+  LOOKS=[see('lamp',.55),see('railway',.55),see('swing',.6),see('ladle',.75),[2060,2092,2150,2190,.7,n=>L2.WHEELS[2].c],see('red',.75),see('pendulum',.7),
+   [2738,2776,2825,2858,.6,far(n=>L2.light(n).sun)],see('striped',.6),see('whale',.8),see('butterfly',.85),see('clock',.65)];
  // between them: short glances, not far, now to this side now to that
  let GL=null;const glances=()=>{if(GL)return GL;GL=[[-60,0,0,10]];let n=130,side=1;for(let i=0;n<5250;i++){side=hs(i,2)<.7?-side:side;const rest=i%2,a=rest?[.06*side,0]:[side*(.20+.28*hs(i,3)),-.10+.24*hs(i,4)];GL.push([n,a[0],a[1],11+7*hs(i,6)]);n+=rest?70+150*hs(i,5):28+34*hs(i,5);}
   // the last look over the city: slowly from the left to the right, then straight on
   GL.push([5262,-.34,-.06,40],[5318,.26,-.08,62],[5372,.02,-.02,30]);return GL;};
  const glance=n=>{const G=glances();let i=G.length-1;while(i>0&&G[i][0]>n)i--;const b=G[i],a=G[i-1]||b,u=g5(b[0],b[0]+b[3],n);return[mix(a[1],b[1],u),mix(a[2],b[2],u)];};
  // she makes herself small: in at the gate of the foundry, out through its roof, into and out of the engine, into the glass house
- const DUCK=[[1238,1262,1276,1306,.7],[1925,1946,1960,1990,.5],[2008,2028,2040,2066,.6],[4176,4196,4210,4236,.8]];
+ const DUCK=[[1238,1262,1276,1306,.7],[1826,1846,1860,1890,.5],[1996,2016,2032,2062,.6],[2655,2674,2690,2716,.4],[4132,4150,4168,4198,.8]];
  const calmer=n=>{const v=HERWAY.at(n).v;return -.12*(1-sstep(6,24,v))+.05*sstep(26,44,v);};
  const pose=(n,P0,m)=>{const P={...P0},G=glance(n);let dk=0;for(const[a,b,c,d,k]of DUCK)dk+=k*env(a,b,c,d,n);const l=calmer(n)+.13*dk;P.lean+=l;P.hpitch+=.85*l-.10*dk;P.shrug=(P.shrug||0)+.006*dk+.0012*sin(n*.052);
   let free=1;const I=M.invRigid(m);let H={hyaw:P.hyaw+G[0],hpitch:P.hpitch+G[1]};
