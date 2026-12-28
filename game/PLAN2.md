@@ -79,3 +79,14 @@ The owner: "You can earn tokens called Jiji Chow, look like cat food, every play
 - The button says "Fly" in the lettering of the title, glowing, nothing behind it: `img/fly.svg` (`look_title.py <out> Fly`). Also on the result page.
 - The store: a small icon in the lower right corner opens it. It looks like an artistic old-time shop and has no words: jar = purse, watch and snail under glass = slow time, tag = price, three hooks = what she carries, slate = how biscuits are earned. The shop is the owner's own picture, `img/shop.webp`; what stands in it: `tools/game/look_store.mjs`. Words only for screen readers.
 - A public link for playtesters that follows the game as it grows.
+
+### Title page, the owner's wishes of 28 December, second part
+"remove fly when you click on the character the game starts. when you hover over the character she glows"; "do a loop animation for title screen, things moving around, wind blowing, girl is moving, with background parallax".
+- No Fly on the title page any more. The girl is the start button (`.btn.start`, her outline); mouse or keyboard on her: golden glow. Touch screens have no hover, so there she glows softly by herself, up and down. The result page keeps its Fly.
+- `js/title.js` draws the picture anew 30 times a second (WebGL), loop 12 s: near things shift more than far ones (slow sway, and the mouse), wind from the right in grass, leaves, washing, smoke, petals; the mill turns; she waves, breathes, blinks; hem moves only sideways. Layers from the owner's picture: `tools/game/look_layers.py`. Without WebGL or with "less motion": the still picture and the glow.
+
+### One clue, and looking round, the owner's wishes of 28 December (they win over what stands above)
+"on the phone you can drag around to view different parts of the image. the clue should only be for something later on and only 1 clue at the beginning shows".
+- One clue in a flight: it rises at the beginning (picture 12), is up for 9 s with its rising, sinks, and no other comes. It is for the first thing not delivered yet, in the order of stage1.json, that comes 7 s after the start or later (`from` >= 210): never the washing, unless nothing else is left.
+- Everything else not delivered yet counts too when it is tapped, without a clue: several deliveries in one flight stay possible.
+- Where part of the picture lies beyond the window (upright phone): a press that moves draws the picture along and costs no click; one that stays is a click, reckoned for the moment the finger went down. The window stays 3 s where it was drawn, then it glides back to its own way (`tracks/pan.json`). The same on the title page; a drag that begins on the girl does not start the game.

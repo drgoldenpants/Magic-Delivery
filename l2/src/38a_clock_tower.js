@@ -44,7 +44,7 @@ const NOON=(()=>{const T=KIT.M,K=KIT,C=L2.CLOCKT,tr=M.tr,N={};
  N.SLOTW=[];for(let i=0;i<24;i++)N.SLOTW.push([i%2?-.2:-2.4,47+i*4.22,i%2?0:1]);
  N.solid=()=>{const g=new K.Geo();for(const y of[40,154]){g.add(band(y-1,16.1,1));g.add(band(y+.05,15.6,.35,GO));}
   {const q=new K.Geo();for(const y of[63,86,109,132])for(const d of[-1,1]){q.add(box(9.6,1,1.9,d*11.3,y-.5,15.15));q.add(box(9.2,.35,1.2,d*11.1,y+.22,15.0,GO));}g.add(N.four(q));}
-  g.add(put(K.box(38,36,38,{...ST,bevel:.3}),0,22,0));g.add(band(39,18.2,.9));
+  g.add(N.foot());g.add(band(39,18.2,.9));
   const oct=[[3.9,4],[3.9,40],[3.2,41.4]];for(const y of[63,86,109,132,154])oct.push([3.0,y-1.6],[3.5,y-1],[3.5,y],[3.0,y+.6]);oct.push([3.0,176]);const c=K.lathe(oct,{...ST,seg:8,from:PI/8,to:PI/8+TAU,hard:12});for(const x of[-15,15])for(const z of[-15,15])g.add(c,tr(x,0,z));
   // brackets and the balcony
   const pr=[[0,0],[.5,.1],[1.3,1.0],[2.0,2.2],[3.3,3.0],[5.0,3.4],[5.0,4.4],[0,4.4]],br=K.at(K.prism(pr,-.5,.5,{m:T.stone,bevel:.08}),M.basis([0,0,1],[0,1,0],[-1,0,0])),bs=new K.Geo();for(let i=0;i<13;i++)bs.add(br,tr(-15+i*2.5,174.2,15));g.add(N.four(bs));
