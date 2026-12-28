@@ -48,7 +48,7 @@ void main(){
  if(vW.y<uClipY)discard;
 #endif
  Surf s=l2surf();s.n=normalize(gl_FrontFacing?vN:-vN);vec3 v=normalize(uEye-vW);float d=length(uEye-vW);material(int(vM.x+.5),vL,vW,vT,fract(vM.y+vK.x+uI.y),d,s);s.emit*=uI.x;
- if(uGlass>.5){float f=.04+.96*pow(1.-max(dot(s.n,v),0.),5.);vec4 R=l2room(vW);vec3 c=pano(reflect(-v,s.n),1.)*f*mix(R.a,1.,.3)+l2lit(s,vW,v)*.12*s.alb;float a=clamp(f+.10,0.,1.);oC=vec4(l2fog(c/a,vW)*a,a);oV=vec4(0.);return;}
+ if(uGlass>.5){float f=.04+.96*pow(1.-max(dot(s.n,v),0.),5.);vec4 R=l2room(vW);vec3 c=pano(reflect(-v,s.n),1.)*f*mix(R.a,1.,.3)+l2lit(s,vW,v)*.12*s.alb;float a=clamp(f+.10,0.,1.);oC=vec4(l2fog(c/a,vW)*a,a)*l2cloud(length(vW-uEye));oV=vec4(0.);return;}
  oC=vec4(l2air(l2lit(s,vW,v),vW),1.);oV=l2out(vW,1.);}`;
 const VSG=`#version 300 es
 precision highp float;layout(location=0)in vec4 iP;layout(location=1)in vec4 iC;layout(location=2)in vec4 iS;uniform mat4 uVP,uCamM;uniform vec3 uEye;out vec2 q;out vec3 vW;flat out vec4 vC,vS;
@@ -62,7 +62,7 @@ const init=()=>{if(R)return R;R={};
  R.main=new Prog('w2main',FS(),VS);R.dep=new Prog('l2dep','void main(){}',VS);
  R.sky=new Prog('w2sky',G()+L2.SKY+`in vec2 uv;layout(location=0)out vec4 oC;layout(location=1)out vec4 oV;void main(){vec3 d=camRay(uv);oC=vec4(l2sky(d),1.);oV=vec4(velDir(d),0.,0.);}`);
  R.pano=new Prog('l2pano',G()+L2.SKY+`in vec2 uv;out vec4 o;void main(){float a=(uv.x*2.-1.)*3.14159265,e=(uv.y-.5)*3.14159265;o=vec4(l2sky(vec3(sin(a)*cos(e),sin(e),-cos(a)*cos(e))),1.);}`);
- R.glow=new Prog('l2glow',G()+`in vec2 q;in vec3 vW;flat in vec4 vC,vS;layout(location=0)out vec4 oC;void main(){vec2 p=vec2(max(abs(q.x)*(1.+vS.x)-vS.x,0.),q.y);float r=dot(p,p);if(r>1.)discard;float k=vS.y>.5?1.-smoothstep(.2,1.,r):exp(-5.5*r)*(1.-r)+.9*exp(-60.*r);vec3 f=l2fog(vec3(0.),vW),g=l2fog(vec3(1.),vW)-f;oC=vec4(vC.rgb*k*g,0.);}`,VSP);
+ R.glow=new Prog('l2glow',G()+`in vec2 q;in vec3 vW;flat in vec4 vC,vS;layout(location=0)out vec4 oC;void main(){vec2 p=vec2(max(abs(q.x)*(1.+vS.x)-vS.x,0.),q.y);float r=dot(p,p);if(r>1.)discard;float k=vS.y>.5?1.-smoothstep(.2,1.,r):exp(-5.5*r)*(1.-r)+.9*exp(-60.*r);vec3 f=l2fog(vec3(0.),vW),g=l2fog(vec3(1.),vW)-f;oC=vec4(vC.rgb*k*g*l2cloud(length(vW-uEye)),0.);}`,VSP);
  R.steam=new Prog('w2steam',G()+L2.STEAM+`uniform sampler2D uD;in vec2 q;in vec3 vW;flat in vec4 vC,vS;layout(location=0)out vec4 oC;void main(){vec4 c=l2steam(q,vW,vC,vS);float e=length(vW-uEye),dd=texelFetch(uD,ivec2(gl_FragCoord.xy),0).z;/* no hard edge where it meets a wall, nor in front of the eye */c*=(dd>0.?smoothstep(0.,.5*vS.w+.05,dd-e):1.)*smoothstep(.15,.6*vS.w+.5,e);if(c.a<.003)discard;oC=vec4(l2fog(c.rgb/c.a,vW)*c.a,c.a);}`,VSG);
  // dark corners and beams of the sun, at half the size: x light of the sun in the air, y how open the place is, z distance
  R.half=new Prog('l2half',G()+`in vec2 uv;uniform sampler2D uD;uniform float uDust;layout(location=0)out vec4 o;
@@ -75,7 +75,7 @@ void main(){ivec2 I=ivec2(gl_FragCoord.xy)&3;float dn=(float(((I.x^I.y)&1)*8+(I.
   float m=max(dot(v,uSun),0.);s*=.009*(.55+1.1*m*m+3.*pow(m,12.));}
  o=vec4(s,ao,min(d,9e3),1.);}`);
  // at an edge the four samples of a point are averaged, and the sky counts as distance 0: the solid part's own distance is worked out again (w = share of solid things), or the haze would leave bright points along every edge
- R.fix=new Prog('w2fix',`in vec2 uv;uniform sampler2D uD;out vec4 o;void main(){vec4 d=texelFetch(uD,ivec2(gl_FragCoord.xy),0);if(d.w>0.&&d.w<.999){d.z=d.w<.5?0.:d.z/d.w;d.w=1.;}o=d;}`);
+ R.fix=new Prog('w2fix',`in vec2 uv;uniform sampler2D uD;out vec4 o;void main(){vec4 d=texelFetch(uD,ivec2(gl_FragCoord.xy),0);if(d.w>0.&&d.w<.999){if(d.w<.04)d.zw=vec2(0.);else d.z/=d.w;}o=d;}`);
  R.over=new Prog('l2over',G_NOISE+`in vec2 uv;uniform sampler2D uA,uC,uD;uniform vec3 uSunC;uniform float uK;out vec4 o;void main(){float d=textureLod(uD,uv,0.).z;if(d<=0.)d=9e3;vec2 S=vec2(textureSize(uA,0)),g=uv*S-.5;ivec2 b=ivec2(floor(g))-1;vec2 f=fract(g);vec2 s=vec2(0.);float w=0.;for(int y=0;y<5;y++)for(int x=0;x<5;x++){vec3 a=texelFetch(uA,clamp(b+ivec2(x,y),ivec2(0),ivec2(S)-1),0).xyz;float k=(x==0?1.-f.x:x==4?f.x:1.)*(y==0?1.-f.y:y==4?f.y:1.)*(exp(-abs(a.z-d)/(d*.02+.05)*2.)+1e-4);s+=a.xy*k;w+=k;}s/=w;vec3 c=textureLod(uC,uv,0.).rgb;float l=max(c.r,max(c.g,c.b));o=vec4(uSunC*s.x,mix(1.,mix(s.y,1.,smoothstep(.9,3.,l)),uK));}`);
  R.pan=new RT(128,64,1,{mips:true});
  const s=4096,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,s,s);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
@@ -156,7 +156,7 @@ L2.draw=(n,opt={})=>{init();const keep=[JX,CAMX,CAMO,SWING,JOURNEY,JLIGHT.k,JLIG
   const g={bloom:.085,th:1.05,vig:.22,con:.03,sat:1.02,sharp:.25,exp:L.exp,...(L2.grade?L2.grade(n):{})};
   gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb||T.fb);gl.viewport(0,0,W,H);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.NONE]);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.SRC_ALPHA,gl.ZERO,gl.ONE);fsq(R.over,{uA:h.tex[0],uC:T.tex[0],uD:zt,uSunC:L.sunC,uK:g.ao??L2.AO??.85});gl.enable(gl.DEPTH_TEST);U.uD=zt;
   // over it, without a depth of their own: glass, steam, light in the air
-  if(L2A){L2A.air(n,L.hour,cam,pc,TZ,{lamps:D.lamp});for(const[s,c]of D.air){/* pass 'air': smoke and light of a stretch's own over the finished solid picture. Only colour is bound, U.uD: colour | speed and distance */gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb);gl.viewport(0,0,W,H);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.NONE]);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.SRC_ALPHA);try{s.draw(n,c,'air',U,cam.vp);}catch(e){fail(s,e);}gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.NONE]);}
+  if(L2A){L2A.air(n,L.hour,cam,pc,TZ,{lamps:D.lamp,U});for(const[s,c]of D.air){/* pass 'air': smoke and light of a stretch's own over the finished solid picture. Only colour is bound, U.uD: colour | speed and distance */gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb);gl.viewport(0,0,W,H);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.NONE]);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.SRC_ALPHA);try{s.draw(n,c,'air',U,cam.vp);}catch(e){fail(s,e);}gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.NONE]);}
   L2A.steam(n,L.hour,cam,pc,TZ,D.steam,{lamps:D.lamp,U});D.steam=[];}
   gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb);gl.viewport(0,0,W,H);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
   const one=[gl.COLOR_ATTACHMENT0,gl.NONE],far=q=>-V.dot(V.sub(q,cam.pos),V.sub(q,cam.pos));gl.depthMask(false);blendPre();gl.drawBuffers(one);

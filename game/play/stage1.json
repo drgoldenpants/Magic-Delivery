@@ -50,7 +50,7 @@
   {
    "id": "wave",
    "from": 2348,
-   "B": 2475,
+   "B": 2420,
    "until": 2480,
    "clue": "I stand up only to fall down.",
    "found": "The great wave"
@@ -138,6 +138,10 @@
   "do_liner": {
    "n": 270,
    "join": 2262
+  },
+  "do_wave": {
+   "n": 150,
+   "join": 2509
   },
   "do_plane": {
    "n": 189,

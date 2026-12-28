@@ -2,7 +2,7 @@
 // The houses themselves are drawn by 31b_city.js from the lists given here (L2.CITY.parts); this file draws the ground, the quays, the trees and the trains.
 //  LAND.f(x,z)   -> metres to the nearest water (minus: in the water)     LAND.hole(x,z,r) -> true where a place of the plan (foundry, engine, garden, clock) wants the ground for itself
 //  LAND.town(x,z)-> the quarter: {c middle, a angle, e metres to its edge}. Every quarter has its own grid of streets, wide streets run between them, a square lies in its middle
-const LAND=(()=>{const o={Y:4,from:1720,to:5400},w1=(t,s)=>Math.sin(t*.0041+s)*.6+Math.sin(t*.0113+s*2.3)*.28+Math.sin(t*.031+s*4.1)*.12;
+const LAND=(()=>{const o={Y:4,from:1540,to:5400},w1=(t,s)=>Math.sin(t*.0041+s)*.6+Math.sin(t*.0113+s*2.3)*.28+Math.sin(t*.031+s*4.1)*.12;
  const seg=(P,x,z)=>{let d=1e9;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],u=b[0]-a[0],v=b[1]-a[1],t=clamp(((x-a[0])*u+(z-a[1])*v)/(u*u+v*v));d=min(d,Math.hypot(x-a[0]-u*t,z-a[1]-v*t));}return d;};o.seg=seg;
  const spl=(P,st=14)=>{const Q=[];for(let i=0;i<P.length-1;i++){const p=[P[max(0,i-1)],P[i],P[i+1],P[min(P.length-1,i+2)]],l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]),N=max(1,Math.round(l/st));for(let k=0;k<N;k++){const t=k/N;Q.push([0,1].map(j=>.5*(2*p[1][j]+(p[2][j]-p[0][j])*t+(2*p[0][j]-5*p[1][j]+4*p[2][j]-p[3][j])*t*t+(3*p[1][j]-p[0][j]-3*p[2][j]+p[3][j])*t*t*t)));}}Q.push(P[P.length-1]);return Q;};
  // the canal of S2, led on to the sea in the west; it ends at the foundry's gate
@@ -72,7 +72,7 @@ L2.add({id:'S7 land',from:LAND.from,to:LAND.to,init(K){const T=K.M,P=LAND.plan()
  // light houses at the ends of the moles
  for(const m of LAND.MOLES){const e=m[2];cell(e[0],e[1]).add(K.at(K.lathe([[5,-3],[5,2],[3.4,2.2],[2.5,17],[3.3,17.4],[3.3,18],[1.9,18.1],[1.9,21],[2.3,21.2],[1.2,23],[0,24.5]].map((p,i)=>[...p,i>7?T.verdigris:T.stone]),{seg:16,hard:25}),tr(e[0],Y,e[1])));}
  // the garden's hill: grass, a road that winds up to the palm house, a terrace of stone round it
- {const G=L2.GARDEN,mx0=L2.PLACE.north.by[0]-178,mz0=L2.PLACE.north.by[1]-1965,g=new K.Geo(),q=8,H=(x,z)=>L2.ground(x,z),N=(x,z)=>V.norm([H(x-3,z)-H(x+3,z),6,H(x,z-3)-H(x,z+3)]),loc=(x,z)=>{const u=x-G.o[0],v=z-G.o[1];return[u*G.d[0]+v*G.d[1],u*G.r[0]+v*G.r[1]];};
+ if(!L2.GARDEN.hill){/* 37h builds the terraces there */const G=L2.GARDEN,mx0=L2.PLACE.north.by[0]-178,mz0=L2.PLACE.north.by[1]-1965,g=new K.Geo(),q=8,H=(x,z)=>L2.ground(x,z),N=(x,z)=>V.norm([H(x-3,z)-H(x+3,z),6,H(x,z-3)-H(x,z+3)]),loc=(x,z)=>{const u=x-G.o[0],v=z-G.o[1];return[u*G.d[0]+v*G.d[1],u*G.r[0]+v*G.r[1]];};
   for(let x=mx0-184;x<mx0+184;x+=q)for(let z=mz0-208;z<mz0+208;z+=q){const C4=[[x,z+q],[x+q,z+q],[x+q,z],[x,z]];if(!C4.some(p=>H(...p)>Y+.05))continue;const k=C4.map(([a,b])=>{const n=N(a,b);return g.p([a,H(a,b)-(H(a,b)<=Y+.05?.6:0),b],n,a*.5,-b*.5,{m:L2.M.leaf,ao:.75+.12*noise1(a*.05+b*.031),seed:.5+.4*sin(a*.02)*cos(b*.017)});});g.tri(k[0],k[1],k[2]);g.tri(k[0],k[2],k[3]);}
   const e=(l,u,w)=>G.at(l,u,w),slab=(l0,u0,l1,u1,w,o)=>g.quad(e(l0,u0,w),e(l1,u0,w),e(l1,u1,w),e(l0,u1,w),o,[[l0,u0],[l1,u0],[l1,u1],[l0,u1]]),slabR=(l0,u0,l1,u1,w,o)=>g.quad(e(l0,u1,w),e(l1,u1,w),e(l1,u0,w),e(l0,u0,w),o,[[l0,u1],[l1,u1],[l1,u0],[l0,u0]]),F_=G.floor-.35;
   {const o={m:T.stone,pl:[1.5,1.5],ao:.85},n0=V.cross(V.sub(e(1,0,0),e(0,0,0)),V.sub(e(0,1,0),e(0,0,0)))[1]>0?slab:slabR;n0(-22,-33,G.len+22,33,F_,o);}
@@ -99,7 +99,7 @@ L2.add({id:'S7 land',from:LAND.from,to:LAND.to,init(K){const T=K.M,P=LAND.plan()
  // engine and carriage of the trains
  const wag=new K.Geo(),box=(g,w,hh,d,x,y,z,m)=>g.add(K.at(K.box(w,hh,d,{m,bevel:0}),tr(x,y,z)));box(wag,2.9,2.3,15.5,0,2.35,0,T.brick);box(wag,3.0,.9,14.8,0,2.75,0,T.glass);box(wag,3.1,.35,15.9,0,3.7,0,T.copper);box(wag,2.3,.7,14,0,.75,0,T.iron);
  const loc=new K.Geo();loc.add(K.at(K.lathe([[0,-5],[1.15,-5],[1.15,4],[1.0,4.4],[0,4.5]],{m:T.iron,seg:16}),M.mul(tr(0,2.4,-1.5),M.rx(-PI/2))));box(loc,2.9,3.2,3,0,2.5,4.6,T.verdigris);box(loc,3.2,.3,3.8,0,4.2,4.6,T.copper);box(loc,2.5,.9,12.5,0,.8,0,T.iron);loc.add(K.at(K.lathe([[.42,0],[.36,1.3],[.6,1.7],[.55,1.8]],{m:T.copper,seg:12}),tr(0,3.4,-4.6)));loc.add(K.at(K.lathe([[.6,0],[.6,.5],[0,1]],{m:T.brass,seg:12}),tr(0,3.5,-.6)));
- return{land:[k_hill,...[...cells.values()].map(g=>L2.mesh(g))],tree:L2.mesh(tree),trees:K.instances(P.trees.map(([x,y,z,s,r])=>({m:M.mul(tr(x,y,z),M.mul(M.ry(r*TAU),M.sc(s,s,s))),seed:r,tint:(r-.5)*.4})),{cell:160}),rows:rows.map(l=>K.instances(l,{cell:200})),nr:rows.map(l=>l.length),bush:L2.mesh(bush),st0:L2.mesh(st0),sl0:L2.mesh(sl0),boats,wag:L2.mesh(wag),loc:L2.mesh(loc),lines};},
+ return{land:[...(k_hill?[k_hill]:[]),...[...cells.values()].map(g=>L2.mesh(g))],tree:L2.mesh(tree),trees:K.instances(P.trees.map(([x,y,z,s,r])=>({m:M.mul(tr(x,y,z),M.mul(M.ry(r*TAU),M.sc(s,s,s))),seed:r,tint:(r-.5)*.4})),{cell:160}),rows:rows.map(l=>l.length?K.instances(l,{cell:200}):null),nr:rows.map(l=>l.length),bush:L2.mesh(bush),st0:L2.mesh(st0),sl0:L2.mesh(sl0),boats,wag:L2.mesh(wag),loc:L2.mesh(loc),lines};},
  // trains: [line, side of the track, speed m/s, where it is at picture 1700 (metres), carriages]
  T:[[0,1,17,-150,8],[0,-1,-15,3600,7],[1,1,13,-500,6],[1,-1,-12,2100,9],[0,1,17,-2100,9]],
  frame(n,c){const k=c.kit;for(const g of k.land)c.solid(g);c.inst(k.tree,k.trees);
@@ -110,7 +110,7 @@ L2.add({id:'S7 land',from:LAND.from,to:LAND.to,init(K){const T=K.M,P=LAND.plan()
    for(let i=0;i<=N;i++){const o=i?-(15.2+(i-1)*17)*dir:0,s=S(n)+o,sp=S(n-.5)+o;if(s<12||s>l.len-12)continue;if(!i){c.solid(k.loc,m(s),m(sp));const q=M.pt(m(s),[0,5.3,-4.6]);c.plume({p:q,dir:[0,1,0],v:4,tau:.7,r0:.5,r1:5.5,life:6,rate:2.2,rise:2,dens:.55,col:[.95,.95,.96],seed:4000+ti*97});}else W.push({m:m(s),pm:m(sp),k:[.1*ti,0,0,0]});}});
   if(W.length)c.inst(k.wag,W);}});
 // ---------- the yard between the foundry and the gate of the great engine (seen from above, 1800-1945): tracks with coal trucks, heaps, crates, sheds, lamps ----------
-L2.add({id:'S3 yard',from:1720,to:2000,init(K){const T=K.M,g=new K.Geo(),R=rng(515),EM=L2.PLACE.m('engine'),FI=M.invRigid(L2.PLACE.m('foundry')),lots=LAND.plan().lots,Y=4.02,tr=M.tr,lamps=[],
+L2.add({id:'S3 yard',from:1540,to:2000,init(K){const T=K.M,g=new K.Geo(),R=rng(515),EM=L2.PLACE.m('engine'),FI=M.invRigid(L2.PLACE.m('foundry')),lots=LAND.plan().lots,Y=4.02,tr=M.tr,lamps=[],
   w=(x,z)=>M.pt(EM,[x,0,z]),ok=(x,z,r)=>{const p=w(x,z),q=M.pt(FI,p);if(abs(q[0])<35+r&&q[2]>-388-r)return false;return!lots.some(l=>Math.hypot(l[0]-p[0],l[1]-p[2])<l[3]+r+2);},
   put=(s,x,z,a=0,y=0)=>g.add(K.at(s,M.mul(EM,M.mul(tr(x,Y+y,z),M.ry(a))))),bx=(ww,h,d,m,o={})=>K.box(ww,h,d,{m,bevel:0,...o});
   // two tracks out of the gate, side by side with sleepers, up to where the houses begin

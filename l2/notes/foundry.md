@@ -1,5 +1,5 @@
 # S3, the foundry (l2/src/33*.js)
-Key picture: `l2/key/S3.jpg` (picture 1562). The hall stands on `L2.HALL`; own metres: x to the right, y up from the floor, z = -s (s = metres from the gate). `F3.HM` hall -> world, `F3.HI` back, `F3.PORT`, `F3.HAM`, `F3.LAD` ... = where things stand (33a).
+Key picture: `l2/key/S3.jpg` (picture 1605). The hall stands on `L2.HALL`; own metres: x to the right, y up from the floor, z = -s (s = metres from the gate). `F3.HM` hall -> world, `F3.HI` back, `F3.PORT`, `F3.HAM`, `F3.LAD` ... = where things stand (33a).
 
 | file | what |
 |---|---|
