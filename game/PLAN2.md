@@ -73,3 +73,9 @@ The owner: "You can earn tokens called Jiji Chow, look like cat food, every play
 - A tap is judged against the last 6 pictures shown (0.2 s): hand and touch are that late. Margin as before: 0 mouse, 6 px finger.
 - No clue while an act runs; the next one rises when she is back in the flight.
 - The five later things get acts too (glow first); the flight is cut at their B then.
+
+## Title page and store, the owner's wishes of 28 December (they win over what stands above)
+- The title page is the owner's own anime picture, `img/title.webp` (28 December: "use this image"): the same lane the film begins on. When she takes off it gives way to the film (`.poster`). Under it lies `start_loop`, 240 times the same picture, only so that the page's order stays as it was.
+- The button says "Fly" in the lettering of the title, glowing, nothing behind it: `img/fly.svg` (`look_title.py <out> Fly`). Also on the result page.
+- The store: a small icon in the lower right corner opens it. It looks like an artistic old-time shop and has no words: jar = purse, watch and snail under glass = slow time, tag = price, three hooks = what she carries, slate = how biscuits are earned. The shop is the owner's own picture, `img/shop.webp`; what stands in it: `tools/game/look_store.mjs`. Words only for screen readers.
+- A public link for playtesters that follows the game as it grows.
