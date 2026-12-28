@@ -1,6 +1,9 @@
 // ---------- level 2, S5: the ground plan of the sky harbour, and what is where at picture n ----------
 // x east, y up, z south. The wind comes from the north: every moored ship lies with its nose to the north, at the head of a mast.
 const HBPLAN={
+ // the whole harbour is one block: its own point P lies at O in the world, turned by yaw (degrees, + = to the left, against the clock seen from above)
+ P:[649,182,-1480],O:[525,181,-1385],yaw:8,get B(){return this.B_||(this.B_=M.mul(M.tr(...this.O),M.mul(M.ry(rad(this.yaw)),M.tr(-this.P[0],-this.P[1],-this.P[2]))));},
+ w(p){return M.pt(this.B,p);},
  MIST:120,
  // nose: where the spindle sits in the cup of the mast. off: [first picture of casting off, metres up, metres back, metres aside]
  SHIPS:[

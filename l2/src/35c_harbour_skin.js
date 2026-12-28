@@ -7,7 +7,7 @@ float hprof(float s){s=clamp(s,0.,1.);return s<.4?sqrt(max(0.,1.-pow((.4-s)/.4,2
 const VS_HSKIN=`#version 300 es
 precision highp float;layout(location=0)in vec3 aP;layout(location=1)in vec2 aS;uniform mat4 uVP,uM,uPM;out vec3 vL,vW,vQ;out vec2 vS;
 void main(){vL=aP;vS=aS;vec4 w=uM*vec4(aP,1.);vW=w.xyz;vQ=(uPM*vec4(aP,1.)).xyz;gl_Position=uVP*w;}`;
-const fsHSkin=air=>G_NOISE+G_CAM+G_HSKIN+air+`in vec3 vL,vW,vQ;in vec2 vS;layout(location=0)out vec4 o;layout(location=1)out vec4 ov;
+const fsHSkin=()=>L2.glsl()+G_HSKIN+`in vec3 vL,vW,vQ;in vec2 vS;layout(location=0)out vec4 o;layout(location=1)out vec4 ov;
 // dark of the frame at height z along the ship and bar number g: w half width in metres, b blur in metres
 float line(float d,float w,float b){return smoothstep(w+b,max(w-b,0.)*.6,d)*min(1.,w/(w+b*.55));}
 float frame(float z,float g,float r,float w,float b){float m=6.28318*r/uK,q=abs(fract(g+.5)-.5)*m,k=mod(floor(g+.5),4.)<.5?1.7:1.;float x=z/uRing,ri=floor(x+.5),y=abs(x-ri)*uRing,j=mod(ri,3.)<.5?2.1:1.;
@@ -29,17 +29,33 @@ void main(){vec3 p=vL;float r=length(p.xy),s=vS.x,z=p.z,g=vS.y;vec3 er=vec3(p.xy
  al*=1.-uSoot*smoothstep(.1,1.,er.y)*(.4+.6*cloud);
  float seam=max(line(sg,.045,.02+dist*.0006),line(ry,.05,.02+dist*.0006)),lace=near*line(abs(ry-.17),.03,.02)*step(.5,fract(g*sl*3.2));al*=1.-.38*seam-.30*lace;
  // light from outside
- float sh=sunShadow(vW,N);vec3 up=skyLight(N),c=al*(uSunC*max(nl,0.)*sh+up);
+ float sh=l2sun(vW,N);vec3 up=l2amb(N)*l2room(vW).a+l2lamps(vW,N),c=al*(uSunC*max(nl,0.)*sh+up);
  // light through the cloth. Where the ray of the sun came in: straight back towards it through the round body
  float t=2.*max(0.,-(p.x*l.x+p.y*l.y))/max(dot(l.xy,l.xy),.05);t=min(t,uR*7.);vec3 q=p+l*t;float qr2=length(q.xy),qs=(q.z/uL)+.4,qg=(atan(q.x,q.y)/6.28318+1.)*uK;qg=mod(qg,uK);
  float inside=smoothstep(-.02,.03,qs)*smoothstep(1.02,.93,qs),blur=.16+.030*t;float far=frame(q.z,qg,uR*hprof(qs),.20,blur),mine=frame(z,g,r,.15,.03+dist*.0008);
  vec3 dq=dye(floor(qg)+.5,.5,q.z);float ent=smoothstep(.02,.65,-nl0);
  // gas cells: big soft bags between the strong rings, their folds
  float cell=q.z/(uRing*3.),cf=abs(fract(cell+.5)-.5)*2.,bag=mix(.66,1.,smoothstep(.0,.35,cf))*(.86+.28*n3(vec3(q.z*.35,qg*.6,3.)));
- vec3 thr=dy*(.35+.65*dy)*vec3(1.05,.80,.58);vec3 beam=uSunC*thr*mix(vec3(1.),dq/max(max(dq.r,dq.g),dq.b),.45)*ent*(1.-.90*far)*bag*inside*sunShadow(q+0.*N,l);
+ vec3 thr=dy*(.35+.65*dy)*vec3(1.05,.80,.58);vec3 beam=uSunC*thr*mix(vec3(1.),dq/max(max(dq.r,dq.g),dq.b),.45)*ent*(1.-.90*far)*bag*inside*l2sun((uM*vec4(q+l*4.,1.)).xyz,uSun);
  // what wanders about inside gives every place a little
  float am=.16*smoothstep(-.7,.5,-nl0)+.05;vec3 glow=uSunC*thr*am;
  c+=uThru*(beam*1.15+glow)*(1.-.90*mine)*(1.-.62*line(abs(f-.5)*sl,.06,.03+dist*.0008))*(1.-.5*seam-.25*lace)*(.80+.30*pid)*(1.16-.42*cloud)*(1.-.35*streak)*(.90+.20*grain*near)*(1.+.9*clamp(pk,-.3,.3)*near);c+=al*uSunC*.012*(1.-mine);
  // a thin rim where the skin turns away before the sun, and dew
  float fr=pow(1.-max(dot(N,vd),0.),4.),fs=pow(max(dot(-vd,uSun),0.),6.);c+=uSunC*thr*fr*fs*.55+up*fr*.35;
- c=airTo(c,vW);o=vec4(c,1.);vec4 A=uVP*vec4(vW,1.),B=uPVP*vec4(vQ,1.);ov=vec4(clamp((A.xy/A.w-B.xy/B.w)*.5,-1.,1.),dist,1.);}`;
+ c=l2air(c,vW);o=vec4(c,1.);vec4 A=uVP*vec4(vW,1.),B=uPVP*vec4(vQ,1.);ov=vec4(clamp((A.xy/A.w-B.xy/B.w)*.5,-1.,1.),dist,1.);}`;
+
+// thin cloth: fins, awnings, pennants, feathers. aA: [kind, shade, u, v]
+const VS_HCLOTH=`#version 300 es
+precision highp float;layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec4 aA;uniform mat4 uVP,uM,uPM;out vec3 vW,vQ,vN,vO;out vec4 vA;
+void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vQ=(uPM*vec4(aP,1.)).xyz;vN=mat3(uM)*aN;vO=aP;vA=aA;gl_Position=uVP*w;}`;
+const fsHCloth=()=>L2.glsl()+`in vec3 vW,vQ,vN,vO;in vec4 vA;layout(location=0)out vec4 o;layout(location=1)out vec4 ov;uniform vec3 uFin;
+float ln(float d,float w){float a=fwidth(d)*.8+1e-4;return 1.-smoothstep(w-a,w+a,abs(d));}
+void main(){int k=int(vA.x+.5);float u=vA.z,v=vA.w,dist=length(uEye-vW);vec3 N=normalize(vN),V_=normalize(uEye-vW);float g=n3(vO*1.7),f=n2(vec2(u,v)*28.),near=smoothstep(120.,20.,dist);vec3 al;float thr=.5,line=0.;
+ if(k==0){al=uFin;float s=max(ln(fract(u/1.8)*1.8-.9,.03),ln(fract(v/2.6)*2.6-1.3,.025)),r=ln(fract(u/3.6)*3.6-1.8,.11);al*=.84+.24*g+.10*(h12(ivec2(int(floor(u/1.8+.5)),int(floor(v/2.6+.5))))-.5);line=max(.45*s,.7*r);thr=.42;}
+ else if(k==1){float e=fract(u/2.4),a=fwidth(u/2.4)+.004;al=mix(vec3(.55,.055,.045),vec3(.80,.70,.52),smoothstep(.5-a,.5+a,e)*smoothstep(1.,1.-a,e));line=.3*ln(fract(u/1.2)*1.2-.6,.02);thr=.6;}
+ else if(k<6){al=k==2?vec3(.62,.06,.05):k==3?vec3(.78,.48,.12):k==4?vec3(.07,.25,.29):vec3(.80,.73,.60);if(abs(v/1.2-.5)<.13&&k!=3)al=k==5?vec3(.55,.07,.05):vec3(.84,.74,.55);thr=.8;}
+ else{al=k==6?vec3(.80,.80,.82):mix(vec3(.62,.64,.68),vec3(.05),smoothstep(.55,.8,u));thr=.5;}
+ al*=1.-near*.22*(f-.5);float nl=dot(N,uSun);vec4 R=l2room(vW);vec3 c=al*(1.-.6*line)*(uSunC*max(nl,0.)*l2sun(vW,N)+l2amb(N)*R.a*vA.y+R.rgb+l2lamps(vW,N));
+ c+=thr*(1.-line)*al*(.35+.65*al)*vec3(1.05,.85,.66)*(uSunC*max(-nl,0.)*l2sun(vW,-N)+.30*l2amb(-N));c=l2air(c,vW);o=vec4(c,1.);vec4 A=uVP*vec4(vW,1.),B=uPVP*vec4(vQ,1.);ov=vec4(clamp((A.xy/A.w-B.xy/B.w)*.5,-1.,1.),dist,1.);}`;
+const VS_HDEP=`#version 300 es
+precision highp float;layout(location=0)in vec3 aP;uniform mat4 uVP,uM;void main(){gl_Position=uVP*(uM*vec4(aP,1.));}`;
