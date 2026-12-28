@@ -10,9 +10,14 @@ const CANAL=(()=>{const C={W:13,Q:4,YARD:6.4,S:[132,892],PL:{one:337.8,lock:454.
  C.line=of=>{const F=new Map(),L={len:of().len};const pos=s=>{let x=0,z=0,w=0;for(let k=-7;k<=7;k++){const g=1+Math.cos(k/8*PI),q=of(),t=s+k*3.2,e=clamp(t,0,q.len),a=q.at(e);x+=(a.p[0]+a.d[0]*(t-e))*g;z+=(a.p[1]+a.d[1]*(t-e))*g;w+=g;}return[x/w,z/w];};
   L.at=s=>{const K=Math.round(s*100);let q=F.get(K);if(!q){const p=pos(s),a=pos(s-1),b=pos(s+1),l=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/l,(b[1]-a[1])/l];q={p:[p[0],0,p[1]],d:[d[0],0,d[1]],r:[-d[1],0,d[0]]};if(F.size<60000)F.set(K,q);}return q;};
   L.m=(s,x=0,y=0)=>{const q=L.at(s);return M.basis(q.r,[0,1,0],V.mul(q.d,-1),V.add(V.mad(q.p,q.r,x),[0,y,0]));};L.pt=(s,x,y)=>{const q=L.at(s);return[q.p[0]+q.r[0]*x,y,q.p[2]+q.r[2]*x];};return L;};
- // the foundry stands on the left bank from s 740 on, with a corner in the water: l metres in from its gate, u to the side. Nothing of mine goes in there; what is ground dips under its floor (y 4)
+ // the foundry stands on the left bank from s 740 on, with a corner in the water: l metres in from its gate, u to the side. Nothing of mine goes in there; the ground of the yards lies under its floor (y 4)
  C.hall=(x,z)=>{const a=x-185,b=z+792;return{l:.585*a-.811*b,u:.811*a+.585*b};};C.inHall=(x,z,m=4)=>{const q=C.hall(x,z);return q.l>-m&&q.l<384&&abs(q.u)<45+m;};
- C.dip=g=>{for(let i=0;i<g.v.length;i+=10){const q=C.hall(g.v[i],g.v[i+2]);if(q.l>-.6&&q.l<382&&abs(q.u)<36)g.v[i+1]=min(g.v[i+1],3.86);}return g;};
+ // cuts everything away that lies in the hall: from half a metre before the gate line on, between its side walls
+ C.cut=g=>{const S=10,o=L2.geo(),L=v=>{const q=C.hall(v[0],v[2]);return q;},clip=(P,f)=>{const R=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],x=f(a),y=f(b);if(x>=0)R.push(a);if(x*y<0){const t=x/(x-y);R.push(a.map((e,k)=>k<8?mix(e,b[k],t):e));}}return R;},
+   put=P=>{if(P.length<3)return;const n=o.v.length/S;for(const v of P)o.v.push(...v);for(let i=1;i+1<P.length;i++)o.i.push(n,n+i,n+i+1);};
+  for(let i=0;i<g.i.length;i+=3){const T=[0,1,2].map(k=>{const a=g.i[i+k]*S;return Array.from(g.v.slice(a,a+S));}),q=T.map(L);if(q.every(e=>e.l<-.5)||q.every(e=>e.u>32.5)||q.every(e=>e.u<-32.5)||q.every(e=>e.l>384)){put(T);continue;}
+   put(clip(T,v=>-.5-L(v).l));const R=clip(T,v=>L(v).l+.5);if(R.length>2){put(clip(R,v=>L(v).u-32.5));put(clip(R,v=>-32.5-L(v).u));put(clip(clip(clip(R,v=>32.5-L(v).u),v=>L(v).u+32.5),v=>L(v).l-384));}}
+  return o;};
  let CL=null;const cl=()=>CL||=C.line(()=>L2.CANAL);C.at=s=>cl().at(s);C.m=(s,x,y)=>cl().m(s,x,y);C.pt=(s,x,y)=>cl().pt(s,x,y);
  // where she is along the canal in picture n
  C.s=n=>{const p=L2.her(n).p;return L2.CANAL.near(p[0],p[2]).s;};
@@ -62,7 +67,7 @@ L2.STAND.push([600,1270]);L2.mirror({from:560,to:1300,y:0});
      C.sweep(g,x([[W+Y,Q+.05],[W+Y,Q+.17],[W+Y+1.4,Q+.19],[W+Y+34,Q+.19]]),s,s+cut,M_.stone,.25,-e);  // kerb and pavement, the ground of the yards
      // an iron band and timber fenders on the wall
      C.sweep(g,x([[W-.05,1.70],[W-.16,1.70],[W-.16,1.94],[W-.03,1.94]]),s,s+cut,M_.wood,.35,-e);}
-    k.wall.push(L2.mesh(C.dip(g)));}
+    k.wall.push(L2.mesh(C.cut(g)));}
    const w=L2.geo();C.sweep(w,[[W+.1,0],[-W-.1,0]],C.S[0]-6,C.S[1]+30,M_.water,.5,1,4);k.water=L2.mesh(w);
    const F=[],B=[],Rg=[],Cr=[],Ba=[],St=[];for(let s=C.S[0];s<C.S[1];s+=3.1)for(const e of[-1,1]){F.push({m:C.m(s,e*(W-.12),0),k:[R(),0,0,0]});}
    for(let s=C.S[0]+4,i=0;s<C.S[1];s+=9.3,i++)for(const e of[-1,1]){if(abs(s-656)<11&&e>0)continue;B.push({m:C.m(s+e*2.1,e*(W+.42),Q),k:[R(),0,0,0]});if(i%2)Rg.push({m:M.mul(C.m(s+4+e,e*(W-.02),2.55),M.ry(-e*PI/2)),k:[R(),0,0,0]});if(i%5===2)St.push({m:M.mul(C.m(s+3+e*2,e*(W-.06),0),M.ry(-e*PI/2)),k:[R(),0,0,0]});}
