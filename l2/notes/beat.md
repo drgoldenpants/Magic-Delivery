@@ -41,7 +41,7 @@ This fits the third version of the way (`10_way.js` of 28 December). The music c
 | S5 | airships cast off | 3232 and 3360. Propellers need no beat |
 | S6 | ornithopters | a stroke of the wings every 32, each bird a few pictures off its neighbour |
 | S6 | whale | fins 96 for one stroke, from 3488; it calls at 3680 and blows at 3680 and 4064; into the cloud at about 3872 |
-| S7 | water wheels | a bucket empties every 16 |
+| S7 | watering machines | their clockwork clicks every 16 (as drawn; there is no water wheel) |
 | S7 | butterflies | free; the red-gold ones may open the wings at 4160 + 48k |
 | S8 | escapement and minute hand | a jerk every 16; planets of the orrery: turns 384, 768, 1536 |
 | S8 | hatches | open 4928-4960; doves burst out at **4960** |
