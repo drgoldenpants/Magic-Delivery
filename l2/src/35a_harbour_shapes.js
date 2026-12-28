@@ -50,10 +50,16 @@ class HB{
  mesh(){return new Mesh(new Float32Array(this.v),[3,3,4],this.i);}
  // what is cloth, as a mesh of its own
  cloth(){const o=new HB(),at=new Map();for(let i=0;i<this.i.length;i+=3){if(this.v[this.i[i]*10+6]>=100)continue;for(let k=0;k<3;k++){const j=this.i[i+k];let q=at.get(j);if(q==null){q=o.n;at.set(j,q);for(let c=0;c<10;c++)o.v.push(this.v[j*10+c]);}o.i.push(q);}}return o;}
- // what is solid, for L2.mesh; every triangle turned so that it is seen from outside
- solid(){const G=L2.geo(),v=this.v,at=new Map(),K=L2.M,N={iron:K.iron,plate:K.iron,steel:K.steel,brass:K.brass,copper:K.copper,verdigris:K.verdigris,wood:K.wood,planks:K.wood,crate:K.wood,carplank:K.wood,carwood:K.wood,carwin:K.glasslit,rope:K.linen,lampglass:K.glasslit,siglens:K.glasslit,propwood:K.wood};
-  for(let i=0;i<this.i.length;i+=3){const T=[this.i[i],this.i[i+1],this.i[i+2]];if(v[T[0]*10+6]<100)continue;const P=T.map(j=>[v[j*10],v[j*10+1],v[j*10+2]]),n=V.cross(V.sub(P[1],P[0]),V.sub(P[2],P[0])),j0=T[0]*10;let d=0;for(const j of T)d+=n[0]*v[j*10+3]+n[1]*v[j*10+4]+n[2]*v[j*10+5];if(d<0)T.reverse();
-   for(const j of T){let q=at.get(j);if(q==null){const o=j*10,m=HB.SOLID[v[o+6]-100];q=G.p([v[o],v[o+1],v[o+2]],[v[o+3],v[o+4],v[o+5]],v[o+8],v[o+9],N[m],.3+.4*hash1((v[o+6]*3.1+Math.floor(j/8))%977));at.set(j,q);}G.i.push(q);}}return G;}
+ // a shape of the kit put in at m
+ kit(g,m=M.id()){(this.K||(this.K=[])).push([g,this.T?M.mul(this.T,m):m]);return this;}
+ // what is solid, as a shape of the kit; every triangle turned so that it is seen from outside. In HB.LOOK: [material, plate or plank size, grain turned]
+ static LOOK={iron:['iron'],plate:['iron',[1.5,1.1]],steel:['steel'],brass:['brass'],copper:['copper',[1.6,1.2]],verdigris:['verdigris'],wood:['wood',null,1],planks:['wood',[.24,0]],crate:['wood',[.19,0],1],carplank:['wood',[.24,0],1],carwood:['wood',null,1],carwin:['glasslit',[.95,1.4]],rope:['rope'],lampglass:['lampglass'],siglens:['lampglass'],propwood:['wood',null,1]};
+ solid(){const G=new KIT.Geo(),v=this.v,at=new Map();
+  for(let i=0;i<this.i.length;i+=3){const T=[this.i[i],this.i[i+1],this.i[i+2]];if(v[T[0]*10+6]<100)continue;const P=T.map(j=>[v[j*10],v[j*10+1],v[j*10+2]]),n=V.cross(V.sub(P[1],P[0]),V.sub(P[2],P[0]));let d=0;for(const j of T)d+=n[0]*v[j*10+3]+n[1]*v[j*10+4]+n[2]*v[j*10+5];if(d<0)T.reverse();
+   for(const j of T){let q=at.get(j);if(q==null){const o=j*10,[k,pl,tu]=HB.LOOK[HB.SOLID[v[o+6]-100]],a=v[o+8],b=v[o+9];q=G.p([v[o],v[o+1],v[o+2]],[v[o+3],v[o+4],v[o+5]],tu?b:a,tu?a:b,{m:KIT.M[k],pl,ao:v[o+7],edge:.35,seed:hash1((v[o+6]*3.1+Math.floor(j/8))%977)});at.set(j,q);}G.i.push(q);}}
+  for(const[g,m]of this.K||[])G.add(g,m);return G;}
+ // into a mesh of the core: while it does not know the shapes of the kit, they are made simpler
+ static gpu(G){if(L2.kitMesh)return L2.kitMesh(G);const o=L2.geo(),v=G.v,K=KIT.M,X=L2.M,N=Object.keys(K).sort((a,b)=>K[a]-K[b]).map(k=>X[k]??({rust:X.copper,glass:X.slate,hot:X.hot,enamel:X.paint,plaster:X.stone,gold:X.brass,rope:X.linen,lamp:X.glasslit,lampglass:X.glasslit,pane:X.steel,tar:X.iron,tile:X.brick}[k]??X.iron));for(let i=0;i<v.length;i+=14)o.v.push(v[i],v[i+1],v[i+2],v[i+3],v[i+4],v[i+5],v[i+6],v[i+7],N[v[i+10]],v[i+13]%1);o.i=G.i;return L2.mesh(o);}
 }
 
 // ---- the skin of an airship: turned about z, nose at -.4 L, tail at .6 L, thickest at 0. s: share of the way from the nose

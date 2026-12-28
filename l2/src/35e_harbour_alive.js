@@ -31,6 +31,7 @@ const HALIVE={
  puffs(n){const o=[],t=n/30,src=(p,every,life,v,r0,r1,d,key)=>{const k0=Math.ceil((t-life)/every),k1=floor(t/every);for(let k=k0;k<=k1;k++){const a=t-k*every;if(a<0||a>=life)continue;const s=hash1(k*13.7+key*5.1),q=a/life,e=1-exp(-a*1.6);o.push([p[0]+v[0]*e*(.8+.4*s)+(s-.5)*r1*q,p[1]+v[1]*e+1.3*a*(.6+.5*hash1(k+key)),p[2]+v[2]*e+2.6*a*q,mix(r0,r1,Math.pow(q,.6)),d*sstep(0,.06,q)*Math.pow(1-q,1.4),k*7.31+key]);}};
   // cranes' chimneys
   HBPLAN.CH=HBPLAN.CH||[[688,215,-1645,-2.5],[688,215,-1772,2.2],[588,290,-1884,2.6],[430,370,-2150,-.9],[578,370,-2160,1.0]].map(([x,y,z,a])=>M.pt(M.mul(M.tr(x,y,z),M.ry(a)),[0,9.7,2.3]));HBPLAN.CH.forEach((p,i)=>src(p,.10,4.2,[0,3.4,0],.30,2.1,.8,i));
+  HMACH.stacks().forEach((p,i)=>src(p,.13,4.6,[0,4.2,0],.42,2.5,.75,60+i));
   // engines: exhaust once they turn
   HBPLAN.SHIPS.forEach((s,g)=>{const m=HBPLAN.ship(s,n);s.eng.forEach(([z,sd],i)=>{const on=n-s.spin[0]-i*17;if(on<0)return;const r=s.R*HSHIP.prof(z/s.L+.4),a=PI-sd*.95,p=[(r+3.6)*sin(a),(r+3.6)*cos(a),z];for(const q of[1,-1])src(M.pt(m,V.add(p,[q*1.75,-.1,2.8])),.13,min(2.6,on/30),[q*1.2,-.6,9],.22,1.9,.55*(on<90?1.5:1),40+g*9+i*2+q);});});return o;}
 };
