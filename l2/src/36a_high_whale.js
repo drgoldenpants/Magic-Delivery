@@ -37,12 +37,12 @@ const WHALE=(()=>{
  const foil=(c,F,s)=>{// c 0..1 once round the section: back edge, over the top, front edge, below, back edge
   const u=c*TAU,q=.5+.5*cos(u),x=q,y=(sin(u)>=0?1:-1)*Math.pow(abs(sin(u)),1.15)*.5*(1-.35*x)*(1+.25*(1-x)),l=F.ch(s);return[F.L*s,y*F.th(s),F.le(s)+x*l+(F.wob?F.wob(s)*Math.pow(1-x,3):0),x];};
  // ---- the pose
- // t: seconds; swim: strength of the stroke; row: strength of the rowing; turn, dive: how far the body bends sideways and up (rad over its length); lid 0 open .. 1 shut
- const PER=7.2,
+ // t: seconds from picture 3488 (l2/notes/beat.md: a stroke of the fins in 96 pictures, down and up again in 192); swim: strength of the stroke; row: strength of the rowing; turn, dive: how far the body bends sideways and up (rad over its length); lid 0 open .. 1 shut
+ const PER=6.4,
   pose=(t,o={})=>{const w=TAU/PER,s=o.swim??1,r=o.row??1,ph=w*t;
    return{sw:[ph,2.5*s,o.turn||0,o.dive||0],
     fl:[.30*s*sin(ph-2.55-.9),.020*s*sin(ph-2.55-1.7),0,0],                                                                // angle of the flukes to the stock, bend of their tips
-    fr:[r*.40*sin(ph*.5+.4)-.16+(o.lift||0),r*.34*cos(ph*.5+.4)+.10+(o.feather||0),r*.028*sin(ph*.5-.5)+.012,.30+.12*r*sin(ph*.5+1.2)],   // up and down, turned about its length, bend, swept back
+    fr:[r*.40*sin(ph+.4)-.16+(o.lift||0),r*.34*cos(ph+.4)+.10+(o.feather||0),r*.028*sin(ph-.5)+.012,.30+.12*r*sin(ph+1.2)],   // up and down, turned about its length, bend, swept back
     lid:o.lid??blink(t)};},
   blink=t=>{const u=((t%9.7)+9.7)%9.7;return sstep(.0,.35,u)*sstep(.95,.5,u);};
  // the bent body: the same sums as in G_SWIM

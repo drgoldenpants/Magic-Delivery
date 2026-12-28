@@ -10,16 +10,17 @@ ${WHALE.G_SWIM}
 out vec3 vL,vN,vW,vS,vB,vX,vY;out vec4 vU;out float vC;
 void main(){vec3 n=aN,m=aN,x=vec3(0.,0.,1.);float g=aU.w;vec3 p=place(uSw,uFl,uFr,uLid,aP,aU,n),q=place(uSwP,uFlP,uFrP,uLidP,aP,aU,m);vec3 t=vec3(.3,.2,1.);if(g<.5||g>3.5&&g<5.5){t=vec3(0.,0.,1.);bent(uSw,aP,t);}else if(g<5.5){t=vec3(0.,0.,1.);vec3 r=aP;if(g<1.5)r=fin(uFr,aP,t,1.);else if(g<2.5)r=fin(uFr,aP,t,-1.);else r=fluke(uFl,aP,t);bent(uSw,r,t);}
  vec4 w=uM*vec4(p,1.);vL=aP;vN=mat3(uM)*n;vB=p;vX=mat3(uM)*t;vW=w.xyz;vS=(uPM*vec4(q,1.)).xyz-w.xyz;vU=aU;vC=aC;gl_Position=uVP*w;}`;
- const FS=G_NOISE+G_CAM+`
+ const FS=()=>L2.glsl()+`
 in vec3 vL,vN,vW,vS,vB,vX;in vec4 vU;in float vC;layout(location=0)out vec4 oC;layout(location=1)out vec4 oV;
-uniform mat4 uM;uniform vec3 uSun,uSunC,uSky,uHor,uGnd,uFog;uniform float uFogK,uLamp,uWet,uShd;uniform float uPlN[42];uniform vec4 uFr;
+uniform mat4 uM;uniform float uLamp,uWet;uniform float uPlN[42];uniform vec4 uFr;
 const float RING=${WHALE.RING.toFixed(3)};
 float cov(float d,float p){return clamp(.5-d/max(p,1e-5),0.,1.);}                      // inside a shape, as wide as a point
 float ln(float d,float w,float p){return cov(abs(d)-w,p)*min(1.,2.*w/max(p,1e-5));}     // a line; finer than a point it gets fainter, not broken
 float h11(float x){return h12(ivec2(int(x),71));}
 // what the metal mirrors: the sky, white clouds low in it, bright mist and cloud below, the sun; k: how rough
-vec3 mir(vec3 d,float k){float u=d.y;vec3 c=mix(uHor,uSky,smoothstep(-.02,.75,u));c=mix(c,uGnd,smoothstep(.10+.3*k,-.16-.3*k,u));
- vec2 q=vec2(atan(d.x,-d.z)*2.6,u*6.);float n=fbm2(q*1.35+vec2(3.,1.),k<.25?4:2),m=smoothstep(.44-.10*k,.60+.2*k,n)*smoothstep(-.35,-.02,u)*smoothstep(.62,.15,u);c=mix(c,mix(uGnd*.92,uSunC*.30+uHor*.45,.5+.5*clamp(dot(d,uSun)+.3,0.,1.)),m*.80);
+vec3 mir(vec3 d,float k){vec3 c=pano(d,k*5.);float u=d.y;
+ // the sky in it comes from the panorama of the picture; low in it white clouds, softly, for the panorama is coarse
+ vec2 q=vec2(atan(d.x,-d.z)*2.6,u*6.);float n=fbm2(q*1.35+vec2(3.,1.),k<.25?4:2),m=smoothstep(.44-.10*k,.60+.2*k,n)*smoothstep(-.35,-.02,u)*smoothstep(.62,.15,u);c=mix(c,uSunC*.20+uHor*.45,m*.55);
  float s=max(dot(d,uSun),0.);return c+uSunC*(.10*pow(s,8.)+.22*pow(s,40.)*(1.-k));}
 // a rivet: height falls to 0 at r. xyz: slope along both axes and how much of it is head
 vec3 riv(vec2 p,vec2 st,float r,float px){vec2 q=(fract(p/st)-.5)*st;float l=length(q)/r,f=smoothstep(.75,.25,px*.6/r);if(l>1.)return vec3(0.,0.,0.);return vec3(q/r*2.2*f*sqrt(l+.02),f);}
@@ -95,22 +96,21 @@ void main(){int kd=int(vU.z+.5);vec3 L=vL,n=normalize(vN),T=normalize(vX-n*dot(v
  float fade=smoothstep(.55,.06,px);vec3 N=normalize(n-(T*bp.x+B*bp.y)*fade);if(dot(N,vw)<.02)N=normalize(N+vw*(.02-dot(N,vw)));
  // roughness takes over what the picture can no longer show of the bumps, so nothing glitters from afar
  vec3 dn=fwidth(N);ro=clamp(sqrt(ro*ro+min(dot(dn,dn)*.30,.20)+(1.-fade)*.02),.05,1.);ro=mix(ro,ro*.55,uWet*(1.-mt*.3));
- vec3 S=uSun;float sun=uShd;
- // the body and its own fins stand in the sun's way: in its own axes, simply
- {vec3 s=normalize(transpose(mat3(uM))*S),P=vB;if(kd==0||kd>3){for(int i=0;i<2;i++){float g=i==0?1.:-1.;vec3 a=vec3(g*5.35,-3.25,-9.2),d=normalize(vec3(g*cos(uFr.x),sin(uFr.x),.35)),nn=normalize(cross(d,vec3(0.,0.,1.)));float q=dot(a+d*7.-P,nn)/dot(s,nn);if(q>.3){vec3 h=P+s*q-a;float u=dot(h,d),v=h.z-u*.35;float r=.25+q*.02;sun*=1.-.95*smoothstep(-r,r,u-.8)*smoothstep(r,-r,u-14.2)*smoothstep(-r,r,v+1.5)*smoothstep(r,-r,v-1.9+u*.09);}}}
-  if(kd==1||kd==2||kd==6||kd==5&&vU.w>.5&&vU.w<2.5){vec3 q=P/vec3(6.4,6.8,30.),d=s/vec3(6.4,6.8,30.);float b=dot(q,d),c=dot(q,q)-1.,e=dot(d,d),h=b*b-e*c;sun*=1.-smoothstep(-.02*e,.06*e,h)*step(b,0.);}}
+ vec3 S=uSun;float sun=l2sun(vW,n);
  float nl=max(dot(N,S),0.)*sun*smoothstep(-.05,.10,dot(n,S)),nv=max(dot(N,vw),.02),up=N.y*.5+.5;
- vec3 amb=mix(mix(uGnd,uHor,smoothstep(0.,.55,up)),uSky,smoothstep(.45,1.,up)*.8);
- vec3 c=al*(1.-mt)*(uSunC*nl*.32+amb*.80*ao);
+ vec3 amb=l2amb(N);
+ vec3 c=al*(1.-mt)*(uSunC*nl*.80+(amb*ao+l2lamps(vW,N)));
  F0=mix(vec3(.04),al,mt);vec3 F=F0+(max(vec3(1.-ro),F0)-F0)*pow(1.-nv,5.);
  vec3 R=reflect(-vw,N);vec3 rf=mir(R,ro);float so=mix(1.,smoothstep(-.35,.15,dot(R,n)),.8);c+=rf*F*ao*so*(clr>.5?.9:1.);
  // two lobes: a sharp one from the polish, a wide one from the hammered skin; copper is never a mirror
  vec3 H=normalize(S+vw);float nh=max(dot(N,H),0.),a=max(ro*ro,.012),d1=nh*nh*(a*a-1.)+1.,g1=a*a/(3.1416*d1*d1),a2=min(a*3.2+.10,1.),d2=nh*nh*(a2*a2-1.)+1.,g2=a2*a2/(3.1416*d2*d2);float vis=.25/max(mix(nl,1.,a)*mix(nv,1.,a),.05);
  c+=uSunC*F*nl*vis*(min(g1,40.)*.55+g2*.75)*1.0;
  c+=em;
- float fg=1.-exp(-D*uFogK);c=mix(c,uFog,fg);
  float mx=max(c.r,max(c.g,c.b));c*=min(1.,14./max(mx,1e-3));
- oC=vec4(c,1.);oV=vec4(velOf(vW,vS),D,1.);}`;
- let S=null;const init=()=>S||(S={mesh:WHALE.build(),p:new Prog('whale',FS,VS)});
- // u: everything of the camera and the light; m, pm: place now and half a picture ago; P, Q: pose now and then
- return{VS,FS,init,draw(u,m,pm,P,Q){const s=init();s.p.use({...u,uM:m,uPM:pm,uSw:P.sw,uFl:P.fl,uFr:P.fr,uLid:P.lid,uSwP:Q.sw,uFlP:Q.fl,uFrP:Q.fr,uLidP:Q.lid,uPlN:WHALE.PLN,uLamp:u.uLamp??1,uWet:u.uWet??0,uShd:u.uShd??1});s.mesh.draw();}};})();
+ oC=vec4(l2fog(c,vW),1.);oV=vec4(velOf(vW,vS),D,1.);}`;
+ // for the shadow maps: the same places, nothing else
+ const VSD=VS.replace('out vec3 vL,vN,vW,vS,vB,vX,vY;out vec4 vU;out float vC;','out vec3 vL;').replace(/void main\(\)\{[\s\S]*$/,'void main(){vec3 n=aN;gl_Position=uVP*(uM*vec4(place(uSw,uFl,uFr,uLid,aP,aU,n),1.));}');
+ let S=null;const init=()=>S||(S={mesh:WHALE.build(),p:new Prog('whale',FS(),VS),d:new Prog('whaleD','void main(){}',VSD)});
+ // a, b: {m, P}: place and pose now and half a picture ago (L2HIGH.whale)
+ return{init,pass(pass,U,vp,a,b){const s=init(),P=a.P,Q=b.P;gl.disable(gl.CULL_FACE);if(pass==='shadow')s.d.use({uVP:vp,uM:a.m,uSw:P.sw,uFl:P.fl,uFr:P.fr,uLid:P.lid});
+  else s.p.use({...U,uM:a.m,uPM:b.m,uSw:P.sw,uFl:P.fl,uFr:P.fr,uLid:P.lid,uSwP:Q.sw,uFlP:Q.fl,uFrP:Q.fr,uLidP:Q.lid,uPlN:WHALE.PLN,uLamp:P.lamp??1,uWet:P.wet??0});s.mesh.draw();}};})();
