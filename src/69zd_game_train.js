@@ -54,13 +54,18 @@ const GAMETRAIN=(()=>{
   S.her=function(f){const x=on()?pic(f-V0):1e9;return x>=T.END?her.call(this,f):spot(x).m;};
   S.shut=function(f){return on()?shut.call(this,f)*rate(pic(f-V0)):shut.call(this,f);};
   // she: the act's body goes over into that of the film between THRU and END; cloth and hair run on evenly into the film's
-  S.item=function(f,cc,pc,t){const it=item.call(this,f,cc,pc,t);if(!on())return it;const x=pic(f-V0);if(x>=T.END)return it;const a=riderItem(FI+x,cc,pc,t),w=g5(T.THRU-4,T.END-8,x),q=g5(T.THRU-6,T.THRU+20,x),r=this.run(V0+clock(T.END))-(T.END-x);
-   a.P=w>0?posesBetween(a.P,it.P,w):a.P;a.P0=w>0?posesBetween(a.P0,it.P0,w):a.P0;a.look=between(a.look,it.look,w);a.broom=between(a.broom,it.broom,w);a.m=it.m;a.pm=it.pm;a.t=t;a.feel=1;a.u=it.u;if(q>=1){a.f=a.f0=r;}else if(q>0)a.mix={b:r,t:q};return a;};}
+  S.item=function(f,cc,pc,t){const it=item.call(this,f,cc,pc,t);if(!on())return it;const x=pic(f-V0);if(x>=T.END)return it;const a=riderItem(FI+x,cc,pc,t),w=g5(T.THRU-4,T.END-8,x);
+   a.P=w>0?posesBetween(a.P,it.P,w):a.P;a.P0=w>0?posesBetween(a.P0,it.P0,w):a.P0;a.look=between(a.look,it.look,w);a.broom=between(a.broom,it.broom,w);a.m=it.m;a.pm=it.pm;a.t=t;a.feel=1;a.u=it.u;return a;};}
  {const own=TRAINPASS.I;TRAINPASS.I=f=>on()&&f>=FI-1?true:own(f);}
  // ---- the clock of her body: it runs on for a moment and comes to rest; cloth and hair flutter on, there and back within the ride
  const still=f=>{const x=X(f);return x<=0?f:FI+16*(1-exp(-x/16));};
  const cloth=f=>{const x=X(f);if(x<=24)return f;const u=(x-24)*.8;return FI+24+22*sin(min(u/22*.8,PI/2))+(u/22*.8>PI/2?-9*(1-cos((u-22/.8*PI/2)*.14)):0);};
  G.cloth=cloth;
+ // from 58 on the calm pictures of the recording, as in the film's world V: the later ones belong to a body that turns away, and her hip came out of the skirt. They run back a little, turn, and run on into the film's
+ let RN=null;const calm=x=>{const q=RN||=(()=>{const o=[SCENES.V.run(V0+clock(T.END))];for(let i=0;i<150*4;i++)o.push(o[i]-(-.65+1.65*g5(112,150,T.END-(i+.5)/4))/4);return o;})(),i=clamp((T.END-x)*4,0,599),k=min(i|0,598);return mix(q[k],q[k+1],i-k);};
+ const wear=(it,x)=>{const q=g5(58,76,x);if(q>=1){it.f=calm(x);it.f0=calm(x-.5);}else if(q>0)it.mix={b:calm(x),t:q};return it;};G.calm=calm;
+ // the hip under the skirt a little slimmer still than the film makes it (27p_slim_hips.js): nothing of it comes through the cloth
+ {const own=SLIMHIP.skin;SLIMHIP.skin=function(O,it){const o=own.call(this,O,it);if(!it||it.gt==null||!on())return o;const x=it.gt,k=1-.34*g5(50,64,x)*(1-g5(168,190,x));if(k<1){const q=o.slice();q[0]=M.mul(o[0],M.sc(k,k,k));return q;}return o;};}
  // ---- her left hand: [picture, wrist (space of her body), fingers point, palm looks]. W: how far it is off the stick
  const L0=[-.16,.10,-.36],hookIn=x=>M.pt(M.invRigid(G.her(x)),HK);
  const n=V.norm,PATH=[[0,[-.05,.10,-.24]],[14,[-.13,.13,-.28]],[24,[-.30,.19,-.29]],[36,[-.43,.33,-.24]],[47,[-.44,.47,-.20]]];
@@ -70,15 +75,15 @@ const GAMETRAIN=(()=>{
  // from the stick to the hand off it (27c: hand)
  const lift=(P,s,h)=>{const J=RIGDATA,m=RIG.pose({...P,handL:null,handR:null})[BONE['ha'+s]],q=J['ha'+s],w=h.w,k=sin(PI*w);let e=V.mix(M.pt(m,J['wr'+s]),h.p,w);e=[e[0]-.03*k,e[1]+.02*k,e[2]];return{p:e,a:n(V.mix(M.dir(m,q.slice(0,3)),h.a,w)),b:n(V.mix(M.dir(m,q.slice(4,7)),h.b,w)),w};};
  const FIST=[70,72,34,0,72,74,36,0,74,76,38,0,76,74,38,0,30,18,14,18,12],EASE=[16,18,10,1,22,22,12,0,28,26,14,0,34,30,16,-1,6,10,6,8,4];
- const body=(P,x)=>{const c=g5(6,46,x)*(1-g5(70,96,x)),look=g5(78,96,x),fly=g5(92,122,x),hp=P.hpitch,o={...P};
-  o.lean=P.lean-.20*c-.16*look+.10*fly;o.twist=P.twist+(.42*c)+.16*g5(70,96,x);o.side=(P.side||0)-.20*c;
+ const body=(P,x)=>{const c=g5(6,46,x)*(1-g5(70,96,x)),look=g5(78,96,x)*(1-g5(124,146,x)),hp=P.hpitch,o={...P};
+  o.lean=P.lean-.20*c;o.twist=P.twist+.42*c;o.side=(P.side||0)-.20*c;
   o.hpitch=hp-.10*c-.05*look;o.hyaw=(P.hyaw||0)-.62*g5(14,40,x)*(1-g5(66,86,x))-.10*look;o.hroll=(P.hroll||0)+.05*c;
   const h=armL(x);if(h){const q=lift(o,'L',h),k=h.open*(1-g5(76,88,x));o.liftL=1;o.handL=q;o.poleL=V.mix(o.poleL||[-.45,-.2,.75],[-.35,-.85,.45],h.w);if(k>.001)q.fx={k:FIST.map((v,i)=>mix(v,EASE[i],k))};else q.fist=1;}return o;};
  // ---- the rider
  {const own=riderPose;riderPose=function(f){if(!on()||f<FI-1||f>FI+400)return own(f);const x=X(f),q=own(still(f)),b=buffet(f),r=spot(x).m,w=-g5(4,40,x);
    return{...q,p:V.mad([r[12],r[13],r[14]],b.p,w),ypr:V.mad([Math.atan2(r[8],r[10]),Math.asin(clamp(-r[9],-1,1)),Math.atan2(r[1],r[5])],b.r,w)};};}
  {const own=riderItem;riderItem=function(f,cam,pcam,t,extra){const it=own(f,cam,pcam,t,extra);if(!on()||f<FI-1)return it;const a=still(f),x=X(f);
-   it.P=body(riderParams(a,riderPose(f)),x);it.P0=body(riderParams(still(f-.5),riderPose(f-.5)),x-.5);it.look=RLOOK.I(a);it.broom=broomShape(riderPose(f),RBROOM.I(a,riderPose(f)));it.f=cloth(f);it.f0=cloth(f-.5);it.air=min(f,2406);it.gt=x;G.it=it;return it;};}
+   it.P=body(riderParams(a,riderPose(f)),x);it.P0=body(riderParams(still(f-.5),riderPose(f-.5)),x-.5);it.look=RLOOK.I(a);it.broom=broomShape(riderPose(f),RBROOM.I(a,riderPose(f)));it.f=cloth(f);it.f0=cloth(f-.5);wear(it,x);it.air=min(f,2406);it.gt=x;G.it=it;return it;};}
  {const own=RIDEFEEL.join;RIDEFEEL.join=(m,q)=>{q=own(m,q);if(!q||!on())return q;const w=1-g5(2,34,m-B);return{...q,turn:q.turn*w,ahead:q.ahead*w,gas:q.gas*w};};}
  // the cat looks at the bag, and then up to the ring
  CATACT.push((mv,g,it)=>{if(!it||it.gt==null||G.off)return mv;const x=it.gt+g-it.f,a=g5(26,42,x)*(1-g5(66,80,x)),b=g5(84,100,x)*(1-g5(T.THRU-2,T.THRU+20,x)),o={...mv};if(a>0){o.hy=mix(mv.hy,-1.0,a);o.hp=mix(mv.hp,.10,a);}if(b>0){o.hy=mix(o.hy,.05,b);o.hp=mix(o.hp,.42,b);}return o;});
