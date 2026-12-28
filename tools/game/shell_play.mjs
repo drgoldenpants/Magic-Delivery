@@ -65,7 +65,7 @@ const plans = {
   },
   async slow(name, view) {
     const g = await page(view); g.say.name = name; await g.until(() => window.MD && MD.state === 'start'); const hit = s => g.touch ? g.p.tap(s) : g.p.click(s);
-    await hit('.btn.buy'); assert.deepEqual(await g.get(() => [MD.chow, MD.slows, document.querySelector('.btn.buy').disabled]), [0, 1, true]); if (out) await g.p.screenshot({ path: `${out}/${name}_shop.png` });
+    await hit('.btn.store'); await g.p.waitForTimeout(400); await hit('.btn.buy'); assert.deepEqual(await g.get(() => [MD.chow, MD.slows, document.querySelector('.btn.buy').disabled]), [0, 1, true]); if (out) await g.p.screenshot({ path: `${out}/${name}_shop.png` }); await hit('.btn.shut');
     await g.start(); await g.p.evaluate(() => MD.to(440)); await g.until(() => MD.V > 450);
     const t = await g.p.evaluate(async () => { const a = [], t0 = performance.now(), V0 = MD.V; document.querySelector('.btn.slow').click(); while (MD.slow && performance.now() - t0 < 7000) { a.push([performance.now() - t0, MD.rate, MD.V, MD.sound.off]); await new Promise(requestAnimationFrame); } return { ms: performance.now() - t0, V: MD.V - V0, slowest: Math.min(...a.map(x => x[1])), full: a.filter(x => x[1] === .4).length / a.length, off: Math.max(...a.slice(60).map(x => Math.abs(x[3] || 0))) }; });
     g.say.push('slow time ' + JSON.stringify(t)); assert(t.ms > 4900 && t.ms < 5500, 'lasts ' + t.ms); assert(t.V > 55 && t.V < 80, 'pictures ' + t.V); assert.equal(t.slowest, .4); assert.deepEqual(await g.get(() => [MD.slows, document.querySelector('.btn.slow').disabled]), [0, true]);

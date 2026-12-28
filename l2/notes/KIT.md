@@ -1,22 +1,28 @@
 # The kit of the clockwork city
 
-Files: `l2/src/21_kit_shapes.js`, `22_kit_parts.js`, `23_kit_shader.js`. Sheet: `node l2/kit_sheet.mjs <out> [mats|shapes|all] [night,fire,sunrise,noon]` (one picture about 1 s). Picture: `l2/key/kit.jpg`.
+Files: `l2/src/21_kit_shapes.js`, `22_kit_parts.js`, `23_kit_shader.js`. Sheet: `node l2/kit_sheet.mjs <folder outside the repo> [mats,shapes] [night,fire,sunrise,noon]`. Picture: `l2/key/kit.jpg`.
 **The names and parameters below stay. Only the looks get better.** Everything in metres, y up. What stands has its foot at y=0; what sits on a wall looks to +z with its back at z=0; wheels lie in x-y and turn about z. No Math.random: use `o.seed`.
 
 ## Use
-```
-init(k){ k.wheel = KIT.gpu(KIT.gear(40,.11,.34,6)); }                        // shape -> ready to draw; once
-frame(n,c){ c.solid(k.wheel, M.mul(M.tr(x,y,z), M.rz(a(n))), M.mul(M.tr(x,y,z), M.rz(a(n-.5)))); }
-k.lamps = KIT.instances([{m:M.tr(..), seed, tint, glow, turn}, ...]);         // many of one: numbers once, then c.inst(mesh, k.lamps, u)
+Kit shapes go straight into the core (l2/notes/core.md): same sun, shadow, rooms, lamps, haze and sky for kit things, core things and her.
+```js
+init(K){ const wheel = L2.mesh(K.gear(40,.11,.34,6)), house = L2.mesh(K.house(8,7,4,{seed:3})),
+  row = K.instances([{m:M.tr(0,0,0), seed:.2, tint:-.1}, ...]);     // many equal ones that stand still (= L2.set)
+  return {wheel, house, row}; },
+frame(n,c){ const k=c.kit, m=q=>M.mul(M.tr(x,y,z), M.rz(a(q)));
+  c.solid(k.wheel, m(n), m(n-.5));                                   // one that moves: now, and half a picture before
+  c.inst(k.house, k.row);
+  KIT.lamps(c, k.house, null); }                                     // the lamps inside a shape, at its matrix, lit by the hour
 ```
 - `KIT.join(a, [b, matrix], c ...)` one shape of many; `KIT.at(shape, matrix)`; `shape.reseed(s)`. Put together what does not move and lies within some 30 m: one shape = one draw.
-- A shape carries `.lamps` [[x,y,z]..] and `.smoke` [[x,y,z,radius]..] with it, also through join/at/gpu: make `c.lamp` and `c.steam` from them (`M.pt(m, p)`).
+- A shape carries `.lamps` [[x,y,z]..] and `.smoke` [[x,y,z,radius]..] with it, also through join, at and L2.mesh. `KIT.lamps(c, mesh, m, n, {col, r, k, glow})` makes light and glow of them; for steam: `c.plume({p:M.pt(m, p)...})`.
 - `o` everywhere: `m` material, `seed`, `pl:[u,v]` size of plates or blocks in metres (gives seams and rivets), `bevel`, `ao` shade 0..1, `edge` wear 0..1, `seg` how round.
-- `u` when drawing: `tint` [r,g,b] linear (iron, enamel, wood, linen, stone, plaster), `tint2` + `stripe` (linen: stripes per metre of u), `heat` 0..1 (hot), `lit` 0..1 (lamps and windows of this thing), `wet`, `soot`, `turn`/`pturn` (with `turn:1` of an instance: it turns about its own z), `lod:[from,to]` metres (instances only).
-- Far things: `bevel:0`, small `seg`, `rivets` left out. Instances out of sight are skipped by themselves.
+- `u` when drawing: `tint` [r,g,b] linear (iron, enamel, wood, linen, stone, plaster; white = the material's own colour), `tint2` + `stripe` (linen: stripes per metre of u), `free` 0..1 (hot: how hot; wood: how much varnish), `wet` added to the wet of the hour (-1 = dry), `glow` factor of its own light, `two:1` for sails.
+- The hour does by itself: `KIT.wet(n)` (wet at night, dry from about 7:00, never under the roof of an `L2.room`), `KIT.lit(n)` (lamps and windows burn until 6:06, out by 7:36), `KIT.soot(n)`.
+- Far things: `bevel:0`, small `seg`, `rivets` left out. 
 
 ## Materials `KIT.M`
-brass copper verdigris iron steel rust brick slate cobble wood glass (dark window) glasslit (a room behind it) linen stone hot enamel plaster gold rope lamp (flame) lampglass pane (clear glass, only with `KIT.pane`/`c.glass`) tar tile
+brass copper verdigris iron steel rust brick slate cobble wood glass (dark window) glasslit (a room behind it) linen stone hot enamel plaster gold rope lamp (flame) lampglass pane (clear glass, only with `c.glass`) tar tile water paint (= enamel) leaf
 - wood: grain along v; `pl:[w,0]` planks w wide, `[0,.001]` staves. glass, glasslit: `pl` = width and height of the window (`KIT.window` does it).
 - wood, linen, stone, plaster, iron without tint have their own colour; enamel always needs one.
 
@@ -56,9 +62,7 @@ The beat (`beat.md`): great slow train one tooth every 16 pictures: `angle = n/1
 | `boiler(r,l,o)` `tank(r,h,leg)` `gauge(r,angle)` `wheelValve(r)` | |
 | `vane(h)` | `{foot, top}`: turn `top` about y |
 
-## For the core
-- Vertex: 14 floats: place 3, normal 3, `u v plateU plateV`, `material shade edge seed`. Instance: 16 floats: three rows of the place, then `seed tint glow turn`.
-- A picture: `KIT.begin({cam,pcam,L:{sun,sunC,sky,hor,gnd,fog,fogH,fogC},lamps:[{p,col,r}],lit,win,wet,soot,velK,uSM,uShadow,shB})`, then `KIT.draw(mesh,m,pm,u)`, `KIT.inst(mesh,data,u)`, last `KIT.pane(mesh,m,u)`. Shadow map: `KIT.depth(lightVP,mesh,m)` or `KIT.depth(lightVP,mesh,M.id(),data)`.
-- Up to 256 lamps a picture (the nearest); each place takes the 12 that reach it (net of 8 m round the eye). A lamp's light ends softly at its `r`, so nothing pops. `col` about 16 for a street lamp.
-- `KIT.glsl.shadow`, `.air`, `.sky` are texts of the shader (functions `kitShadow(p,n)`, `kitAir(colour,p,eye)`, `kitSky(direction,rough)`): core and air may replace them before the first picture; uniforms of their own go in through `begin({u:{..}})`.
-- Writes colour and (velocity x y, distance) as in level 1. Back faces: cull them (`gl.CULL_FACE`), except sails of linen: draw those with culling off.
+## Inside
+- A shape has 14 numbers a point: place 3, normal 3, `u v plateU plateV`, `material shade edge seed`; `L2.mesh` takes it, and the ten of `L2.geo()` too (no plates, shade 1, edge 0: `L2.geo()` boxes get bricks, slates and planks, but no rivets).
+- `L2.MATERIAL` and `L2.LIT` (23_kit_shader.js) are the shader texts. Up to 256 lamps a picture; each place takes the up to 12 that reach it (net of 8 m round the eye), far ones go dim before they drop out: give every lamp the `r` it needs, not more.
+- Sunlight counts as in level 1 and on her: colour * sunC * .318.

@@ -1,30 +1,28 @@
-// S3, the foundry: a hall 396 m long. All of it is reckoned in the hall's own metres: x to the right, y up from the floor, z = -s (s = metres from the gate); F3.HM brings that into the world.
+// S3, the foundry: a hall 384 m long, on the axis of L2.HALL (11_ground.js). All of it is reckoned in the hall's own metres: x to the right, y up from the floor, z = -s (s = metres from the gate); F3.HM brings that into the world.
 const F3={
- // world: the axis runs from (160,-760) to (420,-1120); the floor lies 3 m above the water; the gate stands 8 m after the start of the stretch
- A:[160,3,-760],B:[420,3,-1120],gate:8,L:396,BAY:12,NB:33,
- COL:18,WALL:32,RAIL:15,EAVE:20,RIDGE:30,          // columns, outer walls (x), crane rail, foot of the trusses, ridge (y)
- OPEN:[336,384],                                    // here the roof is slid open
- RIV:[14,214],rw:2.1,ry:.75,                        // glowing river: from, to (s), half its width, height of the metal
+ L:384,BAY:12,NB:32,
+ COL:18,WALL:32,RAIL:15,EAVE:21,RIDGE:32,          // columns, outer walls (x), crane rail, foot of the trusses, ridge (y)
+ OPEN:[300,384],OW:12.5,                                    // from here the middle of the roof (OW to each side) is slid open: she climbs out there
+ RIV:[14,226],rw:2.1,ry:.75,                        // glowing river: from, to (s), half its width, height of the metal
  FUR:[152,176,200],FX:-25.5,                        // blast furnaces, left
  CONV:[160,192],CX:24,                              // converters, right
- LAD:{s:186,x:4.4,y:9.3,tilt:.92,k:1.3},                 // ladle: its trunnions
- HAM:[[226,1],[238,-1],[250,1],[262,-1],[274,1],[286,-1]],HX:11.5,HT:64,   // steam hammers: s and side; one stroke in 64 pictures (l2/notes/beat.md: right side = A, left side = B)
- MILL:[298,372],MX:0,BARV:3.2,                      // rolling mill and speed of the bar, m/s
- riv:s=>2.6*sin(s/31+.6)*sstep(0,40,s)*sstep(228,180,s),   // middle line of the river
+ LAD:{s:236,x:2.6,y:9.8,tilt:.92,k:1.3},POUR:[1504,1536,1696,1728],   // ladle: its trunnions; when it tips, pours, stops pouring, stands again (l2/notes/beat.md)
+ HAM:[[220,1],[252,-1],[260,1],[274,-1],[282,1],[296,-1]],HX:12.6,HT:64,   // steam hammers: s and side; one stroke in 64 pictures (l2/notes/beat.md: right side = A, left side = B)
+ MILL:[302,372],MX:0,BARV:3.2,                      // rolling mill and speed of the bar, m/s
+ riv:s=>2.6*sin((s-75)/29.5)*sstep(0,40,s),   // middle line of the river
 };
-F3.dir=V.norm(V.sub(F3.B,F3.A));F3.O=V.mad(F3.A,F3.dir,F3.gate);
-F3.HM=M.basis([-F3.dir[2],0,F3.dir[0]],[0,1,0],V.mul(F3.dir,-1),F3.O);F3.HI=M.invRigid(F3.HM);
+{const H=L2.HALL;F3.HM=M.basis([H.r[0],0,H.r[1]],[0,1,0],[-H.d[0],0,-H.d[1]],[H.o[0],H.floor,H.o[1]]);}F3.HI=M.invRigid(F3.HM);
 const FP=(x,y,s)=>[x,y,-s];
 // materials
-const FM={plate:1,rust:2,brick:3,pane:4,sand:5,deck:6,steel:7,hot:8,brass:9,sheet:10,fire:11,chain:12,glass:13,stone:14,river:15,coat:16,lamp:17,copper:18};
+const FM={plate:1,rust:2,brick:3,pane:4,sand:5,deck:6,steel:7,hot:8,brass:9,sheet:10,fire:11,chain:12,glass:13,stone:14,river:15,coat:16,lamp:17,copper:18,enamel:21};
 // colour (reflected share of light) for the light volume
-F3.ALB={1:[.10,.10,.11],2:[.16,.10,.07],3:[.24,.13,.09],4:[.03,.04,.05],5:[.26,.19,.14],6:[.12,.11,.11],7:[.4,.38,.36],8:[.1,.1,.1],9:[.4,.28,.12],10:[.13,.13,.15],11:[.3,.2,.13],12:[.08,.08,.08],13:[.05,.05,.06],14:[.25,.23,.21],15:[.1,.05,.03],16:[.07,.10,.12],17:[.3,.3,.3],18:[.35,.18,.11]};
+F3.ALB={1:[.10,.10,.11],2:[.16,.10,.07],3:[.24,.13,.09],4:[.03,.04,.05],5:[.26,.19,.14],6:[.12,.11,.11],7:[.4,.38,.36],8:[.1,.1,.1],9:[.4,.28,.12],10:[.13,.13,.15],11:[.3,.2,.13],12:[.08,.08,.08],13:[.05,.05,.06],14:[.25,.23,.21],15:[.1,.05,.03],16:[.07,.10,.12],17:[.3,.3,.3],18:[.35,.18,.11],21:[.6,.55,.45]};
 // light of hot metal, t = 0 dull .. 1 white hot; the same in the shaders
 F3.hot=t=>[14*Math.pow(t,1.6),6.6*Math.pow(t,2.9),1.9*Math.pow(t,5)];
 F3.BLUE=[.30,.62,1.45];                             // light of the windows
 // what glows in the light volume: material -> light it gives off (t is the last number of the vertex for hot things)
 F3.GAIN=5.5;                                       // the light the fire throws is stronger than the metal looks: else the picture would burn out
-F3.EMIT=(m,t)=>m===8||m===20?V.mul(F3.hot(t),F3.GAIN*(t>.5?1:.6)):m===15?V.mul(F3.hot(.64),F3.GAIN*.8):m===19?V.mul(F3.hot(.85),F3.GAIN*.6):m===4?F3.BLUE:m===17?[60,28,9]:[0,0,0];
+F3.EMIT=(m,t)=>m===8||m===20?V.mul(F3.hot(t),F3.GAIN*(t>.5?1:.6)):m===15?V.mul(F3.hot(.64),F3.GAIN*.8):m===19?V.mul(F3.hot(.85),F3.GAIN*.6):m===4?F3.BLUE:m===17?[60,28,9]:m===21?[3,2,1]:[0,0,0];
 
 // builder. A vertex: place 3, normal 3, panel 4 (where on its panel in metres, size of the panel), material, own number 0..1 (hot things: heat)
 class FB{constructor(){this.v=[];this.i=[];this.R=rng(97);}
