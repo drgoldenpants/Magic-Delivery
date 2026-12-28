@@ -20,6 +20,6 @@ One tune of 8 bars, made for this, goes through all places. It was invented with
 | S7 | G major | flute, then oboe with the tune, a reed below, plucked bass |
 | S8 | D major | up a scale over a drum; twelve strokes, each a D, the tune in long notes above; the last stroke is the last chord; the little box once more |
 
-Measured: exactly 180 s in Chromium; hammers and strokes begin within 0.1 picture of their place; all strokes 146.8/293.7/587.3 Hz (D); in every bar the strongest notes are those of its chord; the tune is the strongest or nearly strongest voice in S1, S3, S4, S5, S7; it lies some dB under the rest in S6 (thin on purpose) and at noon (under the bell); no clicks; peak below -1.5 dB.
+Measured: exactly 180 s in Chromium; hammers and strokes begin within 0.1 picture of their place; all strokes 146.8/293.7/587.3 Hz (D); in nearly every bar the strongest notes are those of its chord and of the tune (read off by eye from a table); the tune is the strongest or nearly strongest voice in S1, S3, S4, S5, S7; it lies some dB under the rest in S6 (thin on purpose) and at noon (under the bell); no clicks; peak below -1.5 dB.
 
 Not judged, because it needs ears: whether it is beautiful, whether the computed strings and winds sound pleasant, whether the balance is right on small loudspeakers, whether 112 pulses a minute feel right all the way.
