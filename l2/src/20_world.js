@@ -103,7 +103,6 @@ const collect=(n,cam,pc,D_L)=>{const D={solid:[],glass:[],glow:[],steam:[],lamp:
  for(const s of L2.list){if(n<s.from||n>=s.to||s.dead||L2.ONLY&&!s.always&&!L2.ONLY.some(k=>String(s.id).startsWith(k)))continue;
   // a mistake in one stretch must not take the others with it: it is noted (l2/draw.mjs prints it and ends with an error), and the stretch is left out
   try{if(!s.ready){s.kit=s.init?s.init(typeof KIT==='undefined'?null:KIT):null;s.ready=1;}
-  if(s.draw)D.air.push([s,c]),D.solid.push({own:{draw:(pass,U,vp)=>s.draw(n,c,pass,U,vp)},id:s,u:{},b:{c:cam.pos,r:1e9}});
   const put=(to,mesh,m,pm,u={})=>{const b={c:M.pt(m,mesh.c),r:mesh.r*big(m)};to.push({mesh,m,pm:pm||m,u,b});};
   const c={n,t:n/FPS,cam,pc,eye:cam.pos,her:L2.her(n),light:D_L,day,kit:s.kit,
    // a thing that draws itself with its own shaders, see the note
@@ -111,7 +110,8 @@ const collect=(n,cam,pc,D_L)=>{const D={solid:[],glass:[],glow:[],steam:[],lamp:
    solid:(mesh,m=ID,pm,u)=>put(D.solid,mesh,m,pm,u),glass:(mesh,m=ID,u)=>put(D.glass,mesh,m,null,u),
    // data: a set from L2.set, or for things that move a list of {m, pm, k}
    inst(mesh,data,u={}){if(!data.still){if(data.length)D.solid.push({mesh,list:data,u});return;}for(const c of data.cells)D.solid.push({mesh,cell:c,u,b:{c:c.c,r:c.r+(mesh.r+V.len(mesh.c))*c.s}});},
-   glow:q=>D.glow.push(q),steam:q=>D.steam.push(q),lamp:q=>D.lamp.push(q)};if(s.frame)s.frame.call(s,n,c);}catch(e){fail(s,e);}}
+   glow:q=>D.glow.push(q),steam:q=>D.steam.push(q),lamp:q=>D.lamp.push(q)};
+  if(s.draw){D.air.push([s,c]);D.solid.push({own:{draw:(pass,U,vp)=>s.draw(n,c,pass,U,vp)},id:s,u:{},b:{c:cam.pos,r:1e9}});}if(s.frame)s.frame.call(s,n,c);}catch(e){fail(s,e);}}
  return D;};
 const sticks=(m,pm,k)=>{const a=rows(m),b=rows(pm);for(let i=0;i<3;i++){gl.vertexAttrib4f(4+i,...a.slice(i*4,i*4+4));gl.vertexAttrib4f(8+i,...b.slice(i*4,i*4+4));}gl.vertexAttrib4f(7,...(k||[0,0,0,0]));};
 const drawList=(L,prog,vp,pass,U)=>{const main=pass!=='shadow';for(const q of L){if(q.b&&!sees(vp,q.b.c,q.b.r))continue;if(!main&&q.u.shade===0||pass==='mirror'&&q.u.mirror===0)continue;
