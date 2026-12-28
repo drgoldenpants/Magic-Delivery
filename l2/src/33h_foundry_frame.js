@@ -1,5 +1,5 @@
 // S3: puts the hall into the core (20_world.js): solid things in pass 'main', smoke in pass 'air', sparks last, on the blurred picture (pass 'over')
-F3.init=()=>{if(F3.ready)return;F3.ready=1;const parts=[...F3.hall(),...F3.hang(),...F3.works(),...F3.machines(),...F3.brass()];F3.light(parts);
+F3.init=()=>{if(F3.ready)return;F3.ready=1;const parts=[...F3.hall(),...F3.hang(),...F3.works(),...F3.machines(),...F3.brass(),...F3.end()];F3.light(parts);
  const mk=(id,f)=>{const p=parts.find(q=>q.id===id);if(p)p.move=f;};mk('ladle',n=>F3.ladM(n));mk('bath',n=>F3.ladM(n));mk('bail',n=>F3.ladM(n,0));mk('jet',n=>M.tr(...V.sub(F3.lip(n),F3.lip(0))));mk('rope',n=>{const D=F3.LAD,w=.010*sin(n/30*TAU/5.6),y=F3.RAIL+4;return M.mul(M.tr(D.x,y,-F3.ls(n)),M.mul(M.rz(w),M.tr(-D.x,-y,D.s)));});mk('crane',n=>M.tr(0,0,F3.LAD.s-F3.ls(n)));mk('pit',n=>M.tr(0,0,F3.ls(0)-F3.ls(n)));
  F3.parts=parts.map(p=>({id:p.id,move:p.move,mesh:new Mesh(new Float32Array(p.b.v),[3,3,4,2],p.b.i,p.at||[0,0,0,1],[4])}));
  F3.p={solid:new Prog('f3',FS_F3,VS_F3),depth:new Prog('f3depth','void main(){}',VS_F3),fog:new Prog('f3fog',FS_F3FOG),mix:new Prog('f3mix',FS_F3MIX),spark:new Prog('f3spark',FS_F3SPARK,VS_F3SPARK)};
