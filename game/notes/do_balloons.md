@@ -18,5 +18,6 @@ For the sound: rush of the swing 10-45, rubber balloons squeaking together 40-60
 
 - The film's clock runs at a sixth of its pace at the mast (about 34-98), never back.
 - Measured on the draft (640x360): picture 0 = V 3734 and picture 149 = V 3796 (mean difference 0 and 0.007 of 255); with 30 pictures of film before and after it no single jump (largest 1.43 times its neighbours at 100, the bunch passing close to the eye); flicker 7 %.
+- Final clip `game/play/media/do_balloons.mp4`: drawn at 1920x1080 with the film's pictures first in every browser (`drawBranch`), 150 pictures, 1280x720, 30/s, 2.9 MB (CRF 24), key pictures every 30, no sound. In the videos: into the clip 16.0 (neighbours 15.4 and 15.7), out of it into V 3797 18.2 (17.9 and 18.7); no single jump; flicker 6 %.
 - Stills only: nobody has seen it in motion.
 - Sheet `do_balloons.jpg`: 0 8 16 24 32 / 40 48 56 64 72 / 78 82 86 90 94 / 98 102 106 110 116 / 122 128 134 141 149.
