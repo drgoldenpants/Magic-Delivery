@@ -18,7 +18,7 @@ What is different from PLAN.md, and why
 - S6 is one great bow to the left, at most y 433 (not 520): higher would make the dive to the garden steeper than 31 degrees.
 - Garden and clock tower stand nearer: palm house from (-152,-2034) to (-200,-1881), floor y 139; tower at (-312,-1672). Only so there is time to go round the clock slowly.
 - She passes the clock at the height of its faces (y 181 to 228), not up from the ground. The tower has four faces, so one is seen from everywhere.
-- The last look is from the north-west over the tower: garden, harbour, engine, foundry and clock are all in the picture, the canal behind the foundry at the right.
+- The last look is from the north-west over the tower: garden, harbour, engine, foundry and clock are all in the picture, the canal far behind at the right. The last 80 pictures are nearly still.
 
 How to use it
 - `L2.way(n)`, `L2.her(n)`: see the head of the file. `mkCam(w.rot, w.eye, w.F)`. Half pictures are fine.
@@ -28,4 +28,4 @@ How to use it
 
 Changing it: `l2/tools/way_keys.py`, then `python3 l2/tools/way.py && node l2/tools/way_check.mjs`; pictures: `node l2/tools/way_view.mjs <folder> [--film]`.
 
-Known, still to do: lamp and ladle are clear a little under 3 s in the upright window (2.8 and 2.4 s); between 4800 and 5200 the eye looks at the clock from her side, so she is seen half from the side; nothing has been judged in motion yet.
+Checked by numbers (`way_check.mjs`): each of the ten things is clear for 3 s or more, also in the upright window with her head in it. The ladle's crane carries it slowly along the hall (5 m/s), so it is seen long enough. A face of the clock is in the picture from 4600 to 5040; she is seen from behind all the time, at most 28 degrees from the side (4964). Nothing has been judged with her real body yet.
