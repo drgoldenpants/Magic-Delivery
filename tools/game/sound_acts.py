@@ -7,7 +7,7 @@ import part_sea as SEA, part_sky as SKY
 TRAIN=dict(B=624,PORT=116,P=68,BAG=(13,34),ARM=(18,36),SWINGS=(68,82),QUIET=(80,118),HOOK=54,LET=58,W1=(74,79),W2=(85,106),RING=92,
  EYE=((20,4.05,5.25,4.5),(40,2.92,4.56,1.86),(54,2.66,4.46,1.42),(74,2.68,4.48,1.27),(94,2.80,5.05,-.55),(118,2.72,6.3,-6.05),(150,2.44,7.5,-12.75),(186,2.41,7.8,-17.6)))      # the eye on the train: metres right of the rails, above them, behind the back wall of the cab
 FLOWERS=dict(B=1440,N=144,JOIN=1542,RET=(108,139),REL=110,IN=33,PICK=58,OUT=62,UP=82,PETALS=36,SWAT=(94,102))
-LINER=dict(B=2123,PORT=130,P=72,TURN=(6,80),GRAB=46,BACK=63,LET=70,LAND=100,BOUNCE=(109,114),PAPER=105,HORN=(104,136),WAVE=(116,143),EVERY=11)
+LINER=dict(B=2123,N=270,JOIN=2262,RET=(214,262),AWAY=(136,206),RUSH=((140,0),(160,.25),(178,.75),(202,1),(240,.9),(262,.5)),BOW=217,TURN=(6,80),GRAB=46,BACK=63,LET=70,LAND=100,BOUNCE=(109,114),PAPER=105,HORN=(104,136),WAVE=(113,138),EVERY=11)
 PLANE=dict(B=3262,PORT=125,P=75,SLIDE=(0,38),KNOCK=(43,50,57),LIGHT=64,BLINDS=(68,71,74,77,79,81,122),MEOW=84,LAMPS=(108,122,136),HOP=((70,81),(97,108)),OUT=(78,130),ROCK=(103,123,143),WAVE=(112,144),EVERY=16)
 class Act(Sheet):                                              # D: dry, near her; W: in the open air. Levels are those of the finished film
     def __init__(s,M,air,share): s.M=M; s.N=M['N'] if 'JOIN' in M else M['PORT']+M['P']; s.port=M['N']-44 if 'JOIN' in M else M['PORT']; super().__init__(s.N/FPS); s.W=Sheet(s.sec); s.air=(air,share); s.r=np.random.default_rng(M['B'])
@@ -65,7 +65,7 @@ def do_flowers():
 def do_liner():
     M=LINER; A=Act(M,2.6,.5); r=A.r; n=A.n; f=A.t*FPS; a,b=M['TURN']
     bed=shade(2095,2185,A.sec,91,.4)*db(A.curve([(0,0),(40,-1),(90,-2),(200,-2)]))[:,None]
-    e=SEA.engine(n,7.1,92,92,.7); w=np.clip((f-8)/50,0,1); bed+=place(e/rms(e),0.)*(w*db(-31))[:,None]; x=noise(n,93,.8); x=band(x,140,900,1); bed+=x/rms(x)*(w*wander(n,.8,94,.6,1)*db(-32))[:,None]                      # over the deck: engines far below, the fans of the superstructure
+    e=SEA.engine(n,7.1,92,92,.7); w=np.clip(np.minimum((f-8)/50,(M['BOW']+22-f)/50),0,1); bed+=place(e/rms(e),0.)*(w*db(-31))[:,None]; x=noise(n,93,.8); x=band(x,140,900,1); bed+=x/rms(x)*(w*wander(n,.8,94,.6,1)*db(-32))[:,None]                      # over the deck: engines far below, the fans of the superstructure
     A.near(SEA.swing(1.6,95,190,980,.45),a,-24,-.15); A.near(SEA.swing(1.5,96,160,700,.5),b-30,-26,.2); k=int(1.7*SR); A.near(place(band(SKY.flutter(k,14+0*np.arange(k),220,1500,97,.035).mean(1),150,1800)*np.sin(np.pi*np.arange(k)/k)**1.2,-.05),a+4,-29)          # she brakes in a climb, turns over the deck; the dress beats
     for p,s,l,pan in ((20,98,-33,.6),(78,99,-35,-.6)): A.wide(SEA.gull(s,3,1.,1.8),p,l,pan)
     G=M['GRAB']; A.near(OPEN.leather(r,.35),G-7,-28,.15); A.near(OPEN.buckle(r,3),G-4,-27,.15); A.near(paper_(.30,101),G,-25,.15)                                             # out of the pack: stiff paper, string
@@ -81,6 +81,10 @@ def do_liner():
     a,b=M['WAVE']
     for i in range(int((b-a-12)/(M['EVERY']/2))): A.near(swish(.36,380,2200 if i%2 else 1800,120+i),a+9+i*M['EVERY']/2,-31,.14 if i%2 else .02)
     A.wide(SEA.gull(121,4,1.05,1.3),h1+4,-30,-.5)
+    # she turns back and flies on along the whole deck and out over the bow: a long lean, wind that grows with her way, the dress beats; the engines and the last paper stay behind, the bow wave comes up from below
+    a,b=M['AWAY']; A.near(SEA.swing((b-a)/FPS*.8,125,180,900,.5),a,-22.5,.2); v=A.curve(M['RUSH']); x=sweep(noise(n,126,.7),230+780*v,1.7); bed+=x/rms(x)*(v**1.2*(.75+.25*wander(n,5,127))*db(-23.5))[:,None]
+    k=int(1.8*SR); A.near(place(band(SKY.flutter(k,17+0*np.arange(k),220,1700,128,.035).mean(1),150,2000)*np.sin(np.pi*np.arange(k)/k)**1.2,.05),a+22,-27)
+    q=np.exp(-((f-M['BOW'])/15)**2); x=band(noise(n,129,.95),220,1500); bed+=x/rms(x)*(q*wander(n,4,130,.6,1)*db(-25))[:,None]
     return A.done(bed,.5,1.4)
 def paper_(d,seed,lo=900,hi=5200,folds=6):
     n=int(d*SR); r=np.random.default_rng(seed); o=.5*swish(d,lo,hi,seed,.35)
