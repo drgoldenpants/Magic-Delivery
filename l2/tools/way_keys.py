@@ -1,8 +1,9 @@
 # The keys of the course. A leg: from picture a to picture b through points (x, y, z, speed there, tol): the pictures between are shared out by the speeds.
-import math
-JERK = 6e-3      # price of a jerk
-CLIMB, LEVEL = .55, -5.   # how much the eye looks up and down with the course; degrees it looks down on the flat
-ROLL, HROLL = .42, .95    # how much of the turn's lean the eye takes, and she
+# The course is that of the EYE; she is always 2.7 to 2.9 m before it and .55 to 1.2 m below.
+import json, math, os
+JERK = 6e-3               # price of a jerk
+CLIMB, LEVEL = .60, -11.  # how much the eye looks up and down with the course; degrees it looks down on the flat
+ROLL, HROLL = 5., .95     # the eye leans at most so many degrees; how much of the turn's lean she takes
 WAY = []
 def leg(a, b, P):
     D = [0.]
@@ -11,42 +12,64 @@ def leg(a, b, P):
     for p, d in zip(P, D):
         m = a + (b - a) * d / D[-1]
         if not WAY or m > WAY[-1][0] + 1: WAY.append((m, *p[:3], p[4] if len(p) > 4 else 1.2))
-def arc(cx, cz, r, a0, a1, y0, y1, v, k, r1=None):   # round a middle; degrees, 0 = east, 90 = north, + = to the left (seen from above)
+# the three great blocks: their own metres (-z the way she flies in) into the world
+PLACE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'way_place.json')))
+def into(k):
+    q = PLACE[k]; o = q.get('O') or q['C']; P = q.get('P', [0, 0, 0]); c, s = math.cos(math.radians(q['yaw'])), math.sin(math.radians(q['yaw']))
+    def f(x, y, z, *r): x, y, z = x - P[0], y - P[1], z - P[2]; return (o[0] + c * x + s * z, o[1] + y, o[2] - s * x + c * z, *r)
+    return f
+FND, ENG, HAR = into('foundry'), into('engine'), into('harbour')
+def hall(l, u, y, v, tol=.9): return FND(u, y, -l, v, tol)      # foundry: metres from the gate, to the right, over its floor
+def round_(cx, cz, r, a0, a1, y0, y1, v, k, r1=None, v1=None):  # round a middle; degrees, 0 = east, 90 = north, + = to the left (seen from above)
     o = []
     for i in range(k + 1):
-        u = i / k; w = math.radians(a0 + (a1 - a0) * u); q = r + ((r1 or r) - r) * u; o.append((cx + q * math.cos(w), y0 + (y1 - y0) * u, cz - q * math.sin(w), v, 1.))
+        u = i / k; w = math.radians(a0 + (a1 - a0) * u); q = r + ((r1 or r) - r) * u; o.append((cx + q * math.cos(w), y0 + (y1 - y0) * u, cz - q * math.sin(w), v + ((v1 or v) - v) * u, 1.))
     return o
 # S1 the roofs: from rest on the terrace, over her own ridge, down into the steep street
 leg(40, 600, [(-1, 62, 6, .6, .4), (-.6, 62.5, 2, 4), (0, 65.5, -8, 8), (1, 69.5, -24, 12), (-1, 67, -48, 14), (-6, 55, -78, 15.5), (-8, 44, -106, 16.5), (-2, 34, -134, 16.5), (8, 24.5, -164, 16), (15, 18.5, -192, 15.5), (21, 15.5, -220, 15.5), (31, 13.5, -247, 17)])
 # S2 the canal
-leg(600, 1270, [(31, 13.5, -247, 17), (45, 10, -280, 20), (63, 7.2, -318, 23), (79, 6.2, -358, 24.5), (94, 6.6, -402, 25), (108, 7.4, -448, 25), (119, 7.4, -496, 25), (126, 7, -545, 25), (130, 6.8, -595, 25), (135, 6.8, -645, 24), (147, 7.6, -697, 23), (164, 9.5, -748, 21), (184, 11, -789, 20)])
-# S3 the foundry: along is measured from the gate (185,-792) on (.585,-.811), side to the right of it
-def hall(l, s, y, v, tol=1.): return (185 + .585 * l + .811 * s, y, -792 - .811 * l + .585 * s, v, tol)
-leg(1270, 2010, [(184, 11, -789, 20), hall(45, -5, 9.5, 19), hall(95, 5, 9.5, 18.5), hall(140, 7, 11.5, 18), hall(185, -2, 14, 17.5), hall(225, -8, 15, 17.5), hall(265, -4, 15, 18), hall(300, 2, 19, 18.5), hall(330, 3, 27, 19), hall(360, 1, 38, 19), hall(395, 0, 47, 19), hall(440, 0, 50, 18.5), hall(490, 0, 52, 17.5)])
-# S4 the engine tower, middle (492,-1273): once and a little round the main shaft, to the left, rising
-leg(2010, 2730, [hall(490, 0, 52, 17.5)] + [hall(519, 0, 54, 17)] + arc(492, -1273, 32, -36, 352, 57, 158, 16.2, 14, 33)[0:] + [(524.5, 164, -1300, 17), (524, 170, -1330, 19), (524, 176, -1362, 22)])
-# S5 the sky harbour: along the striped airship, under it, up between two that cast off
-leg(2730, 3370, [(524, 176, -1362, 22), (526, 187, -1410, 26), (525, 203, -1465, 28), (519, 222, -1520, 30), (512, 238, -1572, 30), (507, 246, -1622, 30), (499, 243, -1672, 30), (482, 236, -1722, 31), (462, 240, -1772, 32), (451, 258, -1822, 33), (450, 283, -1876, 34), (452, 306, -1934, 35), (450, 324, -1990, 36)])
-# S6 the high air: a great bow to the left
-leg(3370, 3980, [(450, 324, -1990, 36), (440, 346, -2055, 39), (418, 368, -2125, 41), (380, 390, -2195, 42), (326, 410, -2255, 43), (258, 426, -2300, 43), (182, 434, -2325, 43), (104, 432, -2328, 43), (28, 418, -2308, 43), (-38, 390, -2270, 43), (-90, 350, -2220, 42), (-123, 306, -2170, 39)])
-# S7 the glass garden: the palm house from (-150,-2030) to (-204,-1880)
-leg(3980, 4650, [(-123, 306, -2170, 39), (-139, 262, -2136, 35), (-146, 216, -2106, 30), (-148, 180, -2076, 24), (-150, 159, -2046, 18), (-155, 149, -2018, 15), (-168, 146, -1984, 14), (-176, 146.5, -1950, 14), (-190, 148, -1914, 14.5), (-205, 148, -1880, 17), (-218, 149, -1850, 20), (-232, 152, -1820, 23), (-246, 158, -1790, 25)])
-# S8 the clock tower, middle (-330,-1640): round it to the right, rising past its faces, then out to the north-west and a look back over all
-leg(4650, 5290, [(-246, 158, -1790, 23), (-254, 164, -1757, 22.5), (-260, 170, -1722, 22), (-263, 176, -1690, 21)] + arc(-312, -1672, 49, -4, -172, 182, 228, 19, 9, 52) + [(-364, 236, -1692, 18), (-370, 246, -1717, 15.5), (-381, 256, -1740, 12), (-393, 264, -1757, 8), (-402, 268, -1767, 4)])
-leg(5290, 5399, [(-402, 268, -1767, 1.5), (-406, 270, -1771, .5)])
+leg(600, 1270, [(31, 13.5, -247, 17), (45, 10, -280, 20), (63, 7.2, -318, 23), (79, 6.2, -358, 24.5), (94, 6.6, -402, 25), (108, 7.4, -448, 25), (119, 7.4, -496, 25), (126, 7, -545, 25), (130, 6.8, -595, 25), (135, 6.8, -645, 24), (147, 7.6, -697, 23), (164, 9.5, -748, 21), (184, 11, -789, 19)])
+# S3 the foundry: along the river of iron, left past the ladle, between the hammers, up through the open roof
+leg(1270, 1960, [hall(0, -.5, 8, 19), hall(45, -3.6, 6.8, 17), hall(95, 2.4, 6.6, 15), hall(140, -.6, 7.2, 13.5), hall(170, -3.4, 7.8, 13.5), hall(190, -3.4, 8, 14.5), hall(215, -1.6, 8.4, 17.5), hall(250, 1.2, 9, 20.5), hall(285, 1, 10.5, 21.5), hall(318, 0, 15.5, 22.5), hall(350, 0, 24, 23.5), hall(384, 0, 33.5, 24), hall(415, 0, 38, 24), ENG(0, 41.5, 262, 23.5)])
+# S4 the great engine: through the nave and the great wheel, once round the main shaft, rising, out ahead
+E4 = [ENG(0, 41.5, 262, 23.5), ENG(0, 41.6, 220, 23), ENG(0, 41.6, 180, 22, 1.), ENG(-1, 42, 145, 21, .8), ENG(-4, 43, 110, 20, .8), ENG(-9, 44.6, 76, 18.5, .8), ENG(-14, 46.6, 46, 17.5, .8), ENG(-17, 48.2, 30, 16.5, .6), ENG(-21.5, 50.6, 13, 16, .8)]
+for g in range(8, 345, 21): t = math.radians(g); E4.append(ENG(-24.5 * math.cos(t), 52 + 94 * g / 360, -24.5 * math.sin(t), 15.3, .9))
+E4 += [ENG(-22.8, 148.5, -13, 16, .9), ENG(-17, 151, -33, 17.5, .9), ENG(-10, 152.3, -50, 19, .8)]
+leg(1960, 2710, E4)
+# S5 the sky harbour, in its helper's own course: along the striped airship (it on her right, between her and the sun), under the freighter's belly, up between two that cast off
+H5 = [(2860, 660, 236, -1592), (2920, 661, 250, -1652), (2980, 658, 257, -1712), (3040, 648, 268, -1776), (3100, 630, 285, -1842), (3160, 613, 300, -1905), (3220, 601, 316, -1965), (3280, 583, 344, -2020), (3340, 553, 380, -2072), (3400, 524, 404, -2114), (3450, 500, 420, -2150)]
+a, b = ENG(-10, 152.3, -50), HAR(*H5[0][1:]); WAY += [(n, *HAR(x, y + .5, z), 1.6) for n, x, y, z in H5]
+# S6 the high air: a great bow to the left, down to the garden
+c = HAR(*H5[-1][1:])
+leg(3450, 4172, [(*c, 30), (c[0] - 50, c[1] + 12, c[2] - 55, 33), (330, 405, -2172, 35), (246, 407, -2232, 37), (152, 396, -2266, 38), (58, 373, -2275, 39), (-30, 341, -2259, 39), (-94, 305, -2224, 37), (-129, 268, -2183, 35), (-144, 231, -2145, 31), (-149, 198, -2110, 26), (-149.5, 173.5, -2078, 20), (-150, 159.5, -2046, 15.5)])
+# S7 the glass garden: the palm house from (-152,-2034) to (-200,-1881)
+leg(4172, 4600, [(-150, 159.5, -2046, 15), (-155, 149.5, -2018, 13), (-168, 146.5, -1984, 12.3), (-176, 146.5, -1950, 12.3), (-190, 148, -1914, 12.8), (-205, 148.5, -1880, 14.5), (-219, 150, -1850, 16)])
+# S8 the clock tower, middle (-312,-1672): straight towards the north face while it gets twelve, round the tower to the left, over the south-west, and still
+leg(4600, 4985, [(-219, 150, -1850, 16), (-236, 156, -1818, 16.5), (-254, 166, -1784, 16), (-272, 180, -1752, 14.5), (-288, 194, -1727, 12.5), (-306, 205, -1715.5, 13)])
+leg(4985, 5330, [(-306, 205, -1715.5, 13)] + [(*q[:4], 2.5) for q in round_(-312, -1672, 42, 98, 216, 208, 250, 14, 8, 61, 3.5)] + [(-359, 252, -1633, 2)])
+leg(5330, 5399, [(-359, 252, -1633, 1.2), (-357.8, 252.4, -1631, .4)])
 WAY[-1] = (5420, *WAY[-1][1:4], .4)
-# (from, to, ramp, target, share)
+def whale(m, p, d):   # about where the whale of 36z_high_scene.js is: left, up, back in her frame
+    K = [(3400, 235, -90, -60), (3560, 120, -56, -70), (3640, 60, -15, -66), (3700, 31, .5, -50), (3760, 20.5, 3, -26), (3820, 18.5, 1.5, -2), (3875, 24, -14, 8), (3930, 44, -52, 6), (4000, 78, -84, -14)]
+    q = [np.interp(m, [k[0] for k in K], [k[i] for k in K]) for i in (1, 2, 3)]; h = math.hypot(d[0], d[2]); f = (d[0] / h, d[2] / h)
+    return (p[0] + f[1] * q[0] - f[0] * q[2], p[1] + q[1], p[2] - f[0] * q[0] - f[1] * q[2])
+def look(yaw, pitch): return ('dir', math.radians(yaw), math.radians(pitch))   # degrees right of north, up
+# (from, to, ramp, target, share[, 1: however far to the side])
 LOOK = [(-100, 60, 70, (-30, 50, -120), 1., 1),
-        (1520, 1610, 60, (328, 17, -982), .35),
-        (2210, 2290, 60, (462, 97, -1311), .30),
-        (2350, 2425, 60, (466, 137, -1234), .27),
-        (2850, 2960, 80, (470, 262, -1645), .35),
-        (4790, 5010, 110, (-312, 206, -1672), .37, 1),
-        (5340, 5700, 285, (180, 40, -1525), 1., 1)]
-FACE = (5030, 5230)   # from here she turns with the eye, for she hovers
-# her place before the eye: picture, right, up, ahead (metres). Up is always below nought: the eye is above her
-HER = [(0, .3, -.62, 3.4), (75, -.35, -.62, 3.6), (200, -.9, -.75, 5.6), (330, .7, -.8, 6.2), (450, 1.1, -.75, 5), (560, -.6, -.65, 3.9), (690, -1.2, -.75, 5.4), (830, .4, -.65, 3.8), (960, 1.3, -.75, 5.6), (1080, .7, -.7, 4.8), (1210, -.2, -.65, 3.9), (1340, 1.2, -.75, 5.6),
-       (1470, -1.1, -.75, 5.6), (1590, -.5, -.65, 4.0), (1720, 1.2, -.75, 5.4), (1850, -.3, -.8, 6.2), (2000, -.8, -.75, 5.2), (2140, 1.1, -.8, 5.4), (2270, .8, -.85, 6.0), (2420, .4, -.8, 5.0), (2560, -.8, -.85, 6.0), (2700, .5, -.65, 3.9), (2850, 1.4, -.8, 6.0), (2990, .3, -.7, 4.4),
-       (3130, -1.3, -.8, 6.0), (3280, .8, -.75, 5.0), (3410, .9, -.65, 3.9), (3560, -.9, -.85, 6.6), (3720, -.3, -.7, 4.6), (3860, .9, -.8, 5.8), (4010, -.9, -.85, 6.2), (4160, .2, -.7, 4.4), (4290, -.7, -.62, 3.6), (4420, .7, -.65, 4.0), (4540, -1.0, -.75, 5.2), (4680, -.8, -.8, 5.8),
-       (4820, -1.1, -.75, 5.2), (4960, -.6, -.75, 5.0), (5100, -.9, -.85, 6.2), (5240, -.4, -.8, 5.6), (5399, -1.0, -.72, 4.6)]
-FOC = [(0, 1.45), (300, 1.35), (5150, 1.35), (5399, 1.25)]
+        (1040, 1100, 70, (158, 6, -688), .4),
+        (1460, 1590, 70, FND(5.0, 7.5, -187), .55),
+        (2215, 2332, 62, ENG(-10, 77, -37), .40),
+        (2398, 2490, 62, ENG(33.5, 94, 0), .42),
+        (2760, 3010, 90, look(18, 3), .5),
+        (3110, 3290, 70, look(-14, 9), .5),
+        (3330, 3440, 60, look(-18, 0), .4),
+        (3660, 3812, 80, whale, .43, 1),
+        (4760, 5010, 110, (-312, 203, -1672), .45, 1),
+        (5010, 5180, 110, (-312, 215, -1672), .15, 1),
+        (5330, 5700, 320, (240, 60, -1700), 1., 1)]
+FACE = (5030, 5250)   # from here she turns with the eye, for she hovers
+# her place before the eye: picture, metres to the right, metres ahead. She swings slowly from side to side
+HER = [(0, .5, 2.75), (100, -.3, 2.75), (300, -.75, 2.85), (560, .5, 2.75), (720, .6, 2.85), (1010, -.45, 2.85), (1270, .5, 2.8), (1530, -.5, 2.8), (1800, .7, 2.85), (2210, .7, 2.8), (2520, -.5, 2.8), (2820, -.35, 2.85), (3130, -.75, 2.8), (3440, .5, 2.8), (3740, -.4, 2.9), (4060, .6, 2.8), (4300, -.75, 2.75), (4600, .6, 2.8), (4930, .75, 2.8), (5200, -.55, 2.85), (5399, -.8, 2.9)]
+SEAT = 3.5            # degrees her seat is below the middle of the picture
+UP = (.56, 1.9)      # the eye is at least and at most so much over her
+FOC = [(0, 2.0), (300, 1.85), (640, 1.8), (1270, 1.75), (1600, 1.7), (2000, 1.65), (2240, 1.45), (2500, 1.45), (2720, 1.6), (3000, 1.6), (3300, 1.6), (3700, 1.65), (4100, 1.75), (4300, 1.85), (4650, 1.75), (4960, 1.6), (5399, 1.5)]

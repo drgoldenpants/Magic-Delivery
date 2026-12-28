@@ -2,7 +2,7 @@
 // plan.svg: from above and from the side. The lines of the pictures go to l2/tools/way_draw.py, which makes sheet.jpg (pictures side by side) and with --film way.mp4
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';import {join,dirname} from 'node:path';import {fileURLToPath} from 'node:url';import vm from 'node:vm';import {spawn} from 'node:child_process';
 const A=process.argv.slice(2),flag=k=>{const i=A.indexOf('--'+k);if(i<0)return false;A.splice(i,1);return true;},opt=(k,d)=>{const i=A.indexOf('--'+k);return i<0?d:A.splice(i,2)[1];},FILM=flag('film'),AT=opt('at',''),STEP=+opt('step',FILM?1:60),[SW,SH]=opt('size',FILM?'640x360':'480x270').split('x').map(Number),OUT=A[0]||'.';mkdirSync(OUT,{recursive:true});
-const HERE=dirname(fileURLToPath(import.meta.url)),R=join(HERE,'../..'),rd=f=>readFileSync(join(R,f),'utf8');vm.runInThisContext(rd('src/00_math.js')+'\n'+rd('l2/src/10_way.js')+'\n'+rd('l2/src/11_ground.js')+'\nglobalThis.L2=L2;globalThis.V=V;globalThis.M=M;');
+const HERE=dirname(fileURLToPath(import.meta.url)),R=join(HERE,'../..'),rd=f=>readFileSync(join(R,f),'utf8');vm.runInThisContext(rd('src/00_math.js')+'\n'+rd('l2/src/10_way.js')+'\n'+rd('l2/src/10z_blocks.js')+'\n'+rd('l2/src/11_ground.js')+'\nglobalThis.L2=L2;globalThis.V=V;globalThis.M=M;');
 const N=L2.N,COL=['#5b8cff','#a77bff','#ff8a3c','#e8c63a','#ff7aa8','#7fd0ff','#5fdc8a','#fff2b0'];
 {// plan
  const o=[],X0=-560,Z0=-2460,W=1300,H=2600,q=v=>v.toFixed(1),ln=(a,b,c,w=1,sy=0)=>o.push(`<line x1="${q(a[0]-X0)}" y1="${q(a[1]-Z0)}" x2="${q(b[0]-X0)}" y2="${q(b[1]-Z0)}" stroke="${c}" stroke-width="${w}"/>`),tx=(x,z,t,c='#fff',s=20)=>o.push(`<text x="${q(x-X0)}" y="${q(z-Z0)}" fill="${c}" font-size="${s}" font-family="sans-serif">${t}</text>`);

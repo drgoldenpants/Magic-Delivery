@@ -6,7 +6,7 @@ import json, math, os, sys, numpy as np
 from scipy.interpolate import BSpline, CubicSpline, PchipInterpolator
 from scipy.ndimage import gaussian_filter1d
 HERE = os.path.dirname(os.path.abspath(__file__)); N = 5400; KN = 15; DEG = 5
-S = [0, 600, 1270, 1980, 2730, 3370, 3980, 4650, 5400]
+S = [0, 600, 1270, 1960, 2712, 3466, 4172, 4816, 5400]
 exec(open(os.path.join(HERE, 'way_keys.py')).read())   # WAY, LOOK, HER, FOC
 n = np.arange(N, dtype=float); PAD = 150              # the curves go on a little before and after, so the ends are quiet
 t = np.arange(-PAD - DEG * KN, N + PAD + (DEG + 1) * KN, KN).astype(float); K = len(t) - DEG - 1
@@ -32,18 +32,22 @@ def main():
     W = np.zeros(len(x)); Y = yaw.copy(); Q = base.copy()
     for k in LOOK:   # (from, to, ramp, target, share[, 1: however far to the side])  target: a point, or a name of WHERE with a function of n
         a0, b0, r, tg, sh = k[:5]; u = np.clip(np.minimum((x - a0) / r + 1, (b0 - x) / r + 1), 0, 1); u = u * u * u * (u * (6 * u - 15) + 10) * sh
-        q = np.array([tg(m) for m in x]) if callable(tg) else np.broadcast_to(np.array(tg, float), p.shape); e = q - p
+        if callable(tg): D8 = np.stack([G(v[:, i], 30) for i in range(3)], 1); q = np.array([tg(m, p[i], D8[i]) for i, m in enumerate(x)])
+        elif tg[0] == 'dir': q = p + 1000 * np.array([math.sin(tg[1]), math.tan(tg[2]), -math.cos(tg[1])])
+        else: q = np.broadcast_to(np.array(tg, float), p.shape)
+        e = q - p
         ty = np.arctan2(e[:, 0], -e[:, 2]); dy = np.arctan2(np.sin(ty - Y), np.cos(ty - Y)); tp = np.arctan2(e[:, 1], np.hypot(e[:, 0], e[:, 2])); u = u * (np.exp(-(dy / 1.15) ** 4) if len(k) < 6 else 1); Y = Y + dy * u; Q = Q + (tp - Q) * u   # a thing beside or behind her does not pull
     Y = np.unwrap(Y)
     lat = (a[:, 0] * np.cos(Y) + a[:, 2] * np.sin(Y)); roll = -np.arctan(G(lat, 9) / 9.81)      # + left side up? see rot(): roll > 0 turns the eye to the left
-    s = 1 / np.full(len(x), 1.); ang = fit(x[::3], np.stack([G(Y, 6), G(Q, 6), ROLL * G(roll, 10)], 1)[::3], s[::3], 2e-4)
+    s = 1 / np.full(len(x), 1.); ang = fit(x[::3], np.stack([G(Y, 6), G(Q, 6), math.radians(ROLL) * np.tanh(G(roll, 14) / math.radians(20))], 1)[::3], s[::3], 2e-4)
     # her place before the eye, in the eye's frame turned upright: right, up, ahead; and how she lies in the turn (from her own course)
-    H = np.array(HER, float); hr = PchipInterpolator(H[:, 0], H[:, 1:4]); at = np.arange(-PAD, N + PAD, 10.); hc = fit(at, hr(np.clip(at, H[0, 0], H[-1, 0])), np.ones(len(at)), 4e-3)
+    H = np.array(HER, float); hr = PchipInterpolator(H[:, 0], H[:, 1:3]); at = np.arange(-PAD, N + PAD, 10.); hc = fit(at, hr(np.clip(at, H[0, 0], H[-1, 0])), np.ones(len(at)), 4e-3)
     F = np.array(FOC, float); fc = fit(at, PchipInterpolator(F[:, 0], F[:, 1])(np.clip(at, F[0, 0], F[-1, 0])), np.ones(len(at)), 4e-3)
-    A, h = ev(ang, x), ev(hc, x); cy, sy = np.cos(A[:, 0]), np.sin(A[:, 0]); h[:, 1] += h[:, 2] * np.tan(np.minimum(A[:, 1] + .06, 0)) * .75; hc = fit(x[::3], h[::3], np.ones(len(x[::3])), 2e-4); h = ev(hc, x)   # in a dive she goes down with the picture; in a climb the eye stays above her
+    A, h0 = ev(ang, x), ev(hc, x); cy, sy = np.cos(A[:, 0]), np.sin(A[:, 0]); u = h0[:, 1] * np.tan(np.clip(-A[:, 1] + math.radians(SEAT), 0, .6)); u = np.maximum(u, UP[0]); u = UP[1] - np.log1p(np.exp((UP[1] - u) * 8)) / 8 + 0; u = np.where(u < UP[0], UP[0], u)
+    hc = fit(x[::3], np.stack([h0[:, 0], -G(u, 14), h0[:, 1]], 1)[::3], np.ones(len(x[::3])), 2e-4); h = ev(hc, x)   # the eye looks down on her as much as it looks down at all, but is always above her
     b = p + np.stack([cy * h[:, 0] + sy * h[:, 2], h[:, 1], sy * h[:, 0] - cy * h[:, 2]], 1)
     bv = np.gradient(b, axis=0) * 30; ba = np.gradient(bv, axis=0) * 30; hs = np.hypot(bv[:, 0], bv[:, 2]); k = np.clip((hs - 1.5) / 5, 0, 1); k = k * k * (3 - 2 * k); u = np.clip((x - FACE[0]) / (FACE[1] - FACE[0]), 0, 1); k = k * (1 - u * u * u * (u * (6 * u - 15) + 10))
-    by = np.unwrap(np.arctan2(bv[:, 0], -bv[:, 2])); by = A[:, 0] + np.arctan2(np.sin(by - A[:, 0]), np.cos(by - A[:, 0])) * k; bp = np.arctan2(bv[:, 1], np.maximum(hs, 4.)) * .8 * k
+    by = np.unwrap(np.arctan2(bv[:, 0], -bv[:, 2])); by = A[:, 0] + np.arctan2(np.sin(by - A[:, 0]), np.cos(by - A[:, 0])) * k; bp = np.arctan2(bv[:, 1], np.maximum(hs, 4.)) * .65 * k
     bl = ba[:, 0] * np.cos(by) + ba[:, 2] * np.sin(by); br = -HROLL * np.arctan(G(bl, 6) / 9.81)
     own = fit(x[::3], np.stack([G(by, 5), G(np.clip(bp, -.75, .55), 7), br], 1)[::3], np.ones(len(x[::3])), 2e-4)
     C = np.concatenate([E, ang, hc, fc, own], 1); names = ['x', 'y', 'z', 'yaw', 'pitch', 'roll', 'right', 'up', 'ahead', 'F', 'hyaw', 'hpitch', 'hroll']; dig = [3, 3, 3, 5, 5, 5, 4, 4, 4, 5, 5, 5, 5]
