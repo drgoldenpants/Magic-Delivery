@@ -33,3 +33,11 @@
 - The sheet is a net of 19 x 27 threads that do not stretch, reckoned once for the whole act. It falls on what is there: cat, broom, bag, back. The wind leads it to above the cat, there it is let go. Two small tents hold the cloth up at the tips of the ears.
 - The film's own cloths on the line are taken out of the farm while the act runs and hung again in the same place, with the wind of her broom added.
 - Her place and the eye at a picture of the film are always reckoned with the step of the eye that belongs to that picture (EYEBACK, SWING), so it makes no difference which picture a browser draws first.
+- The skirt (`src/69zia_game_washing_skirt.js`): from so near the fold over the broomstick looked like a dark slit beside the cat. In this act the cloth is drawn smoothly over it (full from 24 to 114, nothing at 4 and at 134).
+
+## Checks on drafts
+
+- Picture 0 = film 165 and picture 181 = film 252: no pixel different (640x360).
+- `flash.py` 0.119 (limit 0.25), `jump.py` at most 1.32 times (77, the sheet comes down before her), on all 182 pictures at 640x360, before the change of the skirt.
+- Full-size count of legs and hip, every 7th picture: hip never outside the skirt; bare skin only below the knee, as in the film.
+- She passes the near fence 0.83 m above it; feet at least 0.07 m above the line in the hop.
