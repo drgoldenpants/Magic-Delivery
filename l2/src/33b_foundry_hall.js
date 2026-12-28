@@ -1,6 +1,7 @@
 // S3: the building. One bay of 12 m is made once and stands 33 times; what is open (roof) or different is left out by the place lists.
 F3.hall=()=>{const C=F3.COL,W=F3.WALL,B=F3.BAY,E=F3.EAVE,m=FM,add=V.add;
  // ---- frame: column pair, truss, crane rail ----
+ const lg=new FB();/* long parts from column to column: set on the bays, so that nothing reaches out through the end walls */
  let f=new FB();for(const s of[-1,1]){const X=s*C,a=.62,b=.42,y1=E;
   f.box([X,.45,0],[1.15,.45,.95],m.stone);f.box([X,1,0],[.95,.1,.75],m.plate);
   for(const i of[-1,1])for(const k of[-1,1]){f.ang([X+i*a,1,k*b],[X+i*a,y1,k*b],.2,m.plate,[-i,0,0],[0,0,-k]);}
@@ -8,9 +9,9 @@ F3.hall=()=>{const C=F3.COL,W=F3.WALL,B=F3.BAY,E=F3.EAVE,m=FM,add=V.add;
   for(const y of[6.6,F3.RAIL-1.75,E-.3])f.box([X,y,0],[a+.1,.32,b+.1],m.plate);
   // bracket and crane rail girder with ribs, rail on top
   f.box([X-s*1.05,F3.RAIL-1.6,0],[.75,.16,.36],m.plate);f.quad([X-s*.6,F3.RAIL-1.7,.05],[X-s*1.7,F3.RAIL-1.7,.05],[X-s*.7,F3.RAIL-3,.05],[X-s*.6,F3.RAIL-3,.05],m.plate);
-  f.ibeam([X-s*1.15,F3.RAIL-.75,6],[X-s*1.15,F3.RAIL-.75,-6],.6,1.35,m.plate,{ribs:1.5});f.bar([X-s*1.15,F3.RAIL+.02,6],[X-s*1.15,F3.RAIL+.02,-6],.1,.16,m.steel);
+  lg.ibeam([X-s*1.15,F3.RAIL-.75,6],[X-s*1.15,F3.RAIL-.75,-6],.6,1.35,m.plate,{ribs:1.5});lg.bar([X-s*1.15,F3.RAIL+.02,6],[X-s*1.15,F3.RAIL+.02,-6],.1,.16,m.steel);
   // gallery with railing between columns and wall
-  if(s>0||1){f.box([X+s*1.9,7.9,0],[1.1,.07,6],m.deck,{skip:'zZ'});f.fence([[X+s*.85,7.97,6],[X+s*.85,7.97,-6]]);f.bar([X+s*.6,7.7,0],[X+s*3,7.7,0],.12,.3,m.plate);f.bar([X+s*.6,6.2,0],[X+s*2.9,7.6,0],.09,.09,m.plate);}
+  if(s>0||1){lg.box([X+s*1.9,7.9,0],[1.1,.07,6],m.deck,{skip:'zZ'});lg.fence([[X+s*.85,7.97,6],[X+s*.85,7.97,-6]]);f.bar([X+s*.6,7.7,0],[X+s*3,7.7,0],.12,.3,m.plate);f.bar([X+s*.6,6.2,0],[X+s*2.9,7.6,0],.09,.09,m.plate);}
   // aisle roof beam and wall pier
   f.ibeam([X,E-.6,0],[s*W,E-5.2,0],.3,.55,m.plate);for(let k=0;k<4;k++){const t=(k+.5)/4,x=mix(X,s*W,t),y=mix(E-.6,E-5.2,t);f.bar([x,y,0],[X+s*.6,mix(E-2.8,E-5.5,t),0],.1,.1,m.plate);}
   f.box([s*(W-.35),7.4,0],[.55,7.4,.95],m.brick);f.box([s*(W-.5),14.4,0],[.75,.35,1.15],m.stone);f.box([s*(W-.45),.5,0],[.75,.5,1.1],m.stone);
@@ -61,7 +62,7 @@ F3.hall=()=>{const C=F3.COL,W=F3.WALL,B=F3.BAY,E=F3.EAVE,m=FM,add=V.add;
  const g=new FB();for(let i=0;i<F3.NB;i++){const z=-i*B;for(const s of[-1,1]){g.quad([s*(C-1.6),0,z],[s*W,0,z],[s*W,0,z-B],[s*(C-1.6),0,z-B],m.deck,hash1(i+s),[0,1,0]);}g.quad([-C+1.6,0,z],[C-1.6,0,z],[C-1.6,0,z-B],[-C+1.6,0,z-B],i*B<228?m.sand:m.deck,hash1(i),[0,1,0]);}
  // places
  const all=[],roof=[],aisle=[],shut=[],open_=[];for(let i=0;i<=F3.NB;i++)if(i*B<=F3.OPEN[0])shut.push(0,0,-i*B,1);for(let i=0;i<=F3.NB;i++)all.push(0,0,-i*B,1);for(let i=0;i<F3.NB;i++){const s=i*B+6;aisle.push(0,0,-s,1);(s<F3.OPEN[0]?roof:open_).push(0,0,-s,1);}
- return[{b:f,at:all},{b:tr,at:shut},{b:op,at:open_},{b:w,at:aisle},{b:ai,at:aisle},{b:rf,at:roof},{b:e},{b:g}];};
+ return[{b:f,at:all},{b:lg,at:aisle},{b:tr,at:shut},{b:op,at:open_},{b:w,at:aisle},{b:ai,at:aisle},{b:rf,at:roof},{b:e},{b:g}];};
 // chains and hooks that hang from the trusses, lamps on the columns
 F3.hang=()=>{const f=new FB(),R=rng(311);for(let i=1;i<F3.NB;i++)for(let k=0;k<2;k++){const x=(R()<.5?-1:1)*mix(9,16.5,R()),s=i*12+(R()-.5)*1.2,y=mix(8.5,15,R()),t=F3.EAVE+2+3*(1-abs(x)/18);if(R()<.35||s>F3.OPEN[0]-6||[0,2.5,5].some(d=>L2.free(M.pt(F3.HM,FP(x,y+d,s))).d<5))continue;f.chain(FP(x,t,s),FP(x,y,s),.16);
    f.box(FP(x,y-.25,s),[.16,.24,.12],FM.brass);f.lathe(FP(x,y-.75,s),[0,0,1],[[.2,-.05],[.3,-.05],[.3,.05],[.2,.05],[.2,-.05]],12,FM.steel,{a0:-.6,a1:3.9});}
