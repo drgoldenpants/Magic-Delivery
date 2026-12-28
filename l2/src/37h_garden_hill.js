@@ -36,3 +36,7 @@ const HILL=(()=>{const o={n:9,H:15,top:138.98},K=KIT,T=K.M,P=PALM,Q=PALMV,tr=M.t
   const G={t0:()=>o.tree(1,6.2,2.6,420),t1:()=>o.tree(2,5.2,2.3,380,0,.45),t2:()=>o.tree(3,7,2.4,400,0,.05),cy:()=>o.tree(4,6.6,.95,330,1,.0),bx:()=>o.tree(5,.9,.95,240,0,.1),d0:()=>o.drape(6,3.4,-1),d1:()=>o.drape(7,4.6,.60),d2:()=>o.drape(8,2.8,.25)};
   const B=[];o.tri={};for(const q in T_){const g=G[q]();o.tri[q]=[g.i.length/3,T_[q].length];B.push(...PALMS_.bed(g,T_[q],{shade:!/^d|bx/.test(q)}));}B.push(...PALMS_.bed(o.lawn(),[{m:M.id(),k:[0,.5,0,0]}],{shade:1}));return B;};
  return o;})();
+// The ground for all others: flat land with the terraces on it instead of a round hill, and nothing of the town under the terraces, the aqueducts or the way out
+{const G=L2.GARDEN,g0=L2.ground,h0=LAND.hole;G.hill=1;const lu=(x,z)=>{const u=x-G.o[0],v=z-G.o[1];return[u*G.d[0]+v*G.d[1],u*G.r[0]+v*G.r[1]];},ins=(k,l,u,r=0)=>Math.pow(abs(l-80)/(HILL.a(k)+r),3)+Math.pow(abs(u)/(HILL.b(k)+r),3)<1;
+ L2.ground=(x,z)=>{const[l,u]=lu(x,z);if(abs(l-80)>215||abs(u)>205)return g0(x,z);for(let k=0;k<HILL.n;k++)if(ins(k,l,u))return HILL.y(k);return min(4,g0(x,z));};
+ LAND.hole=(x,z,r=0)=>{const[l,u]=lu(x,z);if(ins(HILL.n-1,l,u,8+r))return true;for(const[a,s,n]of WORKS.aq)if(abs(l-a)<5+r&&u*s>30&&u*s<44+n*12+r)return true;const o=WORKS.out;for(const q of o.u)if(abs(u-q)<5+r&&l>o.l0-10&&l<o.l0+o.n*12+r)return true;return h0(x,z,r);};}

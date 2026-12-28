@@ -68,7 +68,7 @@ L2.add({id:'S7 land',from:LAND.from,to:LAND.to,init(K){const T=K.M,P=LAND.plan()
  // light houses at the ends of the moles
  for(const m of LAND.MOLES){const e=m[2];cell(e[0],e[1]).add(K.at(K.lathe([[5,-3],[5,2],[3.4,2.2],[2.5,17],[3.3,17.4],[3.3,18],[1.9,18.1],[1.9,21],[2.3,21.2],[1.2,23],[0,24.5]].map((p,i)=>[...p,i>7?T.verdigris:T.stone]),{seg:16,hard:25}),tr(e[0],Y,e[1])));}
  // the garden's hill: grass, a road that winds up to the palm house, a terrace of stone round it
- {const G=L2.GARDEN,mx0=L2.PLACE.north.by[0]-178,mz0=L2.PLACE.north.by[1]-1965,g=new K.Geo(),q=8,H=(x,z)=>L2.ground(x,z),N=(x,z)=>V.norm([H(x-3,z)-H(x+3,z),6,H(x,z-3)-H(x,z+3)]),loc=(x,z)=>{const u=x-G.o[0],v=z-G.o[1];return[u*G.d[0]+v*G.d[1],u*G.r[0]+v*G.r[1]];};
+ if(!L2.GARDEN.hill){/* 37h builds the terraces there */const G=L2.GARDEN,mx0=L2.PLACE.north.by[0]-178,mz0=L2.PLACE.north.by[1]-1965,g=new K.Geo(),q=8,H=(x,z)=>L2.ground(x,z),N=(x,z)=>V.norm([H(x-3,z)-H(x+3,z),6,H(x,z-3)-H(x,z+3)]),loc=(x,z)=>{const u=x-G.o[0],v=z-G.o[1];return[u*G.d[0]+v*G.d[1],u*G.r[0]+v*G.r[1]];};
   for(let x=mx0-184;x<mx0+184;x+=q)for(let z=mz0-208;z<mz0+208;z+=q){const C4=[[x,z+q],[x+q,z+q],[x+q,z],[x,z]];if(!C4.some(p=>H(...p)>Y+.05))continue;const k=C4.map(([a,b])=>{const n=N(a,b);return g.p([a,H(a,b)-(H(a,b)<=Y+.05?.6:0),b],n,a*.5,-b*.5,{m:L2.M.leaf,ao:.75+.12*noise1(a*.05+b*.031),seed:.5+.4*sin(a*.02)*cos(b*.017)});});g.tri(k[0],k[1],k[2]);g.tri(k[0],k[2],k[3]);}
   const e=(l,u,w)=>G.at(l,u,w),slab=(l0,u0,l1,u1,w,o)=>g.quad(e(l0,u0,w),e(l1,u0,w),e(l1,u1,w),e(l0,u1,w),o,[[l0,u0],[l1,u0],[l1,u1],[l0,u1]]),slabR=(l0,u0,l1,u1,w,o)=>g.quad(e(l0,u1,w),e(l1,u1,w),e(l1,u0,w),e(l0,u0,w),o,[[l0,u1],[l1,u1],[l1,u0],[l0,u0]]),F_=G.floor-.35;
   {const o={m:T.stone,pl:[1.5,1.5],ao:.85},n0=V.cross(V.sub(e(1,0,0),e(0,0,0)),V.sub(e(0,1,0),e(0,0,0)))[1]>0?slab:slabR;n0(-22,-33,G.len+22,33,F_,o);}
@@ -84,7 +84,7 @@ L2.add({id:'S7 land',from:LAND.from,to:LAND.to,init(K){const T=K.M,P=LAND.plan()
  // engine and carriage of the trains
  const wag=new K.Geo(),box=(g,w,hh,d,x,y,z,m)=>g.add(K.at(K.box(w,hh,d,{m,bevel:0}),tr(x,y,z)));box(wag,2.9,2.3,15.5,0,2.35,0,T.brick);box(wag,3.0,.9,14.8,0,2.75,0,T.glass);box(wag,3.1,.35,15.9,0,3.7,0,T.copper);box(wag,2.3,.7,14,0,.75,0,T.iron);
  const loc=new K.Geo();loc.add(K.at(K.lathe([[0,-5],[1.15,-5],[1.15,4],[1.0,4.4],[0,4.5]],{m:T.iron,seg:16}),M.mul(tr(0,2.4,-1.5),M.rx(-PI/2))));box(loc,2.9,3.2,3,0,2.5,4.6,T.verdigris);box(loc,3.2,.3,3.8,0,4.2,4.6,T.copper);box(loc,2.5,.9,12.5,0,.8,0,T.iron);loc.add(K.at(K.lathe([[.42,0],[.36,1.3],[.6,1.7],[.55,1.8]],{m:T.copper,seg:12}),tr(0,3.4,-4.6)));loc.add(K.at(K.lathe([[.6,0],[.6,.5],[0,1]],{m:T.brass,seg:12}),tr(0,3.5,-.6)));
- return{land:[k_hill,...[...cells.values()].map(g=>L2.mesh(g))],tree:L2.mesh(tree),trees:K.instances(P.trees.map(([x,y,z,s,r])=>({m:M.mul(tr(x,y,z),M.mul(M.ry(r*TAU),M.sc(s,s,s))),seed:r,tint:(r-.5)*.4})),{cell:160}),wag:L2.mesh(wag),loc:L2.mesh(loc),lines};},
+ return{land:[...(k_hill?[k_hill]:[]),...[...cells.values()].map(g=>L2.mesh(g))],tree:L2.mesh(tree),trees:K.instances(P.trees.map(([x,y,z,s,r])=>({m:M.mul(tr(x,y,z),M.mul(M.ry(r*TAU),M.sc(s,s,s))),seed:r,tint:(r-.5)*.4})),{cell:160}),wag:L2.mesh(wag),loc:L2.mesh(loc),lines};},
  // trains: [line, side of the track, speed m/s, where it is at picture 1700 (metres), carriages]
  T:[[0,1,17,-150,8],[0,-1,-15,3600,7],[1,1,13,-500,6],[1,-1,-12,2100,9],[0,1,17,-2100,9]],
  frame(n,c){const k=c.kit;for(const g of k.land)c.solid(g);c.inst(k.tree,k.trees);
