@@ -30,7 +30,7 @@ leg(40, 600, [(-1, 62, 6, .6, .4), (-.6, 62.5, 2, 4), (0, 65.5, -8, 8), (1, 69.5
 # S2 the canal
 leg(600, 1270, [(31, 13.5, -247, 17), (45, 10, -280, 20), (63, 7.2, -318, 23), (79, 6.2, -358, 24.5), (94, 6.6, -402, 25), (108, 7.4, -448, 25), (119, 7.4, -496, 25), (126, 7, -545, 25), (130, 6.8, -595, 25), (135, 6.8, -645, 24), (147, 7.6, -697, 23), (164, 9.5, -748, 21), (184, 11, -789, 19)])
 # S3 the foundry: along the river of iron, left past the ladle, between the hammers, up through the open roof, round to the north into the nave
-leg(1270, 1950, [hall(0, -.5, 8, 19), hall(45, -3.6, 6.8, 17), hall(95, 2.4, 6.6, 15), hall(140, -.6, 7.2, 13.5), hall(170, -3.4, 7.8, 13.5), hall(190, -3.4, 8, 14.5), hall(215, -1.6, 8.4, 17.5), hall(250, 1.2, 9, 20.5), hall(285, 1, 10.5, 22), hall(318, 0, 15.5, 22.5), hall(350, 0, 24.5, 23.5), hall(374, 0, 31.5, 23.5), hall(397, -3.6, 36.5, 22.5), ENG(0, 41.8, 266.3, 20.5, .4)])
+leg(1270, 1950, [hall(0, -.5, 7.5, 19), hall(45, -3.4, 6.6, 18.5), hall(95, 2.2, 6.4, 18), hall(145, 2.4, 6.6, 17), hall(190, -1.6, 7.2, 16.5), hall(220, -4.2, 7.6, 16.5), hall(240, -4.4, 7.9, 17), hall(262, -2.6, 9, 18.5), hall(286, -.6, 12, 20.5), hall(312, 0, 17.5, 22), hall(345, 0, 26, 22.5), hall(374, 0, 33, 22.5), hall(397, -3.6, 36.6, 22), ENG(0, 41.8, 266.3, 20.5, .4)])
 # S4 the great engine: HER course, exactly as its helper gives it (l2/notes/engine_way.csv, one row every 10 pictures in the engine's own metres)
 HERWAY = [(int(r[0]), *ENG(*map(float, r[1:4]))) for r in (l.split(',') for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../notes/engine_way.csv')) if l[0].isdigit())]
 # from here to the north all lies NORTH.by further than first planned
@@ -55,11 +55,11 @@ def look(yaw, pitch): return ('dir', math.radians(yaw), math.radians(pitch))   #
 # (from, to, ramp, target, share[, 1: however far to the side])
 CL = (-312 + NX, -1672 + NZ)   # middle of the clock tower
 def clock(m, p, d):   # beside the clock, so that its face stands right of the middle
-    e = (CL[0] - .34 * 19 - p[0], CL[1] + .94 * 19 - p[2]); w = math.atan2(e[0], -e[1]) - math.radians(np.interp(m, [4900, 5000, 5150, 5400], [19, 18, 6, -4])); h = math.hypot(*e)
+    e = (CL[0] - .34 * 19 - p[0], CL[1] + .94 * 19 - p[2]); w = math.atan2(e[0], -e[1]) - math.radians(np.interp(m, [4900, 5000, 5150, 5400], [19, 18, 12, 9])); h = math.hypot(*e)
     return (p[0] + h * math.sin(w), np.interp(m, [4900, 5000, 5120, 5400], [203, 205, 211, 226]), p[2] - h * math.cos(w))
 LOOK = [(-100, 60, 70, (-30, 50, -120), 1., 1),
         (1040, 1100, 70, (158, 6, -688), .4),
-        (1460, 1590, 70, FND(5.0, 7.5, -187), .55),
+        (1540, 1636, 70, FND(4.0, 7.5, -236), .5),
         (2250, 2340, 80, ENG(-10, 77, -37), .34),
         (2430, 2505, 85, ENG(33.5, 94, 0), .36),
         (2800, 3010, 90, look(18, 3), .5),

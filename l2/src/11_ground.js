@@ -26,7 +26,7 @@ L2.SWING={s:K(146,-697),y:5.2,pivot:[162.5,-687.5],long:32.3,short:12.5/* its tw
 const RAILW=L2.RAIL=Object.assign(line([[330,-430],[220,-452],[160,-470],[132,-500],[126,-545],[130,-595],[134,-645],[146,-697],[150,-760],[110,-860],[20,-960],[-150,-1100]]),{y:21.5,car:[17.2,21.5]/* bottom and top of a car */,cars:3,carL:12.5,gap:1.5});
 RAILW.head=n=>{/* metres along the rail of the front of the train */const s0=RAILW.near(128,-570).s;return s0+20.5*(n-885)/30;};
 // ---- S3: the foundry hall (33a_foundry_plan.js): along l from the gate, to the side u (right of it), y of the world
-const FM=L2.PLACE.m('foundry'),HALL=L2.HALL={o:L2.PLACE.foundry.O,yaw:-L2.PLACE.foundry.yaw*PI/180,len:396,w:64,col:18,floor:3,rail:18,tie:23.4/* iron ties of the trusses, one every 12 m */,eave:23,ridge:33,top:35,gate:{w:24,h:19},open:{from:300,to:396,w:36}/* here roof, ties and trusses are rolled away, and the gable over the end wall is open */,at:(l,u,y)=>{const p=M.pt(FM,[u,0,-l]);return[p[0],y,p[2]];}};
+const FM=L2.PLACE.m('foundry'),HO=L2.PLACE.foundry.O,HALL=L2.HALL={o:[HO[0],HO[2]],d:[-FM[8],-FM[10]],r:[FM[0],FM[2]],yaw:-L2.PLACE.foundry.yaw*PI/180,len:384,w:64,col:18,floor:HO[1],rail:19,tie:25.4/* iron ties of the trusses, one every 12 m */,eave:25,ridge:36,top:38,gate:{w:24,h:20},open:{from:300,to:384,w:25}/* here the middle of the roof is slid open, ties and trusses too, and the gable over the end wall */,at:(l,u,y)=>{const p=M.pt(FM,[u,0,-l]);return[p[0],y,p[2]];}};
 // ---- S4: the great engine (34a_engine_numbers.js): own metres x right, y up, z back, middle = main shaft
 const EB=L2.BLOCKS.engine,EM=L2.PLACE.m('engine'),ENGINE=L2.ENGINE={...EB,at:(x,y,z)=>M.pt(EM,[x,y,z]),dir:(x,y,z)=>M.dir(EM,[x,y,z]),yaw:-L2.PLACE.engine.yaw*PI/180,front:{x:[-28,8],y:[136,170]}/* the opening she flies out of */,gate:{w:36,y:[20,62]}/* the opening of the nave */};
 L2.TOWER={c:[L2.PLACE.engine.C[0],L2.PLACE.engine.C[2]],h:EB.tower.h,wall:EB.tower.wall,top:EB.tower.top,yaw:ENGINE.yaw};
@@ -55,7 +55,7 @@ L2.THINGS={
  lamp:{p:L2.HOME.lamp,r:.6,near:[0,130],see:[20,100]},
  railway:{p:n=>{const q=RAILW.at(RAILW.head(n)-RAILW.carL*1.5-RAILW.gap);return[q.p[0],19.3,q.p[1]];},r:6,near:[840,1080],see:[880,1000]},
  swing:{p:[L2.SWING.pivot[0]-6,L2.SWING.y+1,L2.SWING.pivot[1]],r:9,near:[1010,1170],see:[1060,1130]},
- ladle:{/* between the ladle on its crane and the jet that falls out of it */p:HALL.at(186,5.6,10),r:4,near:[1480,1640],see:[1540,1625]},
+ ladle:{/* between the ladle on its crane and the jet that falls out of it */p:HALL.at(236,3.4,11.5),r:4,near:[1520,1690],see:[1580,1668]},
  red:{p:L2.WHEELS.find(q=>q.id==='redgold').c,r:7.5,near:[2180,2350],see:[2215,2310]},
  pendulum:{p:n=>L2.bob(n),r:4,near:[2340,2520],see:[2390,2480]},
  striped:{p:n=>L2.ship(L2.SHIPS[0],n),r:20,near:[2790,3060],see:[2860,3010]},
@@ -89,10 +89,10 @@ const P=L2.PLAN=[],box=(id,s,c,h,yaw=0,col='#888')=>P.push({kind:'box',id,s,c,h,
  for(let i=0;i<RAILW.cars;i++)P.push({kind:'box',id:'car',s:2,c:n=>{const q=RAILW.at(RAILW.head(n)-RAILW.carL/2-i*(RAILW.carL+RAILW.gap));return[q.p[0],19.35,q.p[1]];},h:[1.5,2.15,RAILW.carL/2],yaw:n=>{const q=RAILW.at(RAILW.head(n)-RAILW.carL/2-i*(RAILW.carL+RAILW.gap));return Math.atan2(q.d[0],-q.d[1]);},col:'#9f9'});
  // hall
  const H=(id,l,u,y,hu,hh,hl)=>box(id,3,HALL.at(l,u,y),[hu,hh,hl],HALL.yaw,'#f84');
- for(const k of[-1,1]){H('hall wall',198,k*32.6,10.5,.6,7.5,198);H('hall columns',198,k*18,13,1.2,10,198);H('aisle roof',198,k*25.3,20.5,7.3,2.6,198);H('gate pier',0,k*22,18,10,15,1);H('end wall',396,k*25,11,7,8,1);
-  for(let i=0;i<4;i++)H('furnace',[152,176,200,200][i],-25.5,14,7,11,7);for(const[s,g]of[[226,1],[238,-1],[250,1],[262,-1],[274,1],[286,-1]])if(g===k)H('hammer',s,g*11.7,7.7,1.5,4.7,3.2);}
- for(let l=6;l<HALL.open.from;l+=12)H('hall roof',l,0,29.2,18,5.8,6);H('lintel',0,0,28.5,18,6.5,1);H('end wall low',396,0,13,18,10,1);H('mill',335,0,6.2,2.6,3.2,37);H('table',250,0,4.2,2.8,1.2,43);
- H('crane',186,0,19.9,17.5,1.6,2.2);P.push({kind:'ball',id:'ladle',s:3,c:HALL.at(186,4.4,12.3),r:3,col:'#fb4'},{kind:'tube',id:'ladle ropes',s:3,a:HALL.at(186,4.4,13),b:HALL.at(186,4.4,22),r:1.2,col:'#fb4'});
+ for(const k of[-1,1]){H('hall wall',192,k*32.6,11.5,.6,7.5,192);H('hall columns',192,k*18,14.5,1.2,10.5,192);H('aisle roof',192,k*25.3,22.5,7.3,2.6,192);H('gate pier',0,k*22,19,10,15,1);H('end wall',384,k*22,16,9.5,12,1);H('roof beside the opening',342,k*15.3,30,2.7,5,42);
+  for(const l of[152,176,200])if(k<0)H('furnace',l,-25.5,15,7,11,7);for(const[s,g]of[[220,1],[252,-1],[260,1],[274,-1],[282,1],[296,-1]])if(g===k)H('hammer',s,g*12.6,8.7,1.5,4.7,3.2);}
+ for(let l=6;l<HALL.open.from;l+=12)H('hall roof',l,0,31.5,18,6.1,6);H('lintel',0,0,30.5,18,6.5,1);H('end wall low',384,0,15,18,11,1);H('mill',337,0,7.2,2.6,3.2,37);
+ H('crane',236,0,20.9,17.5,1.6,2.2);P.push({kind:'ball',id:'ladle',s:3,c:HALL.at(236,2.6,13.8),r:3,col:'#fb4'},{kind:'tube',id:'ladle ropes',s:3,a:HALL.at(236,2.6,14),b:HALL.at(236,2.6,23),r:1.2,col:'#fb4'});
  // engine: nave, square tower with its openings, shafts, wheels
  {const N=EB.nave,T=EB.tower,at=ENGINE.at,B=(id,x,y,z,hx,hy,hz)=>box(id,4,at(x,y,z),[hx,hy,hz],ENGINE.yaw,'#cb5'),zm=(N.z0+N.z1)/2,zh=(N.z1-N.z0)/2,W=T.h+T.wall/2,g=ENGINE.gate,f=ENGINE.front;
   for(const k of[-1,1]){B('nave wall',k*(N.h+1),N.top/2,zm,1,N.top/2,zh);B('nave gate wall',k*(g.w/2+N.h)/2,N.top/2,N.z1,(N.h-g.w/2)/2,N.top/2,1);B('tower wall',k*W,T.top/2,0,T.wall/2,T.top/2,T.h);}
