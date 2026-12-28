@@ -5,7 +5,7 @@ The owner's words: "start working on level 2, think steam punk style. video of w
 So: FIRST the video of the whole run. Game things (acts, clues, tap outlines) come after it, but the things to be found are built into the run from the beginning (table below).
 
 ## The idea
-One city, one flight, one morning. She sets out in the last hour of the night, by gaslight, and must have flown her round by noon. Level 1 went from dawn into the night; level 2 goes from the night into the full day. The great clock of the city is seen from nearly everywhere, small at first, and always shows the right time: 4:40 at picture 0, 12:00 at the end. It is where she is going.
+One city, one flight, one morning. She sets out in the last hour of the night, by gaslight, and must have flown her round by noon. Level 1 went from dawn into the night; level 2 goes from the night into the full day. The great clock of the city is seen from nearly everywhere, small at first, and always shows the right time: 4:40 at picture 0, 12:00 at picture 4960. It is where she is going.
 
 One world with one ground plan, NOT many worlds with links between them as in level 1. What she will fly through later already stands in the distance, and at the end the whole way lies below her in the sun.
 
@@ -80,6 +80,10 @@ One picture 1920x1080 at most 12 s of a machine with four browsers working (leve
 | S5 sky harbour | plane |
 | S6 high air and whale | shell |
 | sound and music of the run | sound |
+
+**Branches** (each helper can push only to the one of its session): core `claude/start`, way `claude/tracks`, kit `claude/look`, air `claude/flowers`, her `claude/portal`, S2 `claude/liner`, S3 `claude/train`, S4 `claude/test`, S5 `claude/plane`, S6 `claude/shell`, sound `claude/sound`. Fetch what you need from there; the lead merges into main, merge main often.
+**The beat**: `l2/notes/beat.md` wins for everything that strikes, swings or turns in time (one pulse = 16 pictures). The clock shows 12:00 at picture **4960** (first stroke; the last is 5312) and then nearly stands still.
+**Pictures for the lead**: one jpg per helper, `l2/key/<S1..S8 or name>.jpg`, 1280x720, at most 300 KB, always the same name. Nothing else but code, small baked files and notes.
 
 ## In what order
 1. **Skeleton**: core, way with a wire model, first materials, her in the picture. Push it as early as it runs, even ugly: all others wait for it. Until then: read level 1's best scenes, plan your stretch, write the shapes.
