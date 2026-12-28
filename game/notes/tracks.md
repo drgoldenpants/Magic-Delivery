@@ -77,15 +77,17 @@ Looked at on stills only, not in motion.
 |---|---|---|---|---|
 | washing | 12 | 205 | 210 | all cloths on the line |
 | train | 228 | 624 | 692 | the train; up to 348 her white steam too, for far off nothing else can be seen |
-| glow | 856 | 1113 | 1128 | every shining flower, the small pale ones and the big white ones too; none in sight 940-959 |
+| glow | 856 | 1095 | 1128 | every shining flower, the small pale ones and the big white ones too; none in sight 940-959 |
 | flowers | 1244 | 1440 | 1562 | the bed wherever pink flowers stand in it, foreground too |
 | liner | 1592 | 2123 | 2190 | the white ship below the cliff and the one far out (to 1887), then the great one from 1932; none 1888-1931 |
-| wave | 2348 | 2475 | 2480 | the breaking crest, what the light shines through, and the dark wall above the horizon |
+| wave | 2348 | 2420 | 2480 | the breaking crest, what the light shines through, and the dark wall above the horizon |
 | plane | 3108 | 3262 | 3376 | body, wings, engines; at the end a small dark shape in the haze |
-| balloons | 3500 | 3749 | 3750 | the bunch, hot-air balloons, sky lanterns |
-| moon | 3656 | 4130 | 4131 | its disc; behind the houses 3860-3995 |
+| balloons | 3500 | 3739 | 3750 | the bunch, hot-air balloons, sky lanterns |
+| moon | 3656 | 4046 | 4131 | its disc; behind the houses 3860-3995 |
 | driver | 4060 | 4480 | 4480 | every racing car, however small |
 
 Overlaps: balloons and moon 3656-3749, moon and driver 4060-4130. The moon is in the sky again in `flight_6` (about 4680 to 5370) and the washing in the last scene; they are not in these files, because a late `until` would hold back every clue after it.
 
 Masks: `STEP=2` needs a mask for every second picture (`FINE=3`); `COARSE=<folder>` with `STEP=4` makes do with the coarse ones. The window for phones held upright (`tracks_pan.py`) goes to the thing only until a tenth of the window shows it (`ENOUGH`); cutting her is dear also while a thing is there (`BODY`).
+
+The moon, upright: only taps before 4046 bring her act, so the window goes to the moon from 3965 on; she is out of it from about 3972 to 4036, the moon is in it from 3996 (1.7 s before B without a break). At 3780-3800 half of the disc is seen beside her.
