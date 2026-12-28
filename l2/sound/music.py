@@ -43,9 +43,8 @@ def s2():
         for q,m in enumerate((z+12,y+12,z+12)): play(celesta,n+(1.5+1.5*q)*P,m,1,-33,.3)
         chord(bowed,n,(r,x,y,z),6,-27,.45,120+k)
     line(reed,bar('S2',0),((0,3,74),(3,2,70),(5,1,72),(6,3,70),(9,3,67),(12,2,65),(14,1,70),(15,3,74),(18,3,72),(21,3,69),(24,2,70),(26,1,69),(27,2,67),(29,1,70),(30,3,69),(33,3,72),(36,3,73),(39,3,76)),-20.5,.15,v=.55,seed=1)
-    for k in (3,4):                                             # the bridge turns: iron underneath, a tread of low strings; at 1056 it stops
-        for q in range(12): play(spicc,bar('S2',k,q/2),(41,43)[k-3],.4,-28+q*.2+(k-3)*2,-.1,v=.5,seed=q%3)
-    add(drum(43),bar('S2',5),-19); add(hammer(1.5,1.2,5),bar('S2',5),-23,.1)
+    for q in range(24): play(spicc,960+q*8,(43 if q<12 else 48),.4,-28+q*.18,.1,v=.5,seed=q%3)          # the bridge turns: iron underneath, a tread of low strings; at 1152, on the first beat of a bar, it stops
+    add(drum(45),1152,-19); add(hammer(1.5,1.2,5),1152,-23,.5)
     for k in range(7): play(pizz,bar('S2',k),C[k][0] if C[k][0]>38 else 48,1,-23); play(pizz,bar('S2',k,3),C[k][1]-12,1,-27)
 def s3():
     R=(38,38,38,45,41,38,43,46,43,45,45); X=((50,53,57),(50,53,57),(50,53,57),(52,57,60),(53,57,60),(50,53,57),(50,55,58),(50,53,58),(52,55,58),(52,57,61),(55,57,61))
@@ -75,30 +74,30 @@ def s4():
     line(bowed,bar('S4',0),((0,6,53),(6,4,52),(10,2,48),(12,6,53),(18,6,50),(24,4,50),(28,2,48),(30,6,50),(36,6,46),(42,4,49),(46,2,52)),-22,-.3,v=.7,seed=15)       # the low voice against it
     add(shimmer(3.1,2000,9500,6),2720-93,-20); [add(drum(45,.7),2720-64+q*4,-34+q*.95) for q in range(16)]
 def s5():
-    C=((38,57,62,66),(38,57,62,69),(37,57,64,69),(35,59,62,66),(43,59,62,67),(42,57,62,69),(40,59,62,67),(45,57,61,64),(38,57,62,66),(35,59,62,66),(43,59,62,67),(40,56,62,64))
+    C=((38,57,62,66),(38,57,62,69),(37,57,64,69),(35,59,62,66),(43,59,62,67),(42,57,62,69),(40,59,62,67),(45,57,61,64),(38,57,62,66),(43,59,62,67),(40,56,62,64)); at=[bar('S5',k) for k in range(9)]+[bar('S5 end',0),bar('S5 end',0,3)]; L=[4]*9+[3,3]
     for k,c in enumerate(C):
-        n=bar('S5',k); r=c[0]+(12 if c[0]<36 else 0)
-        chord(bowed,n,(r,r+12)+c[1:],4,-17.5 if k<8 else -18.5,.75,200+k,.9); play(pizz,n,r,1,-22)
-        for q in range(8): play(harp,n+q*8,(c[1],c[2],c[3],c[1]+12,c[2]+12,c[3]+12,c[2]+12,c[1]+12)[q],1,-26,.4)
+        n=at[k]; r=c[0]+(12 if c[0]<36 else 0)
+        chord(bowed,n,(r,r+12)+c[1:],L[k],-17.5 if k<8 else -18.5,.75,200+k,.9); play(pizz,n,r,1,-22)
+        for q in range(2*L[k]): play(harp,n+q*8,(c[1],c[2],c[3],c[1]+12,c[2]+12,c[3]+12,c[2]+12,c[1]+12)[q],1,-26,.4)
         if k%4==0: add(drum(38 if k!=4 else 43,1.8),n,-17 if k==0 else -21)
-    A=((0,3,69),(3,1,74),(4,4,78),(8,2,76),(10,2,73),(12,3,74),(15,1,71),(16,2,71),(18,2,74),(20,3,81),(23,1,78),(24,2,79),(26,2,76),(28,4,76)); B=((0,2,78),(2,2,81),(4,3,83),(7,1,81),(8,2,79),(10,2,74),(12,4,76))
+    A=((0,3,69),(3,1,74),(4,4,78),(8,2,76),(10,2,73),(12,3,74),(15,1,71),(16,2,71),(18,2,74),(20,3,81),(23,1,78),(24,2,79),(26,2,76),(28,4,76)); B=((0,2,78),(2,2,81),(4,3,83),(7,3,80))
     line(horn,bar('S5',0),A,-16.5,-.15,v=.62,up=-12); line(bowed,bar('S5',0),A,-16.5,.2,v=.85,seed=21); line(bowed,bar('S5',8),B,-17,.2,v=.8,seed=21); line(bowed,bar('S5',8),B,-20,-.2,v=.7,up=-12,seed=23)
-    add(tubular(74),2720,-22,.2); [play(glock,bar('S5',k),m,1,-29,.35) for k,m in ((0,86),(1,90),(3,86),(5,93),(8,90),(10,91))]
+    add(tubular(74),2720,-22,.2); [play(glock,n,m,1,-29,.35) for n,m in ((at[0],86),(at[1],90),(at[3],86),(at[5],93),(at[8],90),(at[9],91))]
 def whale(ms,sec,seed):                                         # it calls: one deep voice that slides, in the key of the music
     t=T(sec); f=np.interp(t/sec,np.linspace(0,1,len(ms)),[hz(m) for m in ms]); f=f*(1+.004*np.sin(TAU*3.1*t)); x=tone_(f,((1,1.),(2,.7),(3,.42),(4,.25),(5,.12),(6,.08))); return ends(x*np.sin(np.pi*np.minimum(1,t/sec))**.7*(.85+.15*wander(len(t),5,seed)),.05,.2)
 def tone_(f,parts): ph=TAU*np.cumsum(f)/SR; return sum(g*np.sin(k*ph) for k,g in parts)
 def s6():
-    H=((57,61,64),(56,59,64),(56,61,64),(57,61,66),(57,62,66),(57,61,66),(56,59,64),(56,62,64),(57,61,64),(57,61,64),(59,62,66),(57,62,66),(57,62,66),(60,62,66)); R=(45,40,49,42,38,42,40,40,45,45,47,43,38,38)
+    H=((57,61,64),(57,61,66),(57,61,64),(56,59,64),(56,61,64),(57,61,66),(57,62,66),(57,61,66),(56,59,64),(56,62,64),(57,61,64),(57,61,64),(59,62,66),(57,62,66),(57,62,66),(60,62,66)); R=(45,45,45,40,49,42,38,42,40,40,45,45,47,43,38,38)
     for k,c in enumerate(H):
-        n=bar('S6',0)+k*48; thin=-4 if k in (8,9) else 0
+        n=bar('S6',0)+k*48; thin=-4 if k in (10,11) else -3 if k<2 else 0
         chord(bowed,n,tuple(m+12 for m in c),3,-25+thin,.5,230+k,1.); play(pizz,n,R[k],1,-25+thin); chord(bowed,n,(R[k],),3,-29,.4,250+k)
         for q in range(6): play(harp,n+q*8,(c[0],c[1],c[2],c[0]+12,c[2],c[1])[q]+12,1,-27+thin,-.35+.14*q); play(celesta,n+q*8+4,(c[2],c[0]+12,c[1]+12,c[2]+12,c[1]+12,c[0]+12)[q]+12,1,-32+thin,.45-.15*q)
-    line(glock,bar('S6',0),MAJ,-22,.15,up=19); line(flute,bar('S6',0),MAJ,-21,.1,v=.6,up=7,seed=2)
-    line(flute,bar('S6',4),((0,3,81),(3,3,85),(6,3,83),(9,2,81),(11,1,78),(12,3,81),(15,3,84)),-20.5,.1,v=.6,seed=3)
-    add(whale((38,45,43.5,45),3.1,1),3680,-20,-.3); add(whale((38,45,50,48),2.9,2),4064,-20.5,.1)
+    play(glock,bar('S6',0),93,1,-24,.15); play(glock,bar('S6',0,3),88,1,-26,.15); line(glock,bar('S6',1),MAJ,-22,.15,up=19); line(flute,bar('S6',1),MAJ,-21,.1,v=.6,up=7,seed=2)
+    line(flute,bar('S6',5),((0,3,81),(3,3,85),(6,3,83),(9,2,81),(11,1,78),(12,3,81),(15,3,84)),-20.5,.1,v=.6,seed=3)
+    add(whale((38,45,43.5,45),3.1,1),3680,-20,-.3); add(band(whale((38,45,50,48),2.9,2),0,420),4064,-22.5,.1)          # the second call comes out of the cloud
 def s7():
     rng=np.random.default_rng(1207)
-    C=((43,59,62,67),(42,57,62,66),(47,59,62,66),(40,59,64,67),(48,60,64,67),(47,59,62,67),(45,60,62,66),(38,57,62,66),(43,59,62,67),(42,57,62,66),(47,59,62,66),(40,59,64,67),(40,59,62,67),(45,57,61,67))
+    C=((43,59,62,67),(42,57,62,66),(47,59,62,66),(40,59,64,67),(48,60,64,67),(47,59,62,67),(45,60,62,66),(38,57,62,66),(43,59,62,67),(42,57,62,66))
     for k,c in enumerate(C):
         n=bar('S7',k); play(pizz,n,c[0],1,-23); play(pizz,n+2*P,c[1]-12,1,-29)
         for q in range(6): play(harp,n+q*8,(c[1],c[2],c[3],c[2]+12,c[3],c[2])[q],1,-28-(q%2)*2,-.3)
@@ -106,13 +105,19 @@ def s7():
         for q in range(2): play(glock,n+int(rng.integers(0,6))*8,(c[1],c[2],c[3])[int(rng.integers(0,3))]+24,1,-35+rng.uniform(-2,2),rng.uniform(-.7,.7))                # brass butterflies
     line(flute,bar('S7',0),MAJ,-19.5,.15,v=.7,up=5,seed=4,legato=.96)
     line(reed,bar('S7',0),((0,3,59),(3,2,62),(5,1,60),(6,2,59),(8,1,62),(9,3,64),(12,2,64),(14,1,60),(15,3,59),(18,2,60),(20,1,62),(21,3,57)),-24,-.25,v=.5,seed=5)
-    line(oboe,bar('S7',8),MAJ[:10],-19.5,-.15,v=.55,up=5,seed=6,legato=.96); line(flute,bar('S7',8),((1,1,86),(2,1,83),(3,3,81),(7,1,83),(8,1,86),(9,2,88),(11,1,86),(12,2,83),(14,1,79),(15,2,81),(17,1,85)),-22.5,.2,v=.6,seed=4); line(reed,bar('S7',8),((0,3,59),(3,3,57),(6,3,62),(9,3,59),(12,3,64),(15,3,61)),-25,-.3,v=.5,seed=5)
+    line(oboe,bar('S7',8),MAJ[:5],-19.5,-.15,v=.55,up=5,seed=6,legato=.96); line(flute,bar('S7',8),((1,1,86),(2,1,83),(3,3,81)),-22.5,.2,v=.6,seed=4); line(reed,bar('S7',8),((0,3,59),(3,3,57)),-25,-.3,v=.5,seed=5)
 def clang(k): t=T(.5); r=np.random.default_rng(90+k); x=sum(g*np.exp(-t/d)*np.sin(TAU*q*t+r.uniform(0,6)) for q,g,d in ((1174.7,.8,.20),(1762,.7,.13),(2349.3,.8,.10),(3140,.5,.07),(4210,.35,.045))); k=int(.03*SR); x[:k]+=.9*band(r.standard_normal(k),700,4500)*np.exp(-np.arange(k)/SR/.006); return ends(x,.0006,.05)
 def s8():
     rng=np.random.default_rng(1208)
-    n=bar('S8 rise',0)
-    for q,m in enumerate((57,59,61,62,64,66,67,69)): play(bowed,n+q*P,m+12,1,-25+q*.9,.15,v=.5+.05*q,seed=31); play(bowed,n+q*P,m,1,-25+q*.9,-.15,v=.5+.05*q,seed=33); add(tick(q,q),n+q*P,-27+q*.5,(-1)**q*.3); play(spicc,n+q*P,45,.5,-24+q*.7,0,v=.6,seed=1); play(spicc,n+q*P+8,45,.4,-27+q*.7,0,v=.6,seed=2)
-    chord(bowed,n,(45,57,64),8,-23,.5,270); add(shimmer(3.,2500,9500,7),4960-90,-23); [add(drum(45,.7),4960-64+q*4,-35+q*.9) for q in range(16)]
+    C=((43,59,62,67),(47,59,62,66),(40,59,64,67),(45,59,62,67),(45,57,61,67)); M_=((0,1,62),(1,1,67),(2,2,66),(4,1,66),(5,1,71),(6,2,69),(8,1,71),(9,1,76),(10,2,74),(12,1,74),(13,1,79),(14,2,76),(16,1,73),(17,1,76),(18,1,79),(19,1,81)); n0=bar('S8 rise',0)      # up the tower: the first three notes of the tune, each time a step higher
+    for k,c in enumerate(C):
+        n=bar('S8 rise',k); g=1.6*k; chord(bowed,n,c,4,-27+g,.35+.08*k,270+k,.9 if k<4 else 1.); play(pizz,n,c[0],1,-24+g*.5)
+        for q in range(8):
+            if k: play(spicc,n+q*8,c[0]+(12 if q%4==3 else 0),.4,-29+g+(2 if q%4==0 else 0),-.1,v=.45+.08*k,seed=q%3)
+            if k>1: play(harp,n+q*8,(c[1],c[2],c[3],c[1]+12,c[2]+12,c[3]+12,c[2]+12,c[1]+12)[q],1,-31+g*.6,.4)
+        for q in range(4): add(tick(q,q),n+q*P,-32+(4*k+q)*.45,(-1)**q*.3)                 # the clock comes nearer
+    line(reed,n0,M_[:3],-20,-.1,v=.5,seed=7); line(oboe,n0,M_[3:6],-20,-.15,v=.55,seed=7); line(horn,n0,M_[6:],-20.5,-.15,v=.6,up=-12,seed=7); line(bowed,n0,M_[6:],-20,.2,v=.75,seed=31); line(bowed,n0,M_[9:],-21,.3,v=.8,up=12,seed=33)
+    add(shimmer(3.,2500,9500,7),4960-90,-23); [add(drum(45,.7),4960-64+q*4,-35+q*.9) for q in range(16)]
     C=((38,57,62,66),(47,59,62,66),(43,59,62,66),(40,59,62,67),(40,59,62,67),(42,57,62,69),(47,59,62,66),(43,59,62,67),(45,57,62,66),(43,59,62,66),(45,57,62,67),(38,57,62,66)); M_=(69,74,73,76,76,81,78,79,81,78,76,74)
     for k,(c,m) in enumerate(zip(C,M_)):
         n=STROKE[k]; last=k==11; L=5.4 if last else 2; D=99. if last else .75; add(greatbell(62,6.,1.,D),n,-12.5,0.,'hall'); add(greatbell(50,6.,1.,D),n,-18.5,0.,'hall'); add(clang(k),n,-13.5,0.,'near',.02)       # the blow itself must stand out of the orchestra: one counts to twelve
@@ -128,19 +133,21 @@ def s8():
     for q,m,l in ((3,81,-25),(4,86,-27)): play(musicbox,5312+q*P,m,1,l,.05,'near')                                    # and the little box, once more
 def loud(y):
     r=subprocess.run(['ffmpeg','-hide_banner','-nostats','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af','ebur128=peak=true','-f','null','-'],input=y.astype('<f4').tobytes(),capture_output=True).stderr.decode(); s=r[r.rindex('Summary'):]; g=lambda k: float(s.split(k)[1].split()[0]); return g('I:'),g('LRA:'),g('Peak:')
-def master(aim=-16.,top=.80):
-    y=room(BUS['near'],1.3,.22,3,250,5500)[:LEN]+room(BUS['hall'],3.0,.42,5,160,5200)[:LEN]; y=band(y,28,None)
+def halls():
+    y=room(BUS['near'],1.3,.22,3,250,5500)[:LEN]+room(BUS['hall'],3.0,.42,5,160,5200)[:LEN]; return band(y,28,None)
+def limit(y,aim=-16.,top=.80):
     for _ in range(3):                                          # to the loudness aimed at; only the highest peaks give way, softly
         y*=db(aim-loud(y)[0]); k=int(.004*SR); e=np.abs(y).max(1); from_=np.lib.stride_tricks.sliding_window_view(np.pad(e,(k,k)),2*k+1)[::8].max(1); e=np.interp(np.arange(LEN),np.arange(len(from_))*8,from_); g=np.minimum(1,top/np.maximum(e,1e-9)); g=np.convolve(np.pad(g,(k,k),mode='edge'),np.hanning(2*k+1)/np.hanning(2*k+1).sum(),'valid'); y*=g[:,None]
     f=int(.03*SR); y[:200]*=np.linspace(0,1,200)[:,None]; y[-f:]*=np.linspace(1,0,f)[:,None]; return y
 PARTS_=(s1,s2,s3,s4,s5,s6,s7,s8); GAIN=(1.,0.,3.,.5,.5,0.,0.,1.)                        # dB for whole parts, against each other
 def alone(i): [b.fill(0) for b in BUS.values()]; PARTS_[i](); return {k:(b*db(GAIN[i])).astype('f4') for k,b in BUS.items()}
-def score():
+def score(): return limit(score_raw())
+def score_raw():
     from multiprocessing import Pool
     with Pool(4) as p:
         for r in p.imap_unordered(alone,(4,3,2,5,6,7,1,0),1):
             for k in BUS: BUS[k]+=r[k]
-    return master()
+    return halls()
 if __name__=='__main__':
     import time; t=time.time(); y=score(); out=Path(sys.argv[1]) if len(sys.argv)>1 else HERE; out.mkdir(parents=True,exist_ok=True)
     subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-ar','48000','-c:a','libmp3lame','-b:a','192k',str(out/'music.mp3')],input=y.astype('<f4').tobytes(),check=True)

@@ -1,0 +1,34 @@
+# S2, the canal of bridges (pictures 600-1270)
+Files `l2/src/32a`-`32g`, key picture `l2/key/S2.jpg` (= picture 1088). State: first complete version, single pictures looked at; nobody has watched it in motion yet.
+
+| file | what |
+|---|---|
+| 32a_canal.js | the line (`CANAL.at/m/pt(s,x,y)`: s metres along `L2.CANAL`, x to the right, y over the water), quay walls, water, lamps, fenders, bollards, ladders, crates; helpers `C.sweep C.bar C.girder C.pipe C.turned C.gear C.mesh` |
+| 32b_canal_houses.js | warehouses from fields of 3.36 x 3.6 m, end walls, roofs, tanks, hoists; behind them 6 kinds of plain houses and stacks with smoke |
+| 32c_canal_bridges.js | two arch bridges, the lock with four gates and two houses with gauges, the swing bridge |
+| 32d_canal_railway.js | the hanging railway along `L2.RAIL`: rail, frames over the water, masts on land, three cars |
+| 32e_canal_boat.js | paddle boat, barges, cranes |
+| 32f_canal_skin.js | skins, only inside the canal's own area: quay stone, water with waves and the wake of the boat, wet timber, oiled canvas, red and teal paint |
+| 32g_canal_yard.js | rails in the paving, wagons, timber, reels, pipes, coal, vats, sheds, steam out of gratings, the ground between the houses |
+
+## Moments
+| picture | what |
+|---|---|
+| 600-700 | out of the street over the right quay, down to the water |
+| 778 | under the first bridge |
+| 905 | through the lock; the houses blow steam every 32 pictures |
+| 945 | past the paddle boat (7.3 m right of the middle, 2 m/s, one blade every 16 pictures) |
+| 870-1080 | the train is over the water ahead |
+| 1069 | under the tall bridge |
+| **960-1152** | **the swing bridge turns, away from her: 48 teeth on the ring, two driving wheels of 12, one tooth every 16 pictures; thud at 1152** |
+| 1130 | past its pivot; the arm is 80 degrees open and 12 m to the right |
+| 1200-1270 | over the left quay to the gate of the foundry |
+
+`CANAL.SWING.at(n)` is its angle, `CANAL.BOAT.at(n)` the boat's s, `L2.RAIL.head(n)` the nose of the train.
+
+## Checks
+`canal_check` (all solid things against eye and her, every 6 pictures, points sampled): nothing nearer than 3.6 m (a ladder at the quay at 672).
+Time: 11 s a picture at 1920x1080 with three other browsers at work.
+
+## Still to do
+Rough run of all 670 pictures and a look at motion, nothing may pop; the first 60 pictures out of the street; close look at boat and lock; more life on the right quay 1000-1130; lamps in the mirror a little longer.

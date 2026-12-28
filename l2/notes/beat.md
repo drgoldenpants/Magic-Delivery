@@ -10,14 +10,14 @@ Nobody has to move everything in time. But what strikes, swings, turns or puffs 
 | S2 canal | 576-1248 | 96 (2 x 3 pulses) | 7 | rocking, a boat song |
 | S3 foundry | 1248-1952 | 64 (4 pulses) | 11 | hammers, low strings |
 | S4 great engine | 1952-2720 | 96 (3 slow beats of 32) | 8 | great slow waltz |
-| S5 sky harbour | 2720-3488 | 64 (4 pulses) | 12 | sunrise, open and wide |
-| S6 high air | 3488-4160 | 96 (2 x 3 pulses) | 7 | light, floating |
-| S7 glass garden | 4160-4832 | 48 (3 pulses) | 14 | woodwind-like, small and warm |
-| S8 rise | 4832-4960 | 64 (4 pulses) | 2 | up the tower |
+| S5 sky harbour | 2720-3392 | 64 (4 pulses), the last 96 | 9 + 1 | sunrise, open and wide |
+| S6 high air | 3392-4160 | 96 (2 x 3 pulses) | 8 | light, floating |
+| S7 glass garden | 4160-4640 | 48 (3 pulses) | 10 | woodwind-like, small and warm (she goes in at 4160, out at 4451) |
+| S8 rise | 4640-4960 | 64 (4 pulses) | 5 | to the clock, step by step |
 | S8 noon | 4960-5344 | 64, a stroke every 32 | 6 | the twelve strokes |
 | S8 calm | 5344-5400 | - | - | it rings out |
 
-The music changes up to 32 pictures away from the edges of the stretches in PLAN.md. That is meant: she sees the next place before she is in it.
+This fits the third version of the way (`10_way.js` of 28 December). The music changes some pictures away from the edges of the stretches, where she goes in or out of a place. That is meant: she sees the next place before she is in it.
 
 ## Numbers for the things that move
 `turn` = one full turn, in pictures. phase 0 at the picture named.
@@ -28,7 +28,7 @@ The music changes up to 32 pictures away from the edges of the stretches in PLAN
 | S1 | steam tram | driving wheels turn 32; four puffs a turn = one every 8 |
 | S2 | paddle boat | a blade meets the water every 16 (12 blades: turn 192) |
 | S2 | hanging railway | wheels over a joint of the rail: every 32, two knocks 4 apart |
-| S2 | swing bridge | unlocks 864, turns 864-1056, stops with a thud **1056** |
+| S2 | swing bridge | unlocks 960, turns until 1152, a tooth every 16, stops with a thud **1152** (as built in `32c_canal_bridges.js`) |
 | S3 | great hammer A | strikes at **1248 + 64k** |
 | S3 | great hammer B | strikes at **1280 + 64k** (between A) |
 | S3 | small trip hammer C | strikes at 1256 + 16k |
@@ -41,7 +41,7 @@ The music changes up to 32 pictures away from the edges of the stretches in PLAN
 | S5 | airships cast off | 3232 and 3360. Propellers need no beat |
 | S6 | ornithopters | a stroke of the wings every 32, each bird a few pictures off its neighbour |
 | S6 | whale | fins 96 for one stroke, from 3488; it calls at 3680 and blows at 3680 and 4064; into the cloud at about 3872 |
-| S7 | water wheels | a bucket empties every 16 |
+| S7 | watering machines | their clockwork clicks every 16 (as drawn; there is no water wheel) |
 | S7 | butterflies | free; the red-gold ones may open the wings at 4160 + 48k |
 | S8 | escapement and minute hand | a jerk every 16; planets of the orrery: turns 384, 768, 1536 |
 | S8 | hatches | open 4928-4960; doves burst out at **4960** |
