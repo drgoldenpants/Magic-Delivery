@@ -40,7 +40,7 @@ What the sound takes for granted. **Who builds one of these differently, please 
 | S2 | paddle boat on the right (place of `32e_canal_boat.js`), a blade every 16 | 752-1104, nearest where she overtakes it |
 | S2 | hanging railway, a joint every 32 | 864-1300 |
 | S2 | swing bridge unlocks, a tooth every 16, thud | 912, **1104** |
-| S3 | hammers, right 1248 + 64k, left 1280 + 64k; last 1888 and 1856 | nearest 1610-1700 |
+| S3 | hammers, right 1248 + 64k, left 1280 + 64k; last 1888 and 1856 | nearest 1600-1720 |
 | S3 | ladle pours; rolling mill | 1536-1700; 1690-1850 |
 | S4 | a tooth every 16, each wheel with its own voice; steam every 48 (the crank turns in 96); pendulum fastest at 2048 + 192k | she passes it at about 2430 |
 | S5 | striped ship's screws run; west ship casts off, east ship casts off; winches, gulls | 2790-3110; 3232; 3360 |
