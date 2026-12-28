@@ -2,7 +2,7 @@
 
 ```
 node l2/build.mjs /scratch/l2.html                                  # the page lies outside the repo, never commit it
-node tools/look/syntax.cjs /scratch/l2.html                         # must say: 2 scripts ok
+node tools/look/syntax.cjs /scratch/l2.html                         # must not say SYNTAX
 PAGE=/scratch/l2.html NP=2 node l2/draw.mjs /scratch/pics 200 700-760 --step 10 --size 640x360
 PAGE=/scratch/l2.html node l2/draw.mjs /scratch/run 0-5400 --step 6 --size 640x360 --mp4 /scratch/run.mp4
 ```
@@ -45,6 +45,18 @@ To see something of it, take the stand-in boxes away where your stretch is: `l2/
 
 `u` (may be left out): `glow` factor for the light of its own (an oven going hot), `tint:[r,g,b]`, `two:1` seen from both sides (thin sheets), `shade:0` throws no shadow, `seed`.
 
+## A thing that draws itself
+`c.own({p:[x,y,z], r:metres, mirror:0, draw(pass, U, vp){...}})`: skins that bend, linen, light volumes. Or for a whole stretch, instead of `frame` or beside it: `draw(n, c, pass, U, vp)` in what you give to `L2.add` (always called, with `c.cam`, `c.pc` = cameras at n and n-.5 as from mkCam).
+- pass `'main'`: both targets are bound, depth test on. `U` = all uniforms of the picture (camera, light, shadow maps, lamps, rooms). Begin your fragment shader with `L2.glsl()`: then `l2lit(Surf,p,v)`, `l2sun`, `l2lamps`, `l2amb`, `l2room`, `pano` give the same light as everywhere. Write colour `vec4(l2air(c,p),1.)` to location 0 and `vec4(velocity, length(uEye-p), 1.)` to location 1 (`velOf(p, p_before-p)` from src/02_glsl.js). The haze comes over it afterwards by itself.
+- pass `'shadow'`: once for each of the three maps in which it is seen, only depth. `U` holds nothing but uVP: use a program of your own with `void main(){}` as fragment shader and `vp` as matrix, not the coloured one.
+- pass `'mirror'` (only if `mirror:1`): like main, eye turned over; leave out what lies under the water with `discard`.
+
+## Calm water and wet floors
+`L2.mirror({from, to, y:0})`: while it is on, everything solid and all glows are drawn once more turned over at the height y (half size, `u.mirror:0` leaves a thing out). A material shows it with `s.mir=1.` (a level surface at that height; `s.n` with small waves draws the lights out into streaks, `s.rough` makes it dull). One mirror at a time.
+
+## When something goes wrong
+Every file is a script of its own and every stretch is guarded: a mistake takes only that stretch out of the picture. `l2/draw.mjs` prints it and ends with an error (code 2); in the page it stands in `L2.errors`. `node l2/draw.mjs … --only S3` draws only the stretches whose id begins with S3 (give ids like `S3 hammers`), with her and the water.
+
 ## Shapes
 `L2.geo()` then `.quad(a,b,c,d,mat,seed)` (four corners against the clock, seen from outside), `.box(low,high,mat,seed)`, `.cyl(a,b,ra,rb,seg,mat,seed,caps)`, `.add(otherGeo, matrix)`, or point by point `.p(place,normal,u,v,mat,seed)` and `.tri(i,j,k)`; then `L2.mesh(geo)`. A point has 10 numbers: place, normal, uv **in metres along the surface**, material, seed. Do not scale walls with the matrix, the bricks would grow with them: make the shape in its true size. Triangles are seen only from outside.
 Materials: `L2.M.brass, copper, verdigris, iron, steel, brick, slate, cobble, wood, glasslit, linen, stone, hot, water, paint, leaf`.
@@ -53,19 +65,21 @@ Materials: `L2.M.brass, copper, verdigris, iron, steel, brick, slate, cobble, wo
 `L2.room({a:[x,y,z], b:[x,y,z], yaw:0, soft:3, sky:.1, amb:[.05,.03,.02], dust:.3})` once, when the file is read: a box the sky does not light, turned by `yaw` round its own middle (as `M.ry(yaw)` does, so a hall may stand at any angle). `amb` = light of its own from all sides (may be a function of n). `dust` 0..1 = how strongly the beams of the sun are seen in its air. The sun itself is kept out by the roof you build (it throws a shadow; walls must have a thickness). `L2.EXP.push([n,k])`: the eye gets used to a hall, k = factor of the exposure from picture n on (steps are smoothed between two keys).
 Where things meet it gets dark by itself (`L2.AO`, 0..1, is .85). Steam fades by itself where it meets a wall and just before the eye.
 
+## Light, sky, haze, steam
+From the air helper (l2/notes/air.md): `L2.light`, the sky, the haze and the steam are `L2AIR`; `c.steam(puff)` is one puff, **`c.plume({...})` a whole plume** (use this one). `c.day` = `L2AIR.day(hour)`. Order in a picture: solid things, sky, dark corners and beams of the sun, haze and mist, steam, glass, glows, she.
+
 ## What others may put in the place of the stand-ins
 | who | what | file |
 |---|---|---|
 | way | `L2.her=n=>({p,rot,lean,look,hands})`, `L2.way=n=>({eye,rot,F})`: both also for n = -20 .. 5420, since the blur and the leaning look a little back and ahead. `L2.turn(d,roll)` makes a rot whose -z looks along d | `10_way.js` |
 | kit | `L2.MATERIAL` (GLSL text of `material(...)`), `L2.MAT` / `L2.M`, `KIT` | `2x` |
-| air | `L2.SKY` = `vec3 l2sky(vec3 d)`, `L2.FOG` = `vec3 l2fog(vec3 c,vec3 p)`, `L2.STEAM` = `vec4 l2steam(...)`; own uniforms with `L2.uniforms=(n,cam)=>({...})`; numbers of the day: `L2.LIGHT` (table by the hour) | `21_`.. |
-| her | `L2.girl=(n,cam,pc)=>item` as drawRider takes it (`SCENES.S.item(...)` is the stand-in); place and rotation are set from `L2.her` afterwards. `L2.sunOnHer=n=>0..1` | her file |
-| anybody | `L2.grade=n=>({bloom,th,vig,con,sat,...})` | |
+| her | `L2.girl=(n,cam,pc)=>item` as drawRider takes it (`SCENES.S.item(...)` is the stand-in); place and rotation are set from `L2.her` afterwards. `item.cast=vp=>…` if she throws her shadow otherwise. `L2.sunOnHer=n=>0..1` | her file |
+| anybody | `L2.grade=n=>({bloom,th,vig,con,sat,...})`, `L2.uniforms=(n,cam)=>({...})` | |
 
 GLSL texts are read at the first picture: set them when the file is read. In them you may use: `uEye uSun uSunC uSky uHor uGnd uFogC uFog uT uNoise` (3D noise), `n3 fbm3 n2 h12` (src/02_glsl.js), `l2amb(n) l2lamps(p,n) l2room(p) l2sun(p,n) pano(d,lod)`.
 
 ## The day
-12:00 at picture 4960, the sun's edge at 2720 (`L2.CLOCK`, from l2/notes/beat.md). Before 6:12 the light from above is a weak moon; the sun rises exactly in the east (+x) and stands in the south at noon.
+`L2.CLOCK`: 4:40 at 0, sunrise (6:05) at about 2150, 6:30 at 2720 with the sun low over the sea of mist, 12:00 at 4960, then the hands rest. The course of the sun is the air's (rises 14 degrees right of north).
 
 ## What it costs
 At 1920x1080 with four browsers about 5 s a picture with the stand-in boxes (of the 12 s allowed). Rule: what is far away needs few triangles; one mesh used often is cheap, many meshes used once are not.
