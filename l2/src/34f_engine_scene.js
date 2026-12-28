@@ -24,22 +24,22 @@ const ENGS={
  prep(n,wc,wp,light){this.init();const g=gl,P=this.P,I=M.id(),cam=this.own(wc),pcam=this.own(wp),items=[{mesh:this.house,m:I,pm:I}],F=V.norm([-cam.w[8],-cam.w[9],-cam.w[10]]),S=ENL.at(n,light);
   for(const o of this.mov){const m=o.m(n);items.push({mesh:o.mesh,m,pm:o.still?m:o.m(n-.5),o});}
   // sun maps: everything the light has to pass before it reaches what the eye can see (a box round the way ahead)
-  const cz=clamp(cam.pos[2]-62,-6,120),mid=[0,cz>60?44:mix(82,44,sstep(20,60,cz)),cz],rd=cz>60?98:mix(108,98,sstep(20,60,cz)),D=170,sm=[];
+  const cz=clamp(cam.pos[2]-62,-6,120),mid=[0,cz>60?44:mix(82,44,sstep(20,60,cz)),cz],rd=108,D=170,tx=2*rd/this.sh,sm=[];
   g.disable(g.BLEND);g.disable(g.CULL_FACE);g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.depthMask(true);
-  [[S.uSun,S.uSunC],[S.uSun2,S.uSunC2]].forEach(([z,c],i)=>{const x=V.norm(V.cross([0,1,0],z)),y=V.cross(z,x);sm[i]=M.mul(M.ortho(rd,rd,1,D*2),M.invRigid(M.basis(x,y,z,V.mad(mid,z,D))));g.bindFramebuffer(g.FRAMEBUFFER,this.maps[i].fb);g.viewport(0,0,this.sh,this.sh);g.clear(g.DEPTH_BUFFER_BIT);if(c[0]<.01)return;
-   g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1.5,2);P.s.use({uVP:sm[i],uPVP:sm[i]});for(const o of items){P.s.set('uM',o.m);P.s.set('uPM',o.m);o.mesh.draw();}g.disable(g.POLYGON_OFFSET_FILL);});
+  [[S.uSun,S.uSunC],[S.uSun2,S.uSunC2]].forEach(([z,c],i)=>{const x=V.norm(V.cross([0,1,0],z)),y=V.cross(z,x);const sn=d=>{const q=V.dot(mid,d);return Math.round(q/tx)*tx-q;},mi=V.mad(V.mad(mid,x,sn(x)),y,sn(y));/* whole points only: shadow edges stand still while the map moves on */sm[i]=M.mul(M.ortho(rd,rd,1,D*2),M.invRigid(M.basis(x,y,z,V.mad(mi,z,D))));g.bindFramebuffer(g.FRAMEBUFFER,this.maps[i].fb);g.viewport(0,0,this.sh,this.sh);g.clear(g.DEPTH_BUFFER_BIT);if(c[0]<.01)return;
+   g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1.5,2);P.s.use({uVP:sm[i],uPVP:sm[i],uPz:0});for(const o of items){P.s.set('uM',o.m);P.s.set('uPM',o.m);o.mesh.draw();}g.disable(g.POLYGON_OFFSET_FILL);});
   // nearness first
-  const hw=W>>1,hh=H>>1,Z=this.size('Z',W,H,{depth:true,nearest:true}),ao=this.size('A0',hw,hh),a1=this.size('A1',hw,hh),cu={uVP:cam.vp,uPVP:pcam.vp};
+  const hw=W>>1,hh=H>>1,Z=this.size('Z',W,H,{depth:true,nearest:true}),ao=this.size('A0',hw,hh),a1=this.size('A1',hw,hh),cu={uVP:cam.vp,uPVP:pcam.vp,uPz:2/(cam.F*H)};
   const vis=o=>{if(!o.o||!o.o.r)return true;const d=V.sub(o.o.c,cam.pos);return V.dot(d,F)>-o.o.r;},all=items.filter(vis);all.push({mesh:this.glass,m:I,pm:I});
   Z.bind([0,0,0,0]);P.z.use(cu);for(const o of all){P.z.set('uM',o.m);P.z.set('uPM',o.m);o.mesh.draw();}
   g.disable(g.DEPTH_TEST);const uK=[ASP/cam.F,1/cam.F],zt=Z.tex[0];ao.bind();fsq(P.ao,{uZ:zt,uK,uRes:[hw,hh],uView:cam.view});a1.bind();fsq(P.aob,{uC:ao.tex[0],uZ:zt,uPx:[1/hw,1/hh]});
   this.now={n,cam,all,items,cu,zt,uK,U:{uSh:this.maps[0].tx,uSh2:this.maps[1].tx,uSM:sm[0],uSM2:sm[1],...S,uNoise:NOISE3,uEye:cam.pos,uT:n/30,...this.lamp(cam)}};g.bindVertexArray(null);},
  main(){const g=gl,{all,cu,U}=this.now,P=this.P;g.disable(g.CULL_FACE);
   // depth alone first: then the costly surface is worked out only where it is seen
-  g.colorMask(false,false,false,false);P.s.use(cu);for(const o of all){P.s.set('uM',o.m);P.s.set('uPM',o.m);o.mesh.draw();}g.colorMask(true,true,true,true);g.depthFunc(g.LEQUAL);
-  P.m.use({...cu,...U,uAO:this.A1.tex[0],uRes:[W,H]});for(const o of all){P.m.set('uM',o.m);P.m.set('uPM',o.pm);o.mesh.draw();}g.bindVertexArray(null);},
+  g.colorMask(false,false,false,false);P.s.use(cu);for(const o of all){P.s.set('uM',o.m);P.s.set('uPM',o.m);o.mesh.draw();}g.colorMask(true,true,true,true);g.depthFunc(g.EQUAL);/* what went away in the first pass stays away */
+  P.m.use({...cu,...U,uAO:this.A1.tex[0],uRes:[W,H]});for(const o of all){P.m.set('uM',o.m);P.m.set('uPM',o.pm);o.mesh.draw();}g.depthFunc(g.LEQUAL);g.bindVertexArray(null);},
  // only the house throws a shadow for the others
- shadow(vp){const P=this.P.s,m=M.mul(vp,ENG.W);P.use({uVP:m,uPVP:m});P.set('uM',M.id());P.set('uPM',M.id());this.house.draw();gl.bindVertexArray(null);},
+ shadow(vp){const P=this.P.s,m=M.mul(vp,ENG.W);P.use({uVP:m,uPVP:m,uPz:0});P.set('uM',M.id());P.set('uPM',M.id());this.house.draw();gl.bindVertexArray(null);},
  // pass 'air' of the core: only colour bound, blending ONE, SRC_ALPHA
  air(uD){const g=gl,{cam,cu,zt,uK,U}=this.now,P=this.P,hw=W>>1,hh=H>>1,fb=g.getParameter(g.FRAMEBUFFER_BINDING),b0=this.size('B0',hw,hh),b1=this.size('B1',hw,hh);
   g.disable(g.BLEND);b0.bind();fsq(P.b,{...U,uD,uZ:zt,uCamM:cam.w,uK});b1.bind();fsq(P.bb,{uC:b0.tex[0],uZ:zt,uPx:[1/hw,1/hh]});

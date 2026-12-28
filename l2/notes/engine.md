@@ -26,4 +26,6 @@ Eye always behind and above her, also on the climb.
 
 **Phases.** A spur wheel here stands exactly one tooth from what `KIT.meshAngle` gives, so in the same place.
 
+**Shimmer.** Measured with `l2/tools/shimmer.py` (2100-2160, every picture, 1920x1080). `ENS` writes the own width of narrow things into the material byte (class 1-7): bolts and rivets go away under about a pixel, bevels and teeth lose their shine first, rods and thin bars are kept at .8 pixel (vertex shader, `uPz`). Sun maps move in whole points. Use `S.bolt`, `S.rivet`, `S.rod`, `S.box`, then this comes by itself.
+
 **Open.** The sides of the nave are plain outside, but no picture of the run shows them.

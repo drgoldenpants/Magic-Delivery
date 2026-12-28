@@ -121,6 +121,12 @@ def garden():
     for i in range(4):                                                                                                      # watering machines on wheels: a clockwork, and an arm with a rose that swings
         k='cart%d'%i; n=pics(g-60,o+30); w=nz(len(n),361+i,1500,6500)*(.55+.45*np.sin(n*.045+(74,40,118,133)[i])); src(w,g-60,k,-34,8.,'hall')
         for q in range(4112+8*(i%2),o+24,16): ev(clank(640+70*i,.18,365+i+(q//16)%2,.7),q,-33,k,8.,'hall')
+    for k,a,b,lv in (('cascade_in',4040,g+20,-27),('cascade_out',o-20,4680,-27)):                                            # the cascades on the terraces, before and behind the house
+        n=pics(a,b); w=nz(len(n),371+a%7,180,2600)*(.75+.25*wander(len(n),4,372)); d=drops(len(n)/SR,30,350,1300,373+a%5); src(w/rms(w)+.6*d/rms(d),a,k,lv,24.)
+    for j,(k,a,b) in enumerate((('mill_in_l',4048,g+16),('mill_in_r',4048,g+16),('mill_out_l',o-8,4640),('mill_out_r',o-8,4640))):          # their water wheels: a bucket passes the trough every 16
+        for q in range(a-a%16+(8 if j%2 else 0),b,16): ev(.6*puff(.4,250,1200,374+q%5,.04)+drops(.4,60,350,1100,379+q%5),q,-29,k,26.)
+    for j,k in enumerate(('spout-7','spout25')):                                                                            # the aqueducts on the way out: thin falls from every pier
+        n=pics(o+10,4720); w=nz(len(n),385+j,400,3200)*(.6+.4*np.sin(TAU*np.cumsum(np.interp(n,X,SPEED))/SR/12))**1; src(w,o+10,k,-32,14.)
     S=(79,81,83,86,88,91)
     for i in range(12):                                                                                                     # birds of brass: a spring, a pipe, a few notes of the key
         q=g+12+i*(o-g-30)/12+r.uniform(-6,6); pan=r.uniform(-.9,.9); l=r.uniform(-39,-33); m=int(r.integers(0,3))

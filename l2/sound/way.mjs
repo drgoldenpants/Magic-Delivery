@@ -15,6 +15,10 @@ const ship=id=>L2.SHIPS.find(q=>q.id===id),S={box:()=>[L2.HOME.box[0],L2.HOME.bo
 clock:()=>[K.c[0],K.face.y,K.c[1]]};
 [[220,1],[252,-1],[260,1],[274,-1],[282,1],[296,-1]].forEach(([l,g],i)=>S['hammer'+i]=()=>H.at(l,g*12.6,5));   // F3.HAM in 33a_foundry_plan.js
 /* as in 37g, 37z: fountains in the pond, watering machines on wheels */[62,99,136].forEach((l,i)=>S['fount'+i]=()=>G.at(l,0,G.floor+1.5));[[7.05,74,.022],[-7.05,40,.02],[-7.05,118,-.018],[7.05,133,-.02]].forEach(([u,l,v],i)=>S['cart'+i]=n=>G.at(l+(n-4300)*v,u,G.floor+2));
+/* as in 37h, 37i: on the terraces before (e -1) and behind (e 1) the house a cascade in steps, water wheels at both sides of it; on the way out two aqueducts, water falls from every pier */
+for(const e of[-1,1]){const w=e<0?'in':'out';S['cascade_'+w]=n=>{const E=L2.way(n).eye,x=E[0]-G.o[0],z=E[2]-G.o[1],l=x*G.d[0]+z*G.d[1],k=Math.max(0,Math.min(8,((l-80)*e-92)/11.6));return G.at(80+e*(92+11.6*k),0,138.98-15*k-7);};
+ for(const s of[-1,1])S['mill_'+w+(s<0?'_l':'_r')]=()=>G.at(80+e*(92+3.4),s*19.6,131);}
+for(const u of[-7,25])S['spout'+u]=n=>{const E=L2.way(n).eye,l=(E[0]-G.o[0])*G.d[0]+(E[2]-G.o[1])*G.d[1];return G.at(Math.max(176,Math.min(332,l)),u,132);};
 const BIG=L2.WHEELS.filter(w=>w.r>=8&&w.style!=='pinion');for(const w of BIG)S['wheel_'+w.id]=()=>w.c;
 L2.BLOCKS.harbour.decks.forEach(([a,b],i)=>S['deck'+i]=n=>{/* the nearest place of the pier */const p=L2.HARBOUR.at(...a),q=L2.HARBOUR.at(...b),e=L2.way(n).eye,d=V.sub(q,p),t=Math.max(0,Math.min(1,V.dot(V.sub(e,p),d)/V.dot(d,d)));return V.add(p,V.mul(d,t));});
 const o={step:5,eye:[],speed:[],wheels:BIG.map(w=>[w.id,w.r]),s:{}};
