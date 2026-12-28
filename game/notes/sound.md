@@ -7,12 +7,13 @@ All computed (`tools/sound/`, the film's own voices), nothing recorded, no music
 | file | seconds | when | what |
 |---|---|---|---|
 | `ui_start` | 1.50 | Start / Fly on / Play again pressed | a touch of glass, the broom goes off |
-| `ui_card` | 1.05 | the clue card opens (by itself or from the strip) | the wax breaks, stiff paper unfolds |
+| `ui_clue` | 1.45 | a clue begins to rise (its sinking: nothing) | a swell in thick liquid, bubbles, at 1.07 s the words touch the glass |
+| `ui_card` | 1.05 | not needed in version 2 (no card) | the wax breaks, stiff paper unfolds |
 | `ui_right` | 1.90 | right tap (the first one only) | two touches of the glass of the film's letters |
 | `ui_wrong` | 0.50 | wrong tap | a soft puff, a few sparks |
-| `ui_hint` | 1.60 | the glimmer appears (once, not every picture) | barely there |
-| `ui_stamp` | 0.95 | a stamp comes into the found list | rubber on paper, a small ring |
-| `ui_done` | 3.90 | "Stage complete" comes up | five touches, light, paper, the cat |
+| `ui_hint` | 1.60 | not needed in version 2 | barely there |
+| `ui_stamp` | 0.95 | not needed in version 2 | rubber on paper, a small ring |
+| `ui_done` | 4.40 | "Stage complete" comes up | ten touches, one for each delivery, light, paper, the cat |
 | `ui_fast` | 0.75 | not needed in version 2 (no Faster button) | a short breath of wind |
 | `ui_nothing` | 0.32 | a try used on nothing | dull and small, no light in it |
 | `ui_empty` | 1.35 | no tries left | a glass held shut, a breath let out, the paper sinks |
@@ -42,7 +43,7 @@ Play them straight into `master` at gain 1, not through the filter for hurrying;
 - `do_*`: the tool can already end in the film: put `N` (pictures) and `JOIN` (film picture V at which the flight goes on) into the head of the act; the last 4 pictures are then the film's own samples up to `JOIN`-1, over which pictures it goes over: `RET`. Tried with guessed numbers for all four. `do_flowers` is made so: 144 pictures, `join` 1542 (claude/flowers 00c97df, a draft). **`do_train`, `do_liner`, `do_plane` here are still those of version 1 (end in the portal)** till their helpers name n and join.
 
 `tools/game/sound_acts.py [name ...]`: `do_train` 184 (portal from 116), `do_flowers` 144 (no portal), `do_liner` 202 (130), `do_plane` 200 (125). The moments are taken from the sources of 27 Dec (train d356d3b, flowers 00c97df, liner 31d18a6, plane 17b49b8) and stand as TRAIN, FLOWERS, LINER, PLANE at the head. New numbers: change them there, run the script, a few seconds.
-`tools/game/sound_start.py`: `start_loop` 240 (a closed circle) and `start_go` 150 pictures, moments from the table in game/notes/start.md (claude/start 390729f). The stand-in on main has 155: take sound and picture of the start together.
+`tools/game/sound_start.py`: `start_loop` 240 (a closed circle) and `start_go` 150 pictures, moments from the table in game/notes/start.md (claude/start 390729f, in fe69068 unchanged). The stand-in on main has 155: take sound and picture of the start together.
 
 When a clip has another number of pictures than its sound, the sound must be made again: the end would be wrong.
 
