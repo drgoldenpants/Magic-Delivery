@@ -96,6 +96,8 @@ Windows made by hand with `tools/game/pan_act.py` stand in `HAND` in `tracks_pan
 
 ## Weight, and faulty masks
 
-Phones load the whole folder at the start: it may hold 1.2 MB, it holds about 1.1. So: glow every picture (the flowers move by more than their size in two), wave, balloons and driver every 2nd picture, the others every 4th (`FAST`); outlines may leave the thing by 1.4 px of 960 (`EPS`); a small piece that a box fits is a leaning box (`SMALL`); the ellipses, only for the middle, every 8th picture. `other.json` (it names the thing hit by a wrong press) goes through `tracks_light.py`.
+Phones load the whole folder at the start: it may hold 1.2 MB, it holds 1.06. So: glow every picture (the flowers move by more than their size in two), liner, wave, balloons and driver every 2nd picture, the others every 4th (`FAST`); outlines may leave the thing by 1.4 px of 960 (`EPS`); a small piece that a box fits is a leaning box (`SMALL`); the ellipses, only for the middle, every 8th picture. `other.json` (it names the thing hit by a wrong press) goes through `tracks_light.py`.
 
 Now and then, above all in the first picture of a job of `tracks_mask.cjs`, the scene gets into the mask of the rider and cuts holes into the outlines (1040 and 1114 of the shining flower). `python3 tools/game/tracks_mend.py <folder of masks>` finds and mends them; run it before `tracks_outline.py` and `tracks_pan.py`.
+
+Of girl, cat and broom together two thirds shall be in the window (`WHOLE`): so she stays whole at 422-546, 2428-2468, 4176-4270 and 4396-4434; the price: the train is out of the window for 0.7 s (426-446), the red car for 0.5 s (4200-4215). `do_train`: the window shows hook, hand and bag from 28 to 86.
