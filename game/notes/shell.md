@@ -27,6 +27,7 @@ Inside the shell a place is written `flight_3@102`: the clip from its picture 10
 - Slow time: 0.4x for 5 s with 0.3 s to both sides; needs 45 pictures to the end of the piece, is over 15 or more before it, rests in a hidden tab. Sound: high-pass 70 Hz, +9 dB above 900 Hz, gain 0.62 (with 0.75 as first planned, three of the six flights clipped, up to 1.14).
 - Jiji Chow: 5 for a flight flown to its end, 2 for each delivery in it, given at the end. A flight that is left early earns nothing, its deliveries stay. All ten delivered: the next flight asks for all ten again.
 - Full screen is asked for with Start, unless it was switched off with the button. Without `start_go` the start loop is cut at once to `flight_1`.
+- `start_go` begins as soon as `flight_1` is here, or will be: what is still to come needs, as fast as the line is, at most 70 % of `start_go` and the rest of the loop. If the line drops after that, the last picture of `start_go` stands until the flight is here.
 - Keys: arrows and Enter/space (a mark), S slow time, Esc title page, M sound.
 - Saved in localStorage `magic-delivery-2`: found, chow, slow, sound, full, done, lead (the learned delay of the joins). Deliveries and sound of `magic-delivery-1` are taken over.
 
@@ -54,7 +55,7 @@ Acts in the middle of a piece (`shell_join.py <folder> inner`: ten acts, five of
     python3 tools/game/shell_join.py <folder>              makes the test clips; <folder>/inner inner: acts inside a piece (shell_check needs both); <folder> eleven
     node tools/game/shell_loader.mjs                       loader.js alone, against hosts that break off or answer wrongly (30 s)
     node tools/game/shell_join.mjs <folder> hhhhh          joins (1 min); hmhmm slowtime: with misses and slow time before every join
-    node tools/game/shell_check.mjs <folder>               26 checks of the page round the picture; 1/2 and 2/2 behind it for the halves (1 min each)
+    node tools/game/shell_check.mjs <folder>               27 checks of the page round the picture; 1/2 and 2/2 behind it for the halves (1 min each)
     node tools/game/shell_play.mjs [ten|miss|spam|slow] [pictures]   the real stage with real presses, long ways skipped; computer, upright, lying
     node tools/game/shell_whole.mjs [Mbit/s] [upright|pc]  a whole flight in real time, nothing skipped (4 min); more: cut=8,20,silent parts all over=<folder>
     node tools/game/shell_coarse.mjs                       writes tracks/coarse.json (only used where a real track is missing)
@@ -64,7 +65,9 @@ Acts in the middle of a piece (`shell_join.py <folder> inner`: ten acts, five of
 | | flight begins after Start | waits | twice loaded | most in memory | flight |
 |---|---|---|---|---|---|
 | upright phone, 5 Mbit/s, small set (home and start_loop large) | 14.5 s | none | nothing | 69 MB | 185.4 s, the film's length |
-| the same, line silent for 20 s from second 8, before the flight | 35.2 s (48.9 before) | none | nothing | 71 MB | 185.4 s |
+| the same with `start_go` (5 s) and two acts | 19.1 s (25.6 when it waited for the whole piece) | none | nothing | 76 MB | 191.1 s |
+| the same at 3 Mbit/s: the line is slower than the film | 32.2 s | 9.5 s before flight_2, 8.3 s before flight_5 | nothing | 76 MB | 205.4 s |
+| 5 Mbit/s without `start_go`, line silent for 20 s from second 8, before the flight | 35.2 s (48.9 before) | none | nothing | 71 MB | 185.4 s |
 | the same, line gone for 20 s from second 45, a host that sends parts | 15.2 s | 3.3 s before flight_3 | nothing | 68 MB | 189.1 s |
 | upright phone, 5 Mbit/s, all ten tapped, nine acts (stand-ins of 2.9 MB) | 15.3 s | none; 7 of 9 acts, washing and wave come too late | nothing | 91 MB | 198.3 s |
 | the same, 10 Mbit/s | 7.7 s | none, all 9 acts | nothing | 94 MB | 200.9 s |
