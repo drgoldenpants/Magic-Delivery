@@ -79,3 +79,8 @@ The owner: "You can earn tokens called Jiji Chow, look like cat food, every play
 - The button says "Fly" in the lettering of the title, glowing, nothing behind it: `img/fly.svg` (`look_title.py <out> Fly`). Also on the result page.
 - The store: a small icon in the lower right corner opens it. It looks like an artistic old-time shop and has no words: jar = purse, watch and snail under glass = slow time, tag = price, three hooks = what she carries, slate = how biscuits are earned. The shop is the owner's own picture, `img/shop.webp`; what stands in it: `tools/game/look_store.mjs`. Words only for screen readers.
 - A public link for playtesters that follows the game as it grows.
+
+### Title page, the owner's wishes of 28 December, second part
+"remove fly when you click on the character the game starts. when you hover over the character she glows"; "do a loop animation for title screen, things moving around, wind blowing, girl is moving, with background parallax".
+- No Fly on the title page any more. The girl is the start button (`.btn.start`, her outline); mouse or keyboard on her: golden glow. Touch screens have no hover, so there she glows softly by herself, up and down. The result page keeps its Fly.
+- `js/title.js` draws the picture anew 30 times a second (WebGL), loop 12 s: near things shift more than far ones (slow sway, and the mouse), wind from the right in grass, leaves, washing, smoke, petals; the mill turns; she waves, breathes, blinks; hem moves only sideways. Layers from the owner's picture: `tools/game/look_layers.py`. Without WebGL or with "less motion": the still picture and the glow.

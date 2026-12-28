@@ -1,7 +1,7 @@
 // ---------- the kit, part 3: its materials in the core's slots (l2/notes/KIT.md) ----------
 // Light as in level 1 (and on her): a white wall square to the sun gives back sunC * .318; lamps as the core counts them.
 // L2.MATERIAL says what a place of a surface is, L2.LIT lights it. Relief, rivets and grain fade out where they become smaller than a pixel (fd), their mean colour stays: nothing shimmers in motion.
-Object.assign(L2.M,KIT.M,{water:24,paint:25,leaf:26});
+Object.assign(L2.M,KIT.M,{water:24,paint:25,leaf:26,front:27});
 {const e=Object.entries(L2.M).sort((a,b)=>a[1]-b[1]);L2.MAT.length=0;L2.MAT.push(...e.map(q=>q[0]));}
 // one number for the whole run each: how wet the open air makes things, how much soot, how many lamps and windows burn
 KIT.wet=n=>{const h=L2.clock(n);return .9*(1-sstep(5.2,6.9,h));};
@@ -52,7 +52,12 @@ void material(int m,vec3 lp,vec3 wp,vec2 uv,float sd,float dist,inout Surf s){
  else if(m==10||m==11||m==21){s.rough=.05;por=0.;s.coat=1.;s.alb=vec3(.012,.016,.018);vec2 P=max(vPl,vec2(.3)),c=floor(uv/.42);sl+=(h22(ivec2(c)+int(sd*5.))-.5)*.035+(vec2(n2(uv*2.6+sd),n2(uv*2.6+sd+7.))-.5)*.030*fd(.3);}
  else if(m==24){s.alb=vec3(.010,.024,.026);s.rough=.07;s.mir=1.;por=0.;vec2 q=wp.xz,g=vec2(0.);for(int i=0;i<4;i++){float k=1.1*pow(1.9,float(i)),a=float(i)*2.4+.6;vec2 e=vec2(cos(a),sin(a));g+=e*cos(dot(q,e)*k+uT*sqrt(9.8*k)*.6+sin(dot(q,e.yx)*k*.37)*1.7)*.016*smoothstep(.35,.08,dist*k*.007);}s.n=normalize(vec3(g.x,1.,g.y));}
  else if(m==26){s.alb=(own?vec3(.075,.150,.035):tint)*(.6+.8*med);s.rough=.6;s.thin=.6;por=.3;}
- if(m==6||m==7||m==8||m==23)s.alb*=tint;
+ else if(m==27){ // the front of a house far away, its windows painted: uv.x along it, uv.y down from the eaves; vPl.x: width of a bay, vPl.y: wall + 4 * side + 16 * kind of house + 128 * storeys. The same windows are lit as on the near form (31b_city.js)
+  int q=int(vPl.y+.5),wk=q&3,sd_=(q>>2)&3,hv=(q>>4)&7,F=q>>7;s.alb=wk==0?vec3(.232,.092,.056)*(.72+.55*med)*(.72+.5*big):wk==1?vec3(.40,.335,.245)*(.80+.22*big+.14*med):vec3(.40,.355,.285)*(.72+.28*big+.22*med);s.rough=.9;por=.75;
+  float i=floor(uv.x/vPl.x),f=floor((uv.y-.45)/3.),x=abs(uv.x-(i+.5)*vPl.x),y=abs(uv.y-(f+.5)*3.+.025),e=max(px,.03),a=clamp((.52-x)/e+.5,0.,1.)*clamp((.825-y)/e+.5,0.,1.);a=mix(a*min(1.,1.04/e)*min(1.,1.65/e),1.716/(vPl.x*3.),smoothstep(1.,2.6,px));a*=step(0.,f)*step(f,float(F)-.5);
+  int ii=int(i),fi=int(f);float lit=((ii*7+fi*13+sd_*29+hv*17)*(ii+3*fi+5))%23<7?1.:0.;lit=mix(lit,.3,smoothstep(1.2,3.,px));float bar=.86;s.alb=mix(s.alb,vec3(.41,.36,.29),clamp((.30-uv.y)/e+.5,0.,1.));
+  s.emit=vec3(.70,.35,.105)*bar*a*lit*uLit;s.alb=mix(s.alb,mix(vec3(.016,.020,.024),vec3(.10,.08,.05),lit*uLit),a);s.rough=mix(s.rough,.16,a);por*=1.-a;}
+ if(m==6||m==7||m==8||m==23||m==27)s.alb*=tint;
  vec3 r1=cross(p2,N),r2=cross(N,p1),T=r1*dx.x+r2*dy.x,Bt=r1*dx.y+r2*dy.y;float im=max(dot(T,T),dot(Bt,Bt));im=im>1e-24?inversesqrt(im):0.;T*=im;Bt*=im;
  if(m==11&&vPl.x<=0.){s.emit=vec3(1.,.55,.20)*2.3*uLit;s.alb=vec3(.10,.08,.05);}
  else if(m==11||(m==10&&uLit>0.)){ // a room behind the pane: back wall, side walls, curtains, a lamp

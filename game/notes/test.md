@@ -1,3 +1,112 @@
+# Report 6: second round of the taps, main 2a6130f
+
+**The taps that are right by eye count now, but for the shining flower.** Fault 2 of report 4 stays open, the others are cured.
+
+## Still open, worst first
+
+1. **Shining flower: between two outlines about half of the pink does not count (great).** The outlines are 4 pictures apart, the flower moves on by more than its own size in that time (an outline and the next one overlap by 8 % on the average). Measured by the pink colour in the film itself, look back included (`test_flower.py`), share of the pink in sight that counts:
+
+   | | on the picture of an outline | 1, 2, 3 pictures after it |
+   |---|---|---|
+   | mouse, 1440x900 | 95 % | 35, 36, 41 % |
+   | finger, 390x844 | 96 % | 51, 49, 56 % |
+
+   A finger that is 0.1 or 0.17 s late fares the same (55 and 51 %, 65 and 61 %): the look back helps the late, not the gaps. In 39 of 169 pictures less than a quarter counts with a mouse. Seen: V 1118, a large pink flower at the left with no outline near it. Expected: an outline for **every** picture of `glow`. File: tracks.
+   By the same reckoning every 2nd picture would do for the balloons (overlap 58 %, small ones V 3532-3700), the ship below the cliff V 1692-1752 and the far cars V 4060-4092. Commits e2a1c6c and 6a6ddec had train, flowers and balloons at every 2nd; on main all three are at every 4th again. Meant so?
+
+2. **Upright: the moon is in the window for 2.3 s only (middle; was 3.0).** V 4022 to 4090, of 11.1 s in which it is large enough in the film; the clue stands from V 3750. V 3656 to 3749, which counts now, is never in the upright window. Balloons: 2.8 of 6.3 s, hot-air balloons hardly at all. File: `pan.json`.
+
+3. **Upright: girl cut off (small).** Better at the flower bed (gone) and at the car (V 4190-4268, 2.7 s instead of 4.7). Left, less than 60 % of her: V 422-500 2.7 s, V 508-546 1.3 s, V 2428-2468 1.4 s, V 4396-4434 1.3 s, washing line 4.8 s. File: `pan.json`.
+
+## The taps (`test_rules.mjs`, cases `eye` and `eyeup`; places read from the pictures, not from the outlines)
+
+- **1440x900: 50 taps.** 37 on the things: 33 right. All those of report 4 are among the 33: engine, pink slope, pink foreground, ship below the cliff, liner beside her, airliner and wing, moon over the street, violet, orange, pink and green cars. The four others: the flower at V 1118 (above); far train V 250, wing V 3312 and engine of the airliner V 3342, where the place I had read lay on the very edge or in a gap of the outline: no fault.
+- 13 beside the thing (sky, wood, hills, container ship, cliff, sea, sun, house, road, lights, a cow, the girl): 12 wrong as they should be. One right: the girl in the middle of the flower bed, V 1328. Kind, not a fault.
+- **390x844: 26 of the 50 lie in the window**, 25 as the eye says, the last is the same edge of the wing.
+
+## One whole flight each, in real time
+
+- **390x844, 5 Mbit/s, small set:** flight 13.1 s after Start (pressed at once), then no wait, ten delivered with ten clicks, +25.
+- **1440x900, no limit:** the same, +25, no standstill, no page error.
+- No words during do_flowers; the next clue rises after it. The title at the end is whole upright. New `home` also in the small set.
+- Result page at 844x390: buttons end 17 px above the edge.
+
+Not tested: as in report 4, and the look back with a real hand.
+
+# Report 5: the line breaks off for 20 s, and the new way home (main 93d9112)
+
+Three whole flights in real time, small set, 5 Mbit/s, the line gone for 20 s (`CUT=8,20,dead node tools/game/test_flight.mjs ...`). **Every flight came back by itself and to its end**, all ten delivered, +25, no page error, no press needed.
+
+| line gone | what then | standstill |
+|---|---|---|
+| 8 s after the beginning, connections end (390x844) | on the bridge "The connection is gone." with "Try again", 0.1 s after the line is back "One moment 15 %" | 26.0 s at V 623 |
+| 8 s after the beginning, connections stay open, nothing comes (844x390) | "One moment" without a number for 7 s, then slowly up | **37.4 s** at V 623 |
+| 45 s after the beginning, connections end (390x844) | nothing seen during the cut; a short wait later | 6.2 s at V 2122 |
+
+A wait is not to be avoided in the first two (the next piece was not here yet), but it is longer than it need be:
+
+1. **After a silent line two pieces load side by side (middle).** `flight_2` gave up after 12 s, `flight_3` was begun in its place; when `flight_2` was begun again `flight_3` went on, so the piece she waits for had half the line: 30 s instead of about 18.5. Expected: what is less urgent stops, or waits, while a piece is waited for. File: `loader.js` (`pump`: "one more only if ...").
+2. **What was already here is thrown away (small to middle).** Third flight: 8.7 of 12.7 s of `flight_4` were loaded, then all from the beginning; with the rest only (`Range`) there would have been no wait. In the first flight about 8 s less. Whether the place where the game lies can send a part of a file I have not tested. File: `loader.js`.
+
+The panel stands in the middle, over the girl; readable, button large enough, the clue stays. Clear.
+
+**New `home`** (played after "Fly again" at 390x844 and 1440x900): first picture 28 ms after the press, no single jump, 17-34 ms into `flight_1`, no standstill; portal, girl and house are in the upright window. Nothing to report. New sound of `do_train`: not heard.
+
+# Report 4: version 2, main 0816bfa
+
+Played in real time by touch or mouse, without jumping: 390x844 on a shared line of 5 Mbit/s (two whole flights, 7 and then 2 delivered) and 844x390 without a limit (two whole flights: all ten, then again from the beginning). The other cases one by one, tools at the end.
+
+**In short: the flight itself is clean** (not one wait or standstill in four flights, no page error, Jiji Chow right each time). **The faults are nearly all of one kind: taps that are right by eye and cost a click.**
+
+## Faults, worst first
+
+1. **The thing is still there, large, but its time is over (great).** The clue has gone to the next thing, and a tap on the old one costs a click. Tapped at 1440x900, all counted wrong:
+   - the white liner beside her, V 2150: it fills a third of the picture until about V 2180, its time ends at 2123, before it is best seen
+   - the pink slope, V 1470: the pinkest moment of the whole film; flowers until about V 1550, time ends at 1440
+   - the engine beside her, V 650: until about V 690, time ends at 624
+   - the airliner, V 3275: until about V 3310, time ends at 3262
+
+   Expected: right as long as the thing can be seen, the clue stays as long. The ends are those of the clips (place for the acts); as long as an act does not exist its thing need not end at the join. At the least such a tap should be free. File: `stage1.json` (B), `game.js`, tracks beyond the join.
+
+2. **The shining flower can hardly be hit with a real finger (great).** It moves so fast that a finger 0.1 s late misses. Reckoned from the outlines, taps aimed at where the thing was 0 / 0.1 / 0.17 s before still count: **flower 100 / 41 / 17 %** (upright, finger), **100 / 32 / 9 %** (computer, mouse). Next worst are the flower bed (74 / 59 %) and, with a mouse, the moon (72 / 56 %); the others 77-94 % at 0.1 s. Expected: a tap counts if the point lay on the thing at any picture of the last 0.2 s (about 6 pictures; the window's place of then too). That also covers the step of 4 pictures in the tracks. It is a reckoning, not a hand: nobody aims ahead in it. File: `game.js` / `tracks.js`. Tool `test_late.py`.
+
+3. **The white ship below the cliff is not "a white town" (great).** V 1640 to 1810 a big white-grey passenger ship lies there, exactly under the clue "I'm a white town without streets", and costs a click (tapped at V 1722 and V 1800). The one meant comes only at V 1942. Expected: this ship counts too, or is free. File: tracks (liner from about V 1640), `stage1.json`.
+
+4. **Only the red racing car counts (middle).** "I hurry all night and arrive nowhere" fits every car. From V 4132 violet and orange cars drive large before her, the time begins at 4184; V 4380 to 4430 there are four or more cars in the middle and the red one is a small piece at the lower edge, behind the words for 1 to 2 s. Tapped: orange V 4160, violet V 4380, both wrong. Expected: every racing car counts, from V 4132. File: tracks (driver), `stage1.json`.
+
+5. **Flower bed: the pink flowers right before her do not count (middle).** V 1300 to 1390 the outline has the far strip and a few patches; the foreground full of pink flowers is outside. Tapped at V 1326 upright and wide: wrong. "poly" does not cure it, the outlines have the same gaps. File: tracks (flowers).
+
+6. **The thing is seen before its time begins (middle).** The clue is up, the tap costs a click: the moon over the street V 3656 to 3749 (second flight, balloons already delivered: its clue has been up for a long while); the train with its white steam in the distance V 235 to 295. Flying sky lanterns and hot-air balloons under "Let me go and I'm gone forever" (V 3432 to 3700) are of the same kind, seen in the pictures, not tapped. File: `stage1.json` (from), tracks.
+
+7. **Upright: the thing is large enough in the film but beside the window (middle).** Time in which a finger finds at least 28x28 px of it at 390x844, reckoned from `pan.json`: moon **3.0 s of 8.1** (V 3780-3798 and 4022-4090; all the while from V 3800 to 4020 the clue asks for a moon that is not in the window), shining flower 4.5 of 6.9, others nearly all the time. File: `pan.json`.
+
+8. **Upright: girl cut off (small to middle).** Less than 60 % of her in the window: V 4176-4316 (4.7 s, least 24 %), V 1310-1370 (2.1 s, least 16 %), V 422-540 (3.3 s with a pause, least 43 %), V 4390-4436 (1.6 s, least 28 %), V 52-194 at the washing line (4.8 s, wholly gone; known). In the pictures the back half of her lies on the edge while the other side of the window is empty road. With V 4404 the driver was already delivered: the window still followed the car. File: `pan.json`.
+
+9. **Second flight: one clue for more than a minute (small).** With only the moon left, "All my light is borrowed." stood from V 1463 to 3750, 76 s, with nothing to find. As planned, but it reads as if the thing were there. Likewise after the tenth click is spent: up to three minutes without anything to do and no way out by touch (Escape exists only on a keyboard). For the lead to decide.
+
+10. **844x390, result page (small):** "Fly again" and "Shop" end 5 px above the lower edge of the screen, where a phone has its own bar. The page also shows what was won, not what is in the purse. File: `look.css`.
+
+## Checked again with main a478501 (outlines count, first act)
+
+The eleven taps of `eye` are all still wrong (faults 1, 3 to 6), the windows of the film are the same (7, 8). The late finger was reckoned for outlines from the start (2).
+`do_flowers`, played at 390x844 and 1440x900: both joins 33-34 ms, no standstill, against the film no jump (first picture of the act 3.0 from the film's, two pictures of the film in a row 21). Slow time was over before it. The flower she picks is in the upright window; the cat is cut off there while she picks it. A tap in the act is free. One thing: **the next clue, "I'm a white town without streets.", stands under the whole act**; without words her moment would be hers. For the lead to decide (`letter()` in `game.js`).
+
+## Clean
+
+- **Line of 5 Mbit/s, small set:** start page after 6.6 s, flight 21.9 s after opening the page (Start was pressed at 8.5 s); then no wait in two flights. Every clip fetched once, all here 117 s after opening. No standstill at any join in the four flights.
+- **Clues:** the first at picture 13, each next one 0.8 s after the last one was done with; all words readable, none cut off (measured at 360x640, 390x844, 844x390: each clue on one line).
+- **Jiji Chow:** +19 for 7, +25 for 10, +9 for 2, +5 for none, +7 for the tenth. Shop: 34 buys three, a fourth is refused, 4 is too little and the hint appears.
+- **Second flight** asks only for the missing ones; a delivered thing is not asked for again. All ten: "Stage complete", then all ten are asked for again, Jiji Chow stays, also after a reload.
+- **Slow time near joins:** pressed 46, 60, 70 and 46 pictures before four joins: at normal speed again for the last pictures, 33-34 ms over the join. At 30 pictures it is refused and costs nothing. A second press while it is on costs nothing. A hidden tab holds it.
+- **Clicks:** double tap costs one; the moon 0.7 s after the balloons is free and not counted, at 1.7 s it counts; taps in `home` and with nothing asked are free; none left: number 0, clue sinks, the flight goes on.
+- Phone turned in the flight, Escape and "Fly on", reload in the flight (delivered kept), save of version 1, no store, arrows and Enter: right. Clock and number cover no thing for longer than 0.1 s.
+
+## Not tested
+
+Safari, a real phone, a real hand (fault 2 is reckoned), the ear (sounds not listened to in this version), the big set on a slow line on a computer, a line that breaks off in version 2.
+
+Tools: `test_flight.mjs` (whole flights over one line), `test_rules.mjs` (special cases; `eye` = taps right by eye), `test_window.py` (what the upright window shows), `test_late.py` (a finger that comes late), `test_cover.mjs` (clock, number and words over the thing). The tools of version 1 are gone (in git until 621c5ab).
+
 # Test report 3: the flight in 1280x720, main 621c5ab
 
 **A line of 5 Mbit/s waits: 44 s after Start, and once more 10 s in the flight.** Smaller files for phones are worth it.
