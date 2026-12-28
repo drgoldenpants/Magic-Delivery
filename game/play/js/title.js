@@ -4,11 +4,12 @@
 (() => {
   const $ = q => document.querySelector(q), game = $('.game'), box = $('.poster'), img = box.querySelector('img'), girl = $('.btn.start'), W = 1672, H = 941, LOOP = 12, N = 14;
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), touch = matchMedia('(hover: none), (pointer: coarse)');
-  const view = { k: 1, x: 0, y: 0, w: 0, h: 0 };
+  const view = { k: 1, x: 0, y: 0, w: 0, h: 0 }, pull = { x: 0, y: 0 }; // pull: px the player has drawn the picture aside
   // where the picture lies: like object-fit: cover, with the object-position of look.css
   function place() {
-    const w = box.clientWidth, h = box.clientHeight, k = Math.max(w / W, h / H), [a, b] = getComputedStyle(img).objectPosition.split(' ').map(v => parseFloat(v) / 100);
-    if (!w || !h) return; Object.assign(view, { w, h, k, x: (w - W * k) * a, y: (h - H * k) * b });
+    img.style.objectPosition = ''; const w = box.clientWidth, h = box.clientHeight, k = Math.max(w / W, h / H), [a, b] = getComputedStyle(img).objectPosition.split(' ').map(v => parseFloat(v) / 100);
+    if (!w || !h) return; const keep = (v, lo) => Math.max(lo, Math.min(0, v)), x0 = (w - W * k) * a, y0 = (h - H * k) * b;
+    pull.x = keep(x0 + pull.x, w - W * k) - x0; pull.y = keep(y0 + pull.y, h - H * k) - y0; Object.assign(view, { w, h, k, x: x0 + pull.x, y: y0 + pull.y }); if (pull.x || pull.y) img.style.objectPosition = `${view.x}px ${view.y}px`;
     girl.style.cssText = `--px:${view.x}px;--py:${view.y}px;--pw:${W * k}px;--ph:${H * k}px`; glow.style.cssText = `object-position:0 0;left:${view.x}px;top:${view.y}px;width:${W * k}px;height:${H * k}px`;
   }
   const glow = new Image(); glow.className = 'shine'; glow.alt = ''; let want = 0, lit = 0, mx = 0, my = 0, cx = 0, cy = 0;
@@ -17,6 +18,16 @@
   girl.addEventListener('focus', () => { if (girl.matches(':focus-visible')) light(true); }); girl.addEventListener('blur', () => light(false));
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; } });
   place(); new ResizeObserver(place).observe(box);
+  // the window shows only a part of the picture (upright phone): draw it aside with the finger; three seconds after that it glides back, so that she never gets lost
+  let grip = null, dragged = false, back = 0, homing = 0;
+  const room = () => view.w && (W * view.k > view.w * 1.08 || H * view.k > view.h * 1.08), startPage = () => game.dataset.state === 'start' && $('.counter').hidden;
+  addEventListener('pointerdown', e => { dragged = false; if (!e.isPrimary || e.button > 0 || !startPage() || !room() || (e.target.closest('button') && e.target.closest('button') !== girl)) return; clearTimeout(back); cancelAnimationFrame(homing); grip = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+  addEventListener('pointermove', e => { const g = grip; if (!g || e.pointerId !== g.id) return; if (!dragged && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 10) return; dragged = true; pull.x += e.clientX - g.x; pull.y += e.clientY - g.y; g.x = e.clientX; g.y = e.clientY; place(); });
+  const lift = e => { if (!grip || e.pointerId !== grip.id) return; grip = null; if (pull.x || pull.y) back = setTimeout(home, 3000); };
+  addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
+  girl.addEventListener('dragstart', e => e.preventDefault());
+  addEventListener('click', e => { if (dragged && girl.contains(e.target)) { e.stopImmediatePropagation(); e.preventDefault(); } dragged = false; }, true); // a drag that ends on her is no press
+  function home() { const { x, y } = pull, t0 = performance.now(); const go = now => { const t = Math.max(0, Math.min(1, (now - t0) / 1400)), k = 1 - t * t * (3 - 2 * t); pull.x = x * k; pull.y = y * k; if (t >= 1) pull.x = pull.y = 0; place(); if (t < 1) homing = requestAnimationFrame(go); }; homing = requestAnimationFrame(go); }
   const still = () => { if (!glow.isConnected) { glow.src = 'img/title_glow.webp'; box.append(glow); } };
   const shown = () => /load|start/.test(game.dataset.state) && !document.hidden;
 
@@ -92,7 +103,7 @@ void main() {
     let fine = 1, last = 0, clock = 0, slow = 0, id = 0, dead = false, seen = false;
     // time runs on only while the page is seen; 30 pictures a second like the film; a slow machine gets a coarser picture
     function draw(now) {
-      id = 0; if (dead) return; if (!shown()) return; // the film has the machine for itself; the last picture stays while it fades
+      id = 0; if (dead) return; if (!shown()) { if (!/load|start/.test(game.dataset.state)) { clearTimeout(back); grip = null; } return; } // the film has the machine for itself; the last picture stays while it fades
       id = requestAnimationFrame(draw); if (now - last < 30) return;
       const dt = Math.min(.1, (now - last) / 1000); if (seen) { slow = now - last > 62 ? slow + 1 : Math.max(0, slow - 1); if (slow > 14 && fine > .4) { fine *= .75; slow = 0; } } last = now;
       if (api.at === null) clock += dt; const t = api.at === null ? clock : api.at, s = Math.min(devicePixelRatio || 1, 2, 1.35 / view.k) * (api.at === null ? fine : 1), w = Math.round(view.w * s), h = Math.round(view.h * s); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }

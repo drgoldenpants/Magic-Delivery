@@ -24,4 +24,6 @@ Eye always behind and above her, also on the climb.
 
 **Haze.** The air pass counts only inside the house and ends at what stands before it (checked 1720-1925 with and without it: only the gate opening changes).
 
-**Open.** Phases not yet compared with `KIT.meshAngle`. The sides of the nave are plain outside, but no picture of the run shows them.
+**Phases.** A spur wheel here stands exactly one tooth from what `KIT.meshAngle` gives, so in the same place.
+
+**Open.** The sides of the nave are plain outside, but no picture of the run shows them.
