@@ -8,13 +8,9 @@ All computed (`tools/sound/`, the film's own voices), nothing recorded, no music
 |---|---|---|---|
 | `ui_start` | 1.50 | Start / Fly on / Play again pressed | a touch of glass, the broom goes off |
 | `ui_clue` | 1.45 | a clue begins to rise (its sinking: nothing) | a swell in thick liquid, bubbles, at 1.07 s the words touch the glass |
-| `ui_card` | 1.05 | not needed in version 2 (no card) | the wax breaks, stiff paper unfolds |
 | `ui_right` | 1.90 | right tap (the first one only) | two touches of the glass of the film's letters |
 | `ui_wrong` | 0.50 | wrong tap | a soft puff, a few sparks |
-| `ui_hint` | 1.60 | not needed in version 2 | barely there |
-| `ui_stamp` | 0.95 | not needed in version 2 | rubber on paper, a small ring |
 | `ui_done` | 4.40 | "Stage complete" comes up | ten touches, one for each delivery, light, paper, the cat |
-| `ui_fast` | 0.75 | not needed in version 2 (no Faster button) | a short breath of wind |
 | `ui_nothing` | 0.32 | a try used on nothing | dull and small, no light in it |
 | `ui_empty` | 1.35 | no tries left | a glass held shut, a breath let out, the paper sinks |
 | `ui_chow`, `ui_chow_2`, `ui_chow_3` | 0.46 | Jiji Chow is counted on the result page: one for each biscuit, in turn, 90 ms or more apart | a small dry biscuit falls into a tin bowl and hops twice |
@@ -51,4 +47,6 @@ Joins: `sound_decode.mjs` then `sound_joins.py`: step of the wave, high band and
 
 ## Slow time: the film's sound at 0.4x
 
-Rendered in Chromium (`playbackRate` 1 > 0.4 > 1, `setTargetAtTime` 0.1 s) at eight places of the flight, 4 s each: nothing broken. No clipping (peaks as before or lower), no holes, 1 to 4 LU quieter. But it is dull: all pitches sink by 1.3 octaves, half of the energy then lies under 50 to 270 Hz (before 130 to 720). Before the airliner 71 % is under 80 Hz: boomy on headphones, hardly there on a phone. The remedy costs no file, only three nodes in the player while time is slow: highpass 70 Hz, high shelf 900 Hz +9 dB, gain 0.75. What lies above 300 Hz (what a phone can give) is 2 to 6 dB weaker at 0.4x than at 1x; with the filters it is within 3 dB of 1x at seven of the eight places (5 dB weaker before the driver), and the peaks stay under -0.7 dB. Without the gain of 0.75 two places would go over 0 dB. Reckoned with the same filter formulas, not built into the player.
+Rendered in Chromium (`playbackRate` 1 > 0.4 > 1, `setTargetAtTime` 0.1 s) at eight places of the flight, 4 s each: nothing broken. No clipping (peaks as before or lower), no holes, 1 to 4 LU quieter. But it is dull: all pitches sink by 1.3 octaves, half of the energy then lies under 50 to 270 Hz (before 130 to 720). Before the airliner 71 % is under 80 Hz: boomy on headphones, hardly there on a phone. The remedy costs no file, only three nodes in the player while time is slow: highpass 70 Hz, high shelf 900 Hz +9 dB, gain 0.62 (in `sound.js` of the shell, `slowChain`). What lies above 300 Hz (what a phone can give) is 2 to 6 dB weaker at 0.4x than at 1x; with the filters it is about 3 dB under 1x (at most 7, before the driver).
+
+I had first named a gain of 0.75, from eight places only: too much. Over the whole flight, rendered in Chromium with these filters, 0.75 goes up to 1.15 (flight_1), 1.04 (flight_3) and 1.14 (flight_6) and clips. With 0.62 the highest peak at 0.4x is 0.95. While the speed goes down or up, a gain that falls in step with it (`1 - 0.38 k`, k = 0 at 1x, 1 at 0.4x) lets flight_4 and flight_6 go to 1.06 and 1.08 for the moment; `1 - 0.38 min(1, 1.5 k)` keeps every speed under 1.
