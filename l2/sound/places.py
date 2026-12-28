@@ -46,11 +46,11 @@ def roofs():
     for i in range(18): ev(tick(i,i%5),20+i*(4+i*.25),-37,'box',4.)                                                      # the box of clockwork
     for i,k in enumerate(range(300,640,34)): s=(-1)**i; m=int(70*PX); u=np.linspace(-1,1,m); y=nz(m,33+i,1800,6500)*(1/(1+(u*3.2)**2)); BUS['open'][int((k-35)*PX):int((k-35)*PX)+m]+=place(y/rms(y)*db(-42),s*(.25+.6*np.exp(-(u*2)**2)))      # the lamps of the street, left and right
     for i in range(4): ev(creak(.8,24,40,40+i),(150,236,420,540)[i],-41,pan=(-.6,.5,.7,-.5)[i])                          # weather vanes and signs
-    t0,t1,near=300,590,TRAM; P=pics(t0,t1); d=np.sqrt(9**2+((P-near)*.55)**2); k=9/d; pan=np.clip((near-P)*.012,-.8,.8)*.5+.25
+    t0,t1=280,632; P=pics(t0,t1)
     y=np.zeros(len(P))
     for j,q in enumerate(range(t0,t1,8)): z=puff(.30,170 if j%4 else 130,1500 if j%4 else 1900,50+j%7)*(1 if j%4 else 1.5); i=int((q-t0)*PX); e=min(len(z),len(y)-i); y[i:i+e]+=z[:e]
-    r=nz(len(P),58,55,260)*(1+.4*np.sin(TAU*P/32)); BUS['open'][t0*PX:t0*PX+len(P)]+=place((y/rms(y)*db(-31)+r/rms(r)*db(-36))*k**1.1*np.minimum(1,np.minimum(P-t0,t1-P)/20),pan)                                     # the steam tram: four puffs a turn
-    for q in (near-64,near-56): ev(struck(81,1.2,((1,1.,.35),(2.4,.4,.2),(3.9,.2,.1)),7,.05),q,-31,pan=.3)                 # its bell, twice, an a
+    r=nz(len(P),58,55,260)*(1+.4*np.sin(TAU*P/32)); src(y/rms(y)+.56*r/rms(r),t0,'tram',-29.5,11.)                      # the steam tram: four puffs a turn
+    for q in (384,392): ev(struck(81,1.2,((1,1.,.35),(2.4,.4,.2),(3.9,.2,.1)),7,.05),q,-22,'tram',11.)                 # its bell, twice, an a: she is coming
 def canal():
     n=pics(575,1290); r=nz(len(n),70,220,1300)*(.35+.65*wander(len(n),2.4,71)); x=r/rms(r)+1.1*(lambda q:q/rms(q))(drops(len(n)/SR,26,320,1300,72)); src(x,575,'water',-32,6.5)
     for b,c in (('bridge1',780),('bridge2',1075)):                                                                        # under an arch: the water sounds back from the stone, the open air goes away
@@ -60,10 +60,11 @@ def canal():
         q=752+16*i; ev(puff(.42,260,1500,90+i%6,.05)+.7*drops(.42,70,300,900,95+i%6)[:int(.42*SR)],q,-26,'boat',11.); ev(puff(.5,110,600,100+i%4,.03),q+8,-33,'boat',11.)
     n=pics(864,1300); r=nz(len(n),110,70,420); r=r/rms(r)+.25*(lambda q:q/rms(q))(nz(len(n),111,1600,3800)*(.5+.5*np.sin(TAU*n/2.3))); src(r,864,'railway',-29,25.)
     for q in range(864,1300,32): [ev(clank(210,.4,120+j),q+4*j,-28,'railway',25.) for j in (0,1)]                          # the hanging railway over the joints
-    n=pics(912,1104); r=nz(len(n),130,45,190); g=creak(len(n)/SR,16,21,131); src(r/rms(r)+.5*g/rms(g),912,'swing',-31,30.,fade=10)
-    ev(clank(150,.7,132),912,-28,'swing',30.)
-    for q in range(928,1104,16): ev(clank(118,.5,133+q%3,1.4),q,-29,'swing',30.)                                           # teeth of its ring
-    ev(hammer(1.6,1.3,134),1104,-19,'swing',30.,bus='hall'); ev(puff(1.1,500,4200,135,.05),1110,-31,'swing',30.)
+    n=pics(960,1152); r=nz(len(n),130,45,190); g=creak(len(n)/SR,16,21,131); src(r/rms(r)+.5*g/rms(g),960,'swing',-31,30.,fade=10)
+    ev(clank(150,.7,132),960,-28,'swing',30.)
+    for q in range(976,1152,16): ev(clank(118,.5,133+q%3,1.4),q,-29,'swing',30.)                                           # teeth of its ring
+    ev(hammer(1.6,1.3,134),1152,-19,'swing',30.,bus='hall'); ev(puff(1.1,500,4200,135,.05),1158,-31,'swing',30.)
+    for i,q in enumerate(range(840,970,32)): ev(puff(1.,450,4200,136+i%3,.09),q,-27,'lock',12.,pan=0.)                    # the lock houses let off steam, one after the other
 def foundry():
     a,b=1235,1890; n=pics(a,b); f=nz(len(n),150,45,330)*(.75+.25*wander(len(n),3,151)); f/=rms(f); c=nz(len(n),152,900,4200)*wander(len(n),9,153)**4; bed(f+.10*c/rms(c),a,((a,-46),(1275,-35),(1400,-31),(1560,-28),(1700,-30),(1832,-35),(b,-50)),bus='hall')     # fire
     n=pics(1250,1700); g=drops(len(n)/SR,22,70,240,154,.06); src(g,1250,'river',-31,5.5,'hall')                          # the glowing river, thick and slow
@@ -78,20 +79,27 @@ def foundry():
     n=pics(1690,1850); y=nz(len(n),195,90,700)*(.7+.3*np.sin(TAU*n*11/30)); bed(y,1690,((1690,-46),(1770,-30),(1830,-33),(1850,-44)),0.,'hall')                                                    # the rolling mill under the open roof
 def engine():
     a,b=1960,2700; n=pics(a,b); r=nz(len(n),200,34,120)*(.7+.3*np.sin(TAU*(n-1952)/96)); bed(r,a,((a,-48),(2060,-36),(2300,-29),(2600,-28),(2675,-32),(b,-46)),bus='hall')
-    for i,(w,f) in enumerate((('floor',62),('inner',88),('upper',104),('crown',70),('red',196),('east',165),('south',147))):   # each wheel has its voice; a tooth comes home every 16
-        for q in range(2000,2692,16):
-            if dist('wheel_'+w,q)<95: ev(clank(f*(1+.02*((q//16)%3)),.55,210+i*3+(q//16)%3,1.7),q+(8 if i in (4,5,6) else 0),-26.5 if i<4 else -28,'wheel_'+w,33. if i<4 else 16.,'hall')
-        n=pics(2010,2690); h=nz(len(n),230+i,f*2.6,f*7)*(.6+.4*np.sin(TAU*n/16+i)); src(h,2010,'wheel_'+w,-36,33. if i<4 else 16.,'hall')
+    for i,(w,r) in enumerate(W['wheels']):                                                                                   # every wheel of more than 8 m has its voice, the greater the lower; a tooth comes home every 16
+        f=72*(31/r)**.65; big=r>15; w='wheel_'+w
+        for q in range(2000,2700,16):
+            if dist(w,q)<62: ev(clank(f*(1+.02*((q//16)%3)),.55,210+i*3+(q//16)%3,1.7),q+(0 if big else 8),-27 if big else -31,w,24.,'hall')
+        n=pics(2010,2690); d=dist(w,n)
+        if big: h=nz(len(n),230+i,f*2.6,f*7)*(.6+.4*np.sin(TAU*n/16+i)); src(h,2010,w,-37,24.,'hall',far=1.3)
+    ev(whoosh(1.5,60,420,249),2296-23,-21,bus='hall')                                                                       # through between two spokes of the great wheel
+    for i,q in enumerate(range(2016,2312,8)):                                                                               # the nave: two rows of twelve engines, one of them at its dead point every 8
+        g=float(np.interp(q,(2016,2064,2240,2312),(-12,0,0,-12))); x=clank(84+7*(i%3),.4,232+i%4,1.6)+.5*puff(.4,120,900,236+i%4,.02); ev(x,q,-27+g+(2 if i%6==0 else 0),pan=(-.7,.7)[i%2],bus='hall')
     for i,q in enumerate(range(2048,2690,48)): ev(puff(.9,350,3000,240+i%5,.06),q,-31,pan=(-.6,.6)[i%2],bus='hall')         # cylinders let go their steam
     for q in range(2048,2700,192): ev(whoosh(1.9,55,330,250+q%7),q-28,-20,'pendulum',18.,'hall'); ev(creak(.9,9,13,255),q+96-12,-33,'pendulum',18.,'hall')          # the pendulum: fastest at 2048 + 192k
     n=pics(2060,2690); g=np.sin(TAU*np.cumsum(58.7*(1+.006*np.sin(TAU*n/32)))/SR)+.4*np.sin(TAU*np.cumsum(117.4*(1+.006*np.sin(TAU*n/32)))/SR); bed(g,2060,((2060,-50),(2200,-37),(2600,-36),(2690,-50)),bus='hall')                       # the whole house hums, a D
 def harbour():
     n0=2700
-    x=drone(2790,3110,lambda n:np.interp(n,(2790,2860,2920,3110),(6,9,15,15)),260); src(x,2790,'striped',-29,42.)
-    for s,c,q in (('left',3232,270),('right',3360,275)):
+    x=drone(2790,3110,lambda n:np.interp(n,(2790,2860,2920,3110),(6,9,15,15)),260); src(x,2790,'striped',-29,42.); x=drone(3040,3330,lambda n:np.interp(n,(3040,3120,3180,3330),(4,8,13,13)),262); src(x,3040,'freighter',-30,42.)
+    for s,c,q in (('west',3232,270),('east',3360,275)):
         e=3560; x=drone(c-90,e,lambda n,c=c:np.interp(n,(c-90,c-20,c+60,e),(3,12,23,25)),q); src(x,c-90,s,-26,46.)
         ev(clank(260,.6,q+1),c-6,-27,s,46.); ev(whoosh(1.2,130,700,q+2),c,-25,s,46.); [ev(creak(.9,18,30,q+3+i),c-70+i*24,-31,s,46.) for i in range(3)]            # ropes tight, let go
-    for i,(p,q) in enumerate(((0,2818),(1,2884),(2,2966),(4,3112),(5,3180))): ev(clank(230-12*i,.7,280+i,1.5),q,-28,'pier%d'%p,30.); ev(creak(1.1,20,28,285+i),q+20,-32,'pier%d'%p,30.)       # winches and hooks on the piers
+    for i in range(8):                                                                                                      # winches and hooks, on each pier when she passes
+        k='deck%d'%i; q=16*round(float(X[np.argmin([v[0] for v in W['s'][k]])])/16)
+        ev(clank(230-12*i,.7,280+i,1.5),q-8,-26,k,40.); ev(creak(1.1,20,28,285+i),q+12,-33,k,40.)
     r=np.random.default_rng(290)
     for i in range(9):                                                                                                      # gulls far off
         q=2790+i*68+r.uniform(-20,20); pan=r.uniform(-.9,.9)
@@ -101,7 +109,7 @@ def high():
     a,b=3440,4110; n=pics(a,b); y=nz(len(n),300,50,260)*(.55+.45*np.sin(TAU*(n-3488)/96)); src(y,a,"whale",-31,45.,far=1.6)                                      # the great body
     for q in range(3488,4000,96): ev(whoosh(2.3,70,420,301+q%5),q-34,-23,'whale',45.)                                      # its fins row
     for i,q in enumerate((3576,3640,3724,3790,3846)): ev(creak(1.5,11+i,17+i,310+i),q,-26,'whale',45.)                     # copper plates
-    for q,l in ((3680,-20),(4064,-22)): x=puff(2.4,300,5200,320+q%3,.10); ev(x+.6*puff(2.4,110,500,323,.08),q,l+(0 if q<4000 else 8),'whale',45.)                 # it blows
+    for q,l in ((3680,-16.5),(4064,-21)): x=puff(2.4,300,5200,320+q%3,.10); ev(x+.6*puff(2.4,110,500,323,.08) if q<4000 else band(x,90,750),q,l+(0 if q<4000 else 6),'whale',45.,bus='open' if q<4000 else 'hall')                 # it blows; the second time from inside the cloud, dull
     n=pics(3850,3990); w=nz(len(n),330,120,700); bed(w,3850,((3850,-52),(3890,-30),(3930,-31),(3990,-52)))                 # cloud
 def garden():
     g,o=GATE['garden']; r=np.random.default_rng(350)
@@ -117,13 +125,12 @@ def garden():
     for i in range(16): ev(drops(.25,8,1100,2600,380+i,.05),r.uniform(g,o),-41,pan=r.uniform(-.9,.9),bus='hall')
 def clock():
     for i,q in enumerate(range(4544,5345,16)):                                                                             # the great escapement; it goes on between the strokes
-        x=clank((196,165)[i%2],.5,400+i%2,1.8)+.8*clank(62,.5,402,2.); ev(x,q,-22.5 if q<4960 else -27,'clock',50.)
-    n=pics(4640,5200); r=nz(len(n),410,60,340)*(.7+.3*np.sin(TAU*n/16)); src(r,4640,"clock",-33,50.)
-    for i,q in enumerate((4928,4936,4944,4952)): ev(clank(240+20*i,.4,420+i),q,-27,'clock',50.,'hall')                      # hatches
-    ev(creak(.9,20,34,425),4932,-28,'clock',50.); r=np.random.default_rng(430)
+        x=clank((196,165)[i%2],.5,400+i%2,1.8)+.8*clank(62,.5,402,2.); ev(x,q,-22.5 if q<4960 else -27,'clock',68.)
+    n=pics(4640,5200); r=nz(len(n),410,60,340)*(.7+.3*np.sin(TAU*n/16)); src(r,4640,"clock",-33,68.)
+    for i,q in enumerate((4928,4936,4944,4952)): ev(clank(240+20*i,.4,420+i),q,-27,'clock',68.,'hall')                      # hatches
+    ev(creak(.9,20,34,425),4932,-28,'clock',68.); r=np.random.default_rng(430)
     for i in range(26):                                                                                                     # doves of brass: wings, each with its own beat, and away
         q=4960+r.uniform(0,16)+i*2.2; s=r.uniform(1.6,4.2); t=T(s); f=r.uniform(7.5,11); pan=r.uniform(-.9,.9); y=nz(len(t),440+i,500,3600)*np.maximum(0,np.sin(TAU*f*t*(1-.04*t)))**4*np.minimum(1,t/.05)*np.exp(-t/(s*.42)); ev(place(ends(y,.002,.1),np.clip(pan+t*.25*np.sign(pan),-1,1)),q,-31+r.uniform(-4,1)); ev(clank(r.uniform(1500,2600),.15,470+i,.5),q,-41,pan=pan)
-TRAM=470                                                        # the tram meets her here (until the street is drawn)
 ALL=(air,roofs,canal,foundry,engine,harbour,high,garden,clock); GAIN=(0,0,0,0,0,0,0,0,0)
 def alone(i): [b.fill(0) for b in BUS.values()]; ALL[i](); return i,{k:(b*db(GAIN[i])).astype('f4') for k,b in BUS.items()}
 def together(say=True):
