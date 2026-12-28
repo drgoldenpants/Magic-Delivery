@@ -2,11 +2,12 @@
 var Shell = globalThis.Shell || (globalThis.Shell = {});
 
 Shell.Tracks = function (url, ids) {
-  const own = {}, other = {};
+  const own = {}, other = {}, coarse = {};
   const get = name => fetch(url(name)).then(r => r.ok ? r.json() : null).catch(() => null);
   const good = t => t && Array.isArray(t.shapes) && t.step > 0;
   const loaded = Promise.all([
     ...ids.map(id => get(id).then(t => { if (good(t)) own[id] = t; })),
+    get('coarse').then(o => { for (const n in o || {}) if (good(o[n])) coarse[n] = o[n]; }), // by eye, until the real one is there
     get('other').then(o => { for (const n in o || {}) { const list = [].concat(o[n]).filter(good); if (list.length) other[n] = list; } })
   ]);
 
@@ -27,11 +28,13 @@ Shell.Tracks = function (url, ids) {
     if (!s) return null;
     return { x: Math.max(.06, Math.min(.94, x / s)), y: Math.max(.1, Math.min(.9, y / s)), w: 2 * w / s, h: 2 * h / s };
   };
+  // the track of a thing: its own, a coarse one, or the one it has among the other things; at(V) of that
+  const of = (id, V) => own[id] ? at(own[id], V) : coarse[id] ? at(coarse[id], V) : (other[id] || []).flatMap(t => at(t, V));
   const area = list => list.reduce((s, e) => s + e[2] * e[3], 0);
   return {
-    loaded, own, other, at, inside, middle,
-    has: id => !!own[id],
-    hit: (id, V, back, x, y, W, H, g) => back.some(b => inside(at(own[id], V - b), x, y, W, H, g)),
+    loaded, own, other, coarse, at, of, inside, middle,
+    has: id => !!(own[id] || coarse[id] || other[id]),
+    hit: (id, V, x, y, W, H, g) => inside(of(id, V), x, y, W, H, g),
     // the name of another thing at this place, the smallest first
     who(V, x, y, W, H, g) {
       let best = null, size = 1e9;
