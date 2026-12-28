@@ -39,6 +39,10 @@ const tests = {
   async 'parts count as memory and are given up for what is nearer'() {
     const h = await host({ range: 'ok', rate: 4000 }, { budget: 4.5 * MB, size: () => 2 * MB }); h.L.order(['a', 'b', 'c']); await until(() => h.L.ready('a') && h.L.get('b').got > MB, 'b runs'); h.L.order(['a', 'c', 'd', 'b']); h.L.urgent('c'); await until(() => h.L.ready('c'), 'c'); assert.equal(h.L.get('b').got, 0, 'the part of b is gone'); let most = 0; for (let i = 0; i < 40; i++) { most = Math.max(most, h.L.used()); await wait(20); } assert(most <= 6.1 * MB, 'memory ' + most); await h.whole('c'); h.end();
   },
+  async 'eta: right while it runs, no promise without bytes or size'() {
+    const h = await host({ rate: 1000 }); assert.equal(h.L.eta('a'), Infinity); h.L.order(['a']); await until(() => h.L.get('a').got > MB, 'half'); const x = h.L.eta('a'); assert(x > .7 && x < 1.3, 'eta ' + x); h.opt.dead = 'silent'; await wait(1200); assert.equal(h.L.eta('a'), Infinity); h.opt.dead = ''; await until(() => h.L.ready('a'), 'a'); assert.equal(h.L.eta('a'), 0); h.end();
+    const g = await host({ rate: 2000, length: false }); g.L.order(['a']); await until(() => g.L.get('a').got > MB, 'half'); assert.equal(g.L.eta('a'), Infinity); g.end();
+  },
   async 'told as gone after three tries without a byte, not while it gets on'() {
     const h = await host({ range: 'ok', cut: { a: 1.2 * MB } }), f = fetch; h.L.order(['a']); await until(() => h.L.get('a').state === 'failed', 'broken'); globalThis.fetch = () => Promise.reject(new TypeError('no line')); try { assert.equal(h.L.progress(['a']).failed, false); await until(() => h.L.progress(['a']).failed, 'told'); assert(h.L.progress(['a']).part > .2, 'still shows how far it is'); } finally { globalThis.fetch = f; } h.L.retry(); await until(() => h.L.ready('a'), 'here'); await h.whole('a'); assert.equal(h.L.progress(['a']).failed, false); h.end();
   }

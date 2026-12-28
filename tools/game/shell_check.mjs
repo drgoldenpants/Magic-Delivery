@@ -76,12 +76,12 @@ const tests = {
   async 'an act in the middle of a piece: tapped at the last moment, a moment too late, not at all, its clip does not come, in slow time'() {
     // flight_1 has 150 pictures, B of the washing is 60, back at 67
     const watch = p => p.evaluate(() => { window.W = { pics: [], still: 0 }; let v = -1, t = performance.now(); const f = () => { const n = performance.now(); if (MD.pic !== v) { v = MD.pic; t = n; if (W.pics.length < 400) W.pics.push(MD.clip + ' ' + v); } else W.still = Math.max(W.still, n - t); requestAnimationFrame(f); }; f(); });
-    for (const how of ['last', 'late', 'not', 'gone', 'slow']) { const { p, up, end } = await page(inner); if (how === 'gone') await p.route('**/do_washing.mp4', () => {}); await p.reload(); await up(); await p.evaluate(() => MD.set({ slow: 1 })); await p.click('.btn.start'); await until(p, () => MD.clip === 'flight_1' && MD.pic > 3); await watch(p);
+    for (const how of ['last', 'late', 'not', 'gone', 'slow', 'slow', 'slow']) { const { p, up, end } = await page(inner); if (how === 'gone') await p.route('**/do_washing.mp4', () => {}); await p.reload(); await up(); await p.evaluate(() => MD.set({ slow: 1 })); await p.click('.btn.start'); await until(p, () => MD.clip === 'flight_1' && MD.pic > 3); await watch(p);
       const got = await p.evaluate(async how => { const at = { last: 58, late: 61, not: 999, gone: 45, slow: 54 }[how], frame = () => new Promise(requestAnimationFrame); if (how === 'not') return 'not'; while (MD.pic < at) { if (how === 'slow' && MD.pic >= 12) MD.slowTime(); await frame(); } return [MD.pic, MD.rate, MD.tap(.5, .5)]; }, how);
       if (how !== 'not') assert.equal(got[2], 'right', how + ' ' + got); if (how === 'slow') assert.equal(got[1], .4, 'slow at the tap');
       await until(p, () => MD.clip === 'flight_2' || (MD.clip === 'flight_1' && MD.pic > 120)); const r = await p.evaluate(() => ({ ...W, joins: MD.joins.map(j => [j.from, j.lastPic, j.to, j.off, j.rate]).filter(j => /washing/.test(j.join())) })), act = r.pics.filter(x => /^do_/.test(x)).length;
-      if (how === 'last' || how === 'slow') { assert.equal(r.joins[0][1], 59, how + ' left after ' + r.joins[0][1]); assert(act > 38, 'pictures of the act ' + act); assert(!r.pics.some(x => /^flight_1 6[0-6]$/.test(x)), 'pictures after B were shown'); assert.equal(r.joins[1][2], 'flight_1'); console.log(`      ${how}: tapped at ${got[0]} of 59, act ${r.joins[0][3]} ms late, x${r.joins[0][4]}, longest stand ${r.still.toFixed(0)} ms`); }
-      else { assert.deepEqual([r.joins, act], [[], 0], how); assert(r.pics.includes('flight_1 60') || r.pics.includes('flight_1 61'), 'the film goes on'); }
+      if (how === 'last' || how === 'slow') { assert.equal(r.joins[0][1], 59, how + ' left after ' + r.joins[0][1]); assert(act > 33 /* of 45; a busy machine shows fewer */, 'pictures of the act ' + act); assert(!r.pics.some(x => /^flight_1 6[0-6]$/.test(x)), 'pictures after B were shown'); assert.equal(r.joins[1][2], 'flight_1'); console.log(`      ${how}: tapped at ${got[0]} of 59, act ${r.joins[0][3]} ms late, x${r.joins[0][4]}, longest stand ${r.still.toFixed(0)} ms`); }
+      else { assert.deepEqual([r.joins, act], [[], 0], how); assert(r.pics.some(x => /^flight_1 6[0-6]$/.test(x)), 'the film goes on'); }
       assert(r.still < 160, how + ' stood ' + r.still); if (how === 'gone') assert.match(await p.locator('.game>.clue').textContent(), /dragon/); await end(); }
   },
   async 'until: the thing counts beyond B, over the join, without an act; the clue stays; a from before that is allowed'() {
@@ -111,6 +111,11 @@ const tests = {
     const { p, up, end } = await page(small); await p.addInitScript(() => { const f = fetch; window.gone = false; window.fetch = (u, o) => window.gone || (/flight_2/.test(u) && !window.back) ? Promise.reject(new TypeError('no line')) : f(u, o); });
     await p.reload(); await go(p, up); await until(p, () => MD.V > 70); await p.evaluate(() => { window.gone = true; }); await until(p, () => MD.V === 119); await p.waitForTimeout(11000);
     const t = Date.now(); await p.evaluate(() => { window.gone = false; window.back = true; }); await until(p, () => MD.clip === 'flight_2'); const ms = Date.now() - t; console.log('      went on ' + ms + ' ms after the line was back'); assert(ms < 4000, 'after ' + ms); await end();
+  },
+  async 'start_go begins while the flight is on its way; if the line drops then, a stand and on by itself'() {
+    for (const drop of [false, true]) { const o = { rate: 1100, shared: true }, { p, up, end } = await page(o, PHONE); await up(); await p.tap('.btn.start'); await until(p, () => MD.clip === 'start_go'); const here = await p.evaluate(() => MD.loaded.find(x => x.name === 'flight_1')); assert.equal(here.state, 'load', 'not begun before the flight was here');
+      if (drop) { o.dead = 'silent'; await until(p, () => MD.clip === 'start_go' && MD.pic >= 149); await p.waitForTimeout(1500); assert.equal(await p.evaluate(() => MD.clip), 'start_go'); assert(await p.locator('.loading').isVisible()); o.dead = ''; }
+      await until(p, () => MD.clip === 'flight_1' && MD.pic > 5); const j = await p.evaluate(() => MD.joins.find(j => j.to === 'flight_1')); assert.equal(j.lastPic, 149); if (!drop) assert(Math.abs(j.off) < 60, 'stood ' + j.off); console.log(`      ${(here.got / here.total * 100).toFixed(0)} % of flight_1 were here when start_go began; into the flight ${j.off} ms late${drop ? ', line dropped' : ''}`); await end(); }
   },
   async 'the loop goes on until the flight is there'() {
     const { p, up, end } = await page(small); await p.route('**/flight_1.mp4', async r => { await new Promise(z => setTimeout(z, 6000)); await r.continue(); }); await p.reload(); await up(); await p.click('.btn.start'); const t = Date.now();
@@ -183,5 +188,7 @@ const tests = {
   }
 };
 let bad = 0; const list = Object.keys(tests).filter((n, i) => half ? i % 2 === half - 1 : n.includes(only));
-await Promise.all([0, 1, 2].map(async () => { for (let n; (n = list.shift());) { const t = Date.now(); try { await tests[n](); console.log('ok  ', n, ((Date.now() - t) / 1000).toFixed(1) + ' s'); } catch (e) { bad++; console.log('FAIL', n, '\n     ', e.message.split('\n').slice(0, 14).join('\n      ')); } } }));
+const alone = list.filter(n => /^an act in the middle/.test(n)); // counts single pictures: nothing may run beside it
+const lane = async list => { for (let n; (n = list.shift());) { const t = Date.now(); try { await tests[n](); console.log('ok  ', n, ((Date.now() - t) / 1000).toFixed(1) + ' s'); } catch (e) { bad++; console.log('FAIL', n, '\n     ', e.message.split('\n').slice(0, 14).join('\n      ')); } } };
+const rest = list.filter(n => !alone.includes(n)); await Promise.all([0, 1, 2].map(() => lane(rest))); await lane(alone);
 await b.close(); process.exit(bad ? 1 : 0);

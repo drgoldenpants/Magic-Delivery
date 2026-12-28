@@ -89,7 +89,16 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   loader.hold(() => P.using());
 
   const wrongLength = {}, first = () => G.film('start_loop');
-  const ready = () => P.holds(first()) && loader.ready(G.flights[0]); // can we leave the loop? start_go alone would end in a wait
+  // Can we leave the loop? When the flight is here, or will be: what is still to come needs at most 70 % of start_go and what is left of the loop (in its hurry).
+  // Once she hurries 85 % will do, so that the pace does not go to and fro. If the line drops after that, the last picture of start_go stands a while.
+  let hurry = false;
+  function ready() {
+    if (!P.holds(first())) return hurry = false;
+    if (loader.ready(G.flights[0])) return true;
+    if (first() !== 'start_go' || P.clip !== 'start_loop') return hurry = false;
+    const left = G.len('start_loop') - P.pic, loop = (Math.min(left, 40) + Math.max(0, left - 40) / 3) / S.fps;
+    return hurry = go && loader.eta(G.flights[0]) < loop + G.len('start_go') / S.fps * (hurry ? 0.85 : 0.7);
+  }
 
   // Load, decode and hold ready what comes next
   function plan() {
@@ -192,7 +201,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   function loading() {
     let names, text;
     // the whole line for what is waited for; on the title page that is the beginning of the flight
-    loader.urgent(waitFor || (state === 'start' && [Shell.split(first()).clip, G.flights[0]].find(n => !loader.ready(n))) || null);
+    loader.urgent(waitFor || ((state === 'start' || P.clip === 'start_go') && [Shell.split(first()).clip, G.flights[0]].find(n => !loader.ready(n))) || null);
     if (state === 'load') { names = ['start_loop']; text = 'Loading'; }
     else if (state === 'start') { names = [G.has('start_go') ? 'start_go' : null, G.flights[0]].filter(Boolean); text = go ? 'Almost there' : 'Packing the parcels'; }
     else if (waitFor) { names = [waitFor]; text = 'One moment'; }
