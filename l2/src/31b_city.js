@@ -1,6 +1,6 @@
 // ---------- S1 and the background of S2, S3: the city on the hill and beyond the canal. Simple houses, many; towers, domes, stacks, gas holders ----------
 // L2.CITY = {from, to, clear}: drawn from picture 0 to `to`; nothing of it stands nearer than `clear` metres to the middle of the canal, nor nearer than 14 m to any place she or the eye passes.
-{const tr=M.tr,K_set=l=>l.length?KIT.instances(l,{cell:40}):null;L2.CITY=Object.assign({from:0,to:1500,clear:44,far:300},L2.CITY);
+{const tr=M.tr,K_set=l=>l.length?KIT.instances(l,{cell:40}):null;L2.CITY=Object.assign({from:0,to:1500,clear:44,far:300,draws:true},L2.CITY);
 // a simple house: flat windows, slate roof, chimneys. w by d, h to the eaves
 const WIN=(v,q,i,f)=>((i*7+f*13+q*29+v*17)*(i+3*f+5))%23<7; // which windows burn: the same sum as in the shader (material front)
 const low=(K,v,far)=>{const T=K.M,g=new K.Geo(),R=rng(300+v*17),w=11+2*R(),d=11+2*R(),h=12+3*(v%5)+2*R(),k=.75+.5*R(),e=.3,wm=[T.brick,T.brick,T.plaster,T.brick,T.stone,T.brick,T.plaster,T.brick][v%8],rm=[T.slate,T.slate,T.slate,T.verdigris,T.slate,T.tile,T.slate,T.copper][v%8],o={m:wm,seed:v},q=(a,b,c,e2,oo,uv)=>g.quad(a,b,c,e2,oo,uv);
@@ -27,7 +27,7 @@ const drawSmoke=(c,L,seed)=>L.forEach((s,i)=>{const big=s[3]>=1,d=V.len(V.sub(s,
  frame(n,c){drawHouses(c,c.kit.h);c.kit.b.forEach((s,i)=>s&&c.inst(L2.CITY.kit.gg[i],s));drawSmoke(c,c.kit.smoke,j*1009+7);}}),P=L2.CITY.parts||[];let j=0;L2.CITY.parts={push(...a){for(const p of a)add(p,++j);}};L2.CITY.parts.push(...P);}
 L2.add({id:'S1 city',from:L2.CITY.from,to:L2.CITY.to,
  init(K){const T=K.M,S=L2.STREET,C=L2.CANAL,B=(gpu(K),kit(K).B),big=kit(K).big,R=rng(2031),near=[],list=B.map(()=>[]),bl=big.map(()=>[]),smoke=[],taken=[];
-  const free=(x,z,r,y1)=>{const s=S.near(x,z);if(s.d<S.w/2+11+r&&z<-28)return false;if(abs(x)<9+r+1&&z>-29-r)return false;if(C.near(x,z).d<L2.CITY.clear+r-7)return false;for(const h of[y1,y1*.5])if(L2.free&&L2.free([x,h,z]).d<14+r)return false;return true;};
+  const free=(x,z,r,y1)=>{{const H=L2.HALL,dx=x-H.o[0],dz=z-H.o[1],l=dx*H.d[0]+dz*H.d[1];if(l>-14-r&&l<H.len+14+r&&abs(dx*H.r[0]+dz*H.r[1])<45+r)return false;}/* nothing inside the foundry */const s=S.near(x,z);if(s.d<S.w/2+11+r&&z<-28)return false;if(abs(x)<9+r+1&&z>-29-r)return false;if(C.near(x,z).d<L2.CITY.clear+r-7)return false;for(const h of[y1,y1*.5])if(L2.free&&L2.free([x,h,z]).d<14+r)return false;return true;};
   // the great ones first: [x, z, kind, turn]
   for(const[x,z,k]of[[-118,-150,0],[122,-128,1],[-205,-60,2],[-62,-214,3],[196,-206,3],[70,-60,0],[-160,-430,1],[-70,-520,0],[-250,-600,3],[-215,-620,3],[10,-640,2],[300,-330,0],[420,-520,3],[-330,-330,0],[360,-250,2],[-120,-760,0],[40,-880,1],[-300,-900,0]]){const y=max(4,L2.ground(x,z));if(!free(x,z,[4,13,15,4][k],y+20)){continue;}bl[k].push({m:M.mul(tr(x,y,z),M.ry(R()*TAU)),seed:R()});taken.push([x,z,[9,17,19,7][k]+7]);if(k===3)smoke.push([x,y+46,z,1.2]);}
   // the houses: rows that follow the street near it, and the canal's side further off
