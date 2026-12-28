@@ -29,7 +29,7 @@ def outline(m, girl, eps=EPS, share=.012):
         q[:, 0] = np.where(q[:, 0] >= w * U - 1, w * U, q[:, 0]); q[:, 1] = np.where(q[:, 1] >= h * U - 1, h * U, q[:, 1]); out.append([int(round(v)) for x, y in q for v in (x / w / U * 1e4, y / h / U * 1e4)])
     return out
 CLIP = {'plane': {3105: 750, 3106: 760, 3107: 771, 3108: 781, 3109: 792, 3110: 802}}   # where a cloud still hides the rest (the masks know no clouds): nothing to the right of this column of 960
-hid = lambda id, v: id == 'moon' and 3860 <= v <= 3992   # behind the houses: these pictures need no masks
+hid = lambda id, v: id == 'moon' and 3860 <= v <= 3992 or id == 'liner' and 1888 <= v <= 1930   # behind the houses; between the ship below the cliff and the great one: these pictures need no masks
 def one(a):
     id, v, f, V = a
     if hid(id, v): return []
@@ -63,7 +63,7 @@ def put(T, id, a, step, P):
     print(id, a, 'to', a + step * (len(P) - 1), 'step', step, 'corners a picture', round(sum(n) / len(P), 1), 'without outline', [a + step * i for i, p in enumerate(P) if not p], os.path.getsize(f) // 1024, 'KB')
 # from and until (first picture in which it no longer counts): as long as the eye can find the thing, also after the end of its clip. Same kind counts too: the white ship below the cliff, every racing car, hot-air balloons and sky lanterns.
 SEEN = {'washing': (12, 205, 210), 'train': (228, 624, 692), 'glow': (856, 1095, 1128), 'flowers': (1244, 1440, 1562), 'liner': (1592, 2123, 2190), 'wave': (2348, 2420, 2480), 'plane': (3108, 3262, 3376), 'balloons': (3500, 3734, 3750), 'moon': (3656, 4046, 4131), 'driver': (4060, 4480, 4480)}   # from, B (the act begins), until
-FAST = ('glow', 'wave', 'balloons', 'driver')    # every 2nd picture, the glow every one (she flies past the flowers by more than their size in two); the others every 4th. Phones load all outlines at the start: the folder may hold 1.2 MB
+FAST = ('glow', 'liner', 'wave', 'balloons', 'driver')    # every 2nd picture, the glow every one (she flies past the flowers by more than their size in two); the others every 4th. Phones load all outlines at the start: the folder may hold 1.2 MB
 OWN = {'washing': 'w', 'liner': 'l'}             # own folders of masks: <folder>w (farm that draws only the cloths), <folder>l (with the sea, from 2116 on without the storm sea)
 if __name__ == '__main__':                       # STEP: see FAST; COARSE=<folder of masks 320x180, every 4th picture>: for every 4th picture, where the fine ones are not there yet
     D, V, T = sys.argv[1:4]; C = os.environ.get('COARSE')
