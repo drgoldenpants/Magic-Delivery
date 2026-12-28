@@ -60,10 +60,11 @@ def canal():
         q=752+16*i; ev(puff(.42,260,1500,90+i%6,.05)+.7*drops(.42,70,300,900,95+i%6)[:int(.42*SR)],q,-26,'boat',11.); ev(puff(.5,110,600,100+i%4,.03),q+8,-33,'boat',11.)
     n=pics(864,1300); r=nz(len(n),110,70,420); r=r/rms(r)+.25*(lambda q:q/rms(q))(nz(len(n),111,1600,3800)*(.5+.5*np.sin(TAU*n/2.3))); src(r,864,'railway',-29,25.)
     for q in range(864,1300,32): [ev(clank(210,.4,120+j),q+4*j,-28,'railway',25.) for j in (0,1)]                          # the hanging railway over the joints
-    n=pics(912,1104); r=nz(len(n),130,45,190); g=creak(len(n)/SR,16,21,131); src(r/rms(r)+.5*g/rms(g),912,'swing',-31,30.,fade=10)
-    ev(clank(150,.7,132),912,-28,'swing',30.)
-    for q in range(928,1104,16): ev(clank(118,.5,133+q%3,1.4),q,-29,'swing',30.)                                           # teeth of its ring
-    ev(hammer(1.6,1.3,134),1104,-19,'swing',30.,bus='hall'); ev(puff(1.1,500,4200,135,.05),1110,-31,'swing',30.)
+    n=pics(960,1152); r=nz(len(n),130,45,190); g=creak(len(n)/SR,16,21,131); src(r/rms(r)+.5*g/rms(g),960,'swing',-31,30.,fade=10)
+    ev(clank(150,.7,132),960,-28,'swing',30.)
+    for q in range(976,1152,16): ev(clank(118,.5,133+q%3,1.4),q,-29,'swing',30.)                                           # teeth of its ring
+    ev(hammer(1.6,1.3,134),1152,-19,'swing',30.,bus='hall'); ev(puff(1.1,500,4200,135,.05),1158,-31,'swing',30.)
+    for i,q in enumerate(range(840,970,32)): ev(puff(1.,450,4200,136+i%3,.09),q,-27,'lock',12.,pan=0.)                    # the lock houses let off steam, one after the other
 def foundry():
     a,b=1235,1890; n=pics(a,b); f=nz(len(n),150,45,330)*(.75+.25*wander(len(n),3,151)); f/=rms(f); c=nz(len(n),152,900,4200)*wander(len(n),9,153)**4; bed(f+.10*c/rms(c),a,((a,-46),(1275,-35),(1400,-31),(1560,-28),(1700,-30),(1832,-35),(b,-50)),bus='hall')     # fire
     n=pics(1250,1700); g=drops(len(n)/SR,22,70,240,154,.06); src(g,1250,'river',-31,5.5,'hall')                          # the glowing river, thick and slow

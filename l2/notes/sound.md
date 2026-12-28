@@ -12,7 +12,7 @@ One tune of 8 bars, made for this, goes through all places. It was invented with
 | part | key | what |
 |---|---|---|
 | S1 | D minor | something is wound up, an escapement ticks, the music box plays the tune; low strings creep in |
-| S2 | G minor | boat song: harp, a reed; iron and low strings while the bridge turns, a thud at 1104 |
+| S2 | G minor | boat song: harp, a reed; iron and low strings while the bridge turns, a thud at 1152 |
 | S3 | D minor | steam hammers and anvil are the rhythm, low strings run, the tune in the horns, higher strings from the pouring on |
 | S4 | D minor | the great slow waltz: the tune twice as slow in the strings, bass on one, wheels on two and three |
 | S5 | D major | the sun: a new broad melody of horns and strings, harp |
@@ -39,7 +39,8 @@ What the sound takes for granted. **Who builds one of these differently, please 
 | S2 | under the arches | 780, 1075 |
 | S2 | paddle boat on the right (place of `32e_canal_boat.js`), a blade every 16 | 752-1104, nearest where she overtakes it |
 | S2 | hanging railway, a joint every 32 | 864-1300 |
-| S2 | swing bridge unlocks, a tooth every 16, thud | 912, **1104** |
+| S2 | swing bridge unlocks, a tooth every 16, thud | 960, **1152** |
+| S2 | the lock houses blow steam every 32 | 840-968 |
 | S3 | hammers, right 1248 + 64k, left 1280 + 64k; last 1888 and 1856 | nearest 1640-1760 |
 | S3 | ladle pours; rolling mill | 1536-1700; 1690-1850 |
 | S4 | a tooth every 16, each of the great wheels at its own place with its own voice (`10z_blocks.js`); the engines in the nave, one every 8, 2016-2312; between the spokes 2296; steam every 48 (the crank turns in 96); pendulum fastest at 2048 + 192k | she passes it 2390-2570 |
