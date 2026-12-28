@@ -15,7 +15,7 @@ const ENG=(()=>{
  // spur wheel beside p, towards the angle g (degrees in the parent's own u,v); dz: shifted along the axis is not allowed, they lie in one plane
  E.spur=(p,id,z,g,o={})=>{const d=dir(p,rad(g)),r=p.m*z/2;return bite(p,{id,z,a:p.a,u:p.u,b:p.b*.92,...o,m:p.m,c:V.mad(p.c,d,p.r+r)},d,V.mul(d,-1));};
  // bevel wheel: the axis of the child stands square on the parent's; e: direction from the parent's centre to the point of contact, which is also the child's axis
- E.bevel=(p,id,z,e,o={})=>{const r=p.m*z/2,sd=o.side||1,P=V.mad(p.c,e,p.r),a=o.a||e,c=V.mad(P,p.a,sd*r);p.bev=1;return bite(p,{id,z,style:'bevel',bev:1,b:p.b,...o,m:p.m,a,c},e,V.mul(p.a,-sd));};
+ E.bevel=(p,id,z,e,o={})=>{const r=p.m*z/2,sd=o.side||1,P=V.mad(p.c,e,p.r),a=o.a||e,c=V.mad(P,p.a,sd*r);p.bev=1;const ap=V.mad(p.c,p.a,sd*r);p.apex=sd*r;return bite(p,{id,z,style:'bevel',bev:1,b:p.b,...o,m:p.m,a,c,apex:V.dot(V.sub(ap,c),V.norm(a))},e,V.mul(p.a,-sd));};
  // another wheel on the same shaft, moved by d along the axis
  E.on=(p,id,m,z,d,o={})=>{const c=put({id,m,z,a:p.a,u:p.u,...o,c:V.mad(p.c,p.a,d)});c.w=p.w;c.ph=p.ph+(o.turn||0);c.same=p.id;return c;};
  const shaft=(id,q,a,b,r,o={})=>E.SH.push({id,q,a,b,r,...o});
