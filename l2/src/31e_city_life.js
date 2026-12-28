@@ -16,7 +16,7 @@ const LIFE=(()=>{const o={W:13},tr=M.tr;
  const work=c=>min(Math.hypot(c[0]-350,c[1]+1000),Math.hypot(c[0]-404,c[1]+1415))<430;
  o.order=P=>{const R=rng(8080),box=[];o.stalls=[[],[],[],[]];o.halls=[];o.flags=[];o.trees=[[],[],[]];
   // near the avenues nothing stands; a dome on every second square makes room for a market
-  const nh=P.houses.length;P.lots=P.lots.filter(q=>near(q[0],q[1])>o.W+q[4]*.9);P.big=P.big.filter(b=>near(b[0],b[2])>o.W+[5,15,17,5][b[5]]*b[4]);P.trees=P.trees.filter(t=>near(t[0],t[2])>o.W+3);
+  const nh=P.houses.length;P.lots=P.lots.filter(q=>near(q[0],q[1])>o.W+q[4]*.9);P.big=P.big.filter(b=>b[4]>2.5||near(b[0],b[2])>o.W+[5,15,17,5][b[5]]*b[4]);P.trees=P.trees.filter(t=>near(t[0],t[2])>o.W+3);
   for(const[x,z,a,sq,y,park]of P.squares){if(park)continue;const t=LAND.town(x,z),u=hash1(x*.13+z*.71),i=P.big.findIndex(b=>Math.hypot(b[0]-x,b[2]-z)<2),b=P.big[i],c=cos(a),s=sin(a),W=(p,q)=>[x+p*c+q*s,z-p*s+q*c];if(near(x,z)<sq+o.W)continue;
    let free=9;if(b&&b[5]===1&&u<.62){P.big[i]=[x,y,z,a,sq/36,4];o.halls.push([x,y,z,a,sq/36]);free=-1;for(const e of[1,-1])o.flags.push([...((p)=>[p[0],y+22.5*sq/36,p[1]])(W(e*30*sq/36,0)),5,hash1(x+e)]);}else if(b&&b[5]===1)free=17*b[4];else if(b&&b[5]===0)free=7*b[4];else if(b)continue;
    const C=[floor(u*39.9)%4,floor(u*171)%4];for(let p=-sq+5;p<=sq-5;p+=6.2)for(let q=-sq+5;q<=sq-5;q+=7.4){if(free<0?(abs(p)<32*sq/36&&abs(q)<17*sq/36):Math.hypot(p,q)<free+4)continue;if(R()<.22)continue;const[X,Z]=W(p,q);if(L2.free([X,y+3,Z]).d<14)continue;o.stalls[C[R()<.6?0:1]].push({m:M.mul(tr(X,y+.2,Z),M.mul(M.ry(a+(R()<.5?0:PI)),M.sc(1,1,1))),seed:R(),tint:(R()-.5)*.2});}}
