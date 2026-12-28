@@ -113,9 +113,6 @@ layout(location=0)in vec2 aQ;uniform mat4 uVP;uniform vec3 uC,uA,uB;out vec2 q;v
   g.disable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.enable(g.DEPTH_TEST);g.depthMask(true);};
  return G;})();/*END*/
 GAME.add(ID,{B,N,join:JOIN,v:n=>B+GAME.plane.gone(n)});
-// Some tables are laid down for the whole flight by the first picture that asks (how the way draws at her, the springs of the straw). Asked inside a branch that changes the way they would keep it for good, and skirt and straw would hang
-// otherwise in every browser that began elsewhere: so the film's own pictures come first, once
-{const own=drawBranch,done={};drawBranch=function(id,n,opt){const b=GAME.BR[id];if((id===ID||id==='do_moon')&&!done[id]){done[id]=1;for(const v of[b.B,(b.B+b.join)>>1,b.join-1])drawFlight(v);}return own(id,n,opt);};}
 // ---- the hooks into the film's code: all of them do nothing outside this branch and at its picture 0
 const on=()=>JOURNEY&&JNOW!=null&&GAME.at(ID)>0&&GAME.at(ID)<G().R1,G=()=>GAME.plane,late=()=>GAME.at(ID)>G().BACK;   // late: the film goes on beneath
 {GAME.plane.u0=PWAY.u;const u0=PWAY.u;PWAY.u=n=>{const t=u0(n);return on()&&t>232?mix(232+10*(1-Math.exp(-(t-232)/10)),t,glide5(G().BACK,150,G().X(n))):t;};}
