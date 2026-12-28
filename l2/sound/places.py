@@ -113,9 +113,11 @@ def high():
     n=pics(3850,3990); w=nz(len(n),330,120,700); bed(w,3850,((3850,-52),(3890,-30),(3930,-31),(3990,-52)))                 # cloud
 def garden():
     g,o=GATE['garden']; r=np.random.default_rng(350)
-    n=pics(g-60,o+30); w=nz(len(n),351,350,2600)*(.6+.4*wander(len(n),2,352)); d=drops(len(n)/SR,45,600,2300,353); src(w/rms(w)+1.3*d/rms(d),g-60,'fountain',-30,15.,'hall')
-    n=pics(g-80,o+10); w=nz(len(n),354,160,900)*(.6+.4*np.sin(TAU*n/16)); src(w,g-80,'waterwheel',-31,15.,'hall')
-    for i,q in enumerate(range(4128,o+16,16)): ev(.6*puff(.4,250,1200,360+i%5,.04)+drops(.4,60,350,1100,365+i%5),q,-27,'waterwheel',15.,'hall')              # a bucket empties every 16
+    for i in range(3):                                                                                                      # three fountains in the long pond: she flies over them
+        n=pics(g-60,o+30); w=nz(len(n),351+i,500,3400)*(.7+.3*wander(len(n),3,354+i)); d=drops(len(n)/SR,40,650,2400,357+i); src(w/rms(w)+1.5*d/rms(d),g-60,'fount%d'%i,-27,9.,'hall')
+    for i in range(4):                                                                                                      # watering machines on wheels: a clockwork, and an arm with a rose that swings
+        k='cart%d'%i; n=pics(g-60,o+30); w=nz(len(n),361+i,1500,6500)*(.55+.45*np.sin(n*.045+(74,40,118,133)[i])); src(w,g-60,k,-34,8.,'hall')
+        for q in range(4112+8*(i%2),o+24,16): ev(clank(640+70*i,.18,365+i+(q//16)%2,.7),q,-33,k,8.,'hall')
     S=(79,81,83,86,88,91)
     for i in range(12):                                                                                                     # birds of brass: a spring, a pipe, a few notes of the key
         q=g+12+i*(o-g-30)/12+r.uniform(-6,6); pan=r.uniform(-.9,.9); l=r.uniform(-39,-33); m=int(r.integers(0,3))
@@ -129,6 +131,10 @@ def clock():
     n=pics(4640,5200); r=nz(len(n),410,60,340)*(.7+.3*np.sin(TAU*n/16)); src(r,4640,"clock",-33,68.)
     for i,q in enumerate((4928,4936,4944,4952)): ev(clank(240+20*i,.4,420+i),q,-27,'clock',68.,'hall')                      # hatches
     ev(creak(.9,20,34,425),4932,-28,'clock',68.); r=np.random.default_rng(430)
+    for q in STROKE: ev(puff(1.1,900,5200,427,.05),q+1,-30,'clock',68.)                                                     # steam out of the tower at every stroke
+    for j in range(12):                                                                                                     # twelve small bells swing on the tower, soft, in the five notes that fit everywhere
+        for k in range(6 if j%2 else 5):
+            q=4976+8*round((j*10.2+64*k)/8); ev(struck((86,88,90,93,95,98)[(j*5)%6],1.4,((1,1.,.5),(2.4,.35,.25),(4.1,.15,.12)),80+j,.03,2500,7000),q,-39.5,'clock',68.,'hall')
     for i in range(26):                                                                                                     # doves of brass: wings, each with its own beat, and away
         q=4960+r.uniform(0,16)+i*2.2; s=r.uniform(1.6,4.2); t=T(s); f=r.uniform(7.5,11); pan=r.uniform(-.9,.9); y=nz(len(t),440+i,500,3600)*np.maximum(0,np.sin(TAU*f*t*(1-.04*t)))**4*np.minimum(1,t/.05)*np.exp(-t/(s*.42)); ev(place(ends(y,.002,.1),np.clip(pan+t*.25*np.sign(pan),-1,1)),q,-31+r.uniform(-4,1)); ev(clank(r.uniform(1500,2600),.15,470+i,.5),q,-41,pan=pan)
 ALL=(air,roofs,canal,foundry,engine,harbour,high,garden,clock); GAIN=(0,0,0,0,0,0,0,0,0)
