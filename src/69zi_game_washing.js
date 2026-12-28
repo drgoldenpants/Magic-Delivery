@@ -142,4 +142,8 @@
  G.cat=(mv,f,it)=>{if(!it||it.wash==null)return mv;const n=it.wash+(f-it.f),k=hump(T.LIFT+2,T.LIFT+9,134,144,n);if(k<=0)return mv;const up=hump(T.LIFT+2,T.LIFT+10,T.LAND-5,T.LAND,n),un=hump(T.LAND-3,T.LAND+2,T.POP-1,T.POP+4,n),ou=hump(T.POP-6,T.POP,T.POP+8,T.POP+22,n),sk=hump(T.POP+5,T.POP+7,T.POP+13,T.POP+17,n);
   return{...mv,hy:mix(mv.hy,-catHead(n)+.42*sk*sin((n-T.POP)*1.35),k),hp:mix(mv.hp,.45*up-.05*un+.20*ou,k),hr:mix(mv.hr||0,.22*sk*cos((n-T.POP)*1.35),k),eR:mix(mv.eR,-.12*(1-un)+.45*sk,k),eL:mix(mv.eL,-.12*(1-un)+.45*sk,k),bl:mix(mv.bl,sk,k),ex:mv.ex*(1-k),ey:mv.ey*(1-k),sq:mix(mv.sq||0,.13*ou-.02*un,k),tx:mix(mv.tx||0,0,k),tz:mix(mv.tz||0,.1,k),lx:mix(mv.lx,0,k),lz:mix(mv.lz,0,k),cr:mix(mv.cr||0,0,k)};};
  if(!G.catOn){G.catOn=1;CATACT.push((mv,f,it)=>GAMEWASH.cat(mv,f,it));}
+ // ---- the light round her edges from what is bright behind her: here the clouds swing by close behind the thin bow and would turn it pink
+ {const L=LIGHTS.T,r=L.rim;Object.defineProperty(L,'rim',{configurable:true,enumerable:true,get(){const n=cur();return n==null?r:r*(1-hump(1,13,LA,T.N-5,n));}});}
+ // the glow of the take-off hangs under the bristles of the film's way (a fixed step in the world): it goes with the broom as she turns
+ {const mk=TLIGHT.make,by=(o,n)=>sub(M.dir(D(n),o),M.dir(fher(c(n)),o));TLIGHT.make=function(){mk.call(this);for(const[p,o]of[[this.p,[0,-.02,.55]],[this.g,[0,-.03,.62]]]){const u=p.use;p.use=function(q){if(act()){q={...q,uHer:add(q.uHer,by(o,NOW.n))};if(q.uHer0)q.uHer0=add(q.uHer0,by(o,NOW.n-.45));}return u.call(this,q);};}};}
  GAME.add(ID,{B,N:T.N,join:END+1,v:n=>n>=LA?205+n-LA:c(n)});}
