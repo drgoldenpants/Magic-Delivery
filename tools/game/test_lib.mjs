@@ -29,7 +29,8 @@ const recorder = S => {
         prev = l; since = now; said = false;
       } else if (l && now - since > 150 && !said) { said = true; R.stalls.push({ t: +now.toFixed(0), clip: l.clip, pic: l.pic }); } 
       if (l && said) R.stalls[R.stalls.length - 1].ms = +(now - since).toFixed(0);
-      const s = [$('.game').dataset.state, vis('.card.clue') ? 'CARD' : '', vis('.strip') ? 'strip' : '', vis('.toast') ? 'toast:' + $('.toast').textContent : '', vis('.glimmer') ? 'glimmer' : '', vis('.btn.fast') ? 'fast' + ($('.btn.fast').classList.contains('is-on') ? '!' : '') : '', vis('.loading') ? 'loading:' + $('.loading .label').textContent.replace(/[\d.]+ (%|MB)/, '') : '', vis('.screen.start') ? 'startscreen:' + $('.btn.start').textContent.trim() : '', vis('.screen.done') ? 'donescreen' : '', 'found ' + document.querySelectorAll('.item.is-found').length, 'now ' + [...document.querySelectorAll('.item')].findIndex(e => e.classList.contains('is-now'))].filter(Boolean).join(' | ');
+      const c = $('.game>.clue'), num = q => { const e = $(q + ' .num'); return e ? e.textContent : '?'; };
+      const s = [$('.game').dataset.state, vis('.game>.clue') ? 'clue:' + c.dataset.text + (c.classList.contains('is-leaving') ? ' (sinks)' : '') : '', 'tries ' + num('.tries'), 'slow ' + num('.btn.slow') + ($('.btn.slow').classList.contains('is-on') ? '!' : '') + ($('.btn.slow').disabled ? ' off' : ''), vis('.loading') ? 'loading:' + $('.loading .label').textContent.replace(/[\d.]+ (%|MB)/, '') : '', vis('.screen.start') ? 'startscreen:' + $('.btn.start').textContent.trim() + ' purse ' + num('.shop .purse') : '', vis('.screen.done') ? 'donescreen:' + $('.screen.done .title').textContent + ' won ' + num('.won') : ''].filter(Boolean).join(' | ');
       if (s !== sig) { sig = s; R.ui.push([+now.toFixed(0), l ? l.clip + ':' + l.pic : '-', s]); }
       requestAnimationFrame(loop);
     }; requestAnimationFrame(loop);
@@ -45,8 +46,8 @@ export async function open({ size = 'd1440', url, hash = '', browser, ctx = {}, 
   o.now = () => p.evaluate(() => REC.now);
   o.click = async (x, y) => touch ? p.touchscreen.tap(x, y) : p.mouse.click(x, y);
   o.press = async s => { const b = await p.locator(s).boundingBox(); if (!b) return false; await o.click(b.x + b.width / 2, b.y + b.height / 2); return true; };
-  o.box = () => p.evaluate(() => { const b = document.querySelector('.stage').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; });
-  o.tap = async (x, y) => { const b = await o.box(), X = b.x + x * b.w, Y = b.y + y * b.h, on = await p.evaluate(([X, Y]) => { const e = document.elementFromPoint(X, Y); return e && (e.closest('button,.card,.stage') || e).className; }, [X, Y]); await o.click(X, Y); return on; };
+  o.box = () => p.evaluate(() => { const b = document.querySelector('.pic').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; });
+  o.tap = async (x, y) => { const b = await o.box(), X = b.x + x * b.w, Y = b.y + y * b.h, on = await p.evaluate(([X, Y]) => { const e = document.elementFromPoint(X, Y); return e && (e.closest('button,.clue,.stage') || e).className; }, [X, Y]); await o.click(X, Y); return on; };
   o.until = (f, a, t = 60000) => p.waitForFunction(f, a, { timeout: t, polling: 'raf' });
   o.untilV = (V, t = 240000) => o.until(V => REC.now && REC.now.V >= V, V, t);
   o.rec = () => p.evaluate(() => ({ ...REC }));
