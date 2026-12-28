@@ -1,7 +1,7 @@
 // ---------- level 2, S5: the linen of the airships ----------
 // The light of the low sun falls through both skins. It enters on the far side, where rings and long bars throw their shadows, and glows in the near skin, whose own bars stand dark before it.
 // uL length, uR thickness/2, uK long bars, uRing metres between rings, uCA/uCB colours of the stripes, uStripe bars per stripe (0: plain), uWet dew, uCloth how much light the cloth lets through
-const G_HSKIN=`uniform float uL,uR,uK,uRing,uStripe,uThru,uSeedS,uSoot;uniform vec3 uCA,uCB,uBand;uniform mat4 uM,uPM;
+const G_HSKIN=`uniform float uL,uR,uK,uRing,uStripe,uThru,uSeedS,uSoot;uniform vec3 uCA,uCB,uBand;uniform mat4 uM,uPM;uniform float uFar;
 float hprof(float s){s=clamp(s,0.,1.);return s<.4?sqrt(max(0.,1.-pow((.4-s)/.4,2.15))):pow(max(0.,1.-pow((s-.4)/.6,2.)),.92);}
 `;
 const VS_HSKIN=`#version 300 es
@@ -42,13 +42,13 @@ void main(){vec3 p=vL;float r=length(p.xy),s=vS.x,z=p.z,g=vS.y;vec3 er=vec3(p.xy
  c+=uThru*(beam*1.15+glow)*(1.-.90*mine)*(1.-.62*line(abs(f-.5)*sl,.06,.03+dist*.0008))*(1.-.5*seam-.25*lace)*(.80+.30*pid)*(1.16-.42*cloud)*(1.-.35*streak)*(.90+.20*grain*near)*(1.+.9*clamp(pk,-.3,.3)*near);c+=al*(uSunC*.318)*.012*(1.-mine);
  // a thin rim where the skin turns away before the sun, and dew
  float fr=pow(1.-max(dot(N,vd),0.),4.),fs=pow(max(dot(-vd,uSun),0.),6.);c+=(uSunC*.318)*thr*fr*fs*.55+up*fr*.35;
- c=l2air(c,vW);o=vec4(c,1.);vec4 A=uVP*vec4(vW,1.),B=uPVP*vec4(vQ,1.);ov=vec4(clamp((A.xy/A.w-B.xy/B.w)*.5,-1.,1.),dist,1.);}`;
+ c=l2air(c,vW);o=vec4(c,1.);vec4 A=uVP*vec4(vW,1.),B=uPVP*vec4(vQ,1.);ov=vec4(clamp((A.xy/A.w-B.xy/B.w)*.5,-1.,1.),min(dist*uFar,1.9e4),1.);}`;
 
 // thin cloth: fins, awnings, pennants, feathers. aA: [kind, shade, u, v]
 const VS_HCLOTH=`#version 300 es
 precision highp float;layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec4 aA;uniform mat4 uVP,uM,uPM;out vec3 vW,vQ,vN,vO;out vec4 vA;
 void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vQ=(uPM*vec4(aP,1.)).xyz;vN=mat3(uM)*aN;vO=aP;vA=aA;gl_Position=uVP*w;}`;
-const fsHCloth=()=>L2.glsl()+`in vec3 vW,vQ,vN,vO;in vec4 vA;layout(location=0)out vec4 o;layout(location=1)out vec4 ov;uniform vec3 uFin,uEdge;uniform float uFinH;
+const fsHCloth=()=>L2.glsl()+`in vec3 vW,vQ,vN,vO;in vec4 vA;layout(location=0)out vec4 o;layout(location=1)out vec4 ov;uniform vec3 uFin,uEdge;uniform float uFinH,uFar;
 float ln(float d,float w){float a=fwidth(d)*.8+1e-4;return 1.-smoothstep(w-a,w+a,abs(d));}
 void main(){int k=int(vA.x+.5);float u=vA.z,v=vA.w,dist=length(uEye-vW);vec3 N=normalize(vN),V_=normalize(uEye-vW);float g=n3(vO*1.7),f=n2(vec2(u,v)*28.),near=smoothstep(120.,20.,dist);vec3 al;float thr=.5,line=0.;
  if(k==0){al=uFin;float s=max(ln(fract(u/1.8)*1.8-.9,.03),ln(fract(v/2.6)*2.6-1.3,.025)),r=ln(fract(u/3.6)*3.6-1.8,.11);al*=.84+.24*g+.10*(h12(ivec2(int(floor(u/1.8+.5)),int(floor(v/2.6+.5))))-.5);line=max(.45*s,.7*r);thr=.42;{float q=v/max(uFinH,1.),a=fwidth(q);al=mix(al,uEdge*(.84+.24*g),smoothstep(.80-a,.80+a,q)*(1.-smoothstep(.93-a,.93+a,q))*step(1.,uFinH));}}
@@ -56,6 +56,6 @@ void main(){int k=int(vA.x+.5);float u=vA.z,v=vA.w,dist=length(uEye-vW);vec3 N=n
  else if(k<6){al=k==2?vec3(.62,.06,.05):k==3?vec3(.78,.48,.12):k==4?vec3(.07,.25,.29):vec3(.80,.73,.60);if(abs(v/1.2-.5)<.13&&k!=3)al=k==5?vec3(.55,.07,.05):vec3(.84,.74,.55);thr=.8;}
  else{al=k==6?vec3(.80,.80,.82):mix(vec3(.62,.64,.68),vec3(.05),smoothstep(.55,.8,u));thr=.5;}
  al*=1.-near*.22*(f-.5);float nl=dot(N,uSun);vec4 R=l2room(vW);vec3 c=al*(1.-.6*line)*((uSunC*.318)*max(nl,0.)*l2sun(vW,N)+l2amb(N)*R.a*vA.y+R.rgb+l2lamps(vW,N));
- c+=thr*(1.-line)*al*(.35+.65*al)*vec3(1.05,.85,.66)*((uSunC*.318)*max(-nl,0.)*l2sun(vW,-N)+.30*l2amb(-N));c=l2air(c,vW);o=vec4(c,1.);vec4 A=uVP*vec4(vW,1.),B=uPVP*vec4(vQ,1.);ov=vec4(clamp((A.xy/A.w-B.xy/B.w)*.5,-1.,1.),dist,1.);}`;
+ c+=thr*(1.-line)*al*(.35+.65*al)*vec3(1.05,.85,.66)*((uSunC*.318)*max(-nl,0.)*l2sun(vW,-N)+.30*l2amb(-N));c=l2air(c,vW);o=vec4(c,1.);vec4 A=uVP*vec4(vW,1.),B=uPVP*vec4(vQ,1.);ov=vec4(clamp((A.xy/A.w-B.xy/B.w)*.5,-1.,1.),min(dist*uFar,1.9e4),1.);}`;
 const VS_HDEP=`#version 300 es
 precision highp float;layout(location=0)in vec3 aP;uniform mat4 uVP,uM;void main(){gl_Position=uVP*(uM*vec4(aP,1.));}`;
