@@ -9,9 +9,14 @@ G = np.arange(.13, .8701, .005)                  # places of the middle that are
 HEAD, FACE = ('R gface', 'R rhead', 'R rbow'), ('R gface', 'R rhead')
 BROOM = ('R gstraw', 'R rstraw', 'R rstr'); OFF = ('R air', 'R gloose', 'R rloose')
 CAT = ('R rcat', 'R catg')
-THING = {'train': (296, 623, ('itnj', 'zzz')), 'liner': (1942, 2122, ('fleet L176',)), 'plane': (3105, 3261, ('plbody',)), 'driver': (4184, 4479, ('rcar no0',))}
+THING = {'train': ('itnj', 'zzz'), 'liner': ('fleet L176',), 'plane': ('plbody',), 'driver': ('rcar',)}   # programs that draw the thing
 LEAVE = {'washing': (56, 188)}   # girl and thing are too far apart for the narrow window, and the thing comes nowhere nearer: here the window may leave her for a while
+# what the act is about: pictures a to b, and from where to where (shares of the width) the window should show
+SHOW = {'do_flowers': [(66, 112, .315, .50)], 'do_liner': [(76, 140, .37, .63)], 'do_plane': [(36, 100, .385, .65)]}
 TR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/play/tracks')
+BODY = float(os.environ.get('BODY', 3.2))   # how dear it is to cut her while a thing is there
+FIRST = ('balloons', 'moon')     # where two may be asked for at the same time the window looks for this one
+ENOUGH = .10                     # so much of the window filled by the thing is enough: the window need not go nearer to it
 def things():   # {picture: share of the thing in each of the 320 columns}, from the exact outlines of the ten things
     from tracks_outline import fill
     o = {}
@@ -20,7 +25,8 @@ def things():   # {picture: share of the thing in each of the 320 columns}, from
         if p:
             for i, L in enumerate(p['list']):
                 c = fill(L, 320, 180).sum(0).astype(float)
-                for k in range(p['step']): o[p['from'] + i * p['step'] + k] = (c, j['id'])
+                for k in range(p['step']):
+                    v = p['from'] + i * p['step'] + k; o[v] = o[v] if v in o and o[v][1] in FIRST else (c, j['id'])
     return o
 def cols(f, thing=None):
     r = json.load(open(f)); g = lambda w: np.frombuffer(base64.b64decode(r[w]), np.uint8).reshape(H, W); s, d = g('scene'), g('rider')
@@ -48,11 +54,11 @@ def cost(o, act, leave=False):   # cost of each place in G
         if h:
             cut = np.maximum(0, np.maximum((G - w / 2 + .012) - h[0], h[1] - (G + w / 2 - .012))); J += g_ * (1 - k) * (cut > 1e-6) * (4 + 200 * cut * (not leave))
         if b > 0:
-            J += g_ * (1 - k) * (1.6 if act else 3.5) * (1 - inside(o['body'], G, w) / b); m = (o['body'] * (np.arange(W) + .5)).sum() / b / W; J += g_ * (1 - k) * (.25 if act else 1.1) * ((G - m) / w) ** 2 * 2
+            J += g_ * (1 - k) * (BODY if act else 3.5) * (1 - inside(o['body'], G, w) / b); m = (o['body'] * (np.arange(W) + .5)).sum() / b / W; J += g_ * (1 - k) * (.25 if act else 1.1) * ((G - m) / w) ** 2 * 2
         if o['broom'].sum() > 0: J += (1 - k) * .35 * (1 - inside(o['broom'], G, w) / o['broom'].sum())
     else: J += .3 * ((G - .5) / w) ** 2
     if act and 'thing' in o and o['thing'].sum() > 6:
-        a = inside(o['thing'], G, w); hb = None if leave else headbox(o); top = a[(G >= hb[0]) & (G <= hb[1])].max(initial=0) if hb else a.max(); J += PULL * min(1, max(top / a.max() / .25, top / (.05 * w * W * H))) * (1 - np.minimum(1, a / max(top, .04 * a.max(), 1e-6)))   # measured by the best place that leaves her head whole; where next to nothing of it can be had the window stays with her
+        a = inside(o['thing'], G, w); hb = None if leave else headbox(o); top = a[(G >= hb[0]) & (G <= hb[1])].max(initial=0) if hb else a.max(); J += PULL * min(1, max(top / a.max() / .25, top / (.05 * w * W * H))) * (1 - np.minimum(1, a / max(min(top, ENOUGH * w * W * H), .04 * a.max(), 1e-6)))   # measured by the best place that leaves her head whole; where next to nothing of it can be had the window stays with her
     return J
 def way(J, dt, c0=None, c1=None, lam=26.):   # dynamic programme; J: pictures x places, dt: seconds between them
     N, K = J.shape; r = int(np.ceil(VMAX * dt / .005)); D = np.arange(-r, r + 1); mv = lam * (D * .005 / dt) ** 2 * dt; S = J[0] * dt
@@ -92,7 +98,7 @@ def headbox(o, w=WIN, m=.008):
 FL = [('flight_1', 0, 624), ('flight_2', 624, 816), ('flight_3', 1440, 683), ('flight_4', 2123, 1139), ('flight_5', 3262, 1218), ('flight_6', 4480, 1082)]
 B = {'train': 624, 'flowers': 1440, 'liner': 2123, 'plane': 3262, 'driver': 4480}
 N = {'home': 190, 'start_go': 150, 'start_loop': 240}
-ACT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/play/stage1.json')))['clips']   # do_<id>, pass_driver: {n, join}: begins at B, and the flight goes on at picture join
+ACT = {'do_liner': {'n': 270, 'join': 2262}, 'do_flowers': {'n': 144, 'join': 1542}, 'do_plane': {'n': 189, 'join': 3398}, 'pass_driver': {'n': 254, 'join': 4734}}; ACT |= {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/play/stage1.json')))['clips'].items() if 'join' in v or k not in ACT}   # do_<id>, pass_driver: {n, join}: begins at B, and the flight goes on at picture join
 def left(v): return next((True for a, b in LEAVE.values() if a <= v <= b), False)
 def thin(x, n): return [round(float(x[min(k, len(x) - 1)]), 4) for k in range(0, (n - 1 + 2) // 3 * 3 + 1, 3)]
 def read(D, names):
@@ -111,6 +117,8 @@ if __name__ == '__main__':
         n = N.get(id) or ACT[id]['n']; ks = sorted(int(m[1]) for f in os.listdir(BR) if (m := re.fullmatch(id + r'_(\d+)\.json', f)))
         if not ks or ks[-1] != n - 1: print(id, 'not yet:', len(ks), 'masks'); return
         o = read(BR, [(k, (f'{id}_{k}', None)) for k in ks]); g = np.arange(0, n - 1, 3).tolist() + [n - 1]; J0 = np.array([cost(o[k], False) for k in ks]); J = np.stack([np.interp(g, ks, J0[:, i]) for i in range(len(G))], 1)
+        for a, b, lo, hi in SHOW.get(id, []):
+            q = np.array([min(1, (k - a + 12) / 12, (b + 12 - k) / 12) for k in g]).clip(0)[:, None]; J = J + q * 60 * ((np.maximum(0, G - WIN / 2 - lo) + np.maximum(0, hi - G - WIN / 2)) / WIN)[None]
         if still: c = np.full(n, G[J0.sum(0).argmin()])
         else: c = smooth(np.array(g), way(J, 3 / 30, c0, c1), {k: b for k, b in ((k, headbox(o[k])) for k in ks) if b}, 0, n - 1, pre, post)
         X[id] = c; O[id] = o; clips[id] = thin(np.concatenate([c, post or [c[-1]] * 2]), n)
@@ -119,6 +127,11 @@ if __name__ == '__main__':
             if (j := ACT.get(id, {}).get('join')): branch(id, [x[b - 2], x[b - 1]], [x[j], x[j + 1]], x[b], x[j])
     branch('home', [.5, .5], [x[0], x[1]], .5, x[0]); branch('start_loop', None, None, None, None, True)
     if 'start_loop' in X: s0 = X['start_loop'][0]; branch('start_go', [s0, s0], [x[0], x[1]], s0, x[0])
+    seen = [(v, inside(O[v]['all'] - O[v]['broom'], np.array([x[v]]), .26)[0] / max(1, (O[v]['all'] - O[v]['broom']).sum())) for v in vs if O[v]['all'].sum() > 25]; bad = [v for v, q in seen if q < .6]; g = []
+    for v in bad:
+        if g and v - g[-1][1] <= 8: g[-1][1] = v
+        else: g.append([v, v])
+    print('less than 60 % of her (without broom) in the window:', [(a, b, round(min(q for v, q in seen if a <= v <= b), 2)) for a, b in g])
     json.dump({'step': 3, 'clips': clips}, open(OUT, 'w'), separators=(',', ':')); np.save(OUT + '.npy', X, allow_pickle=True)
     for id in sorted(set(act.values()), key=lambda i: min(v for v in act if act[v] == i)):   # what of the thing is seen in a window of .26
         r = [v for v in vs if act.get(v) == id]; n = [min(1, max(a / max(O[v]['thing'].sum(), 1) / .5, a / (.10 * .26 * W * H))) for v in r for a in [inside(O[v]['thing'], np.array([x[v]]), .26)[0]]]; ok = [k > .99 for k in n]; run = best = 0
