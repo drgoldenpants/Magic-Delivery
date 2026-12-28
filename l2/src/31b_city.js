@@ -19,7 +19,7 @@ const BIG=[(K,T)=>{const g=new K.Geo();g.add(K.lathe([[4.2,-14],[4.2,30],[4.7,30
  (K,T)=>{const g=new K.Geo();g.add(K.at(K.chimney(52,5,'stack',{seed:6}),tr(0,-6,0)));return g;}];
 L2.add({id:'S1 city',from:L2.CITY.from,to:L2.CITY.to,
  init(K){const T=K.M,S=L2.STREET,C=L2.CANAL,B=Array.from({length:8},(_,v)=>low(K,v)),big=BIG.map(f=>f(K,T)),R=rng(2031),near=[],list=B.map(()=>[]),bl=big.map(()=>[]),smoke=[],taken=[];
-  const free=(x,z,r,y1)=>{const s=S.near(x,z);if(s.d<S.w/2+11+r&&z<-28)return false;if(abs(x)<9+r+1&&z>-29-r)return false;if(C.near(x,z).d<L2.CITY.clear+r-7)return false;for(const h of[y1,y1*.5])if(L2.free&&L2.free([x,h,z]).d<14+r)return false;return true;};
+  const free=(x,z,r,y1)=>{if(r<8){const H=L2.HALL,dx=x-H.o[0],dz=z-H.o[1],l=dx*H.d[0]+dz*H.d[1];if(l>-14-r&&l<H.len+14+r&&abs(dx*H.r[0]+dz*H.r[1])<45+r)return false;}/* nothing inside the foundry */const s=S.near(x,z);if(s.d<S.w/2+11+r&&z<-28)return false;if(abs(x)<9+r+1&&z>-29-r)return false;if(C.near(x,z).d<L2.CITY.clear+r-7)return false;for(const h of[y1,y1*.5])if(L2.free&&L2.free([x,h,z]).d<14+r)return false;return true;};
   // the great ones first: [x, z, kind, turn]
   for(const[x,z,k]of[[-118,-150,0],[122,-128,1],[-205,-60,2],[-62,-214,3],[196,-206,3],[70,-60,0],[-160,-430,1],[-70,-520,0],[-250,-600,3],[-215,-620,3],[10,-640,2],[300,-330,0],[420,-520,3],[-330,-330,0],[360,-250,2],[-120,-760,0],[40,-880,1],[-300,-900,0]]){const y=max(4,L2.ground(x,z));if(!free(x,z,[4,13,15,4][k],y+20)){continue;}bl[k].push({m:M.mul(tr(x,y,z),M.ry(R()*TAU)),seed:R()});taken.push([x,z,[9,17,19,7][k]+7]);if(k===3)smoke.push([x,y+46,z,1.6,1]);}
   // the houses: rows that follow the street near it, and the canal's side further off
