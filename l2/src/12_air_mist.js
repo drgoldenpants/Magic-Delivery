@@ -15,7 +15,7 @@ float inRooms(vec3 e,vec3 d,float t){float s=0.;for(int i=0;i<uRn;i++){float c=u
 float roomAt(vec3 w){float s=1.;for(int i=0;i<uRn;i++){float c=uRa[i].w,n=uRb[i].w;vec3 p=w-uRa[i].xyz,q=abs(vec3(c*p.x-n*p.z,p.y,n*p.x+c*p.z))-uRb[i].xyz;s*=smoothstep(-3.,1.,max(q.x,max(q.y,q.z)));}return s;}
 `;
  const FS1=G_AIRSKY+ROOM+`in vec2 uv;precision highp sampler3D;uniform sampler3D uBil;uniform sampler2D uZ;uniform mat4 uW,uVP,uPVP;uniform vec2 uK,uLow,uMist;uniform vec3 uEye,uKey,uKeyC,uSky,uHor,uGnd;uniform vec4 uDr;uniform float uPx,uSw,uAng;uniform vec3 uMl,uMa;
-uniform vec4 uVeil,uLp[16];uniform vec3 uLc[16];uniform int uLn,uHn;uniform vec4 uHb[54],uHs[6];uniform vec3 uHo[6];
+uniform vec4 uVeil,uCs,uLp[16];uniform vec3 uCl,uCa;uniform vec3 uLc[16];uniform int uLn,uHn;uniform vec4 uHb[54],uHs[6];uniform vec3 uHo[6];
 layout(location=0)out vec4 o;layout(location=1)out vec4 v;layout(location=2)out vec4 oc;
 const mat3 R1=mat3(.80,.36,-.48,-.48,.877,0.,.36,.31,.877);
 float lodOf(float px,float L){return max(0.,log2(px*128./L));}
@@ -26,7 +26,7 @@ float deep(vec3 p,float px,out float fold){vec3 q=vec3(p.x-uDr.x,p.y*1.5,p.z-uDr
 // ---- the single clouds: heaps of balls with heads on them
 float heap(int k,vec3 p,float px,bool fine,out float fold){vec3 c=uHo[k];float r=uHs[k].x,s=-1e4;for(int i=0;i<9;i++){vec4 b=uHb[k*9+i];vec3 q=p-c-b.xyz;s=max(s,b.w-length(q));}
  s=min(s,(p.y-c.y+r*.20)*.8);fold=.5;if(s<-.34*r)return s;vec3 q=(p-c)/r+uHs[k].z;float w=smoothstep(-.20,.12,(p.y-c.y)/r),h=uHs[k].w;
- vec4 a=textureLod(uBil,q*.62+vec3(0.,-h,0.),lodOf(px,r/.62));s+=r*.44*(a.r-.52)*mix(.45,1.,w);fold=.5+(a.r-.5)*1.3;if(fine){vec4 b=textureLod(uBil,R1*(q*1.9)+vec3(0.,-h*2.,.3),lodOf(px,r/1.9));s+=r*.17*(b.r-.5)*mix(.5,1.,w);fold+=(b.r-.5)*.9;vec4 e=textureLod(uBil,R1*(q.zxy*6.1),lodOf(px,r/6.1));s+=r*.045*(e.r-.5);fold+=(e.r-.5)*.4;}return s;}
+ vec4 a=textureLod(uBil,q*.62+vec3(0.,-h,0.),lodOf(px,r/.62));s+=r*mix(.44,.54,uCs.x)*(a.r-.52)*mix(.45,1.,w);fold=.5+(a.r-.5)*1.3;if(fine){vec4 b=textureLod(uBil,R1*(q*1.9)+vec3(0.,-h*2.,.3),lodOf(px,r/1.9));s+=r*mix(.17,.085,uCs.x)*(b.r-.5)*mix(.5,1.,w);fold+=(b.r-.5)*mix(.9,.45,uCs.x);vec4 e=textureLod(uBil,R1*(q.zxy*6.1),lodOf(px,r/6.1));s+=r*mix(.045,.012,uCs.x)*(e.r-.5);fold+=(e.r-.5)*mix(.4,.10,uCs.x);}return s;}
 float zH(ivec2 p){ivec2 m=textureSize(uZ,0)-1;vec4 q;for(int i=0;i<4;i++){float z=texelFetch(uZ,min(2*p+ivec2(i&1,i>>1),m),0).z;q[i]=z<=0.?2e4:z;}return((p.x+p.y)&1)==0?min(min(q.x,q.y),min(q.z,q.w)):max(max(q.x,q.y),max(q.z,q.w));}
 float ph(float c){return .42+.38*pow(max(c,0.),4.)+1.1*pow(max(c,0.),22.);}
 void main(){vec3 d=normalize(mat3(uW)*vec3((uv*2.-1.)*uK,-1.));float z=zH(ivec2(gl_FragCoord.xy));float mu=dot(d,uKey),P=ph(mu);vec3 S=vec3(0.);float al=0.,zs=0.;vec3 amb=(uSky+uGnd+2.*uHor)*.25,HZ=airClear(normalize(vec3(d.x,.03,d.z)))+airGlow(normalize(vec3(d.x,max(d.y,.0),d.z)))*.7;
@@ -37,9 +37,9 @@ void main(){vec3 d=normalize(mat3(uW)*vec3((uv*2.-1.)*uK,-1.));float z=zH(ivec2(
   for(int i=0;i<72;i++){if(t>t1||al>.98)break;vec3 p=uEye+d*t;float px=max(t*uPx,.02),fo,s=heap(k,p,px,true,fo);
    if(s<=0.){s0=s;la=t;t+=max(-s*.62,max(px*1.6,R*.012));continue;}
    if(s0<0.){float ta=la,tb=t,sa=s0,sb=s;for(int j=0;j<3;j++){float m=mix(ta,tb,clamp(sa/(sa-sb),.15,.85)),f2,sm=heap(k,uEye+d*m,px,true,f2);if(sm>0.){tb=m;sb=sm;fo=f2;}else{ta=m;sa=sm;}}t=tb;s=sb;p=uEye+d*t;}
-   float st=max(R*.030,px*1.6),f1,w=clamp(s/(R*.07),0.,1.),a=1.-exp(-sg*w*st),l1=heap(k,p+uKey*R*.10,px*2.,true,f1),l2=heap(k,p+uKey*R*.34,px*4.,false,f1),l3=heap(k,p+uKey*R*.8,px*8.,false,f1);
-   float od=(max(l1,0.)*.9+max(l2,0.)*1.1+max(l3,0.)*.9)/R*3.4,E=.62*exp(-od*2.2)+.28*exp(-od*.7)+.10*exp(-od*.2),cr=mix(.55,1.12,smoothstep(.25,.75,fo)),up=clamp((p.y-uHo[k].y)/R*.8+.55,0.,1.);
-   vec3 col=uKeyC*(.25+.45*pow(max(mu,0.),6.)*exp(-od*1.6))*E*cr*smoothstep(-.35,.25,(s-l1)/(R*.10)+.30)+mix(uGnd*.45+uHor*.16,uSky*.36+uHor*.14,up)*cr;
+   float st=max(R*.030,px*1.6),f1,w=clamp(s/(R*mix(.07,.14,uCs.x)),0.,1.),a=1.-exp(-sg*w*st),l1=heap(k,p+uKey*R*.10,px*2.,true,f1),l2=heap(k,p+uKey*R*.34,px*4.,false,f1),l3=heap(k,p+uKey*R*.8,px*8.,false,f1);
+   float od=(max(l1,0.)*.9+max(l2,0.)*1.1+max(l3,0.)*.9)/R*mix(3.4,5.2,uCs.x),E=.62*exp(-od*2.2)+.28*exp(-od*.7)+.10*exp(-od*.2),cr=mix(mix(.55,.44,uCs.x),mix(1.12,1.04,uCs.x),smoothstep(.25,.75,fo)),up=clamp((p.y-uHo[k].y)/R*.8+.55,0.,1.);
+   vec3 col=uCl*uKeyC*(.25+.45*pow(max(mu,0.),6.)*exp(-od*1.6))*E*cr*smoothstep(-.35,.25,(s-l1)/(R*.10)+.30)+uCa*mix(1.,mix(.62,.98,up),uCs.x)*mix(uGnd*.45+uHor*.16,uSky*.36+uHor*.14,up)*cr;
    float hz=exp(-uAng*t);col=mix(HZ,col,hz);S+=(1.-al)*a*col;zs+=(1.-al)*a*t;al+=(1.-al)*a;s0=s;la=t;t+=st;}}
  // kept for what is drawn after the air (glass, glows, steam): how much the single clouds hide, and how far away they are
  oc=vec4(al,al>1e-4?(zs-vl)/al:0.,0.,1.);
@@ -74,6 +74,8 @@ void main(){vec3 d=normalize(mat3(uW)*vec3((uv*2.-1.)*uK,-1.));vec4 zw=texelFetc
  A.lampU=(n,cam,L)=>{const p=new Float32Array(64),c=new Float32Array(48),s=(L||[]).map(l=>({l,d:V.len(V.sub(l.p,cam.pos))})).filter(q=>q.d<900).sort((a,b)=>a.d-b.d),far=s.length>16?s[16].d:900;
   // the lamp that is the next to drop out has already gone dim, so none of them switches
   s.slice(0,16).forEach((q,i)=>{const k=sstep(far,far*.8,q.d);p.set([...q.l.p,q.l.r||20],4*i);c.set(V.mul(q.l.col,k),3*i);});return{uLp:p,uLc:c,uLn:min(16,s.length)};};
+ // how soft the single clouds are: larger shapes, soft edges, more shade below; back to the first look before she dives into the second one (S6)
+ A.soft=n=>1-sstep(3872,3955,n);
  // the white inside a cloud: its option veil(n), 0 = none, 1 = a seventh of what is 130 m away still comes through
  A.veilU=(n,q)=>{let k=0;for(const h of A.heaps)if(h.veil&&n>=h.from&&n<=h.to)k=max(k,h.veil(n));return[...[0,1,2].map(i=>q.keyC[i]*.20+q.sky[i]*.30+q.hor[i]*.16),-Math.log(1-.86*min(k,1))/130];};
  A.heapU=(n,cam)=>{const b=new Float32Array(216),s=new Float32Array(24),o=new Float32Array(18),f=V.mul([cam.w[8],cam.w[9],cam.w[10]],-1),L=A.heaps.filter(q=>n>=q.from&&n<=q.to).map(q=>{const p=q.f?q.f(n):q.p,e=V.sub(p,cam.pos);return{q,p,d:V.len(e),a:V.dot(e,f)};}).filter(q=>q.a>-q.q.r*1.8&&q.d<5200).sort((x,y)=>x.d-y.d).slice(0,6);
@@ -84,6 +86,6 @@ void main(){vec3 d=normalize(mat3(uW)*vec3((uv*2.-1.)*uK,-1.));vec4 zw=texelFetc
 }`);A.dz.bind();g.disable(g.DEPTH_TEST);g.disable(g.BLEND);g.disable(g.CULL_FACE);fsq(A.cpy,{uC:env.tex[1]});return A.dz.tex[0];};
  A.air=(n,h,cam,pcam,env,o={})=>{const g=gl,q=typeof h==='number'?A.day(h):h,T=n/30,z=A.depth(env),w=W>>1,hh=H>>1;if(!A.hf)A.hf=new RT(w,hh,3);else if(A.hf.w!==w||A.hf.h!==hh)A.hf.alloc(w,hh);
   A.p1||=new Prog('l2mist',FS1);A.p2||=new Prog('l2haze',FS2);const U={...A.uSky(q),...A.roomU(),uW:cam.w,uK:[ASP/cam.F,1/cam.F],uEye:cam.pos,uZ:z};
-  A.hf.bind();fsq(A.p1,{...U,...A.lampU(n,cam,o.lamps),...A.heapU(n,cam),uVeil:A.veilU(n,q),uVP:cam.vp,uPVP:pcam.vp,uBil:LIVESKY.bulges(),uLow:[q.low.k,q.low.top],uMist:[q.mist.k,q.mist.top],uKey:q.key,uKeyC:q.keyC,uSky:q.sky,uHor:q.hor,uGnd:q.gnd,uDr:[T*A.DRIFT[0],T*A.DRIFT[1],T*.0035,0],uPx:2/(cam.F*hh),uSw:A.SW*sstep(12,70,q.mist.top),uAng:q.haze*.75,uMl:V.mix([1,1,1],[1.02,.76,.62],q.mist.rose),uMa:V.mix([1,1,1],[1.02,.80,1.04],q.mist.rose)});
+  A.hf.bind();fsq(A.p1,{...U,...A.lampU(n,cam,o.lamps),...A.heapU(n,cam),uVeil:A.veilU(n,q),uCs:[A.soft(n),0,0,0],uCl:V.mix([1,1,1],[.90,.66,.60],q.mist.rose),uCa:V.mix([1,1,1],[.92,.72,.92],q.mist.rose),uVP:cam.vp,uPVP:pcam.vp,uBil:LIVESKY.bulges(),uLow:[q.low.k,q.low.top],uMist:[q.mist.k,q.mist.top],uKey:q.key,uKeyC:q.keyC,uSky:q.sky,uHor:q.hor,uGnd:q.gnd,uDr:[T*A.DRIFT[0],T*A.DRIFT[1],T*.0035,0],uPx:2/(cam.F*hh),uSw:A.SW*sstep(12,70,q.mist.top),uAng:q.haze*.75,uMl:V.mix([1,1,1],[1.02,.76,.62],q.mist.rose),uMa:V.mix([1,1,1],[1.02,.80,1.04],q.mist.rose)});
   g.bindFramebuffer(g.FRAMEBUFFER,env.ms?env.mfb:env.fb);g.viewport(0,0,W,H);g.depthMask(false);blendPre();fsq(A.p2,{...U,uA:A.hf.tex[0],uB:A.hf.tex[1],uCld:A.hf.tex[2],uHz:q.haze,uHh:A.HAZEH,uMist:[q.mist.k,q.mist.top],uLow:[q.low.k,q.low.top]});g.disable(g.BLEND);g.depthMask(true);if(o.U)o.U.uCld=A.hf.tex[2];};
 }
