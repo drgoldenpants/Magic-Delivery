@@ -19,6 +19,9 @@ def cols(f, thing=None):
     if isinstance(v, int) and 3936 <= v <= 4020 and m['all'].any():   # her image in the glass front: only she herself, on the right
         import cv2
         _, lab = cv2.connectedComponents(cv2.dilate(m['all'].astype(np.uint8), np.ones((3, 3), np.uint8))); x = np.nonzero(m['all'])[1].max(); keep = lab == lab[:, x].max(); m = {k: q & keep for k, q in m.items()}
+    if m['head'].any():   # one head: spots far from it (sparks that carry its number) do not count
+        import cv2
+        _, lab, st, _ = cv2.connectedComponentsWithStats(cv2.dilate(m['head'].astype(np.uint8), np.ones((5, 5), np.uint8))); m['head'] = m['head'] & (lab == 1 + st[1:, 4].argmax())
     m['body'] = m['all'] & ~m['broom']; o = {k: q.sum(0).astype(float) for k, q in m.items()}
     if thing: o['thing'] = (pick(s, thing) & (d == 0)).sum(0).astype(float)
     o['portal'] = r.get('portal'); return o
