@@ -1,0 +1,8 @@
+// Sheet of all materials and shapes of the kit, drawn with level 1's code:  node l2/kit_sheet.mjs <out folder> [mats|shapes|all] [night,fire,sunrise,noon] [--size 1280x720] [--ss 2]
+import {createRequire} from 'node:module';import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';import {fileURLToPath} from 'node:url';import {dirname,join} from 'node:path';
+const {chromium}=createRequire('/opt/node22/lib/node_modules/')('playwright'),root=join(dirname(fileURLToPath(import.meta.url)),'..'),A=process.argv.slice(2),opt=(k,d)=>{const i=A.indexOf('--'+k);return i<0?d:A.splice(i,2)[1];};
+const [w,h]=opt('size','1280x720').split('x').map(Number),ss=+opt('ss','1.5'),[out='.',what='all',times='night,fire,sunrise,noon']=A,rd=f=>readFileSync(join(root,f),'utf8');mkdirSync(out,{recursive:true});
+const js=['src/00_math.js','src/01_gl.js','src/02_glsl.js','src/03_shared.js','src/40_post.js','l2/src/21_kit_shapes.js','l2/src/22_kit_parts.js','l2/src/23_kit_shader.js','l2/kit_sheet_page.js'].map(rd).join('\n');
+const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage();p.on('pageerror',e=>{console.log('ERROR',e.message.slice(0,1500));});await p.setContent('<canvas id=c></canvas><script>'+js.replace(/<\/script/g,'<\\/script')+'</script>');
+for(const s of what==='all'?['mats','shapes']:what.split(','))for(const t of times.split(',')){const r=await p.evaluate(([s,t,w,h,ss])=>sheet(s,t,w,h,ss),[s,t,w,h,ss]).catch(e=>{console.log(s,t,'ERROR',e.message.slice(0,1800));return null;});if(!r)break;writeFileSync(join(out,`${s}_${t}.png`),Buffer.from(r.d.split(',')[1],'base64'));console.log(s,t,r.ms+' ms',r.tris+' triangles');}
+await b.close();
