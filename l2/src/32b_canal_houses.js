@@ -50,7 +50,7 @@
      // rain pipes and a steam main along the front
      for(const x of[-hw+.33,hw-.33]){C.pipe(g,[[x,.1,.30],[x,H*.5,.30],[x,H+.2,.30],[x,H+.45,.44]],.07,M_.copper,.4,10);}
      if(R()<.6){const y=BH*(1+floor(R()*(fl-1)))-.42,r=.11+.07*R(),L=[[-hw+.8,.1,.42],[-hw+.8,y,.42],[hw-1.2,y,.42],[hw-1.2,y+1.6,.42],[hw-1.2,y+1.6,-.2]];C.pipe(g,L,r,R()<.5?M_.copper:M_.verdigris,.5,14);for(let i=1;i<nb;i++)C.bar(g,[(i-nb/2)*BW,y,.1],[(i-nb/2)*BW,y,.42],.05,.12,M_.iron,.4);g.cyl([-hw+.8,1.35,.42],[-hw+.8,1.35,.80],.03,.03,8,M_.brass,.6).cyl([-hw+.8,1.35,.78],[-hw+.8,1.35,.82],.17,.17,18,M_.brass,.7);}
-     k.roof.push({g:L2.mesh(g),m:F});s+=W_+(R()<.72?.15+R()*.5:3.2+R()*2.4);}}
+     k.roof.push({g:C.mesh(g,{[M_.wood]:[.2,0]}),m:F});s+=W_+(R()<.72?.15+R()*.5:3.2+R()*2.4);}}
    for(const[n,q]of Object.entries({win:g1,lit,dark,gate,door,pil,band,foot,corn,hoist,pot,cowl,tank}))k[n]={g:L2.mesh(q),s:L2.set(P[n])};k.rope=L2.mesh(hook);k.hk=L2.mesh(hk);
    // behind them the city: plain blocks with lit windows, tall stacks
    // six kinds of house of true size (so the bricks stay small), each with a pitched roof, stacks and rows of windows, some lit

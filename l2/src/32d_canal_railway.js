@@ -31,7 +31,7 @@
     const z=s*(L-2.5);for(const q of[-.72,.72])c.cyl([-.13,.26-.32,z+q],[.13,.26-.32,z+q],.30,.30,24,M_.steel,.6).cyl([.13,.26-.32,z+q],[.17,.26-.32,z+q],.36,.36,24,M_.steel,.5).cyl([.16,-.06,z+q],[.30,-.06,z+q],.09,.09,12,M_.brass,.7);C.bar(c,[.36,-.06,z-1.05],[.36,-.06,z+1.05],.10,.26,I,.4);C.bar(c,[.36,-.06,z],[.36,-.70,z],.14,.5,I,.4,[0,0,1]);C.bar(c,[.40,-.66,z],[-.1,-.66,z],.5,.16,I,.4);C.turned(c,[[.17,-.95],[.17,-.62]],M_.steel,.5,14,M.tr(0,0,z));}
    // over the roof a brass flask and pipes: it runs on stored steam
    c.cyl([.62,-.72,-2.2],[.62,-.72,2.2],.17,.17,16,M_.brass,.5).cyl([-.62,-.72,-2.2],[-.62,-.72,2.2],.17,.17,16,M_.copper,.5);C.pipe(c,[[.62,-.72,2.2],[.62,-.72,3.2],[0,-.75,3.6]],.05,M_.copper,.5,8);
-   k.car=L2.mesh(c);k.lit=L2.mesh(lt);return k;},
+   k.car=C.mesh(c);k.lit=L2.mesh(lt);return k;},
   frame(n,c){const k=c.kit;for(const g of k.g)c.solid(g);c.inst(k.frame,k.fs);c.inst(k.mast,k.ms);
    const at=(t,i)=>{const s=RL.head(t)-RL.len/2-i*(RL.len+RL.gap),a=LN.pt(s+3,RL.x,0),b=LN.pt(s-3,RL.x,0),d=V.norm(V.sub(a,b)),p=LN.pt(s,RL.x,RL.y-.42);/* it swings a little out in the bends and after every joint */const sw=.012*sin(t*.071+i*.9)+.008*sin(t*.043+i);return M.mul(M.basis([-d[2],0,d[0]],[0,1,0],V.mul(d,-1),p),M.rz(sw));};
    for(let i=0;i<RL.cars;i++){const m=at(n,i),pm=at(n-.5,i);c.solid(k.car,m,pm);c.solid(k.lit,m,pm,{glow:1.1});const q=M.pt(m,[0,-3.9,0]);c.lamp({p:M.pt(m,[-1.7,-2.1,0]),col:[4.5,2.4,.9],r:13,soft:.8});for(let j=0;j<6;j++)c.glow({p:M.pt(m,[0,-3.95,-4.18+j*1.673]),r:.9,col:[.55,.29,.10]});c.lamp({p:M.pt(m,[0,-5.0,0]),col:[5,2.7,1.0],r:13,soft:.8});for(const e of[-1,1])c.glow({p:M.pt(m,[e*1.25,-2.0,0]),r:2.6,col:[.16,.085,.03]});

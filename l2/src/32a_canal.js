@@ -1,7 +1,9 @@
 // ---------- S2, the canal of bridges (pictures 600-1270): the frame of the canal, quays, lamps ----------
 // Everything stands along the middle line of the canal in the ground plan (L2.CANAL): s = metres along it, x = metres to the right, y over the water. CANAL.s(n) says where she is
 const CANAL=(()=>{const C={W:13,Q:4,YARD:6.4,S:[132,892],PL:{one:337.8,lock:454.5,two:603.4,swing:656}/* metres along: first bridge, lock, tall bridge, swing bridge (11_ground.js) */};
- C.M=()=>({...L2.M,paint:L2.M.paint??L2.M.enamel,water:L2.M.water??L2.M.glass});
+ C.M=()=>({...L2.M,glass:L2.M.glassdark??L2.M.glass??L2.M.water});
+ // a mesh with plates and planks: P[material] = [along u, along v] in metres (seams and rivets, l2/notes/KIT.md)
+ C.mesh=(g,P={})=>{const D={[L2.M.iron]:[1.3,.62],[L2.M.copper]:[1.1,.8],[L2.M.wood]:[.21,0],[L2.M.paint]:[1.5,.75],[L2.M.verdigris]:[.75,1.1],...P},a=g.v,n=a.length/10,v=[];for(let i=0;i<n;i++){const k=i*10,q=D[a[k+8]];v.push(a[k],a[k+1],a[k+2],a[k+3],a[k+4],a[k+5],a[k+6],a[k+7],q?q[0]:0,q?q[1]:0,a[k+8],1,.25,a[k+9]);}return L2.mesh({st:14,v,i:g.i,n});};
  // a line of the ground plan, its corners rounded: p, d, r at s metres along it; m: matrix there (x to the right, y up, -z ahead); sweep: a long body along it
  C.line=of=>{const F=new Map(),L={len:of().len};const pos=s=>{let x=0,z=0,w=0;for(let k=-7;k<=7;k++){const g=1+Math.cos(k/8*PI),q=of(),t=s+k*3.2,e=clamp(t,0,q.len),a=q.at(e);x+=(a.p[0]+a.d[0]*(t-e))*g;z+=(a.p[1]+a.d[1]*(t-e))*g;w+=g;}return[x/w,z/w];};
   L.at=s=>{const K=Math.round(s*100);let q=F.get(K);if(!q){const p=pos(s),a=pos(s-1),b=pos(s+1),l=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/l,(b[1]-a[1])/l];q={p:[p[0],0,p[1]],d:[d[0],0,d[1]],r:[-d[1],0,d[0]]};if(F.size<60000)F.set(K,q);}return q;};
