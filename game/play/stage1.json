@@ -10,7 +10,7 @@
   {
    "id": "washing",
    "from": 12,
-   "B": 205,
+   "B": 165,
    "until": 210,
    "clue": "We hang on a line to dry.",
    "found": "The washing on the line"
@@ -118,6 +118,10 @@
   "flight_6": {
    "from": 4480,
    "n": 1082
+  },
+  "do_washing": {
+   "n": 182,
+   "join": 253
   },
   "do_train": {
    "n": 204,
