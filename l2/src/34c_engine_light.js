@@ -39,7 +39,8 @@ uniform vec3 uEye;uniform vec4 uLp[20];uniform vec3 uLc[20];uniform int uNL;unif
 float D(float nh,float a){float d=nh*nh*(a*a-1.)+1.;return a*a/(3.1416*d*d);}
 float soft(sampler2DShadow t,mat4 M,vec3 S,vec3 p,vec3 n){vec3 q=p+n*.10;float r=0.,a=6.283*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));vec3 x=normalize(cross(S,vec3(0.,1.,0.))),y=cross(x,S);for(int i=0;i<6;i++){float t_=a+float(i)*2.4,k=.13*sqrt((float(i)+.5)/6.);r+=shA(t,M,q+x*cos(t_)*k+y*sin(t_)*k,-.0004);}return r/6.;}
 void main(){int m=int(vM+.5);vec3 N=normalize(vN),V=normalize(uEye-vP),r=vR+vA.y*17.;float dist=vC.w,ao=vA.x,wear=vA.z;
- bool out_=vP.y>192.||(vP.z>46.5?(vP.z>213.5||abs(vP.x)>42.6||vP.y>78.2):(vP.z<-46.6||abs(vP.x)>46.6));if(out_&&dot(N,V)<0.)N=-N;/* outside of the house: the sky is over it, and walls are seen from behind */
+ bool out_=vP.y>192.||(vP.z>46.5?(vP.z>213.5||abs(vP.x)>42.6||vP.y>78.2):(vP.z<-46.6||abs(vP.x)>46.6));/* outside of the house the sky is over it */
+ {vec3 f=cross(dFdx(vP),dFdy(vP));if(dot(f,V)<0.)f=-f;if(dot(N,f)<0.)N=-N;}/* walls from behind, insides of rims: the normal belongs to the side one sees */
  vec4 a=nz(r*.11),b=nz(r*.63+.3),c=nz(r*3.1+.6);float near=smoothstep(40.,8.,dist),grime=smoothstep(.40,.66,a.b*.55+b.b*.45);
  vec3 al=vec3(.5),F0=vec3(.04),em=vec3(0.);float ro=.5,mt=0.,bk=.15;
  if(m==0){F0=mix(vec3(.80,.55,.22),vec3(.88,.66,.31),b.b);ro=mix(.24,.44,grime);{float pt=smoothstep(.42,.62,a.b*.6+a.r*.4);F0=mix(F0,F0*vec3(.42,.40,.36),pt*(1.-wear)*.8);ro+=.14*pt*(1.-wear);}F0*=mix(1.,.50,grime*(1.-wear));F0*=mix(.35,1.,smoothstep(.45,.95,ao+wear*.3));mt=1.;}
@@ -66,8 +67,9 @@ void main(){int m=int(vM+.5);vec3 N=normalize(vN),V=normalize(uEye-vP),r=vR+vA.y
  else if(m==16&&vN.y>.5){vec2 q=vR.xz/vec2(.30,.20);float w=floor(q.y);q.x+=.5*mod(w,2.);vec2 i_=floor(q),f_=abs(fract(q)-.5);float lod=smoothstep(60.,14.,dist),h=h12(ivec2(i_)+77),j=smoothstep(.36,.49,max(f_.x,f_.y));al=mix(vec3(.085,.080,.078),vec3(.155,.142,.132),mix(.5,h,.3+.7*lod))*(.65+.7*a.b);al*=mix(1.,.45,j*lod);float wet=smoothstep(.54,.68,a.r*.6+c.b*.4);ro=mix(.72,.16,wet);al*=1.-.45*wet;F0=vec3(.04);bk=.12*(1.-wet);}
  else{al=vec3(.06,.065,.07);ro=.6;}
  // cast skin: soft waves in the surface, finer near the eye
+ float nv=max(.03,dot(N,V));bk*=smoothstep(.12,.75,nv);vec3 Ng=N;/* seen flat along the skin every wave would mirror another piece of window: speckles */
  if(bk>0.){float e=.05;vec3 q=r*1.3;vec3 g=vec3(nz(q+vec3(e,0,0)).b,nz(q+vec3(0,e,0)).b,nz(q+vec3(0,0,e)).b)-nz(q).b;vec3 q2=r*5.;vec3 g2=vec3(nz(q2+vec3(e,0,0)).a,nz(q2+vec3(0,e,0)).a,nz(q2+vec3(0,0,e)).a)-nz(q2).a;N=normalize(N-bk*(g*.9+g2*.30*near));}
- float sao=texture(uAO,gl_FragCoord.xy/uRes).r;ao*=sao;float nv=max(.03,dot(N,V));vec3 R=reflect(-V,N);
+ float sao=texture(uAO,gl_FragCoord.xy/uRes).r;ao*=sao;vec3 R=reflect(-V,N);{float k=dot(R,Ng);if(k<.02)R=normalize(R+Ng*(.02-k));}
  // light
  vec3 A=(out_?mix(uHr*.30,uSk*.55,N.y*.5+.5):amb(vP,N))*ao,L=vec3(0.),F=F0+(1.-F0)*pow(1.-nv,5.)*(1.-ro*.7);if(mt>.5)al=F0*.10;
  L+=al*A;L+=F*(out_?skyC(vec3(R.x,max(R.y,.01),R.z))*mix(.35,1.,smoothstep(-.25,.05,R.y)):room(vP,R,ro))*mix(ao,1.,.25*sao);
