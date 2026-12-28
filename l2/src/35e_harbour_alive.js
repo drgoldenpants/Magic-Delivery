@@ -4,8 +4,9 @@ const HALIVE={
  // mooring ropes: [ship, share of the length from the nose, angle on the skin (from below), place on the deck, spare length in m, picture at which it is let go]
  lines(){if(this.L)return this.L;const L=[],D=[215,290,370,370];HARB.SHIPS.forEach((s,g)=>{const y=D[g],[x,,z]=s.nose,dk=HARB.DECKS[g*2],dx=dk.a[0],side=x>dx?1:-1,e=dk.w/2-1.0,off=s.off?s.off[0]:1e9;
    const put=(q,a,to,slack,o=0)=>{const l=(q-.4)*s.L,r=s.R*HSHIP.prof(q),p=[r*sin(PI-a),r*cos(PI-a),l],m0=HARB.ship(s,0),d=V.len(V.sub(M.pt(m0,p),to));L.push({g,s,p,to,l0:d+slack,off:off-o});};
-   put(.045,.5,[dx+side*e,y+.9,z+3],.45,40);put(.05,-.6,[x-6,y+.2,z-3],.35,30);put(.05,.6,[x+7,y+.2,z-3],.5,34);put(.17,-side*.55,[dx+side*e,y+.9,z+27],.8,28);put(.17,-side*.4,[dx+side*e,y+.9,z+12],.6,20);
-   put(.36,-side*.5,[dx+side*e,y+.9,z+51],1.0,14);put(.44,-side*.5,[dx+side*e,y+.9,z+88],1.5,8);put(.62,-side*.35,[dx+side*e,y+.9,z+99],1.8,4);put(.66,-side*.35,[dx+side*e,y+.9,z+126],2.6,0);});return this.L=L;},
+   put(.045,.5,[dx+side*e,y+.9,z+3],.45,40);put(.05,-.6,[x-6,y+.2,z-3],.35,30);put(.05,.6,[x+7,y+.2,z-3],.5,34);const w=g===1?1.9:1;   // under the freighter she flies between the ship and the deck: there the ropes lead outwards
+   put(.17,-side*.55*w,[dx+side*e,y+.9,z+27],.8,28);put(.17,-side*.4*w*1.2,[dx+side*e,y+.9,z+12],.6,20);
+   put(.36,-side*.5*w,[dx+side*e,y+.9,z+51],1.0,14);put(.44,-side*.5*w,[dx+side*e,y+.9,z+88],1.5,8);put(.62,-side*.35*w*1.3,[dx+side*e,y+.9,z+99],1.8,4);put(.66,-side*.35*w*1.3,[dx+side*e,y+.9,z+126],2.6,0);});return this.L=L;},
  // a rope as points: long enough it hangs, drawn tight it is straight and trembles a little. Let go, its lower end swings under the ship
  line(q,n){const A=M.pt(HARB.ship(q.s,n),q.p),x=n-q.off,t=n/30;let B=q.to,d=V.len(V.sub(B,A));if(x<=0){const sp=max(.015*d*.02,q.l0-d),sag=sqrt(.375*d*max(.02,sp)),P=HB.hang(A,B,min(sag,d*.4),18);const fl=.02*exp(-sp*3);return P.map((p,i)=>{const u=i/18;return[p[0]+fl*sin(PI*u*2)*sin(t*31+q.l0),p[1]+fl*sin(PI*u)*sin(t*23+q.l0),p[2]];});}
   const l=min(q.l0,30),k=1-exp(-x/70)*cos(x/26),a0=Math.atan2(Math.hypot(B[0]-A[0],B[2]-A[2]),A[1]-B[1]),h=V.norm([B[0]-A[0],0,B[2]-A[2]]),a=a0*(1-k)*.9;const P=[];for(let i=0;i<=18;i++){const u=i/18,b=a*(.55+.6*u)+.10*sin(x/19-u*2.6)*u*exp(-x/300),r=l*u;P.push([A[0]+h[0]*r*sin(b),A[1]-r*cos(b),A[2]+h[2]*r*sin(b)+.5*u*u]);}return P;},
