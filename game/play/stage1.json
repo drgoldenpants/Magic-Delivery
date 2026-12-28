@@ -74,7 +74,7 @@
   {
    "id": "moon",
    "from": 3656,
-   "B": 4130,
+   "B": 4046,
    "until": 4131,
    "clue": "All my light is borrowed.",
    "found": "The moon"
@@ -138,6 +138,10 @@
   "do_balloons": {
    "n": 150,
    "join": 3797
+  },
+  "do_moon": {
+   "n": 140,
+   "join": 4122
   },
   "pass_driver": {
    "n": 254,
