@@ -22,4 +22,8 @@ Eye always behind and above her, also on the climb.
 
 **More** (`34g_engine_more.js`, `ENX`): ten governors on the beat, sun catchers (brass mirrors on forks: two on the turrets of the front, two outside the gate high up), south front with gate, yard at street level (y 4), steam of the valves. The house is drawn from 1720 on.
 
-**Open.** Speckles on the inner rim of the great wheel at 2280; sides of the nave seen from far are plain; phases not yet compared with `KIT.meshAngle`.
+**Haze.** The air pass counts only inside the house and ends at what stands before it (checked 1720-1925 with and without it: only the gate opening changes).
+
+**Phases.** A spur wheel here stands exactly one tooth from what `KIT.meshAngle` gives, so in the same place.
+
+**Open.** The sides of the nave are plain outside, but no picture of the run shows them.
