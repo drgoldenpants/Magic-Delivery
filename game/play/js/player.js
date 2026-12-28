@@ -1,6 +1,7 @@
 // One picture out of several video elements that lie on top of each other. The next clip lies underneath, decoded on its
 // first picture; it is started a moment before the running one is over (that moment is learned from every join) and is put
 // on top when the time of the last picture is up. If it is not ready the last picture stays: never black, never a gap.
+// A clip need not be played to its end: o.leave() tells how many pictures of the running one are played this time; the last of them stays as if the file ended there.
 // Clips are named by keys: "flight_3", or "flight_3@102" for the clip from its picture 102 on (sought and decoded in advance as well).
 var Shell = globalThis.Shell || (globalThis.Shell = {});
 
@@ -18,6 +19,9 @@ Shell.Player = function (videos, o) {
   const keyOf = s => s.clip && s.clip + (s.at ? '@' + s.at : '');
   const isFree = s => s !== front && !s.leaving && !(commit && commit.slot === s) && !(cut && cut.slot === s);
 
+  const stopAt = () => commit ? commit.stop : o.leave ? o.leave() : o.len(front.clip);
+  const hold = s => { if (s === front && commit && commit.stop < o.len(s.clip) && s.pic >= commit.stop - 1 && !s.v.paused) s.v.pause(); };
+
   function painted(s, sure) { s.painted = true; if (sure) s.sure = true; }
 
   function shown(s, run, now, meta) {
@@ -31,7 +35,7 @@ Shell.Player = function (videos, o) {
       s.learn = null;
     }
     if (s.log) { s.log.push([s.pic, Math.round(s.disp * 10) / 10]); if (s.log.length > 5) s.log = null; }
-    if (s === front) o.onpic(s.clip, s.pic);
+    if (s === front) { hold(s); o.onpic(s.clip, s.pic); }
     s.v.requestVideoFrameCallback((n, m) => shown(s, run, n, m));
   }
 
@@ -84,10 +88,10 @@ Shell.Player = function (videos, o) {
     });
   }
 
-  function endOf(s) { // when the time of its last picture is up
+  function endOf(s) { // of the one in front: when the time of its last picture is up
     if (s.v.ended) return Math.min(s.disp ? s.disp + PIC / rate : 0, performance.now());
     if (s.pic < 0 || !s.disp || paused) return Infinity;
-    return s.disp + (o.len(s.clip) - s.pic) * PIC / rate;
+    return s.disp + (stopAt() - s.pic) * PIC / rate;
   }
 
   function show(s, end) {
@@ -107,16 +111,18 @@ Shell.Player = function (videos, o) {
   }
 
   function start(now) { // the end is near: decide what comes next, start it `lead` ms before the end
-    const name = o.pick();
+    const name = o.pick(), stop = stopAt();
     if (name === null) { if (!ended) { ended = true; o.onend(front.clip); } return; }
     let s = slots.find(x => x !== front && !x.leaving && is(x, name));
     if (!s) { prepare([name]); s = slots.find(x => x !== front && !x.leaving && is(x, name)); if (!s) return; }
     if (!s.ready || s.seeking) { stall(name, now); return; } // (not readyState: until the new clip is here the element still holds the old one)
-    commit = { slot: s };
+    commit = { slot: s, stop }; hold(front);
     s.count = 0; s.disp = 0; // picture 0 was decoded long ago: when it is over is known from its next picture on
     const run = s.run, go = () => { if (s.run === run && !paused) play(s); }, wait = endOf(front) - lead - now;
     if (wait > 2) setTimeout(go, wait); else go();
   }
+  // the clip beside the film does not start: the piece plays on
+  function drop() { const s = commit.slot; commit = null; s.run++; s.v.pause(); s.clip = null; play(front); }
   function stall(name, now) {
     if (endOf(front) > now) return;
     if (!waiting) waiting = now;
@@ -132,7 +138,7 @@ Shell.Player = function (videos, o) {
       if (front) front.v.playbackRate = rate;
       if (commit) commit.slot.v.playbackRate = rate;
     }
-    if (!hasRV) for (const s of slots) if (s.ready && !s.v.paused) { const p = Math.floor(s.v.currentTime * FPS + 0.01); if (p !== s.pic) { s.pic = Math.min(p, o.len(s.clip) - 1); s.disp = now; s.count++; if (s === front) o.onpic(s.clip, s.pic); } }
+    if (!hasRV) for (const s of slots) if (s.ready && !s.v.paused) { const p = Math.floor(s.v.currentTime * FPS + 0.01); if (p !== s.pic) { s.pic = Math.min(p, o.len(s.clip) - 1); s.disp = now; s.count++; if (s === front) { hold(s); o.onpic(s.clip, s.pic); } } }
 
     if (cut && cut.slot.painted && !paused) {
       if (!cut.played) { cut.played = now; play(cut.slot); }
@@ -144,11 +150,11 @@ Shell.Player = function (videos, o) {
       const end = endOf(front);
       if (!commit && now >= end - Math.max(lead, 3 * frame) - frame) start(now);
       if (commit && !cut) {
-        const s = commit.slot, over = front.v.ended || front.pic >= o.len(front.clip) - 2;
+        const s = commit.slot, over = front.v.ended || front.pic >= commit.stop - (now - rateAt > 300 ? 2 : 1) || now > end + 100; // the pace has just changed: `end` is a guess, the last picture must have been there
         const ready = s.sure ? true : hasRV ? s.count > 0 : s.v.currentTime > 0;
         // what is changed now is on the screen two refreshes later (measured), a video picture is not held up like that
         if (over && ready && now + 2 * frame >= end - frame / 2) show(s, end);
-        else if (!ready && now > end + 350) o.onwait && o.onwait(s.clip);
+        else if (!ready && now > end + 350) { if (commit.stop < o.len(front.clip)) drop(); else o.onwait && o.onwait(s.clip); }
       }
     }
     // the system has stopped the film (a call, power saving): go on

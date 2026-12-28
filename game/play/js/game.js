@@ -64,20 +64,23 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   let left = TRIES, won = 0, news = [];      // of this flight: tries, Jiji Chow, deliveries
   let rest = 0;                              // ms after a right tap in which taps are free
   const V = () => G.isFlight(P.clip) ? G.clips[P.clip].from + P.pic : -1;
-  const tapped = (c = P.clip) => { const r = G.roundAt(c); return !!r && news.includes(r.id); }; // delivered in this flight; what an earlier one delivered is not asked for and has no act
+  const hit = r => news.includes(r.id);        // delivered in this flight; what an earlier one delivered is not asked for and has no act
+  const exit = playable => G.exit(P.clip, P.pic, hit, playable || (c => P.holds(c))); // a side clip that is not here in time is left out
   const open = r => left > 0 && !save.found.includes(r.id);
-  // The thing whose clue is up: the next one ahead that is not delivered. In a clip beside the film: the next one after the place where it comes back
+  // The thing whose clue is up: the next one ahead that is not delivered. None in a clip beside the film, and none from a right tap to the act that follows it
+  const nextAt = v => rounds.find(r => G.until(r) > v && !save.found.includes(r.id)) || null;
   function letter() {
-    const c = P.clip, v = G.isFlight(c) ? V() : c && G.side(c) ? G.clips[c].join : -1;
-    return state !== 'play' || v < 0 || left < 1 ? null : rounds.find(r => r.B > v && !save.found.includes(r.id)) || null;
+    const c = P.clip;
+    return state !== 'play' || !G.isFlight(c) || left < 1 || G.inside(c, P.pic).some(r => hit(r) && G.act(r, true)) ? null : nextAt(V());
   }
   // ... and what a tap is reckoned for: only in the flight itself
-  const asked = () => G.isFlight(P.clip) && rest <= 0 ? letter() : null;
+  const asked = () => rest <= 0 ? letter() : null;
   const setState = s => { state = s; game.dataset.state = s; hide(ui.startPage, s !== 'start'); hide(ui.donePage, s !== 'done'); view.size(); show(); };
 
   P = Shell.Player([...stage.querySelectorAll('video')], {
     fps: S.fps, lead: save.lead, len: G.len, source: loader.source,
-    pick: () => P.clip === 'start_loop' && !(go && ready()) ? 'start_loop' : G.next(P.clip, tapped(), c => P.holds(c)), // a side clip that is not here in time is left out
+    pick: () => P.clip === 'start_loop' && !(go && ready()) ? 'start_loop' : exit().to,
+    leave: () => exit().n,
     onlength: (name, n) => { wrongLength[name] = { file: n, stage1: G.len(name) }; if (debug) console.warn('wrong n in stage1.json: ' + name + ' has ' + n + ' pictures, not ' + G.len(name)); },
     onpic: pic, onshow, onend: finished, ontick: tick,
     onwait: n => { waitFor = n; },
@@ -85,17 +88,32 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   });
   loader.hold(() => P.using());
 
-  const wrongLength = {}, first = () => G.next('start_loop');
-  const ready = () => P.holds(first()) && loader.ready(G.flights[0]); // can we leave the loop? start_go alone would end in a wait
+  const wrongLength = {}, first = () => G.film('start_loop');
+  // Can we leave the loop? When the flight is here, or will be: what is still to come needs at most 70 % of start_go and what is left of the loop (in its hurry).
+  // Once she hurries 85 % will do, so that the pace does not go to and fro. If the line drops after that, the last picture of start_go stands a while.
+  let hurry = false;
+  function ready() {
+    if (!P.holds(first())) return hurry = false;
+    if (loader.ready(G.flights[0])) return true;
+    if (first() !== 'start_go' || P.clip !== 'start_loop') return hurry = false;
+    const left = G.len('start_loop') - P.pic, loop = (Math.min(left, 40) + Math.max(0, left - 40) / 3) / S.fps;
+    return hurry = go && loader.eta(G.flights[0]) < loop + G.len('start_go') / S.fps * (hurry ? 0.85 : 0.7);
+  }
 
   // Load, decode and hold ready what comes next
   function plan() {
     if (!P || !P.clip) return;
-    const c = P.clip, loop = c === 'start_loop', t = tapped(), r = G.roundAt(c); // the loop: also after Start it goes on until the next clip is there
-    const again = G.again();
-    loader.order([...new Set([c, ...G.ahead(c, t, open, loop), again, ...G.ahead(again, false, open)])]);
-    const film = G.next(c, false, () => false), yes = G.act(c, true), no = G.act(c, false);
-    const near = [loop && c, t && yes, !t && no, film, !t && yes && r && open(r) && yes, c === G.finale && again].filter(Boolean);
+    const c = P.clip, loop = c === 'start_loop', again = G.again(); // the loop: also after Start it goes on until the next clip is there
+    // An act is loaded before the film that follows only if it is here a second before its B, and the film two seconds before it is needed: rather no act than a flight that stands
+    const secs = n => (n - P.pic) / S.fps;
+    const roomy = (acts, film) => {
+      let b = 0, more = 0; if (!loader.speed) return false;
+      for (const a of acts) { b += loader.lacks(a.clip); if (b && b / loader.speed > secs(a.r.B - G.clips[c].from) - 1) return false; if (a.sure) more += G.len(a.clip) / S.fps; }
+      const f = film ? loader.lacks(film) : 0; return !f || (b + f) / loader.speed < secs(G.len(c)) + more - 2;
+    };
+    loader.order([...new Set([c, ...G.ahead(c, P.pic, hit, open, loop, roomy), again, ...G.ahead(again, 0, () => false, open)])]);
+    const r = G.inside(c, P.pic).find(r => G.act(r, true) || G.act(r, false)); // the next place with an act; both ways are held ready
+    const near = [loop && c, r && G.act(r, hit(r)), G.film(c), r && !hit(r) && open(r) && G.act(r, true), c === G.finale && again].filter(Boolean);
     P.prepare(near);
     sound.prepare([...new Set([c, ...near.map(k => Shell.split(k).clip)])]);
   }
@@ -110,7 +128,19 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   }
 
   // ---- a new picture is on the screen
-  function pic(clip) { view.to(clip, P.pic); }
+  let placesLeft = 0;
+  function pic(clip) {
+    view.to(clip, P.pic);
+    const b = G.inside(clip, P.pic).length; if (b !== placesLeft) { placesLeft = b; plan(); } // gone by one: what comes next is another
+    const v = V(), l = seen[seen.length - 1];
+    if (l && l.v === v) { l.at = view.at; return; }
+    if (l && (v < l.v || v > l.v + 15)) seen.length = 0; // a jump
+    seen.push({ v, at: view.at, t: performance.now() }); if (seen.length > LATE_PICS) seen.shift();
+  }
+  // A press reaches the page up to 0.2 s after the picture it was aimed at. So what counts is every picture that was on the screen
+  // in the last LATE_MS, with the place of the window it had then: at normal speed the last six (0.2 s), in slow time fewer, never more.
+  const LATE_MS = 167, LATE_PICS = 6, seen = [];
+  const justSeen = () => { const from = performance.now() - LATE_MS; return seen.filter((s, i) => s.v >= 0 && (i === seen.length - 1 || seen[i + 1].t > from)); };
 
   // ---- the clue: words that rise and sink (the effect itself: look.css)
   let clueId = null, sinkAt = 0;
@@ -126,7 +156,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
 
   // ---- slow time: 0.4x for five seconds, softly in and out, over before the next join
   let slow = null; // {ms, out}
-  const pastSlow = () => G.isFlight(P.clip) ? G.len(P.clip) - P.pic : 0; // pictures left in this piece
+  const pastSlow = () => G.isFlight(P.clip) ? exit().n - P.pic : 0; // pictures left until it is left
   const maySlow = () => G.isFlight(P.clip) && !!letter() && !slow && save.slow > 0 && !P.paused && pastSlow() >= SLOW_NEED;
   function startSlow() {
     if (!maySlow()) return;
@@ -170,6 +200,8 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
 
   function loading() {
     let names, text;
+    // the whole line for what is waited for; on the title page that is the beginning of the flight
+    loader.urgent(waitFor || ((state === 'start' || P.clip === 'start_go') && [Shell.split(first()).clip, G.flights[0]].find(n => !loader.ready(n))) || null);
     if (state === 'load') { names = ['start_loop']; text = 'Loading'; }
     else if (state === 'start') { names = [G.has('start_go') ? 'start_go' : null, G.flights[0]].filter(Boolean); text = go ? 'Almost there' : 'Packing the parcels'; }
     else if (waitFor) { names = [waitFor]; text = 'One moment'; }
@@ -221,15 +253,18 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     m.style.setProperty('--x', x.toFixed(1)); m.style.setProperty('--y', y.toFixed(1));
     ui.marks.append(m); setTimeout(() => m.remove(), 500);
   }
-  function tap(x, y, reach = REACH) { // px of the picture; what is on the screen at this moment counts
+  function tap(x, y, reach = REACH) { // px of the picture; what is on the screen at this moment counts, or was just before (justSeen)
     if (state !== 'play' || P.paused || P.blocked || left < 1) return 'none';
     const W = view.width, H = view.height, v = V(), r = asked();
     if (!r) { mark(x, y); return 'free'; } // home, an act, or nothing is asked for: costs nothing
-    const right = v >= r.from && (tracks.has(r.id) ? tracks.hit(r.id, v, x, y, W, H, reach) : true);
+    const X = view.window(x, y), on = (r, v, x, y) => v >= r.from && v < G.until(r) && !save.found.includes(r.id) && (tracks.has(r.id) ? tracks.hit(r.id, v, x, y, W, H, reach) : true);
+    let hit = on(r, v, x, y) ? r : null; // else the thing that was asked for in one of the pictures just before: it may have gone by since
+    for (const s of justSeen().reverse()) { if (hit) break; const q = nextAt(s.v); if (q && on(q, s.v, ...view.back(...X, s.at))) hit = q; }
+    const right = !!hit;
     left--; mark(x, y, right);
     let what = 'right';
     if (right) {
-      rest = REST_MS; save.found.push(r.id); news.push(r.id); keep(); sound.ui('right');
+      rest = REST_MS; save.found.push(hit.id); news.push(hit.id); keep(); sound.ui('right');
       P.redecide(); plan();
       try { navigator.vibrate && phone && navigator.vibrate(30); } catch (e) {}
     } else {
@@ -270,7 +305,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   function replay() { newFlight(); sound.ui('start'); P.cut(G.again()); }
   function toStart() {
     go = false; rest = 0; slow = null; left = TRIES; leaving = false;
-    loader.order(['start_loop', ...G.ahead('start_loop', false, open)]); P.cut('start_loop');
+    loader.order(['start_loop', ...G.ahead('start_loop', 0, hit, open)]); P.cut('start_loop');
   }
   ui.start.addEventListener('click', begin);
   ui.replay.addEventListener('click', replay);
@@ -342,12 +377,12 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
 
   // ---- begin
   view.size(); show();
-  loader.order(['start_loop', ...G.ahead('start_loop', false, open)]);
+  loader.order(['start_loop', ...G.ahead('start_loop', 0, hit, open)]);
   sound.preload();
   P.cut(G.has('start_loop') ? 'start_loop' : G.flights[0]);
 
   Shell.debug && debug && Shell.debug({ S, G, P, loader, tracks, sound, view, tap, begin, startSlow, asked, wrongLength, V, pic: $('.pic'),
     get save() { return save; }, get state() { return state; }, get left() { return left; }, get won() { return won; }, get rest() { return rest; }, get slow() { return slow; },
     jump(clip, n) { if (!go) newFlight(); leaving = true; rest = 0; slow = null; P.cut(clip, n || 0); },
-    set(o) { if (o.found) save.found = o.found; if (o.left >= 0) left = o.left; if (o.chow >= 0) save.chow = o.chow; if (o.slow >= 0) save.slow = o.slow; rest = 0; keep(); show(); plan(); } });
+    set(o) { if (o.found) save.found = o.found.slice(); if (o.left >= 0) left = o.left; if (o.chow >= 0) save.chow = o.chow; if (o.slow >= 0) save.slow = o.slow; rest = 0; keep(); show(); plan(); } });
 })();
