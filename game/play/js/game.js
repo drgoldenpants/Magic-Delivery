@@ -181,6 +181,8 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
 
   function loading() {
     let names, text;
+    // the whole line for what is waited for; on the title page that is the beginning of the flight
+    loader.urgent(waitFor || (state === 'start' && [Shell.split(first()).clip, G.flights[0]].find(n => !loader.ready(n))) || null);
     if (state === 'load') { names = ['start_loop']; text = 'Loading'; }
     else if (state === 'start') { names = [G.has('start_go') ? 'start_go' : null, G.flights[0]].filter(Boolean); text = go ? 'Almost there' : 'Packing the parcels'; }
     else if (waitFor) { names = [waitFor]; text = 'One moment'; }

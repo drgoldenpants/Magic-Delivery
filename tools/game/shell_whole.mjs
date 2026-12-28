@@ -1,10 +1,11 @@
-// node tools/game/shell_whole.mjs [Mbit/s, 0 = no limit] [upright | pc]: one whole flight in real time, nothing skipped, a finger on every second thing (4 min).
+// node tools/game/shell_whole.mjs [Mbit/s, 0 = no limit] [upright | pc] [second,seconds,silent|ends: the line is gone] [ok: the host can send parts of a file]: one whole flight in real time, nothing skipped, a finger on every second thing (4 min).
 // Told: how long until the flight begins, every wait, what is loaded twice, most in memory, joins, how far the sound is from the picture.
 import { createRequire } from 'node:module'; import { serve } from './shell_serve.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const mbit = +process.argv[2] || 0, up = process.argv[3] !== 'pc', s = await serve({ rate: mbit * 125 }), b = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] });
+const mbit = +process.argv[2] || 0, up = process.argv[3] !== 'pc', [from, secs, how] = (process.argv[4] || '').split(','), host = { rate: mbit * 125, shared: true, range: process.argv[5] || '', log: [] }, s = await serve(host), b = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] });
 const p = await (await b.newContext(up ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 720 } })).newPage(), bad = [], got = {};
 p.on('pageerror', e => bad.push(e.message)); p.on('requestfinished', r => { const m = r.url().match(/(media(?:_s)?\/\w+)\.mp4/); if (m) got[m[1]] = (got[m[1]] || 0) + 1; });
+if (how) setTimeout(() => { host.dead = how; setTimeout(() => { host.dead = ''; }, secs * 1000); }, from * 1000);
 const t0 = Date.now(); await p.goto(`http://127.0.0.1:${s.port}/#debug`); await p.waitForFunction(() => window.MD && MD.state === 'start', null, { timeout: 120000 });
 const t1 = Date.now(); await (up ? p.tap('.btn.start') : p.click('.btn.start')); await p.waitForFunction(() => MD.clip === 'flight_1', null, { timeout: 180000 }); const t2 = Date.now();
 await p.evaluate(() => { const L = window.LOG = { waits: [], mem: 0, off: 0, still: 0, clips: [] }; let wait = 0, v = -1, at = performance.now(), n = 0;
@@ -17,5 +18,6 @@ for (let i = 0; i < ids.length; i += 2) { // press where it lies deepest, as soo
 }
 await p.waitForFunction(() => MD.state === 'done', null, { timeout: 240000 }); const r = await p.evaluate(() => ({ ...LOG, joins: MD.joins.filter(j => j.end).map(j => `${j.from}:${j.lastPic}>${j.to} ${j.off}`), won: MD.won, left: MD.left }));
 console.log(`${mbit || 'no limit'} Mbit/s, ${up ? 'upright phone' : 'computer'}: title page after ${((t1 - t0) / 1000).toFixed(1)} s, flight ${((t2 - t1) / 1000).toFixed(1)} s after Start, whole flight ${((Date.now() - t2) / 1000).toFixed(1)} s (the film: 185.4)`);
+const sent = host.log.filter(x => /mp4$/.test(x[0])), clips = [...new Set(sent.map(x => x[0]))]; if (how) console.log(`line ${how} for ${secs} s from second ${from}, host ${host.range ? 'sends parts' : 'cannot send parts'}: ${(sent.reduce((a, x) => a + x[3], 0) / 1e6).toFixed(1)} MB sent, asked again:`, clips.map(c => sent.filter(x => x[0] === c)).filter(l => l.length > 1).map(l => l[0][0].replace(/.*\/|\.mp4/g, '') + ' ' + l.map(x => (x[1] || 'all') + ' ' + (x[3] / 1e6).toFixed(1)).join(' | ')).join('; '));
 console.log('waits:', JSON.stringify(r.waits), '| longest stand of a picture', r.still.toFixed(0), 'ms | most in memory', (r.mem / 1e6).toFixed(0), 'MB | twice loaded:', Object.entries(got).filter(x => x[1] > 1).map(x => x[0]).join() || 'nothing', '| sound off at most', r.off.toFixed(3), 's');
 console.log('joins (ms off):', r.joins.join(' | ')); console.log(hits.join(', '), `| Jiji Chow ${r.won}, ${r.left} tries left |`, bad.length ? 'ERRORS ' + bad.join(' | ') : 'no page errors'); await b.close(); s.close(); process.exit(bad.length ? 1 : 0);
