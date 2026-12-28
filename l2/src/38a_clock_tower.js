@@ -13,6 +13,8 @@ const NOON=(()=>{const T=KIT.M,K=KIT,C=L2.CLOCKT,tr=M.tr,N={};
  N.archR=(w,h,c)=>a=>{const x=cos(a),y=sin(a),s=h-w/2-c,R=w/2;let t=1e9;if(abs(x)>1e-6)t=R/abs(x);if(y<-1e-6)t=min(t,c/-y);if(y*t>s){const b=y*s,q=b*b-(s*s-R*R);t=b+sqrt(max(0,q));}return t;};
  const box=(w,h,d,x,y,z,o=SM)=>put(K.box(w,h,d,{bevel:min(.12,h*.2),...o}),x,y,z);
  const band=(y,half,h,o=SM)=>box(half*2,h,half*2,0,y+h/2,0,o);
+ // a rolled beam without rivets, for the many
+ N.beam=(a,b,h,w)=>{const m=K.facing(a,V.sub(b,a)),l=V.len(V.sub(b,a)),q=(x,y,z)=>K.box(x,y,z,{m:T.iron,bevel:.02});return K.at(K.join(q(w*.3,h,l),[q(w,h*.14,l),tr(0,h*.43,0)],[q(w,h*.14,l),tr(0,-h*.43,0)]),M.mul(m,tr(0,0,l/2)));};
  // only stone and enamel take the tint of the tower: [those, all the rest]
  N.split=g=>[0,1].map(k=>{const o=new K.Geo(),to=new Map();for(let t=0;t<g.i.length;t+=3){const m=Math.round(g.v[g.i[t]*14+10]);if((m===T.stone||m===T.enamel)!==(k===0))continue;for(let j=0;j<3;j++){const a=g.i[t+j];if(!to.has(a)){to.set(a,o.v.length/14);for(let q=0;q<14;q++)o.v.push(g.v[a*14+q]);}o.i.push(to.get(a));}}return o;});
  // ---- everything that stands still, in pieces of one side; far: without small things
@@ -26,13 +28,13 @@ const NOON=(()=>{const T=KIT.M,K=KIT,C=L2.CLOCKT,tr=M.tr,N={};
   g.add(put(N.holed(2*S,9,.4,N.archR(2*S-.4,7.4,.38),2.5,{...ST,seed:7},60),0,145,15.05));g.add(put(K.arch(2*S-.4,5.8,.8,1.1,{seed:3}),0,146.6,15.3));
   for(let i=0;i<104;i++)for(const d of[-1,1]){const l=(i+(d>0))%2?1.5:.95;g.add(box(l,.94,.55,d*(S+l/2-.12),40.6+i*1.02,15.12,{m:T.stone,seed:i*.37+d,bevel:.09}));}
   // iron: bars that carry the axles, uprights, glazing bars at the weight
-  for(let i=0;i<24;i++){const y=47+i*4.22;g.add(K.at(K.girder([-S,y,13.2],[S,y,13.2],.7,.4,i%2?'I':'lattice'),M.id()));g.add(box(.7,.9,2.4,i%2?-.2:-2.4,y,14.3,GR));}
+  for(let i=0;i<24;i++){const y=47+i*4.22;g.add(N.beam([-S,y,13.2],[S,y,13.2],.7,.4));g.add(box(.7,.9,2.4,i%2?-.2:-2.4,y,14.3,GR));}
   g.add(box(.35,104,.5,2.0,97,14.6,GR));for(let i=0;i<21;i++)g.add(box(3.9,.16,.25,4.0,47+i*4.8,14.75,GR));for(const x of[3.0,4.9])g.add(box(.12,102,.2,x,97,14.75,GR));
   // pipes with collars, bends, wheels and gauges
   const cu={m:T.copper};for(const d of[-1,1]){g.add(K.pipe([[d*11.5,41,16.0],[d*11.5,100,16.0],[d*12.0,102,16.0],[d*12.0,174,16.0],[d*12.0,176.4,18.4],[d*12.0,181.6,18.4]],.42,5.6,cu));g.add(K.pipe([[d*6.9,64,15.75],[d*6.9,128,15.75],[d*11.4,130,16.0]],.2,4,{m:T.brass}));
    for(const y of[58,92,121,149]){g.add(K.pipe([[d*11.5,y-.6,16.0],[d*11.5,y-.6,17.5],[d*11.5,y+1.5,17.5]],.17,0,{m:T.brass}));g.add(put(K.lathe([[.17,0],[.34,.35],[.34,.45],[.2,.45]],{m:T.brass,seg:14}),d*11.5,y+1.4,17.5));g.add(K.at(K.wheelValve(.62),tr(d*11.5,y+2.4,16.5)));g.add(K.at(K.gauge(.5,.4+y%3),tr(d*(y%2?10.7:12.4),y+4.4,16.5)));}}
   // hanging gallery of iron all round, before the wheels
-  for(const y of[108.6,154.2]){g.add(box(37.6,.28,2.1,0,y,17.75,GR));for(let i=0;i<9;i++)g.add(K.at(K.girder([-16+i*4,y-2.6,15.2],[-16+i*4,y-.2,18.5],.35,.2,'I'),M.id()));g.add(K.at(K.railing([[-18.7,0,0],[18.7,0,0]],1.25,'cross'),tr(0,y+.14,18.65)));}
+  for(const y of[108.6,154.2]){g.add(box(37.6,.28,2.1,0,y,17.75,GR));for(let i=0;i<9;i++)g.add(N.beam([-16+i*4,y-2.6,15.2],[-16+i*4,y-.2,18.5],.35,.2));g.add(K.at(K.railing([[-18.7,0,0],[18.7,0,0]],1.25,'cross'),tr(0,y+.14,18.65)));}
   // the wheels under the clock
   g.add(put(N.holed(30,24,10,N.archR(20,21,8.4),2.2),0,154,15));g.add(put(K.arch(20,10,.9,1.15,{seed:3}),0,154+1.6+11,15.2));
   for(const y of[160,167,173])g.add(K.at(K.girder([-10,y,13],[10,y,13],.8,.5,'lattice'),M.id()));

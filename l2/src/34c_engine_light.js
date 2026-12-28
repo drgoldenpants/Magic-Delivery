@@ -1,12 +1,12 @@
 // ---------- S4 the great engine: materials, light, sun beams ----------
 // Everything in the engine's own frame (34a). Sun with a shadow map of the whole house; beams = the same shadow map asked along every ray, so each wheel, spoke and tooth cuts its own dark lane;
 // metal mirrors the house: a ray from the point meets walls, windows and lamps of a simple box model (room()).
-const ENL={SUN:V.norm([.80,.44,-.55]),SUNC:[15,10.2,5.2]};
+const ENL={SUN:V.norm([.30,.05,-.95]),SUNC:[13,6.6,2.5]};
 const G_ENROOM=`
 uniform sampler3D uNoise;uniform vec3 uSun,uSunC;uniform float uT;
 vec4 nz(vec3 p){return texture(uNoise,p);}
 // sky as seen from inside: low sun ahead on the right, gold there, green-blue away from it
-vec3 skyC(vec3 d){float s=max(dot(d,uSun),0.),u=clamp(d.y,0.,1.);vec3 c=mix(vec3(1.10,.78,.46),vec3(.30,.50,.56),smoothstep(-.05,.65,u));c=mix(vec3(.20,.30,.36),c,smoothstep(-1.,.35,dot(normalize(d.xz+1e-4),normalize(uSun.xz))));return c*1.35+vec3(3.2,2.0,.95)*pow(s,7.)+vec3(9.,6.2,3.2)*pow(s,60.);}
+vec3 skyC(vec3 d){float s=max(dot(d,uSun),0.),u=clamp(d.y,0.,1.);vec3 c=mix(vec3(1.10,.78,.46),vec3(.30,.50,.56),smoothstep(-.05,.65,u));c=mix(vec3(.20,.30,.36),c,smoothstep(-1.,.35,dot(normalize(d.xz+1e-4),normalize(uSun.xz))));return c*1.35+vec3(2.4,1.25,.48)*pow(s,7.)+vec3(6.,3.4,1.4)*pow(s,60.);}
 float lan(vec2 p,float w,float a,float y0,float y1,float y2,float s){float x=abs(mod(p.x,w)-w*.5),t=clamp((p.y-y1)/(y2-y1),0.,1.),k=a*sqrt(max(0.,1.-t*t));return smoothstep(k+s,k-s,x)*smoothstep(y0-s,y0+s,p.y)*smoothstep(y2+s,y2-s,p.y);}
 vec3 room(vec3 p,vec3 d,float r){vec3 lo,hi;bool nv=p.z>46.;if(nv){lo=vec3(-42.,0.,46.);hi=vec3(42.,70.,214.);}else{lo=vec3(-46.,0.,-46.);hi=vec3(46.,172.,46.);}
  vec3 q=(mix(lo,hi,step(0.,d))-p)/(d+sign(d)*1e-4);float t=max(0.,min(q.x,min(q.y,q.z)));vec3 h=p+d*t;float s=.6+r*13.,L=smoothstep(-20.,90.,h.y);vec3 c=mix(vec3(.030,.030,.024),vec3(.062,.082,.070),L);
@@ -73,7 +73,7 @@ const FS_ENAOB=`in vec2 uv;uniform sampler2D uC,uZ;uniform vec2 uPx;out vec4 o;v
 // beams and haze along every ray: light that reaches the eye (rgb), what is left of the picture behind (a)
 const FS_ENB=G_ENROOM+G_ENSH+`in vec2 uv;uniform sampler2D uZ;uniform mat4 uCamM;uniform vec2 uK;uniform vec3 uEye;uniform vec4 uLp[20];uniform vec3 uLc[20];uniform int uNL;uniform float uJ;out vec4 o;
 void main(){vec2 q=uv*2.-1.;vec3 dv=vec3(q*uK,-1.),d=mat3(uCamM)*dv;float z=texture(uZ,uv).w;if(z<=0.)z=400.;float l=length(d);d/=l;float end=min(z*l,330.);
- ivec2 g=ivec2(gl_FragCoord.xy)%4;float j=(float((g.x*5+g.y*10+(g.x/2)*3+(g.y/2)*7)%16)+.5)/16.;float mu=dot(d,uSun),ph=.055+.30*pow(max(0.,.5+.5*mu),5.)+.55*pow(max(0.,mu),22.);
+ ivec2 g=ivec2(gl_FragCoord.xy)%4;float j=(float((g.x*5+g.y*10+(g.x/2)*3+(g.y/2)*7)%16)+.5)/16.;float mu=dot(d,uSun),ph=.060+.26*pow(max(0.,.5+.5*mu),5.)+.20*pow(max(0.,mu),18.);
  float T=1.,t0=.4;vec3 L=vec3(0.);const float N=52.;for(float i=0.;i<N;i++){float a=(i+j)/N,t=.4+(end-.4)*a*(.35+.65*a),dt=(end-.4)/N*(.35+1.3*a);vec3 p=uEye+d*t;float w=nz(p*vec3(.012,.017,.012)+vec3(uT*.0016,-uT*.0022,0.)).b*.7+nz(p*.047+vec3(0.,-uT*.006,uT*.003)).b*.3;
   float dn=.0024*(.22+1.9*smoothstep(.36,.66,w)),lo=smoothstep(26.,0.,p.y);dn+=.0045*lo*smoothstep(.35,.7,w);float s=shAt(p,.0040);/* slack away from the light: the step just before a wall is not lit */
   vec3 S=uSunC*s*ph*1.5+mix(vec3(.020,.036,.028),vec3(.034,.064,.054),smoothstep(0.,130.,p.y))*1.15;float k=dn*dt;L+=T*k*S*4.2;T*=exp(-k*1.15);}
