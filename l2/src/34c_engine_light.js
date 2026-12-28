@@ -108,7 +108,7 @@ void main(){vec2 q=uv*2.-1.;vec3 dv=vec3(q*uK,-1.),d=mat3(uCamM)*dv;float z=text
  ivec2 g=ivec2(gl_FragCoord.xy)%4;float j=(float((g.x*5+g.y*10+(g.x/2)*3+(g.y/2)*7)%16)+.5)/16.;float mu=dot(d,uSun),ph=.060+.26*pow(max(0.,.5+.5*mu),5.)+.20*pow(max(0.,mu),18.),m2=dot(d,uSun2),p2=.060+.26*pow(max(0.,.5+.5*m2),5.);
  float T=1.,t0=.4;vec3 L=vec3(0.);const float N=52.;for(float i=0.;i<N;i++){float a=(i+j)/N,t=.4+(end-.4)*a*(.35+.65*a),dt=(end-.4)/N*(.35+1.3*a);vec3 p=uEye+d*t;/* outside of the house there is no haze of ours */if(p.y<0.||p.y>195.||(p.z>46.?abs(p.x)>42.||p.z>214.||p.y>77.:max(abs(p.x),-p.z)>48.))continue;float w=nz(p*vec3(.012,.017,.012)+vec3(uT*.0016,-uT*.0022,0.)).b*.7+nz(p*.047+vec3(0.,-uT*.006,uT*.003)).b*.3;
   float dn=.0024*(.22+1.9*smoothstep(.36,.66,w)),lo=smoothstep(26.,0.,p.y);dn+=.0045*lo*smoothstep(.35,.7,w);/* slack away from the light: the step just before a wall is not lit */float s=shA(uSh,uSM,p,.0040),s2=shA(uSh2,uSM2,p,.0040);
-  vec3 S=(uSunC*s*ph*uAirS.x+uSunC2*s2*p2*uAirS.y)+uDay*mix(vec3(.020,.036,.028),vec3(.034,.064,.054),smoothstep(0.,130.,p.y))*1.15;float k=dn*dt;L+=T*k*S*4.2;T*=exp(-k*1.15);}
+  vec3 S=(uSunC*s*ph*uAirS.x+uSunC2*s2*p2*uAirS.y)*smoothstep(0.,14.,t)/* else the whole picture jumps when the eye goes into a beam */+uDay*mix(vec3(.020,.036,.028),vec3(.034,.064,.054),smoothstep(0.,130.,p.y))*1.15;float k=dn*dt*(p.z<-30.?smoothstep(-47.,-30.,p.z):1.);L+=T*k*S*4.2;T*=exp(-k*1.15);}
  // glow round the gas lamps, in closed form
  for(int i=0;i<uNL;i++){vec3 e=uLp[i].xyz-uEye;float b=dot(e,d),h=max(.02,sqrt(max(0.,dot(e,e)-b*b))),A=(atan((end-b)/h)+atan(b/h))/h;L+=uLc[i]*A*.00042*smoothstep(22.,0.,h);}
  o=vec4(L,T);}`;
