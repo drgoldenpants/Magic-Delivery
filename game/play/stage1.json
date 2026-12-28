@@ -10,7 +10,7 @@
   {
    "id": "washing",
    "from": 12,
-   "B": 205,
+   "B": 165,
    "until": 210,
    "clue": "We hang on a line to dry.",
    "found": "The washing on the line"
@@ -26,7 +26,7 @@
   {
    "id": "glow",
    "from": 856,
-   "B": 1113,
+   "B": 1095,
    "until": 1128,
    "clue": "I'm a flower that shines in the dark.",
    "found": "The shining flower"
@@ -74,7 +74,7 @@
   {
    "id": "moon",
    "from": 3656,
-   "B": 4130,
+   "B": 4046,
    "until": 4131,
    "clue": "All my light is borrowed.",
    "found": "The moon"
@@ -119,9 +119,17 @@
    "from": 4480,
    "n": 1082
   },
+  "do_washing": {
+   "n": 182,
+   "join": 253
+  },
   "do_train": {
    "n": 204,
    "join": 788
+  },
+  "do_glow": {
+   "n": 150,
+   "join": 1138
   },
   "do_flowers": {
    "n": 144,
@@ -138,6 +146,10 @@
   "do_balloons": {
    "n": 150,
    "join": 3797
+  },
+  "do_moon": {
+   "n": 140,
+   "join": 4122
   },
   "pass_driver": {
    "n": 254,

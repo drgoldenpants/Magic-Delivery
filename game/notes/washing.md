@@ -33,3 +33,20 @@
 - The sheet is a net of 19 x 27 threads that do not stretch, reckoned once for the whole act. It falls on what is there: cat, broom, bag, back. The wind leads it to above the cat, there it is let go. Two small tents hold the cloth up at the tips of the ears.
 - The film's own cloths on the line are taken out of the farm while the act runs and hung again in the same place, with the wind of her broom added.
 - Her place and the eye at a picture of the film are always reckoned with the step of the eye that belongs to that picture (EYEBACK, SWING), so it makes no difference which picture a browser draws first.
+- The skirt (`src/69zia_game_washing_skirt.js`): from so near the fold over the broomstick looked like a dark slit beside the cat. In this act the cloth is drawn smoothly over it (full from 24 to 114, nothing at 4 and at 134).
+
+## Checks on drafts
+
+- Picture 0 = film 165 and picture 181 = film 252: no pixel different (640x360).
+- `flash.py` 0.119 (limit 0.25), `jump.py` at most 1.32 times (77, the sheet comes down before her), on all 182 pictures at 640x360, before the change of the skirt.
+- Full-size count of legs and hip, every 7th picture: hip never outside the skirt; bare skin only below the knee, as in the film.
+- She passes the near fence 0.83 m above it; feet at least 0.07 m above the line in the hop.
+
+## The final clip
+
+- `game/play/media/do_washing.mp4`: 182 pictures drawn at 1920x1080, written in 1280x720, 30/s, 5.6 MB (CRF 25), a key picture at least every 30, no sound.
+- Measured on the clip with 30 pictures of flight_1 on either side: step into it 11.6 (neighbours 9.8 and 11.7), out of it into V 253 10.9 (neighbours 10.4 and 10.5); picture 0 and picture 181 lie within .01 of a pixel of the flight; no single jump (largest 1.38 times, 77); flicker 11 % (limit 25 %).
+- The light from behind round her edges (`LIGHTS.T.rim`) goes to nothing in the act: bright clouds swinging past turned the bow pink at 15-20. The golden glow of the take-off goes with the broom.
+- Known and left: the back hem is folded up over the right shoe at 118-136 and a scrap of cloth comes through that shoe at 124-130 (the fold is the film's own at V 187-205); a few black specks of the cat in the sheet in picture 116.
+- Looked at on stills only, nobody has seen it in motion.
+- Sheet: 0 12 20 28 36 / 46 55 60 64 70 / 76 82 88 97 106 / 111 114 118 121 126 / 134 141 150 165 181.
