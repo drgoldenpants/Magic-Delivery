@@ -21,7 +21,7 @@ const CANAL=L2.CANAL=Object.assign(line([[-190,-215],[-70,-262],[10,-288],[52,-3
 const K=(x,z)=>CANAL.near(x,z).s;
 L2.BRIDGES=[{id:'first',s:K(86,-380),soffit:12.5,deck:14.5,w:7},{id:'tall',s:K(134,-640),soffit:13,deck:15,w:8}];
 L2.LOCK={s:K(118.5,-492),top:3.4,w:7,cranes:[K(108,-448)+6,K(126,-545)]};
-L2.SWING={s:K(146,-697),y:5.2,pivot:[162.5,-687.5],long:32.3,short:12.5/* its two arms */,ring:7.5,open:[912,1104]/* pictures in which it turns ahead, away from her, until it lies along the right bank */};
+L2.SWING={s:K(146,-697),y:5.2,pivot:[162.5,-687.5],long:32.3,short:12.5/* its two arms */,ring:7.5,open:[960,1152]/* pictures in which it turns ahead, away from her, until it lies along the right bank */};
 // the hanging railway: a rail over the canal, cars under it; comes over the roofs from the east
 const RAILW=L2.RAIL=Object.assign(line([[330,-430],[220,-452],[160,-470],[132,-500],[126,-545],[130,-595],[134,-645],[146,-697],[150,-760],[110,-860],[20,-960],[-150,-1100]]),{y:21.5,car:[17.2,21.5]/* bottom and top of a car */,cars:3,carL:12.5,gap:1.5});
 RAILW.head=n=>{/* metres along the rail of the front of the train */const s0=RAILW.near(128,-570).s;return s0+20.5*(n-885)/30;};
