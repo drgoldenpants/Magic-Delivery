@@ -8,6 +8,9 @@ const CANAL=(()=>{const C={W:13,Q:4,YARD:6.4,S:[132,892],PL:{one:337.8,lock:454.
  C.line=of=>{const F=new Map(),L={len:of().len};const pos=s=>{let x=0,z=0,w=0;for(let k=-7;k<=7;k++){const g=1+Math.cos(k/8*PI),q=of(),t=s+k*3.2,e=clamp(t,0,q.len),a=q.at(e);x+=(a.p[0]+a.d[0]*(t-e))*g;z+=(a.p[1]+a.d[1]*(t-e))*g;w+=g;}return[x/w,z/w];};
   L.at=s=>{const K=Math.round(s*100);let q=F.get(K);if(!q){const p=pos(s),a=pos(s-1),b=pos(s+1),l=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/l,(b[1]-a[1])/l];q={p:[p[0],0,p[1]],d:[d[0],0,d[1]],r:[-d[1],0,d[0]]};if(F.size<60000)F.set(K,q);}return q;};
   L.m=(s,x=0,y=0)=>{const q=L.at(s);return M.basis(q.r,[0,1,0],V.mul(q.d,-1),V.add(V.mad(q.p,q.r,x),[0,y,0]));};L.pt=(s,x,y)=>{const q=L.at(s);return[q.p[0]+q.r[0]*x,y,q.p[2]+q.r[2]*x];};return L;};
+ // the foundry stands on the left bank from s 740 on, with a corner in the water: l metres in from its gate, u to the side. Nothing of mine goes in there; what is ground dips under its floor (y 4)
+ C.hall=(x,z)=>{const a=x-185,b=z+792;return{l:.585*a-.811*b,u:.811*a+.585*b};};C.inHall=(x,z,m=4)=>{const q=C.hall(x,z);return q.l>-m&&q.l<384&&abs(q.u)<45+m;};
+ C.dip=g=>{for(let i=0;i<g.v.length;i+=10){const q=C.hall(g.v[i],g.v[i+2]);if(q.l>-.6&&q.l<382&&abs(q.u)<36)g.v[i+1]=min(g.v[i+1],3.86);}return g;};
  let CL=null;const cl=()=>CL||=C.line(()=>L2.CANAL);C.at=s=>cl().at(s);C.m=(s,x,y)=>cl().m(s,x,y);C.pt=(s,x,y)=>cl().pt(s,x,y);
  // where she is along the canal in picture n
  C.s=n=>{const p=L2.her(n).p;return L2.CANAL.near(p[0],p[2]).s;};
@@ -44,9 +47,9 @@ L2.STAND.push([600,1270]);L2.mirror({from:560,to:1300,y:0});
   for(let i=0;i<6;i++){const a=i/6*TAU,c=cos(a),s=-sin(a);C.bar(g,[c*.148,3.32,s*.148],[c*.262,3.82,s*.262],.022,.022,M_.iron,.4);}return g;};
  const PANE=()=>C.turned(L2.geo(),[[.140,3.33],[.250,3.81]],C.M().glasslit,.5,6);
  // where the lamps stand: both sides, in turns, every 24 m
- const lampAt=C.lampAt=[];for(let s=150,i=0;s<880;s+=12,i++){const e=i&1?1:-1;if(C.clear(s,e))lampAt.push([s,e*(W+1.05),i]);}
+ const lampAt=C.lampAt=[];for(let s=150,i=0;s<880;s+=12,i++){const e=i&1?1:-1;{const p=C.pt(s,e*(W+1.05),Q);if(C.clear(s,e)&&!C.inHall(p[0],p[2],0))lampAt.push([s,e*(W+1.05),i]);}}
  // more of them in the open yards
- C.yard=(s,e)=>e<0?s>656&&s<884:(s>136&&s<205);for(let s=140,i=100;s<884;s+=19,i++)for(const e of[-1,1])for(const x of[25,42]){const t=s+(x>30?9:0);if(!C.yard(t,e))continue;const p=C.pt(t,e*x,Q);if(L2.RAIL.near(p[0],p[2]).d>4&&L2.free([p[0],Q+3,p[2]]).d>6)lampAt.push([t,e*x,i++]);}
+ C.yard=(s,e)=>e<0?s>656&&s<884:(s>136&&s<268);for(let s=140,i=100;s<884;s+=19,i++)for(const e of[-1,1])for(const x of[25,42]){const t=s+(x>30?9:0);if(!C.yard(t,e))continue;const p=C.pt(t,e*x,Q);if(!C.inHall(p[0],p[2])&&L2.RAIL.near(p[0],p[2]).d>4&&L2.free([p[0],Q+3,p[2]]).d>6)lampAt.push([t,e*x,i++]);}
  L2.add({id:'s2quay',from:470,to:1300,
   init(){const M_=C.M(),R=rng(3201),k={wall:[],lamps:[]};
    for(let s=C.S[0];s<C.S[1];s+=cut){const g=L2.geo();for(const e of[-1,1]){const x=v=>v.map(([a,b])=>[a*e,b]);
@@ -57,7 +60,7 @@ L2.STAND.push([600,1270]);L2.mirror({from:560,to:1300,y:0});
      C.sweep(g,x([[W+Y,Q+.05],[W+Y,Q+.17],[W+Y+1.4,Q+.19],[W+Y+34,Q+.19]]),s,s+cut,M_.stone,.25,-e);  // kerb and pavement, the ground of the yards
      // an iron band and timber fenders on the wall
      C.sweep(g,x([[W-.05,1.70],[W-.16,1.70],[W-.16,1.94],[W-.03,1.94]]),s,s+cut,M_.wood,.35,-e);}
-    k.wall.push(L2.mesh(g));}
+    k.wall.push(L2.mesh(C.dip(g)));}
    const w=L2.geo();C.sweep(w,[[W+.1,0],[-W-.1,0]],C.S[0]-6,C.S[1]+30,M_.water,.5,1,4);k.water=L2.mesh(w);
    const F=[],B=[],Rg=[],Cr=[],Ba=[],St=[];for(let s=C.S[0];s<C.S[1];s+=3.1)for(const e of[-1,1]){F.push({m:C.m(s,e*(W-.12),0),k:[R(),0,0,0]});}
    for(let s=C.S[0]+4,i=0;s<C.S[1];s+=9.3,i++)for(const e of[-1,1]){if(abs(s-656)<11&&e>0)continue;B.push({m:C.m(s+e*2.1,e*(W+.42),Q),k:[R(),0,0,0]});if(i%2)Rg.push({m:M.mul(C.m(s+4+e,e*(W-.02),2.55),M.ry(-e*PI/2)),k:[R(),0,0,0]});if(i%5===2)St.push({m:M.mul(C.m(s+3+e*2,e*(W-.06),0),M.ry(-e*PI/2)),k:[R(),0,0,0]});}
@@ -69,6 +72,7 @@ L2.STAND.push([600,1270]);L2.mirror({from:560,to:1300,y:0});
    const stair=L2.geo();for(const e of[-.23,.23])stair.cyl([e,-.8,.06],[e,Q+.55,.06],.022,.022,8,M_.iron,.3);for(let y=-.6;y<Q+.4;y+=.29)stair.cyl([-.23,y,.06],[.23,y,.06],.016,.016,6,M_.iron,.3);
    const crate=L2.geo().box([-.48,.03,-.42],[.48,.88,.42],M_.wood,.55);for(const[a,b]of[[[-.5,0,-.44],[.5,.10,.44]],[[-.5,.80,-.44],[.5,.92,.44]]])crate.box(a,b,M_.wood,.8);for(const x of[-.5,.40])for(const z of[-.45,.37])crate.box([x,.05,z],[x+.10,.9,z+.08],M_.wood,.75);
    const bar=C.turned(L2.geo(),[[0,0],[.29,0],[.36,.25],[.385,.48],[.36,.71],[.29,.96],[.27,.96],[.27,.92],[0,.92]],M_.wood,.4,20);for(const[y,r]of[[.10,.33],[.30,.378],[.64,.378],[.84,.33]])C.turned(bar,[[r-.02,y],[r+.012,y],[r+.012,y+.055],[r-.02,y+.055]],M_.iron,.4,20);
+   for(const l of[F,B,Rg,Cr,Ba,St])for(let i=l.length-1;i>=0;i--)if(C.inHall(l[i].m[12],l[i].m[14],-9))l.splice(i,1);
    Object.assign(k,{post:L2.mesh(LAMP()),pane:L2.mesh(PANE()),lamps:lampAt.map(([s,x,i])=>({m:M.mul(C.m(s,x,Q),M.ry(hash1(i)*2)),k:[hash1(i+5),0,0,0]})),F:L2.set(F),B:L2.set(B),Rg:L2.set(Rg),St:L2.set(St),Cr:L2.set(Cr),Ba:L2.set(Ba),
     fender:L2.mesh(fender),bol:L2.mesh(bol),ring:L2.mesh(ring),stair:L2.mesh(stair),crate:L2.mesh(crate),bar:L2.mesh(bar)});k.ls=L2.set(k.lamps);k.lp=lampAt.map(([s,x,i])=>[C.pt(s,x,Q+3.56),i]);return k;},
   frame(n,c){const k=c.kit;for(const m of k.wall)c.solid(m);c.solid(k.water,undefined,undefined,{shade:0,mirror:0,wet:1});c.inst(k.post,k.ls);c.inst(k.pane,k.ls,{glow:1.5});c.inst(k.fender,k.F);c.inst(k.bol,k.B);c.inst(k.ring,k.Rg);c.inst(k.stair,k.St);c.inst(k.crate,k.Cr);c.inst(k.bar,k.Ba);
