@@ -3,14 +3,15 @@
 The moments (pictures of the clip) stand here at the head: they are those of src/69zd..69zg; when they change there, change them here and run it again (seconds)."""
 import sys
 from sound_portal import *
-import part_sea as SEA, part_sky as SKY
+import part_sea as SEA, part_sky as SKY, part_city as CITY
 TRAIN=dict(B=624,N=204,JOIN=788,RET=(165,198),THRU=131,GONE=(126,162),RUSH=((132,0),(145,.35),(160,.8),(173,1),(185,1),(204,.6)),BAG=(13,34),ARM=(18,36),SWINGS=(68,82),QUIET=(80,118),HOOK=54,LET=58,W1=(74,79),W2=(85,106),RING=92,
  EYE=((20,4.05,5.25,4.5),(40,2.92,4.56,1.86),(54,2.66,4.46,1.42),(74,2.68,4.48,1.27),(94,2.80,5.05,-.55),(106,3.05,6.2,-5.6),(118,3.5,7.4,-11.5),(131,3.9,7.9,-17.8),(140,7.5,7.6,-28),(150,20,3.5,-41),(165,52,-9,-66),(204,140,-24,-130)))      # the eye on the train: metres right of the rails, above them, behind the back wall of the cab
 FLOWERS=dict(B=1440,N=144,JOIN=1542,RET=(108,139),REL=110,IN=33,PICK=58,OUT=62,UP=82,PETALS=36,SWAT=(94,102))
 LINER=dict(B=2123,N=270,JOIN=2262,RET=(214,262),AWAY=(136,206),RUSH=((140,0),(160,.25),(178,.75),(202,1),(240,.9),(262,.5)),BOW=217,TURN=(6,80),GRAB=46,BACK=63,LET=70,LAND=100,BOUNCE=(109,114),PAPER=105,HORN=(104,136),WAVE=(113,138),EVERY=11)
 PLANE=dict(B=3262,N=189,JOIN=3398,RET=(134,164),GO=(126,142,168),SLIDE=(0,38),KNOCK=(43,50,57),LIGHT=64,BLINDS=(68,71,74,77,79,81,122),MEOW=84,LAMPS=(108,122),HOP=((70,81),(97,108)),OUT=(78,130),ROCK=(103,123,143),WAVE=(112,140),EVERY=16)
-GLOW=dict(B=1095,N=150,JOIN=1138,RET=(112,146),HAND=(15,94),TCH=45,RUN=48,PACE=.62,SEEDS=60,CAT=88,SINK=(96,128),GO=(104,146))       # her hand is out from-to, her fingers are at the flower; the light sets off, metres a picture; one seed at the cat's nose; the light sinks back; full pace again
-MOON=dict(B=4046,N=140,JOIN=4122,RET=(98,136),AWAY=(2,58),HAND=(40,62),HOLD=(62,88),TURN=(88,126),RUSH=((86,0),(104,.35),(120,1),(140,.7)),CAT=30)       # out over the shore and up; she lifts her hand; the moon lies on it; over to the left and down into the dive
+GLOW=dict(B=1095,N=150,JOIN=1138,RET=(112,146),HAND=(15,94),TCH=45,RUN=48,PACE=(22,32,.55),SEEDS=60,CAT=88,SINK=(92,132),GO=(104,146))       # her hand is out from-to, her fingers are at the flower; the light sets off: 22 m away after 32 pictures, slowly at first; one seed at the cat's nose; the light sinks back; full pace again
+MOON=dict(B=4046,N=140,JOIN=4122,RET=(98,136),AWAY=(2,58),HAND=(38,58),HOLD=(58,90),TURN=(90,130),RUSH=((90,0),(106,.35),(120,1),(140,.7)),CAT=30)       # out over the shore and up; she lifts her hand; the moon lies on it; over to the left and down into the dive
+BALLOONS=dict(B=3734,N=150,JOIN=3797,RET=(108,146),SLOW=(3,46),AT=60,LET=74,FREE=76,SQUEAK=(9,18,27,38,43,48,53,58),KNOCK=(64,67,70,73),PAW=90,MEOW=94,PASS=100,GO=(98,140),RUSH=((100,0),(115,.25),(130,.85),(150,.75)))      # she slows down, her hand is at the mast of the small tower, the strings are wound round it, she lets go; one comes loose, the cat reaches for it; up over the roofs
 class Act(Sheet):                                              # D: dry, near her; W: in the open air. Levels are those of the finished film
     def __init__(s,M,air,share): s.M=M; s.N=M['N'] if 'JOIN' in M else M['PORT']+M['P']; s.port=M['N']-44 if 'JOIN' in M else M['PORT']; super().__init__(s.N/FPS); s.W=Sheet(s.sec); s.air=(air,share); s.r=np.random.default_rng(M['B'])
     def near(s,x,p,level,pan=0.): s.put(x,p/FPS,level,pan)
@@ -135,7 +136,7 @@ def do_glow():
     A.wide(bell(SCALE[1],1.1,303,.02),T0,-24,.22); A.wide(bell(SCALE[1]*2,.9,304,.02),T0+.6,-25,.22); A.near(thump(210,150,.03,305,.4),T0,-33,.22); k=int(.7*SR); A.near(petals(k,306,np.sin(np.pi*np.linspace(0,1,k)**.6)**2,1000,4600,7000),T0+1,-29,.2)
     # the light runs on from flower to flower, away from her: each has its own small tone, later, fainter, wider the farther it stands
     q=np.random.default_rng(307); D=np.sort(2.2+31*q.random(46)**1.25)
-    for i,d in enumerate(D): z=d/33; A.wide(bell(SCALE[int(q.integers(0,5))]*2**int(q.integers(1,4) if z<.6 else q.integers(2,4)),.45-.22*z,310+i,.02),W+d/M['PACE'],-28-9*z+q.uniform(-2,1.5),float(np.clip(.22+q.normal(0,.25+.55*z),-.95,.95)))
+    for i,d in enumerate(D): z=d/33; A.wide(bell(SCALE[int(q.integers(0,5))]*2**int(q.integers(1,4) if z<.6 else q.integers(2,4)),.45-.22*z,310+i,.02),W+M['PACE'][1]*(d/M['PACE'][0])**M['PACE'][2],-28-9*z+q.uniform(-2,1.5),float(np.clip(.22+q.normal(0,.25+.55*z),-.95,.95)))
     # over it all a breath of light that swells and sinks: high, thin air that glitters, and a deep warm tone below
     e=np.interp(f,[T0,T0+22,a,b],[0,1,.8,0])**1.4; x=np.zeros((n,2))
     for i,(lo,hi) in enumerate(((1300,2500),(2300,4400))): v=band(np.random.default_rng(360+i).standard_normal(n),lo,hi); v=v/rms(v)*wander(n,15+6*i,362+i)**3*wander(n,1.7,364+i,.4,1); x+=place(v*(1,.6)[i],.6*np.sin(2*np.pi*.22*A.t+2.*i))
@@ -159,7 +160,26 @@ def do_moon():
     A.near(back(bell(SCALE[2]*2,.3,450,0.)[:int(.8*SR)],.06),h1-14,-32,.15); A.near(swish(.7,320,1900,451,.4),h1-1,-27,.15)        # she lets it go
     A.near(SEA.swing((t1-t0)/FPS*1.05,452,180,900,.55),t0,-21.5,-.3); v=A.curve(M['RUSH']); x=sweep(noise(n,453,.7),210+850*v,1.7); bed+=x/rms(x)*(v**1.2*(.74+.26*wander(n,6,454))*db(-24.5))[:,None]; k=int(1.2*SR); A.near(place(band(SKY.flutter(k,17+0*np.arange(k),220,1700,455,.035).mean(1),150,1900)*np.sin(np.pi*np.arange(k)/k)**1.2,-.05),t0+10,-28)
     return A.done(bed,.3,1.1)
-DO=dict(do_glow=do_glow,do_moon=do_moon,do_train=do_train,do_flowers=do_flowers,do_liner=do_liner,do_plane=do_plane); MOM=dict(do_glow=GLOW,do_moon=MOON,do_train=TRAIN,do_flowers=FLOWERS,do_liner=LINER,do_plane=PLANE)
+def do_balloons():
+    M=BALLOONS; A=Act(M,1.1,.3); r=A.r; n=A.n; f=A.t*FPS; a,b=M['SLOW']; T,L,F_=M['AT'],M['LET'],M['FREE']; q=np.random.default_rng(3734)
+    bed=shade(3650,3730,A.sec,501,.4)*db(A.curve([(0,0),(30,-1.5),(60,-3),(95,-3),(120,-1),(200,0)]))[:,None]
+    # she brakes and swings over to the tower; the bunch catches up with her: skin against skin, small hollow knocks, the strings pull
+    A.near(SEA.swing((b-a)/FPS,502,170,800,.4),a,-23,-.15); A.near(OPEN.leather(r,.35),14,-29,.05)
+    for i,p in enumerate(M['SQUEAK']): A.near(CITY.rubber(503+i,(620,760,560,840,690,590,720,650)[i],.08+.02*(i%4),1.25 if i%2 else .82),p,-29-i%3,.2); A.near(CITY.bump(511+i,185+23*(i*5%7)),p+2,-28.5-i%2,.12+.04*(i%3))
+    k=int(1.1*SR); A.near(place(band(r.standard_normal(k),95,190,1)*(.4+.6*wander(k,13,519))*np.sin(np.pi*np.linspace(0,1,k)),.2),12,-32)
+    # the mast under her hand, the strings go round it, twice and a bit, and are pulled tight
+    A.near(thump(240,165,.028,520,.6),T,-23,.24); [A.near(thump(310-14*i,235,.016,560+i,.9),p,-25-i,.24) for i,p in enumerate(M['KNOCK'])]; [A.near(burst_(r,.04,900,3000,.001,.006),p,-29-i,.24) for i,p in enumerate(M['KNOCK'])]; k=int((L-T-1)/FPS*SR); u=np.arange(k)/k; x=band(r.standard_normal(k),700,3600,1)*(.25+.75*np.sin(2*np.pi*2.2*u)**2)*(.4+.6*wander(k,48,521))*np.sin(np.pi*u)**.5; A.near(x,T+1,-24.5,.24)
+    A.near(soft(place(OPEN.creak(r,.22,60,140,(700,1500,2600)),.24),7.),L-4,-24); A.near(burst_(r,.06,500,2600,.003,.014),L-1,-25,.24); A.near(swish(.6,320,1900,522,.4),L+1,-28,.2)
+    # one slips out and goes up past the moon: a squeak, its string runs through the others, then small lights that climb
+    k=int(.14*SR); u=np.arange(k)/SR; A.near(np.sin(2*np.pi*np.cumsum(240+420*(u/.14)**1.5)/SR)*np.minimum(1,u/.003)*np.exp(-u/.035),F_,-22,.2); A.near(CITY.rubber(523,640,.12,1.5),F_,-28,.2); k=int(.5*SR); u=np.arange(k)/k; A.near(band(r.standard_normal(k),900,3400,1)*(.3+.7*wander(k,48,525))*np.sin(np.pi*u)**.8,F_+1,-28,.22)
+    for i in range(10): z=(i+.5)/10; A.wide(bell(SCALE[i%5]*2**(1+i//5),.20+.10*z,526+i,.01),F_+5+46*z**.9,-29.5-7*z,.22+.12*z)
+    for i in range(6): A.near((CITY.rubber(540+i,560+70*i,.08,1.2) if i%2 else CITY.bump(540+i,200+18*i)),L+6+6*i+q.uniform(-1,1),-31-i,.24+.05*i)                                    # the others nod in the wind, held fast
+    A.near(swish(.2,900,4000,550,.6),M['PAW']-3,-25,.1); A.near(meow(.34,620,10),M['MEOW'],-25.5,.1)                                  # the cat reaches after it, says something
+    for i in range(7): A.near((CITY.rubber(570+i,540+60*i,.09,1.2) if i%2 else CITY.bump(570+i,190+20*i)),M['PASS']-5+1.7*i,-26-abs(i-3),.45+.07*i)             # she flies on, the bunch passes close by on the right
+    A.near(swish(.5,350,2200,578,.5),M['PASS']-6,-26,.6)
+    a,b=M['GO']; A.near(SEA.swing((b-a)/FPS,551,180,850,.5),a,-22.5,-.15); v=A.curve(M['RUSH']); x=sweep(noise(n,552,.7),220+800*v,1.7); bed+=x/rms(x)*(v**1.2*(.74+.26*wander(n,6,553))*db(-25.5))[:,None]
+    return A.done(bed,.15,.5)                                       # short: in the film she lets them go just here
+DO=dict(do_balloons=do_balloons,do_glow=do_glow,do_moon=do_moon,do_train=do_train,do_flowers=do_flowers,do_liner=do_liner,do_plane=do_plane); MOM=dict(do_balloons=BALLOONS,do_glow=GLOW,do_moon=MOON,do_train=TRAIN,do_flowers=FLOWERS,do_liner=LINER,do_plane=PLANE)
 if __name__=='__main__':
     for k in sys.argv[1:] or DO:
         y=DO[k](); write(y,k,pre=cut(MOM[k]['B']-3,.1),post=cut(MOM[k]['JOIN'],.1) if 'JOIN' in MOM[k] else after_swirl()); report(k,read(OUT/(k+'.mp3'))); print('    quarter seconds:',' '.join('%.0f'%dB(rms(y[i:i+SR//4])) for i in range(0,len(y)-SR//8,SR//4)))
