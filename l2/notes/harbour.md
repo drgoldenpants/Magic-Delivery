@@ -17,3 +17,5 @@ Files: `l2/src/35a` shapes (HB collects triangles, HSHIP airships), `35b` piers,
 - Every ship has a boiler with gauges behind the gondola, steam pipes along the keel, and four rudders on hinges (`HBPLAN.helm`).
 - Key picture: picture 3176.
 - Measured: nearest fixed or moving thing to the eye 6.9 m (a rope, 3278), to her 6.6 m (3274); the wheels, engines and boilers are not in that measurement.
+
+**At night, from the town** (`35h_harbour_night.js`): until picture 1290 (`HBPLAN.DAWN`, the gate of the foundry, where the harbour is hidden) the lattice towers are soft dark shapes that dissolve downwards into the haze; decks, ships and lamps stay. The change at 1290 was measured: 0-1 pixel. Day pictures are the same to the pixel as before.
