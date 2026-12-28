@@ -1,12 +1,17 @@
 // ---------- S4 the great engine: materials, light, sun beams ----------
 // Everything in the engine's own frame (34a). Sun with a shadow map of the whole house; beams = the same shadow map asked along every ray, so each wheel, spoke and tooth cuts its own dark lane;
 // metal mirrors the house: a ray from the point meets walls, windows and lamps of a simple box model (room()).
-const ENL={SUN:V.norm([.30,.05,-.95]),SUNC:[13,6.6,2.5]};
+// Two lights: the sun itself, low and red-gold, from where the day has it (L2.light); and the same sun thrown down steeply by the sun catchers, brass mirrors on the roofs turned by clockwork (they swing into place while the sun rises).
+const ENL={
+ // sun and thrown sun at picture n in the engine's own frame. l: L2.light(n). The eye is used to the dark hall: colour and direction are the day's, the strength is the hall's own
+ at(n,l){const W=ENG.W,d=M.dir(M.invRigid(W),l.sun),m=max(...l.sunC,1e-4),up=sstep(ENG.RISE,ENG.RISE+170,n),hue=V.mul(l.sunC,1/m),w=sstep(ENG.RISE+10,ENG.RISE+190,n),g=1-Math.pow(1-clamp((n-ENG.RISE-10)/200),3),a=(1-g)*.30+sin(n*.004)*.03;
+  const t=[.80*cos(a)+.55*sin(a),.44+.20*(1-g),-.55*cos(a)+.80*sin(a)];
+  return{uSun:V.norm([d[0],max(d[1],.012),d[2]]),uSunC:V.mul(V.mix(hue,[1,.52,.21],.5),13*up),uSun2:V.norm(t),uSunC2:V.mul([13,8.2,3.9],w),uHr:V.mul(l.hor,1.55),uSk:V.mul(l.sky,.95),uDay:mix(.72,1.05,up)};}};
 const G_ENROOM=`
-uniform sampler3D uNoise;uniform vec3 uSun,uSunC;uniform float uT;
+uniform sampler3D uNoise;uniform vec3 uSun,uSunC,uSun2,uSunC2,uHr,uSk;uniform float uT,uDay;
 vec4 nz(vec3 p){return texture(uNoise,p);}
-// sky as seen from inside: low sun ahead on the right, gold there, green-blue away from it
-vec3 skyC(vec3 d){float s=max(dot(d,uSun),0.),u=clamp(d.y,0.,1.);vec3 c=mix(vec3(1.10,.78,.46),vec3(.30,.50,.56),smoothstep(-.05,.65,u));c=mix(vec3(.20,.30,.36),c,smoothstep(-1.,.35,dot(normalize(d.xz+1e-4),normalize(uSun.xz))));return c*1.35+vec3(2.4,1.25,.48)*pow(s,7.)+vec3(6.,3.4,1.4)*pow(s,60.);}
+// sky as seen from inside: the colours of the hour, gold round the sun
+vec3 skyC(vec3 d){float s=max(dot(d,uSun),0.),u=clamp(d.y,0.,1.);vec3 c=mix(uHr,uSk,smoothstep(-.02,.60,u));c*=mix(.62,1.15,smoothstep(-1.,1.,dot(normalize(d.xz+1e-4),normalize(uSun.xz))));return c+uSunC*(.17*pow(s,7.)+.45*pow(s,60.));}
 float lan(vec2 p,float w,float a,float y0,float y1,float y2,float s){float x=abs(mod(p.x,w)-w*.5),t=clamp((p.y-y1)/(y2-y1),0.,1.),k=a*sqrt(max(0.,1.-t*t));return smoothstep(k+s,k-s,x)*smoothstep(y0-s,y0+s,p.y)*smoothstep(y2+s,y2-s,p.y);}
 vec3 room(vec3 p,vec3 d,float r){vec3 lo,hi;bool nv=p.z>46.;if(nv){lo=vec3(-42.,0.,46.);hi=vec3(42.,70.,214.);}else{lo=vec3(-46.,0.,-46.);hi=vec3(46.,172.,46.);}
  vec3 q=(mix(lo,hi,step(0.,d))-p)/(d+sign(d)*1e-4);float t=max(0.,min(q.x,min(q.y,q.z)));vec3 h=p+d*t;float s=.6+r*13.,L=smoothstep(-20.,90.,h.y);vec3 c=mix(vec3(.030,.030,.024),vec3(.062,.082,.070),L);
@@ -17,10 +22,10 @@ vec3 room(vec3 p,vec3 d,float r){vec3 lo,hi;bool nv=p.z>46.;if(nv){lo=vec3(-42.,
   c+=w*skyC(d)*mix(.8,.6,r);}
  // machines stand between: a broken, darker mirror image, clearer on smooth metal
  float k=nz(h*vec3(.016,.012,.016)+.2).b*.6+nz(h*.05+.7).b*.4;c*=mix(.25+1.5*smoothstep(.36,.66,k),1.,.25+.5*r);return c;}
-vec3 amb(vec3 p,vec3 n){float hi=smoothstep(0.,120.,p.y),S=max(0.,dot(n,normalize(vec3(.70,.35,-.45))));vec3 c=mix(vec3(.045,.058,.052),vec3(.095,.125,.115),n.y*.5+.5)*mix(.8,1.25,hi);c+=vec3(.26,.20,.115)*S*S*mix(.6,1.2,hi);c+=vec3(.075,.046,.020)*max(0.,-n.y)*(1.-hi*.5);return c;}
+vec3 amb(vec3 p,vec3 n){float hi=smoothstep(0.,120.,p.y),S=max(0.,dot(n,normalize(vec3(.70,.35,-.45))));vec3 c=mix(vec3(.045,.058,.052),vec3(.095,.125,.115),n.y*.5+.5)*mix(.8,1.25,hi);c*=uDay;c+=vec3(.26,.20,.115)*S*S*mix(.6,1.2,hi)*uSunC2.r/13.;c+=vec3(.075,.046,.020)*max(0.,-n.y)*(1.-hi*.5);return c;}
 `;
-const G_ENSH=`uniform sampler2DShadow uSh;uniform mat4 uSM;
-float shAt(vec3 p,float b){vec3 s=(uSM*vec4(p,1.)).xyz*.5+.5;if(any(lessThan(s,vec3(0.)))||any(greaterThan(s,vec3(1.))))return 0.;return texture(uSh,vec3(s.xy,s.z+b));}`;
+const G_ENSH=`uniform sampler2DShadow uSh,uSh2;uniform mat4 uSM,uSM2;
+float shA(sampler2DShadow t,mat4 m,vec3 p,float b){vec3 s=(m*vec4(p,1.)).xyz*.5+.5;if(any(lessThan(s,vec3(0.)))||any(greaterThan(s,vec3(1.))))return 0.;return texture(t,vec3(s.xy,s.z+b));}`;
 const VS_EN=`#version 300 es
 layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec4 aA;uniform mat4 uVP,uPVP,uM,uPM;out vec3 vP,vN,vR,vRN;out vec4 vC,vQ;flat out float vM;out vec3 vA;
 void main(){vec4 w=uM*vec4(aP,1.);vP=w.xyz;vN=mat3(uM)*aN;vR=aP;vRN=aN;vM=aA.x;vA=aA.yzw;vC=uVP*w;vQ=uPVP*(uPM*vec4(aP,1.));gl_Position=vC;}`;
@@ -30,7 +35,7 @@ const FS_EN=G_NOISE+G_ENROOM+G_ENSH+`
 in vec3 vP,vN,vR,vRN;in vec4 vC,vQ;flat in float vM;in vec3 vA;layout(location=0)out vec4 oC;layout(location=1)out vec4 oV;
 uniform vec3 uEye;uniform vec4 uLp[20];uniform vec3 uLc[20];uniform int uNL;uniform sampler2D uAO;uniform vec2 uRes;
 float D(float nh,float a){float d=nh*nh*(a*a-1.)+1.;return a*a/(3.1416*d*d);}
-float soft(vec3 p,vec3 n){vec3 q=p+n*.10;float r=0.,a=6.283*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));vec3 x=normalize(cross(uSun,vec3(0.,1.,0.))),y=cross(x,uSun);for(int i=0;i<6;i++){float t=a+float(i)*2.4,k=.13*sqrt((float(i)+.5)/6.);r+=shAt(q+x*cos(t)*k+y*sin(t)*k,-.0004);}return r/6.;}
+float soft(sampler2DShadow t,mat4 M,vec3 S,vec3 p,vec3 n){vec3 q=p+n*.10;float r=0.,a=6.283*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));vec3 x=normalize(cross(S,vec3(0.,1.,0.))),y=cross(x,S);for(int i=0;i<6;i++){float t_=a+float(i)*2.4,k=.13*sqrt((float(i)+.5)/6.);r+=shA(t,M,q+x*cos(t_)*k+y*sin(t_)*k,-.0004);}return r/6.;}
 void main(){int m=int(vM+.5);vec3 N=normalize(vN),V=normalize(uEye-vP),r=vR+vA.y*17.;float dist=vC.w,ao=vA.x,wear=vA.z;
  vec4 a=nz(r*.11),b=nz(r*.63+.3),c=nz(r*3.1+.6);float near=smoothstep(40.,8.,dist),grime=smoothstep(.40,.66,a.b*.55+b.b*.45);
  vec3 al=vec3(.5),F0=vec3(.04),em=vec3(0.);float ro=.5,mt=0.,bk=.15;
@@ -48,7 +53,7 @@ void main(){int m=int(vM+.5);vec3 N=normalize(vN),V=normalize(uEye-vP),r=vR+vA.y
   al=mix(vec3(.012,.055,.040),vec3(.030,.120,.082),mix(.5,h,.3+.7*lod));al*=.6+.8*a.b;al=mix(al,vec3(.10,.085,.055),smoothstep(.985,.99,h)*lod);al=mix(al,vec3(.05,.05,.04),k);al*=mix(1.,.55,grime);ro=mix(mix(.17,.40,grime),.9,k);F0=vec3(.055)*(1.-k);bk=.12;N=normalize(N+(h-.5)*.05*lod*vec3(1.,.7,-.8));}
  else if(m==8){vec3 q=vR*vec3(6.,.5,6.);float g=nz(q*.3+vA.y).b;al=mix(vec3(.050,.020,.010),vec3(.17,.070,.030),g)*(.7+.5*b.b);ro=.32;F0=vec3(.05);bk=.08;}
  else if(m==9){em=vec3(9.,4.9,1.75)*(.65+.5*max(0.,dot(N,V)));al=vec3(.5);}
- else if(m==10){vec2 gq=vec2(vR.x+vR.z,vR.y)/vec2(.60,.80),gf=abs(fract(gq)-.5);float g=mix(.5,h12(ivec2(floor(gq))+9),.55*smoothstep(90.,30.,dist)),ld=smoothstep(.035,.012,.5-max(gf.x,gf.y))*smoothstep(55.,18.,dist);vec3 d=-V;float s=max(0.,dot(d,uSun));vec3 k=skyC(normalize(d+(g-.5)*.10));em=k*mix(vec3(.55,.78,.60),vec3(1.05,.90,.60),g*.6+.2)*(.24+.20*g)*mix(1.,.40,smoothstep(.40,.70,b.b*.6+a.b*.4));em+=uSunC*.026*max(0.,dot(uSun,-N))*(.4+1.2*b.b);em*=1.-.85*ld;al=vec3(.02);ro=.15;}
+ else if(m==10){vec2 gq=vec2(vR.x+vR.z,vR.y)/vec2(.60,.80),gf=abs(fract(gq)-.5);float g=mix(.5,h12(ivec2(floor(gq))+9),.55*smoothstep(90.,30.,dist)),ld=smoothstep(.035,.012,.5-max(gf.x,gf.y))*smoothstep(55.,18.,dist);vec3 d=-V;float s=max(0.,dot(d,uSun));vec3 k=skyC(normalize(d+(g-.5)*.10));float dirt=smoothstep(.34,.68,b.b*.5+a.b*.5),h2=fract(g*7.3);vec3 tn=h2>.93?vec3(.35,.80,.50):h2>.86?vec3(1.10,.62,.22):mix(vec3(.72,.86,.80),vec3(1.,.95,.84),g);em=k*tn*(.55+.45*g)*mix(1.,.30,dirt)*.62;em+=(uSunC*.022*max(0.,dot(uSun,-N))+uSunC2*.016*max(0.,dot(uSun2,-N)))*tn*(.3+1.3*dirt);em*=1.-.85*ld;al=vec3(.02);ro=.15;}
  else if(m==11){al=vec3(.010,.008,.006);ro=.18;F0=vec3(.05);}
  else if(m==12){F0=mix(vec3(.72,.33,.19),vec3(.85,.45,.28),b.b);ro=mix(.24,.45,grime);mt=1.;float g=smoothstep(.56,.72,a.b*.7+c.b*.3);F0=mix(F0,vec3(.10,.17,.13),g*.6);}
  else if(m==13){F0=mix(vec3(.90,.62,.23),vec3(1.,.76,.36),b.b);ro=.20+.14*grime;mt=1.;bk=.04;}
@@ -61,9 +66,9 @@ void main(){int m=int(vM+.5);vec3 N=normalize(vN),V=normalize(uEye-vP),r=vR+vA.y
  // light
  vec3 A=amb(vP,N)*ao,L=vec3(0.),F=F0+(1.-F0)*pow(1.-nv,5.)*(1.-ro*.7);if(mt>.5)al=F0*.10;
  L+=al*A;L+=F*room(vP,R,ro)*mix(ao,1.,.25*sao);
- float nl=dot(N,uSun);if(nl>0.){float s=soft(vP,N);if(s>0.){vec3 H=normalize(uSun+V);L+=s*nl*uSunC*(al*.9+(F0+(1.-F0)*pow(1.-max(0.,dot(H,V)),5.))*min(D(max(0.,dot(N,H)),max(.09,ro*ro*1.4)),9.)*.30);}}
+ for(int i=0;i<2;i++){vec3 S=i==0?uSun:uSun2,C=i==0?uSunC:uSunC2;float nl=dot(N,S);if(nl<=0.||C.r<.01)continue;float s=i==0?soft(uSh,uSM,S,vP,N):soft(uSh2,uSM2,S,vP,N);if(s<=0.)continue;vec3 H=normalize(S+V);L+=s*nl*C*(al*.9+(F0+(1.-F0)*pow(1.-max(0.,dot(H,V)),5.))*min(D(max(0.,dot(N,H)),max(.09,ro*ro*1.4)),9.)*.30);}
  for(int i=0;i<uNL;i++){vec3 d=uLp[i].xyz-vP;float q=dot(d,d),w=uLp[i].w;if(q>w*w*9.)continue;float l=sqrt(q);d/=l;float at=1./(1.+q*.90/w)*smoothstep(w*3.,w,l),k=max(0.,dot(N,d)*.9+.1);vec3 H=normalize(d+V);L+=uLc[i]*at*ao*(al*k+F0*min(D(max(0.,dot(N,H)),max(.12,ro*ro*1.6)),7.)*.42*k);}
- oC=vec4(max(L+em,0.),1.);oV=vec4(clamp((vC.xy/vC.w-vQ.xy/vQ.w)*.5,-1.,1.),vC.w,1.);}`;
+ oC=vec4(max(L+em,0.),1.);oV=vec4(clamp((vC.xy/vC.w-vQ.xy/vQ.w)*.5,-1.,1.),length(uEye-vP),1.);}`;
 // openness of a point from the depth picture: two reaches, small corners and big ones
 const FS_ENAO=`in vec2 uv;uniform sampler2D uZ;uniform vec2 uK,uRes;out vec4 o;vec3 at(vec2 u){float z=texture(uZ,u).w;return vec3((u*2.-1.)*uK*z,-z);}uniform mat4 uView;
 void main(){vec4 g=texture(uZ,uv);if(g.w<=0.){o=vec4(1.);return;}vec3 p=at(uv),n=normalize(mat3(uView)*g.xyz);float a=6.283*fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584)))),s=0.;
@@ -73,10 +78,10 @@ const FS_ENAOB=`in vec2 uv;uniform sampler2D uC,uZ;uniform vec2 uPx;out vec4 o;v
 // beams and haze along every ray: light that reaches the eye (rgb), what is left of the picture behind (a)
 const FS_ENB=G_ENROOM+G_ENSH+`in vec2 uv;uniform sampler2D uZ;uniform mat4 uCamM;uniform vec2 uK;uniform vec3 uEye;uniform vec4 uLp[20];uniform vec3 uLc[20];uniform int uNL;uniform float uJ;out vec4 o;
 void main(){vec2 q=uv*2.-1.;vec3 dv=vec3(q*uK,-1.),d=mat3(uCamM)*dv;float z=texture(uZ,uv).w;if(z<=0.)z=400.;float l=length(d);d/=l;float end=min(z*l,330.);
- ivec2 g=ivec2(gl_FragCoord.xy)%4;float j=(float((g.x*5+g.y*10+(g.x/2)*3+(g.y/2)*7)%16)+.5)/16.;float mu=dot(d,uSun),ph=.060+.26*pow(max(0.,.5+.5*mu),5.)+.20*pow(max(0.,mu),18.);
+ ivec2 g=ivec2(gl_FragCoord.xy)%4;float j=(float((g.x*5+g.y*10+(g.x/2)*3+(g.y/2)*7)%16)+.5)/16.;float mu=dot(d,uSun),ph=.060+.26*pow(max(0.,.5+.5*mu),5.)+.20*pow(max(0.,mu),18.),m2=dot(d,uSun2),p2=.060+.26*pow(max(0.,.5+.5*m2),5.);
  float T=1.,t0=.4;vec3 L=vec3(0.);const float N=52.;for(float i=0.;i<N;i++){float a=(i+j)/N,t=.4+(end-.4)*a*(.35+.65*a),dt=(end-.4)/N*(.35+1.3*a);vec3 p=uEye+d*t;float w=nz(p*vec3(.012,.017,.012)+vec3(uT*.0016,-uT*.0022,0.)).b*.7+nz(p*.047+vec3(0.,-uT*.006,uT*.003)).b*.3;
-  float dn=.0024*(.22+1.9*smoothstep(.36,.66,w)),lo=smoothstep(26.,0.,p.y);dn+=.0045*lo*smoothstep(.35,.7,w);float s=shAt(p,.0040);/* slack away from the light: the step just before a wall is not lit */
-  vec3 S=uSunC*s*ph*1.5+mix(vec3(.020,.036,.028),vec3(.034,.064,.054),smoothstep(0.,130.,p.y))*1.15;float k=dn*dt;L+=T*k*S*4.2;T*=exp(-k*1.15);}
+  float dn=.0024*(.22+1.9*smoothstep(.36,.66,w)),lo=smoothstep(26.,0.,p.y);dn+=.0045*lo*smoothstep(.35,.7,w);/* slack away from the light: the step just before a wall is not lit */float s=shA(uSh,uSM,p,.0040),s2=shA(uSh2,uSM2,p,.0040);
+  vec3 S=(uSunC*s*ph+uSunC2*s2*p2)*1.5+uDay*mix(vec3(.020,.036,.028),vec3(.034,.064,.054),smoothstep(0.,130.,p.y))*1.15;float k=dn*dt;L+=T*k*S*4.2;T*=exp(-k*1.15);}
  // glow round the gas lamps, in closed form
  for(int i=0;i<uNL;i++){vec3 e=uLp[i].xyz-uEye;float b=dot(e,d),h=max(.02,sqrt(max(0.,dot(e,e)-b*b))),A=(atan((end-b)/h)+atan(b/h))/h;L+=uLc[i]*A*.00042*smoothstep(22.,0.,h);}
  o=vec4(L,T);}`;
@@ -85,7 +90,7 @@ const FS_ENBC=`in vec2 uv;uniform sampler2D uC;layout(location=0)out vec4 o;layo
 // dust: specks that hang in the air round the eye and shine where the sun reaches them. Each has its place for good (the box of 34 m repeats), drifts slowly, and fades towards the border of the box
 const VS_ENF=`#version 300 es
 precision highp float;precision highp sampler2DShadow;
-layout(location=0)in vec2 aQ;layout(location=1)in vec4 aI;uniform mat4 uVP,uPVP,uCamM;uniform float uPxm,uT;uniform vec3 uEye,uSun,uSunC;out vec2 q;out vec4 vC;flat out vec2 vV;`+G_ENSH+`
-void main(){float L=34.;vec3 h=aI.xyz*L+vec3(sin(uT*.21+aI.w*40.)*.5+uT*.10,sin(uT*.17+aI.w*90.)*.4-uT*.05,cos(uT*.19+aI.w*60.)*.5),e=uEye,p=e+(fract((h-e)/L)-.5)*L;vec4 c=uVP*vec4(p,1.),b=uPVP*vec4(p,1.);vec3 d=p-e;float l=length(d),s=shAt(p,.0010),r0=.006+.012*aI.w*aI.w,r=max(r0,c.w*uPxm),mu=max(0.,dot(d/l,uSun));vV=c.w>.1?(c.xy/c.w-b.xy/b.w)*.5:vec2(0.);
-q=aQ;vC=vec4(uSunC*s*(.10+1.1*pow(mu,3.))*(r0*r0)/(r*r)*smoothstep(L*.5,L*.3,l)*smoothstep(.6,2.2,l),1.);gl_Position=s<=0.||c.w<.3?vec4(2.,2.,2.,1.):uVP*vec4(p+(uCamM[0].xyz*aQ.x+uCamM[1].xyz*aQ.y)*r,1.);}`;
+layout(location=0)in vec2 aQ;layout(location=1)in vec4 aI;uniform mat4 uVP,uPVP,uCamM;uniform float uPxm,uT;uniform vec3 uEye,uSun,uSunC,uSun2,uSunC2;out vec2 q;out vec4 vC;flat out vec2 vV;`+G_ENSH+`
+void main(){float L=34.;vec3 h=aI.xyz*L+vec3(sin(uT*.21+aI.w*40.)*.5+uT*.10,sin(uT*.17+aI.w*90.)*.4-uT*.05,cos(uT*.19+aI.w*60.)*.5),e=uEye,p=e+(fract((h-e)/L)-.5)*L;vec4 c=uVP*vec4(p,1.),b=uPVP*vec4(p,1.);vec3 d=p-e;float l=length(d),s=shA(uSh,uSM,p,.0010),s2=shA(uSh2,uSM2,p,.0010),r0=.006+.012*aI.w*aI.w,r=max(r0,c.w*uPxm),mu=max(0.,dot(d/l,uSun)),m2=max(0.,dot(d/l,uSun2));vV=c.w>.1?(c.xy/c.w-b.xy/b.w)*.5:vec2(0.);
+q=aQ;vC=vec4((uSunC*s*(.10+1.1*pow(mu,3.))+uSunC2*s2*(.10+1.1*pow(m2,3.)))*(r0*r0)/(r*r)*smoothstep(L*.5,L*.3,l)*smoothstep(.6,2.2,l),1.);gl_Position=s+s2<=0.||c.w<.3?vec4(2.,2.,2.,1.):uVP*vec4(p+(uCamM[0].xyz*aQ.x+uCamM[1].xyz*aQ.y)*r,1.);}`;
 const FS_ENF=`in vec2 q;in vec4 vC;layout(location=0)out vec4 o;layout(location=1)out vec4 v;void main(){float r=dot(q,q);if(r>1.)discard;o=vec4(vC.rgb*(1.-r)*(1.-r),0.);v=vec4(0.);}`;
