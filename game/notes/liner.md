@@ -31,5 +31,6 @@ How it is made
 Measured on the finished clip (28 December)
 - Drawn at 1920x1080: picture 0 = film 2123 but for 21 tiny specks at the broom, pictures 267-269 = film 2259-2261 exactly.
 - On the videos: step flight_3 > act 13.6 (flight_3 > flight_4: 13.4), act > flight_4 at 2262 6.6 (neighbours 6.3 to 6.7).
-- jumps.py and jump.py: none. flash.py: .241 of the picture at 136-166 (limit .25): little to spare, a new encoding or path there must be measured again.
+- The clip in the game is the SECOND drawing (made by the train helper with this source unchanged, claude/train c8c8aee), after the cure in `drawBranch` (69za). In the first one every browser had laid down the tables of the storm from a picture inside this act: clouds, rain under the front and far sea differed on the way back (mean up to 12.5 of 255 at picture 234). Its first and last pictures equal the film's with 0 pixels different.
+- jumps.py none, jump.py at most 1.37 (242, the film's lightning). flash.py: .243 of the picture on the video, .246 on the drawings (limit .25): little to spare, a new encoding or path there must be measured again.
 - Nobody has watched it in motion or heard the sound yet.

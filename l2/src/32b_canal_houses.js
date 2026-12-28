@@ -46,7 +46,7 @@
       for(let i=0;i<nb-1;i++)if(R()<.6){const x=(i-(nb-2)/2)*BW,n=V.norm([0,D/2+.42,rise]),z=V.norm([0,rise,-(D/2+.42)]),m=M.basis([1,0,0],n,V.mul(z,-1),[x,y+rise*.45,.42-(D/2+.42)*.45]);g.add(L2.geo().box([-.75,0,-.9],[.75,.16,.9],M_.iron,.4).box([-.66,.14,-.8],[.66,.20,.8],R()<.5?M_.glasslit:M_.water,.4),m);}}
      else{g.quad([-hw,H+.3,0],[hw,H+.3,0],[hw,H+.3,-D],[-hw,H+.3,-D],M_.slate,.3);if(R()<.75)add('tank',at((R()-.5)*(W_-5),H+.3,-D/2));/* saw-tooth lights */for(let i=0;i<nb-1;i+=2){const x=(i-(nb-2)/2)*BW;g.quad([x-1.3,H+.3,-2],[x-1.3,H+2,-2.01],[x-1.3,H+2,-D+2],[x-1.3,H+.3,-D+2],M_.glasslit,.35);}}
      // smoke goes up from every second house
-     const nc=1+floor(R()*2.6);for(let i=0;i<nc;i++){const x=(R()-.5)*(W_-3),z=-D/2+(R()-.5)*3,m=at(x,H+rise*.55+.2,z);add('pot',m);if(i===0&&R()<.65)k.smoke.push({p:M.pt(m,[0,3.7,0]),q:R()});}for(let i=0;i<2;i++)if(R()<.8)add('cowl',at((R()-.5)*(W_-3),H+rise*.4+.2,-2.4-R()*2));
+     const ry=z=>rise?H+.55+rise*(1-abs(z+D/2)/(D/2+.42)):H+.3;const nc=1+floor(R()*2.6);for(let i=0;i<nc;i++){const x=(R()-.5)*(W_-3),z=-D/2+(R()-.5)*3,m=at(x,ry(z)-.45,z);add('pot',m);if(i===0&&R()<.65)k.smoke.push({p:M.pt(m,[0,3.7,0]),q:R()});}for(let i=0;i<2;i++)if(R()<.8){const z=-2.4-R()*2;add('cowl',at((R()-.5)*(W_-3),ry(z)-.15,z));}
      // rain pipes and a steam main along the front
      for(const x of[-hw+.33,hw-.33]){C.pipe(g,[[x,.1,.30],[x,H*.5,.30],[x,H+.2,.30],[x,H+.45,.44]],.07,M_.copper,.4,10);}
      if(R()<.6){const y=BH*(1+floor(R()*(fl-1)))-.42,r=.11+.07*R(),L=[[-hw+.8,.1,.42],[-hw+.8,y,.42],[hw-1.2,y,.42],[hw-1.2,y+1.6,.42],[hw-1.2,y+1.6,-.2]];C.pipe(g,L,r,R()<.5?M_.copper:M_.verdigris,.5,14);for(let i=1;i<nb;i++)C.bar(g,[(i-nb/2)*BW,y,.1],[(i-nb/2)*BW,y,.42],.05,.12,M_.iron,.4);g.cyl([-hw+.8,1.35,.42],[-hw+.8,1.35,.80],.03,.03,8,M_.brass,.6).cyl([-hw+.8,1.35,.78],[-hw+.8,1.35,.82],.17,.17,18,M_.brass,.7);}
@@ -64,5 +64,5 @@
    k.far=FAR.map(g=>L2.mesh(g));k.fs=FAR.map((g,v)=>L2.set(L.filter(q=>q.v===v)));k.stack=L2.mesh(stack);k.ss=L2.set(S);return k;},
   frame(n,c){const k=c.kit;for(const q of k.roof)c.solid(q.g,q.m);for(const q of['win','gate','door','pil','band','foot','corn','hoist','pot','cowl','tank'])c.inst(k[q].g,k[q].s);c.inst(k.lit.g,k.lit.s,{glow:.9});c.inst(k.dark.g,k.dark.s);k.far.forEach((g,v)=>c.inst(g,k.fs[v]));c.inst(k.stack,k.ss);
    const rope=[],hk=[];for(const q of k.hook){const a=t=>M.mul(q.m,M.rx(.035*sin(t*.045+q.p))),l=q.l;for(const[L,f]of[[rope,t=>M.mul(a(t),M.sc(1,l,1))],[hk,t=>M.mul(a(t),M.tr(0,-l,0))]])L.push({m:f(n),pm:f(n-.5),k:[q.p/9,0,0,0]});}c.inst(k.rope,rope);c.inst(k.hk,hk);
-   for(const p of k.warm)if(V.len(V.sub(p,c.eye))<60)c.lamp({p,col:[2.2,1.15,.42],r:7,soft:.6});
+   for(const p of k.warm)C.lamp(c,{p,col:[2.2,1.15,.42],r:7,soft:.6},64);
    for(const q of k.smoke){const d=V.len(V.sub(q.p,c.eye));if(d>330)continue;const N=q.big?9:6,S=q.big?1.7:1;for(let i=0;i<N;i++){const u=(n/(210*S)+i/N+q.q)%1;c.steam({p:[q.p[0]+u*u*5*S+u,q.p[1]+u*9*S,q.p[2]+u*1.5],r:(.35+2.3*u)*S,dens:.42*(1-u)*sstep(0,.08,u),col:[.55,.55,.60],seed:(i/N+q.q)%1,age:u*6});}}}});}

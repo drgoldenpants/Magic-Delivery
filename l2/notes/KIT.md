@@ -79,3 +79,12 @@ Up to 512 in a picture, 24 at one place; where there are more, the weakest stay 
 
 ## Varnish and shade
 `u.free` 0..1 on wood: varnish. The `tint` of an instance (-.5 .. .5) makes brick, slate, tile, cobbles, plaster lighter or darker.
+
+## Order and life in the bright city (`31e_city_life.js`)
+
+`LIFE` takes the lists of `LAND.plan()` once they are made and changes them; nothing in `31c_city_land.js` is touched.
+- `LIFE.AV`: the avenues `[closed, trams each way, points [x,z]]`. The first is the ring round garden and clock. No house stands within `LIFE.W` = 13 m of the middle. `LIFE.AV[i].at(s)` gives place and direction at s metres.
+- `LIFE.fam(quarter)`: 0 tile red, 1 slate, 2 copper green, 3 brick and copper; quarters round foundry and engine are plain brick. A few houses in each are of another kind.
+- Kinds of house are now 0..13 (8 to 13: pale walls under tile, verdigris, copper), a seventh number in a house of the list is its shade. New great things: `big` kind 4 market hall, 5 works with a saw roof.
+- Trees, stalls with striped awnings, flags, trams with their steam: all in this file. No people.
+- Tops of small chimneys are black: pale ones were one pixel wide far away and glittered.

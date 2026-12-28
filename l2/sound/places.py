@@ -109,11 +109,11 @@ def high():
     a,b=3440,4110; n=pics(a,b); y=nz(len(n),300,50,260)*(.55+.45*np.sin(TAU*(n-3488)/96)); src(y,a,"whale",-31,45.,far=1.6)                                      # the great body
     for q in range(3488,4000,96): ev(whoosh(2.3,70,420,301+q%5),q-34,-23,'whale',45.)                                      # its fins row
     for i,q in enumerate((3576,3640,3724,3790,3846)): ev(creak(1.5,11+i,17+i,310+i),q,-26,'whale',45.)                     # copper plates
-    for q,l in ((3680,-16.5),(4064,-21)): x=puff(2.4,300,5200,320+q%3,.10); ev(x+.6*puff(2.4,110,500,323,.08) if q<4000 else band(x,90,750),q,l+(0 if q<4000 else 6),'whale',45.,bus='open' if q<4000 else 'hall')                 # it blows; the second time from inside the cloud, dull
+    for q,l in ((3680,-16.5),(4064,-21)): x=puff(2.4,300,5200,320+q%3,.10); ev(x+.6*puff(2.4,110,500,323,.08) if q<4000 else band(x,90,750),q,l+(0 if q<4000 else 6),'whale',45.,bus='open' if q<4000 else 'hall')                 # it blows; the second time far off, dull
     r=np.random.default_rng(361); O=[(float(r.uniform(-1,1))*11,int(i)) for i in range(13)]                                 # the flock: thirteen with wings of linen, one stroke in 32 pictures, each a little off the others
     for off,i in O:
         for q in range(3424,3920,32): ev(whoosh(.62,150,900,340+i%6),q+off-8,-33.5,'flock',42.); ev(clank(520+35*(i%5),.16,346+i,.7),q+off+7,-41,'flock',42.)
-    n=pics(3850,3990); w=nz(len(n),330,120,700); bed(w,3850,((3850,-52),(3890,-30),(3930,-31),(3990,-52)))                 # cloud
+    n=pics(3930,4070); w=nz(len(n),330,120,700); bed(w,3930,((3930,-52),(3975,-30),(4025,-31),(4070,-52)))                 # cloud
 def garden():
     g,o=GATE['garden']; r=np.random.default_rng(350)
     for i in range(3):                                                                                                      # three fountains in the long pond: she flies over them
@@ -121,6 +121,12 @@ def garden():
     for i in range(4):                                                                                                      # watering machines on wheels: a clockwork, and an arm with a rose that swings
         k='cart%d'%i; n=pics(g-60,o+30); w=nz(len(n),361+i,1500,6500)*(.55+.45*np.sin(n*.045+(74,40,118,133)[i])); src(w,g-60,k,-34,8.,'hall')
         for q in range(4112+8*(i%2),o+24,16): ev(clank(640+70*i,.18,365+i+(q//16)%2,.7),q,-33,k,8.,'hall')
+    for k,a,b,lv in (('cascade_in',4040,g+20,-27),('cascade_out',o-20,4680,-27)):                                            # the cascades on the terraces, before and behind the house
+        n=pics(a,b); w=nz(len(n),371+a%7,180,2600)*(.75+.25*wander(len(n),4,372)); d=drops(len(n)/SR,30,350,1300,373+a%5); src(w/rms(w)+.6*d/rms(d),a,k,lv,24.)
+    for j,(k,a,b) in enumerate((('mill_in_l',4048,g+16),('mill_in_r',4048,g+16),('mill_out_l',o-8,4640),('mill_out_r',o-8,4640))):          # their water wheels: a bucket passes the trough every 16
+        for q in range(a-a%16+(8 if j%2 else 0),b,16): ev(.6*puff(.4,250,1200,374+q%5,.04)+drops(.4,60,350,1100,379+q%5),q,-29,k,26.)
+    for j,k in enumerate(('spout-7','spout25')):                                                                            # the aqueducts on the way out: thin falls from every pier
+        n=pics(o+10,4720); w=nz(len(n),385+j,400,3200)*(.6+.4*np.sin(TAU*np.cumsum(np.interp(n,X,SPEED))/SR/12))**1; src(w,o+10,k,-32,14.)
     S=(79,81,83,86,88,91)
     for i in range(12):                                                                                                     # birds of brass: a spring, a pipe, a few notes of the key
         q=g+12+i*(o-g-30)/12+r.uniform(-6,6); pan=r.uniform(-.9,.9); l=r.uniform(-39,-33); m=int(r.integers(0,3))

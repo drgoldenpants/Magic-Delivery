@@ -2,7 +2,7 @@
 {const H={},FAR=[{L:150,R:17,k:24,ring:6,stripe:0,A:[.80,.66,.44],B:[.3,.3,.3],band:[.5,.12,.08],thru:.6,soot:.1,seed:1},{L:150,R:17,k:24,ring:6,stripe:0,A:[.42,.17,.13],B:[.3,.3,.3],band:[.7,.55,.3],thru:.6,soot:.1,seed:2},{L:150,R:17,k:24,ring:6,stripe:0,A:[.34,.40,.44],B:[.3,.3,.3],band:[.7,.5,.2],thru:.5,soot:.2,seed:3},{L:150,R:17,k:24,ring:6,stripe:3,A:[.80,.74,.60],B:[.24,.38,.40],band:[.7,.5,.2],thru:.6,soot:.1,seed:4}];
 const load=()=>{H.skinP=new Prog('hskin',fsHSkin(),VS_HSKIN);H.clothP=new Prog('hcloth',fsHCloth(),VS_HCLOTH);H.dep=new Prog('hdep','void main(){}',VS_HDEP);H.free=[];
  const two=b=>({s:HB.gpu(b.solid()),c:(q=>q.i.length?q.mesh():null)(b.cloth())}),ball=(L,R)=>Math.hypot(L*.62,R);
- H.parts=HBPLAN.build().map(p=>two(p.b));H.ships=HBPLAN.SHIPS.map(q=>({q,r:ball(q.L,q.R),skin:HSHIP.skin(q.L,q.R,q.k),fit:two(HSHIP.fittings(q)),car:two(HSHIP.car(q.car)),boil:two(HSHIP.boil(q)),rud:two(HSHIP.rudder(q))}));H.eng=two(HSHIP.engine());H.prop=two(HSHIP.prop(4,3.1));{const S=HMACH.shapes();H.mst=[0,1,2,3].map(g=>HB.gpu(HMACH.still(S,g)));H.mv={};for(const k of['g18','g80','g48','g32','crank','fly','cross','rod','gov','drum','hour','minute'])H.mv[k]=HB.gpu(S[k]);}H.far=FAR.map(q=>HSHIP.skin(q.L,q.R,q.k,3,40));return H;};
+ H.night=HBPLAN.build(1).map(p=>two(p.b));H.parts=HBPLAN.build().map(p=>two(p.b));H.ships=HBPLAN.SHIPS.map(q=>({q,r:ball(q.L,q.R),skin:HSHIP.skin(q.L,q.R,q.k),fit:two(HSHIP.fittings(q)),car:two(HSHIP.car(q.car)),boil:two(HSHIP.boil(q)),rud:two(HSHIP.rudder(q))}));H.eng=two(HSHIP.engine());H.prop=two(HSHIP.prop(4,3.1));{const S=HMACH.shapes();H.mst=[0,1,2,3].map(g=>HB.gpu(HMACH.still(S,g)));H.mv={};for(const k of['g18','g80','g48','g32','crank','fly','cross','rod','gov','drum','hour','minute'])H.mv[k]=HB.gpu(S[k]);}H.far=FAR.map(q=>HSHIP.skin(q.L,q.R,q.k,3,40));return H;};
 // cloth and skins draw themselves
 // the core's own shader goes on with the textures it had: they are put back after ours
 const hold=()=>{const a=gl.getParameter(gl.ACTIVE_TEXTURE),T=[];for(let i=0;i<12;i++){gl.activeTexture(gl.TEXTURE0+i);T.push([gl.getParameter(gl.TEXTURE_BINDING_2D),gl.getParameter(gl.TEXTURE_BINDING_3D)]);}return()=>{T.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t[0]);gl.bindTexture(gl.TEXTURE_3D,t[1]);});gl.activeTexture(a);};};
@@ -12,7 +12,7 @@ L2.STAND.push([2700,3470]);
 // it is seen from the first roofs on (far away, with its lamps), from the garden, and once more at the end: so it is always there
 L2.add({id:'S5 harbour',from:-100,to:9999,init:load,
  frame(n,c){const k=c.kit,B=HBPLAN.B,I=M.id(),mid=HBPLAN.w([600,250,-1850]);
-  for(const p of k.parts){c.solid(p.s,B);if(p.c)own(c,p.c,{},B,B,mid,500);}
+  for(const p of n<HBPLAN.DAWN?k.night:k.parts){c.solid(p.s,B);if(p.c)own(c,p.c,{},B,B,mid,500);}
   k.mst.forEach(m=>c.solid(m,B));{const a=HMACH.moving(n),b=HMACH.moving(n-.5),Q={};a.forEach(([key,m],i)=>{const w=M.mul(B,m);if(V.len(V.sub([w[12],w[13],w[14]],c.eye))<260)(Q[key]||(Q[key]=[])).push({m:w,pm:M.mul(B,b[i][1]),k:[.4,0,0,0]});});for(const key in Q)c.inst(k.mv[key],Q[key]);}
   // what is made anew for every picture; the ones of the picture before go away
   const d=HALIVE.build(n);for(const q of H.free)free(q);const s=HB.gpu(d.solid()),l=d.cloth().mesh();gl.bindVertexArray(l.vao);H.free=[s,{vao:l.vao,b:gl.getVertexAttrib(0,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING),e:gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING)}];gl.bindVertexArray(null);c.solid(s,B);own(c,l,{},B,B,mid,500);
