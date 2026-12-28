@@ -16,7 +16,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   const TRIES = 10, REACH = 6 /* px beside the thing that count with a finger; none with a mouse */;
   const FLIGHT = 5, DELIVERY = 2, PRICE = 10, FIRST = 10, CARRY = 3; // Jiji Chow: for a flight, for each delivery in it; slow time costs; a new player has; at most carried
   const SLOW = 0.4, SLOW_MS = 5000, SOFT_MS = 300, SLOW_LAST = 22 /* pictures before a join: at normal speed again */, SLOW_NEED = 45 /* as many must be left to begin */;
-  const CLUE_FROM = 12, SINK_MS = 800, REST_MS = 1300 /* after a right tap nothing is counted: a double tap costs nothing */;
+  const CLUE_FROM = 12, CLUE_MS = 9000 /* it is up so long, once in a flight */, CLUE_AHEAD = 210 /* pictures: its thing comes at the earliest 7 s after the start */, SINK_MS = 800, REST_MS = 1300 /* after a right tap nothing is counted: a double tap costs nothing */;
 
   // ---- progress
   let P = null;
@@ -67,7 +67,11 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   const hit = r => news.includes(r.id);        // delivered in this flight; what an earlier one delivered is not asked for and has no act
   const exit = playable => G.exit(P.clip, P.pic, hit, playable || (c => P.holds(c))); // a side clip that is not here in time is left out
   const open = r => left > 0 && !save.found.includes(r.id);
-  // The thing whose clue is up: the next one ahead that is not delivered. None in a clip beside the film, and none from a right tap to the act that follows it
+  // One clue in a flight, at its beginning: for the first thing not delivered yet that comes only later on (in the order of stage1.json: each harder).
+  // Is nothing else left but what is there at once, then for that
+  let aim = null;
+  const choose = () => { const open = rounds.filter(r => !save.found.includes(r.id)); return open.find(r => r.from >= CLUE_AHEAD) || open[0] || null; };
+  // The next thing ahead that is not delivered; it counts with a clue or without. None in a clip beside the film, and none from a right tap to the act that follows it
   const nextAt = v => rounds.find(r => G.until(r) > v && !save.found.includes(r.id)) || null;
   function letter() {
     const c = P.clip;
@@ -145,14 +149,14 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   const justSeen = () => { const from = performance.now() - LATE_MS; return seen.filter((s, i) => s.v >= 0 && (i === seen.length - 1 || seen[i + 1].t > from)); };
 
   // ---- the clue: words that rise and sink (the effect itself: look.css)
-  let clueId = null, sinkAt = 0;
+  let clueId = null, sinkAt = 0, clueAt = 0; // clueAt: since when it is up; -1: it was, in this flight no more
   function clue() {
-    const r = letter(), v = V(), want = r && (v < 0 || v >= CLUE_FROM) ? r.id : null, now = performance.now();
+    const now = performance.now(), v = V();
     if (sinkAt) { if (now < sinkAt) return; sinkAt = 0; clueId = null; hide(ui.clue, true); ui.clue.classList.remove('is-leaving'); }
-    if (clueId === want) return;
-    if (clueId) { sinkAt = now + SINK_MS; ui.clue.classList.add('is-leaving'); return; }
-    clueId = want; ui.clue.classList.remove('is-leaving'); ui.clue.dataset.text = r.clue;
-    ui.clue.replaceChildren(...r.clue.split(' ').flatMap((w, i) => { const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i); s.textContent = w; return i ? [' ', s] : [s]; }));
+    if (clueId) { if (state === 'play' && aim && aim.id === clueId && !save.found.includes(clueId) && left > 0 && (now - clueAt < CLUE_MS || P.paused)) return; clueAt = -1; sinkAt = now + SINK_MS; ui.clue.classList.add('is-leaving'); return; }
+    if (state !== 'play' || !aim || clueAt || v < CLUE_FROM || G.until(aim) <= v || save.found.includes(aim.id) || left < 1) return;
+    clueId = aim.id; clueAt = now; ui.clue.classList.remove('is-leaving'); ui.clue.dataset.text = aim.clue;
+    ui.clue.replaceChildren(...aim.clue.split(' ').flatMap((w, i) => { const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i); s.textContent = w; return i ? [' ', s] : [s]; }));
     hide(ui.clue, false); sound.ui('clue');
   }
 
@@ -254,13 +258,15 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     m.style.setProperty('--x', x.toFixed(1)); m.style.setProperty('--y', y.toFixed(1));
     ui.marks.append(m); setTimeout(() => m.remove(), 500);
   }
-  function tap(x, y, reach = REACH) { // px of the picture; what is on the screen at this moment counts, or was just before (justSeen)
+  // what the finger saw when it went down: a press is reckoned for that moment, though it is known only when the finger goes up that it was no drag
+  const look = (x, y) => { const l = seen[seen.length - 1]; if (l) l.at = view.at; return { x, y, v: V(), r: asked(), X: view.window(x, y), pics: justSeen().reverse() }; };
+  function tap(x, y, reach = REACH, eye = look(x, y)) { // px of the picture; what is on the screen at this moment counts, or was just before (justSeen)
     if (state !== 'play' || P.paused || P.blocked || left < 1) return 'none';
-    const W = view.width, H = view.height, v = V(), r = asked();
-    if (!r) { mark(x, y); return 'free'; } // home, an act, or nothing is asked for: costs nothing
-    const X = view.window(x, y), on = (r, v, x, y) => v >= r.from && v < G.until(r) && !save.found.includes(r.id) && (tracks.has(r.id) ? tracks.hit(r.id, v, x, y, W, H, reach) : true);
-    let hit = on(r, v, x, y) ? r : null; // else the thing that was asked for in one of the pictures just before: it may have gone by since
-    for (const s of justSeen().reverse()) { if (hit) break; const q = nextAt(s.v); if (q && on(q, s.v, ...view.back(...X, s.at))) hit = q; }
+    const W = view.width, H = view.height, { v, r, X } = eye;
+    if (!r || rest > 0) { mark(x, y); return 'free'; } // home, an act, or nothing is left to deliver: costs nothing
+    const on = (r, v, x, y) => v >= r.from && v < G.until(r) && !save.found.includes(r.id) && (tracks.has(r.id) ? tracks.hit(r.id, v, x, y, W, H, reach) : r === nextAt(v));
+    let hit = rounds.find(r => on(r, v, x, y)) || null; // else a thing in one of the pictures just before: it may have gone by since
+    for (const s of eye.pics) { if (hit) break; hit = rounds.find(q => on(q, s.v, ...view.back(...X, s.at))) || null; }
     const right = !!hit;
     left--; mark(x, y, right);
     let what = 'right';
@@ -269,7 +275,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
       P.redecide(); plan();
       try { navigator.vibrate && phone && navigator.vibrate(30); } catch (e) {}
     } else {
-      const thing = tracks.who(v, x, y, W, H, 0) || ids.find(id => id !== r.id && tracks.hit(id, v, x, y, W, H, 0));
+      const thing = tracks.who(v, x, y, W, H, 0) || ids.find(id => tracks.hit(id, v, x, y, W, H, 0));
       sound.ui(thing || !sound.has('nothing') ? 'wrong' : 'nothing'); what = thing ? 'wrong' : 'nothing';
     }
     if (left < 1) { setTimeout(() => sound.ui('empty'), right ? 1100 : 250); plan(); }
@@ -280,8 +286,23 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   game.addEventListener('pointerdown', e => {
     const at = document.elementFromPoint(e.clientX, e.clientY); // not e.target: Chrome moves a touch to a button near by
     if (e.button > 0 || !e.isPrimary || (at !== game && !stage.contains(at))) return;
-    hide(ui.reticle, true); tap(...view.point(e.clientX, e.clientY), e.pointerType === 'mouse' ? 0 : REACH);
+    hide(ui.reticle, true);
+    const p = view.point(e.clientX, e.clientY), reach = e.pointerType === 'mouse' ? 0 : REACH;
+    if (state !== 'play' || !view.wide) { tap(...p, reach); return; }
+    // part of the picture lies beyond the window: a press that moves draws the picture along, one that stays is a click
+    finger = { id: e.pointerId, x: e.clientX, y: e.clientY, far: false, p, reach, eye: look(...p) };
   });
+  let finger = null; const DRAG = { mouse: 5, touch: 10, pen: 8 };
+  document.addEventListener('pointermove', e => {
+    const f = finger; if (!f || e.pointerId !== f.id) return;
+    if (!f.far) { if (Math.hypot(e.clientX - f.x, e.clientY - f.y) < (DRAG[e.pointerType] || 10)) return; f.far = true; view.grab(); game.classList.add('is-drag'); }
+    view.drag(e.clientX - f.x, e.clientY - f.y); f.x = e.clientX; f.y = e.clientY;
+  });
+  const lift = e => {
+    const f = finger; if (!f || e.pointerId !== f.id) return; finger = null; game.classList.remove('is-drag');
+    if (f.far) view.free(); else if (e.type === 'pointerup') tap(...f.p, f.reach, f.eye);
+  };
+  document.addEventListener('pointerup', lift); document.addEventListener('pointercancel', lift);
   // sound needs a finished tap on some browsers, not a finger going down
   for (const t of ['pointerup', 'click', 'keydown', 'touchend']) document.addEventListener(t, () => { if (state !== 'load' && (go || state !== 'start')) wake(); }, { passive: true });
   for (const t of ['dblclick', 'contextmenu', 'gesturestart', 'selectstart', 'dragstart']) game.addEventListener(t, e => e.preventDefault());
@@ -296,6 +317,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   function newFlight() {
     left = TRIES; won = 0; news = []; rest = 0; slow = null;
     if (save.found.length === ids.length) save.found = []; // everything is delivered: the stage begins anew, Jiji Chow stays
+    aim = choose(); clueAt = 0; view.forget();
     go = true; keep(); show();
     wake(); if (save.full) toFull(); stage.focus({ preventScroll: true });
   }
@@ -386,7 +408,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   sound.preload();
   P.cut(G.has('start_loop') ? 'start_loop' : G.flights[0]);
 
-  Shell.debug && debug && Shell.debug({ S, G, P, loader, tracks, sound, view, tap, begin, startSlow, asked, wrongLength, V, pic: $('.pic'),
+  Shell.debug && debug && Shell.debug({ S, G, P, loader, tracks, sound, view, tap, begin, startSlow, asked, get aim() { return aim; }, wrongLength, V, pic: $('.pic'),
     get save() { return save; }, get state() { return state; }, get left() { return left; }, get won() { return won; }, get rest() { return rest; }, get slow() { return slow; },
     jump(clip, n) { if (!go) newFlight(); leaving = true; rest = 0; slow = null; P.cut(clip, n || 0); },
     set(o) { if (o.found) save.found = o.found.slice(); if (o.left >= 0) left = o.left; if (o.chow >= 0) save.chow = o.chow; if (o.slow >= 0) save.slow = o.slow; rest = 0; keep(); show(); plan(); } });
