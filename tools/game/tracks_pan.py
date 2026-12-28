@@ -10,8 +10,8 @@ HEAD, FACE = ('R gface', 'R rhead', 'R rbow'), ('R gface', 'R rhead')
 BROOM = ('R gstraw', 'R rstraw', 'R rstr'); OFF = ('R air', 'R gloose', 'R rloose')
 CAT = ('R rcat', 'R catg')
 THING = {'train': ('itnj', 'zzz'), 'liner': ('fleet L176',), 'plane': ('plbody',), 'driver': ('rcar',)}   # programs that draw the thing
-MPULL = float(os.environ.get('MPULL', 15)); MOON = tuple(map(int, os.environ.get('MOON', '3972,4040').split(',')))   # only taps before 4046 bring her act
-LEAVE = {'washing': (56, 156), 'moon': MOON}   # girl and thing are too far apart for the narrow window, and the thing comes nowhere nearer: here the window may leave her for a while
+MPULL = float(os.environ.get('MPULL', 15)); MOON = tuple(map(int, os.environ.get('MOON', '3964,4040').split(',')))   # only taps before 4046 bring her act
+LEAVE = {'washing': (56, 156), 'moon': MOON, **({'moon1': tuple(map(int, os.environ['MOON1'].split(',')))} if os.environ.get('MOON1') else {})}   # girl and thing are too far apart for the narrow window, and the thing comes nowhere nearer: here the window may leave her for a while
 # what the act is about: pictures a to b, and from where to where (shares of the width) the window should show
 SHOW = {'do_wave': [(22, 34, .19, .45), (38, 78, .222, .478)], 'do_washing': [(40, 66, .41, .66), (72, 78, .40, .68), (90, 115, .335, .58)], 'do_glow': [(38, 80, .535, .785)], 'do_moon': [(46, 91, .365, .555), (105, 113, .50, .69)], 'do_balloons': [(58, 96, .41, .66)], 'do_train': [(28, 86, .335, .54)], 'do_flowers': [(66, 112, .315, .50)], 'do_liner': [(76, 140, .37, .63)], 'do_plane': [(36, 100, .385, .65)]}
 TR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/play/tracks')
@@ -105,6 +105,7 @@ ACT = {'do_wave': {'n': 150, 'join': 2509}, 'do_washing': {'n': 182, 'join': 253
 HAND = ('pass_driver',)   # windows made by hand (tools/game/pan_act.py): never drawn over here
 QUICK = {'do_wave': (10, .31, 1.1)}   # she swings fast here: dearness of moving, speed, change of speed
 HOLD = [(2412, 2424, .45, 200)]   # the flight: pictures a to b, the middle no further right than this, how dear: so an act that goes left at once begins well
+AIM = [tuple(map(float, os.environ.get('AIM', '3774,3804,.60,150').split(',')))]   # the flight: pictures a to b, the middle no further left than this (as far as her head allows), how dear
 def left(v): return next((True for a, b in LEAVE.values() if a <= v <= b), False)
 def thin(x, n): return [round(float(x[min(k, len(x) - 1)]), 4) for k in range(0, (n - 1 + 2) // 3 * 3 + 1, 3)]
 def read(D, names):
@@ -116,9 +117,12 @@ if __name__ == '__main__':
     for v in vs:
         if v in T:
             O[v]['thing'] = T[v][0]; act[v] = T[v][1]
-    J = np.array([cost(O[v], v in act, left(v), *((.5, MPULL) if act.get(v) == 'moon' else (None, PULL))) for v in vs]); hb = {v: headbox(O[v]) for v in vs if not left(v)}
+    J = np.array([cost(O[v], v in act, left(v), *((.5, MPULL) if act.get(v) == 'moon' else (None, PULL))) for v in vs]); hb = {v: headbox(O[v], *((.26, .0) if any(a <= v <= b for a, b, *_ in AIM) else ())) for v in vs if not left(v)}
     for a, b, m, q in HOLD: J = J + q * (np.clip(np.minimum((t - a + 12) / 12, (b + 12 - t) / 12), 0, 1))[:, None] * (np.maximum(0, G - m) / WIN)[None]
-    x = smooth(t, way(J, (t[1] - t[0]) / 30), {v: b for v, b in hb.items() if b}, 0, 5561); X = {'flight': x}
+    for a, b, m, q in AIM:
+        for i, v in enumerate(vs):
+            if a - 12 < v < b + 12: J[i] += q * min(1, (v - a + 12) / 12, (b + 12 - v) / 12) * np.maximum(0, min(m, (hb.get(v) or (0, 1))[1]) - G) / WIN
+    x = smooth(t, way(J, (t[1] - t[0]) / 30), {v: b for v, b in hb.items() if b}, 0, 5561, v=np.where((np.arange(5561) > 3734) & (np.arange(5561) < 4060), .284, VMAX)); X = {'flight': x}
     for n, a, k in FL: clips[n] = thin(np.concatenate([x, [x[-1]] * 4])[a:a + k + 4], k)
     def branch(id, pre, post, c0, c1, still=False):
         n = N.get(id) or ACT[id]['n']; ks = sorted(int(m[1]) for f in os.listdir(BR) if (m := re.fullmatch(id + r'_(\d+)\.json', f)))

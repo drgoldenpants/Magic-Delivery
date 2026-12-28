@@ -107,3 +107,5 @@ Windows from the drafts: do_moon (n 140, join 4122: her, the hand and the whole 
 do_washing (n 182, join 253): the film's own window leaves the line from about 140 on (`LEAVE`), so she is whole in it when the act begins at 165; then card 40 to 66, sheet 72 to 81, the cat under it 90 to 117.
 
 do_wave (n 150, join 2509): she swings from the right to the wall within 16 pictures. So the flight's window is held further left around 2420 (`HOLD`), and the act may move faster (`QUICK`, 1.2 window widths a second). Hand, start of the white line and cat 48 to 80. Its masks are drawn finer (every 2nd or 3rd picture from 8 to 108), as the wave rocks her.
+
+The moon upright, before B 4046: from 3808 on her head and the middle of the moon are .30 to .55 of the width apart, the window is .26: they do not fit together. So at 3780 to 3802 a part of the moon at the right edge with her whole head at the left (`AIM`), and from 3996 on the moon (`MOON`): 2.5 s for a finger. The other way, she out of the window for 1.6 s and the moon whole from 3806 to 3834 (3.9 s for a finger): `MOON1=3798,3856 AIM=3774,3798,.60,150 python3 tools/game/tracks_pan.py ...`.
