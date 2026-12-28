@@ -14,7 +14,7 @@
 float inRooms(vec3 e,vec3 d,float t){float s=0.;for(int i=0;i<uRn;i++){float c=uRa[i].w,n=uRb[i].w;vec3 p=e-uRa[i].xyz,q=vec3(c*p.x-n*p.z,p.y,n*p.x+c*p.z),r=vec3(c*d.x-n*d.z,d.y,n*d.x+c*d.z);r+=vec3(lessThan(abs(r),vec3(1e-5)))*1e-5;vec3 a=(-uRb[i].xyz-q)/r,b=(uRb[i].xyz-q)/r,l=min(a,b),h=max(a,b);s+=max(0.,min(min(h.x,h.y),min(h.z,t))-max(max(l.x,l.y),max(l.z,0.)));}return s;}
 float roomAt(vec3 w){float s=1.;for(int i=0;i<uRn;i++){float c=uRa[i].w,n=uRb[i].w;vec3 p=w-uRa[i].xyz,q=abs(vec3(c*p.x-n*p.z,p.y,n*p.x+c*p.z))-uRb[i].xyz;s*=smoothstep(-3.,1.,max(q.x,max(q.y,q.z)));}return s;}
 `;
- const FS1=G_AIRSKY+ROOM+`in vec2 uv;precision highp sampler3D;uniform sampler3D uBil;uniform sampler2D uZ;uniform mat4 uW,uVP,uPVP;uniform vec2 uK,uLow,uMist;uniform vec3 uEye,uKey,uKeyC,uSky,uHor,uGnd;uniform vec4 uDr;uniform float uPx,uSw,uAng;
+ const FS1=G_AIRSKY+ROOM+`in vec2 uv;precision highp sampler3D;uniform sampler3D uBil;uniform sampler2D uZ;uniform mat4 uW,uVP,uPVP;uniform vec2 uK,uLow,uMist;uniform vec3 uEye,uKey,uKeyC,uSky,uHor,uGnd;uniform vec4 uDr;uniform float uPx,uSw,uAng;uniform vec3 uMl,uMa;
 uniform vec4 uLp[16];uniform vec3 uLc[16];uniform int uLn,uHn;uniform vec4 uHb[54],uHs[6];uniform vec3 uHo[6];
 layout(location=0)out vec4 o;layout(location=1)out vec4 v;
 const mat3 R1=mat3(.80,.36,-.48,-.48,.877,0.,.36,.31,.877);
@@ -45,7 +45,7 @@ void main(){vec3 d=normalize(mat3(uW)*vec3((uv*2.-1.)*uK,-1.));float z=textureLo
    if(s0<-6.&&t-la>4.){t=mix(la,t,clamp((-6.-s0)/(s-s0),.1,1.));p=uEye+d*t;s=deep(p,px,fo);cv=smoothstep(-6.,9.,s);}
    float st=max(2.6,max(px*2.4,t*.010)),kx=uMist.x*cv*roomAt(p),a=1.-exp(-kx*st),f1;
    if(a>.002){float od=0.;od+=max(deep(p+uKey*9.,px*2.,f1),0.)*.30;od+=max(deep(p+uKey*30.,px*4.,f1),0.)*.34;od+=max(deep(p+uKey*85.,px*8.,f1),0.)*.42;od+=max(deep(p+uKey*210.,px*16.,f1),0.)*.30;float E=.66*exp(-od*.15)+.34*exp(-od*.035),up=exp(-max(s,0.)*.020),cr=mix(.50,1.16,smoothstep(.20,.80,fo));
-    vec3 col=uKeyC*E*(.21+.34*pow(max(mu,0.),5.)+.45*pow(max(mu,0.),24.))*cr+(uSky*.24*(.35+.65*up)+uHor*.10+uGnd*.10)*cr;col=mix(HZ,col,exp(-uAng*t));
+    vec3 col=uKeyC*uMl*E*(.21+.30*pow(max(mu,0.),5.)+.28*pow(max(mu,0.),24.))*cr+uMa*(uSky*.24*(.35+.65*up)+uHor*.10+uGnd*.10)*cr;col=mix(HZ,col,exp(-uAng*t));
     for(int j=0;j<uLn;j++){vec3 q=uLp[j].xyz-p;float r2=dot(q,q);col+=uLc[j]*.10/(1.+r2*.10)*exp(-sqrt(r2)*.03);}
     S+=(1.-al)*a*col;zs+=(1.-al)*a*t;al+=(1.-al)*a;}s0=s;la=t;t+=st;}}
  // ---- the thin fog in the streets: gets less upwards, lies in drifts; lamps shine in it
@@ -76,6 +76,6 @@ void main(){vec3 d=normalize(mat3(uW)*vec3((uv*2.-1.)*uK,-1.));float z=texelFetc
  if(o.z>0.){float m=o.z,s=0.;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){float z=texelFetch(uC,clamp(p+ivec2(i,j),ivec2(0),n),0).z;m=max(m,z);if(z<=0.)s=1.;}if(s>0.)o.z=m;}}`);A.dz.bind();g.disable(g.DEPTH_TEST);g.disable(g.BLEND);g.disable(g.CULL_FACE);fsq(A.cpy,{uC:env.tex[1]});return A.dz.tex[0];};
  A.air=(n,h,cam,pcam,env,o={})=>{const g=gl,q=typeof h==='number'?A.day(h):h,T=n/30,z=A.depth(env),w=W>>1,hh=H>>1;if(!A.hf)A.hf=new RT(w,hh,2);else if(A.hf.w!==w||A.hf.h!==hh)A.hf.alloc(w,hh);
   A.p1||=new Prog('l2mist',FS1);A.p2||=new Prog('l2haze',FS2);const U={...A.uSky(q),...A.roomU(),uW:cam.w,uK:[ASP/cam.F,1/cam.F],uEye:cam.pos,uZ:z};
-  A.hf.bind();fsq(A.p1,{...U,...A.lampU(n,cam,o.lamps),...A.heapU(n,cam),uVP:cam.vp,uPVP:pcam.vp,uBil:LIVESKY.bulges(),uLow:[q.low.k,q.low.top],uMist:[q.mist.k,q.mist.top],uKey:q.key,uKeyC:q.keyC,uSky:q.sky,uHor:q.hor,uGnd:q.gnd,uDr:[T*A.DRIFT[0],T*A.DRIFT[1],T*.0035,0],uPx:2/(cam.F*hh),uSw:A.SW*sstep(12,70,q.mist.top),uAng:q.haze*.75});
+  A.hf.bind();fsq(A.p1,{...U,...A.lampU(n,cam,o.lamps),...A.heapU(n,cam),uVP:cam.vp,uPVP:pcam.vp,uBil:LIVESKY.bulges(),uLow:[q.low.k,q.low.top],uMist:[q.mist.k,q.mist.top],uKey:q.key,uKeyC:q.keyC,uSky:q.sky,uHor:q.hor,uGnd:q.gnd,uDr:[T*A.DRIFT[0],T*A.DRIFT[1],T*.0035,0],uPx:2/(cam.F*hh),uSw:A.SW*sstep(12,70,q.mist.top),uAng:q.haze*.75,uMl:V.mix([1,1,1],[1.02,.76,.62],q.mist.rose),uMa:V.mix([1,1,1],[1.02,.80,1.04],q.mist.rose)});
   g.bindFramebuffer(g.FRAMEBUFFER,env.ms?env.mfb:env.fb);g.viewport(0,0,W,H);g.depthMask(false);blendPre();fsq(A.p2,{...U,uA:A.hf.tex[0],uB:A.hf.tex[1],uHz:q.haze,uHh:A.HAZEH});g.disable(g.BLEND);g.depthMask(true);};
 }
