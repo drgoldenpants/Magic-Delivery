@@ -12,7 +12,7 @@ One tune of 8 bars, made for this, goes through all places. It was invented with
 | part | key | what |
 |---|---|---|
 | S1 | D minor | something is wound up, an escapement ticks, the music box plays the tune; low strings creep in |
-| S2 | G minor | boat song: harp, a reed; iron and low strings while the bridge turns, a thud at 1104 |
+| S2 | G minor | boat song: harp, a reed; iron and low strings while the bridge turns, a thud at 1152 |
 | S3 | D minor | steam hammers and anvil are the rhythm, low strings run, the tune in the horns, higher strings from the pouring on |
 | S4 | D minor | the great slow waltz: the tune twice as slow in the strings, bass on one, wheels on two and three |
 | S5 | D major | the sun: a new broad melody of horns and strings, harp |
@@ -27,7 +27,7 @@ Not judged, because it needs ears: whether it is beautiful, whether the computed
 ## The sounds of the places
 **`l2/sound/run.mp3` is the whole thing: music and places together**, 180.000 s, -16 LUFS. `music.mp3` is the music alone. `python3 l2/sound/run.py` makes it anew in 40 s, after every change of the way or of the beat. The mp3 in the repo is renewed only when the lead asks, so it can be a little older than the code.
 
-- `l2/sound/way.mjs` reads `10_way.js` and `11_ground.js` and gives distance and side of everything that sounds; loudness and side therefore follow the way by themselves.
+- `l2/sound/way.mjs` reads `10_way.js`, `10z_blocks.js` and `11_ground.js` (third version of the way) and gives distance and side of everything that sounds; loudness and side therefore follow the way by themselves.
 - `l2/sound/places.py`: the sounds. `l2/sound/run.py`: the mix; the music gives way by 2 to 3 dB for the thud of the bridge, the hammers, the pendulum, the whale.
 
 What the sound takes for granted. **Who builds one of these differently, please say so; it is one number here.**
@@ -39,13 +39,14 @@ What the sound takes for granted. **Who builds one of these differently, please 
 | S2 | under the arches | 780, 1075 |
 | S2 | paddle boat on the right (place of `32e_canal_boat.js`), a blade every 16 | 752-1104, nearest where she overtakes it |
 | S2 | hanging railway, a joint every 32 | 864-1300 |
-| S2 | swing bridge unlocks, a tooth every 16, thud | 912, **1104** |
-| S3 | hammers, right 1248 + 64k, left 1280 + 64k; last 1888 and 1856 | nearest 1600-1720 |
+| S2 | swing bridge unlocks, a tooth every 16, thud | 960, **1152** |
+| S2 | the lock houses blow steam every 32 | 840-968 |
+| S3 | hammers, right 1248 + 64k, left 1280 + 64k; last 1888 and 1856 | nearest 1640-1760 |
 | S3 | ladle pours; rolling mill | 1536-1700; 1690-1850 |
-| S4 | a tooth every 16, each wheel with its own voice; steam every 48 (the crank turns in 96); pendulum fastest at 2048 + 192k | she passes it at about 2430 |
-| S5 | striped ship's screws run; west ship casts off, east ship casts off; winches, gulls | 2790-3110; 3232; 3360 |
+| S4 | a tooth every 16, each of the great wheels at its own place with its own voice (`10z_blocks.js`); the engines in the nave, one every 8, 2016-2312; between the spokes 2296; steam every 48 (the crank turns in 96); pendulum fastest at 2048 + 192k | she passes it 2390-2570 |
+| S5 | screws of the striped ship and of the freighter; west ship casts off, east ship casts off; winches, gulls | 2790-3110, 3040-3330; 3232; 3360 |
 | S6 | the whale: fins 3488 + 96k, calls and blows; the second time dull, from inside the cloud | 3680, 4064; cloud 3850-3990 |
-| S7 | in and out of the palm house; water wheel left, fountain right, brass birds, the butterfly beside her every 48 | 4196, 4511 |
-| S8 | the escapement every 16, hatches, doves | 4544 on; 4928-4952; 4960 |
+| S7 | in and out of the palm house; three fountains in the pond at 62, 99, 136 m, four watering machines (`37z_garden_scene.js`), brass birds (heard, not drawn), the butterfly beside her every 48 | 4160, 4451 (read from the way) |
+| S8 | the escapement every 16, hatches, doves, steam at every stroke, twelve small bells | 4544 on; 4928-4952; 4960; 4960 + 32k; 4976-5390 |
 
 Measured: each of 42 moments of the places stands above the music in at least two of 24 bands at its moment, most in ten or more; no step that looks like a click. Not measured and not known: whether one recognises each thing by ear, and whether the whole is too full.

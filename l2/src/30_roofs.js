@@ -4,8 +4,8 @@ var S1={LOT:12.3,DEEP:11,BASE:4.4,from:0,to:900};
 {const M3=M,tr=M.tr,put=(g,x,y,z,ry=0)=>KIT.at(g,ry?M.mul(tr(x,y,z),M.ry(ry)):tr(x,y,z));
 S1.put=put;S1.tick=(n,k=16)=>{const a=floor(n/k),t=(n-a*k)/5;return a+(t<1?1-(1-t)*(1-t)*(1+1.4*t):1);};   // a jerk on every pulse: runs, goes a little too far, rests
 // an attic window with its little roof; foot y=0 at the front, reaches d back
-S1.dormer=(lit,seed,d=2.2)=>{const K=KIT,T=K.M,g=new K.Geo(),w=1.5,h=1.7;g.add(K.wall(w,h,[[.25,.3,1,1.25,{style:'sash',lit,seed,sill:false,head:false,nx:2,ny:3}]],{m:T.plaster,seed}),tr(-w/2,0,0));for(const x of[1,-1])g.add(put(K.box(.08,h,d,{m:T.slate,seed,bevel:0}),x*(w/2),h/2,-d/2));
- const r=.75;for(const x of[1,-1]){const a=[x*(w/2+.15),h-.1,.18],b=[x*(w/2+.15),h-.1,-d-.4],c=[0,h+r,-d-.4],e=[0,h+r,.18],q=x>0?[a,b,c,e]:[b,a,e,c];g.quad(...q,{m:T.slate,seed:seed+x});g.quad(...[...q].reverse(),{m:T.wood,ao:.5});g.add(K.bar(a,e,.05,.14,{m:T.wood,seed}));}g.face([[-w/2,h,0],[w/2,h,0],[0,h+r,0]],{m:T.plaster,seed});return g;};
+S1.dormer=(lit,seed,d=2.2)=>{const K=KIT,T=K.M,g=new K.Geo(),w=1.5,h=1.7;g.add(K.wall(w,h,[[.25,.3,1,1.25,{style:'sash',lit,seed,sill:false,head:false,nx:2,ny:3}]],{m:T.wood,seed,pl:[.14,0]}),tr(-w/2,0,0));for(const x of[1,-1])g.add(put(K.box(.08,h,d,{m:T.slate,seed,bevel:0}),x*(w/2),h/2,-d/2));
+ const r=.75;for(const x of[1,-1]){const a=[x*(w/2+.15),h-.1,.18],b=[x*(w/2+.15),h-.1,-d-.4],c=[0,h+r,-d-.4],e=[0,h+r,.18],q=x>0?[a,b,c,e]:[b,a,e,c];g.quad(...q,{m:T.slate,seed:seed+x});g.quad(...[...q].reverse(),{m:T.wood,ao:.5});g.add(K.bar(a,e,.05,.14,{m:T.wood,seed}));}g.face([[-w/2,h,0],[w/2,h,0],[0,h+r,0]],{m:T.wood,seed,pl:[.14,0]});return g;};
 // shop on the ground floor: real room behind the glass (the clockwork in it moves, see frame). gears: places of the shows
 S1.BAY=3.86;
 S1.shop=v=>{const K=KIT,T=K.M,g=new K.Geo(),W=S1.LOT,z=S1.DEEP/2,B=S1.BAY,fm=[T.verdigris,T.wood,T.copper,T.wood,T.brass,T.verdigris][v%6];
@@ -36,6 +36,11 @@ S1.house=v=>{const K=KIT,T=K.M,W=S1.LOT,D=S1.DEEP,z=D/2,fh=3.1,F=[6,7,5,6,7,5][v
  // roof: attic windows, chimneys, a tank
  const r0=v*7;if(ty==='mansard')for(const x of[-3.9,0,3.9])g.add(put(S1.dormer(hash1(r0+x+4)<.6,r0+x),x,h+.3,z-.12,0));if(ty==='gable')for(const x of v===3?[]:[-3,3])g.add(put(S1.dormer(hash1(r0+x+9)<.55,r0+x,3),x,h+1.0*k,z-1.0));
  const top=ty==='mansard'?h+3.4:h+D/2*k*.72;g.add(put(K.chimney(top>h+3.8?3.6:3.0,1.9,'brick',{seed:v+3,pots:4}),-W/2+1.4,top-.6,-1.6,PI/2));g.add(put(K.chimney(3.4,1.4,'brick',{seed:v+8,pots:3}),W/2-1.6,top-1.2,-2.2));
+ // life on the roofs: a water tank on legs, a copper vent with a cowl, a pipe along the ridge, a small boiler
+ const slope=zz=>h+(D/2-abs(zz))*k*(ty==='mansard'?.55:1);
+ if(v===0||v===3){const zz=-D*.24,y=slope(zz)-.6;g.add(put(K.lathe([[1.15,0],[1.18,.1],[1.18,1.9],[1.3,1.95],[.7,2.45],[.1,2.7],[0,2.75]],{m:T.wood,seg:20,pl:[.2,0],seed:v}),1.6,y+2.0,zz));for(const q of[.35,1.1,1.75])g.add(put(K.lathe([[1.18,-.04],[1.21,-.04],[1.21,.04],[1.18,.04]],{m:T.iron,seg:20}),1.6,y+2.0+q,zz));for(const a of[-.8,.8])for(const e of[-.8,.8])g.add(K.bar([1.6+a*1.15,y-1.2,zz+e*1.15],[1.6+a,y+2.0,zz+e],.12,.12,{m:T.iron}));g.add(K.pipe([[2.9,y+2.2,zz],[3.4,y+2.2,zz],[3.4,y-1.0,zz]],.07,2.2,{m:T.copper,bend:.2}));}
+ for(const[x,zz,q]of[[-2.6,D*.2,.30],[3.6,D*.22,.24]]){if(ty==='mansard')continue;const y=slope(zz)-.4;g.add(put(K.lathe([[q,0],[q,1.25],[q+.05,1.27],[q+.05,1.33],[q*.8,1.36]],{m:T.copper,seg:16,seed:x}),x,y,zz));g.add(put(K.lathe([[q*1.7,1.5],[q*1.2,1.72],[q*.3,1.9],[.03,2.05],[0,2.06]],{m:T.copper,seg:16,seed:x}),x,y,zz));for(let a=0;a<3;a++)g.add(K.bar([x+q*.8*cos(a*2.1),y+1.3,zz+q*.8*sin(a*2.1)],[x+q*1.2*cos(a*2.1),y+1.62,zz+q*1.2*sin(a*2.1)],.025,.025,{m:T.iron}));if(x<0)g.smoke.push([x,y+1.6,zz,.22]);}
+ if(v===1||v===3||v===5){const y=slope(0)+.32;g.add(K.pipe([[-W/2+.6,y-1.6,.5],[-W/2+.6,y,.15],[W/2-2.4,y,.15],[W/2-2.4,y+1.1,.15]],.13,1.6,{m:T.copper,bend:.3}));}
  if(v===2||v===5){g.add(put(K.chimney(4.4,.5,'iron'),1.8,top-.4,-1.4));}
  return g;};
 // ---- the road: cobbles, kerbs, pavements, two rails, lamps, steps of the square at the top
@@ -58,8 +63,14 @@ L2.add({id:'S1 street',from:S1.from,to:S1.to,
   const shows=[],awn=[[],[],[]];for(const q of at)for(const i of[0,2]){const x=(i-1)*(S1.LOT-.5)/3;shows.push(M.mul(q.m,tr(x-.45,2.15,S1.DEEP/2-1.15)));if((q.i*2+i/2)%3<2)awn[(q.i+i)%3].push({m:M.mul(q.m,tr(x,3.35,S1.DEEP/2+.18)),seed:q.i*.17});}
   return{road,H,at,sets:H.map((_,v)=>K.instances(at.filter(q=>q.v===v).map(q=>({m:q.m,seed:(q.i*.377)%1,tint:(q.i*.618%1-.5)*.36})))),L,br,bm,G,t,mo,shows,aw,awn:awn.map(a=>K.instances(a))};},
  frame(n,c){const k=c.kit;c.solid(k.road);k.H.forEach((h,i)=>c.inst(h,k.sets[i]));for(const l of k.L){c.solid(l.l,l.m);KIT.lamps(c,l.l,l.m,n,{r:19,col:[30,16.5,6.3],glow:.9});}k.br.forEach((b,i)=>c.solid(b,k.bm[i]));
-  for(const q of k.at){const h=k.H[q.v],lit=KIT.lit(n);h.lamps.forEach((p,i)=>{const w=M.pt(q.m,p),wall=i>=2;c.lamp({p:w,col:V.mul(i===2?[9,5,1.9]:wall?[19,10.6,4.1]:[5.2,3.2,1.35],lit),r:i===2?9:wall?16:4.2});if(wall)c.glow({p:w,r:.7,col:[.4*lit,.22*lit,.07*lit]});});}
+  for(const q of k.at){const h=k.H[q.v],lit=KIT.lit(n);h.lamps.forEach((p,i)=>{const w=M.pt(q.m,p),wall=i>=2,far=i<2?1-sstep(45,75,V.len(V.sub(w,c.eye))):1;if(far>0)c.lamp({p:w,col:V.mul(i===2?[9,5,1.9]:wall?[10.5,6,2.4]:[5.2,3.2,1.35],lit*far),r:i===2?9:wall?16:4.2});if(wall)c.glow({p:w,r:.7,col:[.4*lit,.22*lit,.07*lit]});});}
   const A=(n,m)=>{const a=S1.tick(n)*TAU/k.t[0],r=KIT.pitchR,f1=-.35,f2=1.25,d1=r(k.t[0],k.mo)+r(k.t[1],k.mo),d2=r(k.t[0],k.mo)+r(k.t[2],k.mo);return[M.mul(m,M.rz(a)),M.mul(m,M.mul(tr(d1*cos(f1),d1*sin(f1),0),M.rz(KIT.meshAngle(k.t[0],a,k.t[1],f1)))),M.mul(m,M.mul(tr(d2*cos(f2),d2*sin(f2),0),M.rz(KIT.meshAngle(k.t[0],a,k.t[2],f2))))];};
   const B=[[],[],[]];for(const m of k.shows){if(V.len(V.sub([m[12],m[13],m[14]],c.eye))>75)continue;const a=A(n,m),b=A(n-.5,m);for(let i=0;i<3;i++)B[i].push({m:a[i],pm:b[i],k:[i*.3,0,0,0]});}B.forEach((l,i)=>c.inst(k.G[i],l));
+  // steam and smoke of the roofs near her
+  {const lit=1;k.at.forEach((q,j)=>k.H[q.v].smoke.slice(0,2).forEach((s,i)=>{const p=M.pt(q.m,s),f=1-sstep(110,170,V.len(V.sub(p,c.eye)));if(f>0&&L2.free(p).d>7)c.plume({p,dir:[0,1,0],v:1.3,tau:.6,r0:.2,r1:1.9,life:4.5,rate:2.2,rise:1.1,dens:.42*f,col:[.62,.62,.66],seed:j*17+i*5+301});}));}
   k.awn.forEach((s,i)=>c.inst(k.aw,s,{two:1,stripe:1.5,tint:[[.62,.56,.44],[.60,.58,.50],[.58,.50,.36]][i],tint2:[[.05,.10,.20],[.30,.05,.035],[.06,.15,.12]][i]}));}});
 }
+
+// ---- light upon her: the moon stronger than on the walls, blue from the open sky, warm from the street below
+{const old=L2.sunOnHer;L2.sunOnHer=n=>(old?old(n):1)*(1+2.6*(1-sstep(480,680,n)));
+L2.rooms.push({a:[-90,-10,-262],b:[120,95,40],soft:16,yaw:0,sky:1,amb:[0,0,0],dust:0,light:(p,n)=>{const w=1-sstep(520,700,n),s=sstep(-24,-60,p[2])*w,q=KIT.lit(n);return d=>{const u=max(d[1],0),l=max(-d[1],0),h=1-u-l;return V.add(V.mul([.055,.085,.165],(u+.5*h)*w),V.mul([.34,.19,.075],(l*1.0+h*.35)*s*q));};}});}

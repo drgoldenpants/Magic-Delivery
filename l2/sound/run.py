@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np, music, places
 from kit import SR,db,rms,loudest
 MUSIC,PLACES=-1.5,3.0; PX=SR//30
-HUSH=((0,2.),(1090,1.5),(1100,3.),(1130,0.),(1560,0.),(1610,2.),(1710,2.),(1760,0.),(2400,0.),(2425,2.),(2450,0.),(3660,0.),(3680,2.5),(3760,2.5),(3850,0.),(5399,0.))
+HUSH=((0,2.),(1138,1.5),(1148,3.),(1178,0.),(1560,0.),(1610,2.),(1710,2.),(1760,0.),(2400,0.),(2425,2.),(2450,0.),(3660,0.),(3680,2.5),(3760,2.5),(3850,0.),(5399,0.))
 if __name__=='__main__':
     m=music.score_raw(); p=places.together(False); n=np.arange(len(m))/PX; k=np.interp(n,[q[0] for q in HUSH],[q[1] for q in HUSH]); m=m*db(-k)[:,None]; m*=db(-16-music.loud(m)[0]+MUSIC); p*=db(PLACES); y=music.limit(m+p)
     o=Path(__file__).resolve().parent/'run.mp3'; subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-ar','48000','-c:a','libmp3lame','-b:a','192k','-map_metadata','-1',str(o)],input=y.astype('<f4').tobytes(),check=True)
