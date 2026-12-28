@@ -24,13 +24,17 @@ const GAMEWAVE=(()=>{const B=2420,N=150,END=88,J0=2799,F0=2436,/* clock of the f
  // where the finger tips touch the wall, before the eye
  S.tip=x=>{const n=J0+C(x),q=STORMSEA.view(n),d=wayAt(n),h=HAND_H+.10*sin(x*.13)+.05*sin(x*.31+1),r=raw(n),W=wall(clamp(n+AHEAD/2.25,2799,2839),h),p=[r.pos[0]+d[0]*AHEAD+d[1]*W,h-STORMSEA.SEA,r.pos[2]+d[1]*AHEAD-d[0]*W];return toEye(q,V.sub(p,q.pos));};
  // ================= she =================
- let relAt=null;
+ let relAt=null;const QV=2438.5,QA=3.5;
  const sh=P=>{const O=RIG.pose({...P,handL:null,handR:null});return M.pt(O[1],V.add(RIGDATA.shL,[0,P.shrug||0,0]));},R3=m=>[...m.slice(0,12),0,0,0,1];
  const SH=[-.21,.50,-.16];   // her left shoulder over her broom, leaning as she does here
  // her place before the eye: the shoulder an arm's length off the wall, a little before the hand; then up with the spray
  const placeW=x=>g5(4,37,x)*(1-g5(72,122,x)),LIFT=x=>.46*hump(84,106,106,129,x),TURN=x=>.34*hump(8,40,98,125,x);// her nose a little to the right: so the cat before her is seen
  const put=(rel,x)=>{const w=placeW(x),y=LIFT(x),tn=TURN(x);if(w<=0&&y<=0&&tn<=0)return rel;const o=M.mul(R3(rel),M.ry(-tn));for(let i=12;i<15;i++)o[i]=rel[i];if(w>0){const t=S.tip(x),s=M.dir(o,SH),p=[t[0]+.50-s[0],t[1]+.13-s[1],t[2]-.16-s[2]];for(let i=0;i<3;i++)o[12+i]=mix(rel[12+i],p[i],w);}o[13]+=y;return o;};
- {const own=journeyRider;journeyRider=function(it){const go=JX&&!it.jx&&on();own(it);if(!go||!it.m||!it.cam)return;const x=inv(JNOW-J0),p=it.pcam||it.cam;it.m=M.mul(it.cam.w,put(M.mul(M.invRigid(it.cam.w),it.m),x));it.pm=M.mul(p.w,put(M.mul(M.invRigid(p.w),it.pm||it.m),inv(JNOW-J0-.5)));it.wave=x;relAt=M.mul(M.invRigid(it.cam.w),it.m);};}
+ {const own=journeyRider;journeyRider=function(it){const go=JX&&!it.jx&&on();own(it);if(!go||!it.m||!it.cam)return;const x=inv(JNOW-J0),p=it.pcam||it.cam;it.m=M.mul(it.cam.w,put(M.mul(M.invRigid(it.cam.w),it.m),x));it.pm=M.mul(p.w,put(M.mul(M.invRigid(p.w),it.pm||it.m),inv(JNOW-J0-.5)));it.wave=x;relAt=M.mul(M.invRigid(it.cam.w),it.m);
+  // the cloth of the flight was worked out for two hanging arms: here the arms would stick out of the sleeves. Each sleeve is a bell of cloth round its arm (WAVE.bell, 27zz)
+  const w=hump(2,14,112,127,x),c=it.clothx||{hem:1,dress(){},hair(){},bow:o=>o,settle(){}};if(w>0)it.clothx={...c,settle:(D,P,O,ff)=>{if(c.settle)c.settle(D,P,O,ff);WAVE.bell(D,P,O,x,{w:[w,w],len:.90,air:[0,0,.55],rd:.075});}};};}
+ // the wind in her skirt was worked out for the film's own pace: with the slow clock its gusts would hold up the back hem for a long while. A quiet stretch of the same wind blows instead
+ {const own=DRESSWIND.far;DRESSWIND.far=function(D,v,o){const r=own.call(this,D,v,o);if(!on())return r;const x=inv(v-B),k=hump(0,11,112,138,x);if(k<=0)return r;const q=this.wq&&this.wq.length===o.length?this.wq:this.wq=new Float32Array(o.length);own.call(this,D,QV+QA*sin(x*.13),q);for(let i=0;i<o.length;i++)o[i]+=k*(q[i]-o[i]);return r;};}
  // the hand from the stick into the water and back; her head: to the hand, a drop on the nose, she shakes it off, looks ahead
  const armW=x=>g5(...S.T.reach,x)*(1-g5(...S.T.home,x)),shake=x=>0;
  S.act=(P,x,rel)=>{if(x<=0||x>=N-1)return P;const o={...P},w=armW(x),l=hump(10,32,50,66,x),k2=hump(52,64,74,90,x)/* then she looks at the cat */,l2=0,hit=0,hp=P.hpitch??P.lean*.62;
