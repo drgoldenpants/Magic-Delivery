@@ -9,10 +9,10 @@ S = json.load(open(here + '/../../game/play/stage1.json'))
 cut = [0, 120, 210, 300, 390, 480, 570]            # the branch points of the small flight
 clips = {'start_loop': {'n': 60}, 'start_go': {'n': 45}, 'home': {'n': 45}}
 for i in range(6): clips['flight_%d' % (i + 1)] = {'from': cut[i], 'n': cut[i + 1] - cut[i]}
-for i, r in enumerate(S['rounds']):
-    r['from'], r['B'] = cut[i + 1] - 60, cut[i + 1]
-    if i < 4: clips['do_' + r['id']] = {'n': 45}
-    if i != 1: clips['miss_' + r['id']] = {'n': 45}  # one is missing on purpose
+WIN = {'washing': (5, 40), 'train': (60, 120), 'glow': (125, 145), 'flowers': (150, 210), 'liner': (240, 300), 'wave': (305, 325), 'plane': (330, 390), 'balloons': (395, 405), 'moon': (406, 418), 'driver': (420, 480)}
+for r in S['rounds']: r['from'], r['B'] = WIN[r['id']]
+for k, j in (('do_train', 130), ('do_liner', 311), ('do_plane', 395), ('pass_driver', 497)): clips[k] = {'n': 45, 'join': j}  # back into the middle of a piece
+clips['do_flowers'] = {'n': 45}                      # of the old kind, without `join`: must not be played
 S.update(clips=clips, flightEnd=480, finale={'from': 480, 'to': 570})
 names = list(clips)
 W, H, B = 480, 272, 30                               # 16 blocks of 30 px: white, black, 5 bits clip, 8 bits picture, parity
