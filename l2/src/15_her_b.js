@@ -7,7 +7,10 @@ const HER2=(()=>{
  const N=5400,g5=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*t*(t*(t*6-15)+10);};
  // how she sits: low over the stick, shins hanging, so that the back of the skirt falls over them (LOWSHINS, 69h: the pose for an eye that is level behind her)
  const SIT={seat:[0,-.0275,.29],side:0,proll:0,lean:1.02,twist:0,hyaw:0,hpitch:.60,hroll:0,headS:.9736,neckY:-.055,shrug:.012,gripL:[0,-.01,-.2109],gripR:[0,-.01,-.2959],handL:null,handR:null,ankL:[-.0985,-.050,.400],ankR:[.0985,-.044,.428],kneeOut:-.085,toe:1.04,poleL:[-.75,.15,.29],poleR:[.75,.15,.29],packUp:0,packS:1,hang:[.50,.64]};
- const pose=(n,m,cam)=>{const q=RIDEFEEL.at(n-HERWAY.OFF),P=HERLIFE.pose(n,RIDEFEEL.bend({...SIT},q,1),m);return RIDEFEEL.away(P,m,cam);};
+ const pose0=(n,m,cam)=>{const q=RIDEFEEL.at(n-HERWAY.OFF),P=HERLIFE.pose(n,RIDEFEEL.bend({...SIT},q,1),m);return RIDEFEEL.away(P,m,cam);};
+ // her head never whips round: its angles are the mean over twelve pictures before and after (where a thing passes close by, or two limits of the neck take turns, it turned up to eight degrees in one picture)
+ const HT=[-12,-9,-6,-3,0,3,6,9,12].map(k=>[k,Math.cos(k*PI/30)**2]),HW=HT.reduce((a,[,w])=>a+w,0);
+ const pose=(n,m,cam)=>{const P=pose0(n,m,cam),o={hyaw:0,hpitch:0,hroll:0};for(const[k,w]of HT){const x=clamp(n+k,0,N),Q=k?pose0(x,place(x),L2.cam(x)):P;for(const a in o)o[a]+=(Q[a]||0)*w/HW;}return Object.assign(P,o);};
  const place=n=>{const h=L2.her(clamp(n,0,N)),m=h.rot.slice();m[12]=h.p[0];m[13]=h.p[1];m[14]=h.p[2];m[3]=m[7]=m[11]=0;m[15]=1;return m;};
  // ---- a long stretch without a seam out of a short one: two players, each goes on evenly through a piece of the film, and while the one goes back to a new beginning the other is heard alone. -> [[picture, share], [picture, share]]
  const hs=i=>{const q=Math.sin(i*127.1+17.3)*43758.5453;return q-Math.floor(q);};
