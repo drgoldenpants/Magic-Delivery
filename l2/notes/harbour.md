@@ -1,0 +1,19 @@
+# S5, the sky harbour (2700-3450)
+
+Files: `l2/src/35a` shapes (HB collects triangles, HSHIP airships), `35b` piers, masts, cranes, `35c` linen shader, `35d` ground plan (all places and times in one object HBPLAN), `35e` what moves (ropes, pennants, gulls, lamps, steam). Everything is a pure function of n.
+
+- Mist top y 120, decks y 215, 290, 370, wind from the north, ships nose north at the mast.
+- Way and eye: see the comments in the message to the way helper; numbers that count will be in `10_way.js`.
+- Ropes: each has a fixed length; the ship rides on the wind, so a rope sags (`sqrt(3/8 d (l-d))`) or is drawn tight. Let go, its end swings under the ship.
+- Casting off: west ship 3232, east ship 3360. Gangways drawn in before, propellers start before.
+- Linen: the ray of the low sun is followed back through the hull; rings and long bars of the far side throw soft shadows on the near skin, whose own bars stand dark before it.
+- Gas: striped ship 180 x 40 m, about 136 000 m3, carries about 140 t with hydrogen-like gas: car, engines and frame fit in that.
+- `l2/key/S5.jpg` = picture 2930, drawn with a stand-in for sky, mist, materials and light; girl and cat are the ones of level 1 in a borrowed pose.
+
+## State in the common page
+- `35f_harbour_draw.js` puts the harbour on `L2.add` (2600-3620). `HBPLAN.P/O/yaw` move the whole block; `HBPLAN.w(p)` turns a harbour place into a world place.
+- Fitted to the third version of the way: along pier 1 with the striped ship on her right 2860-3040, beside pier 2 and under the freighter's gondola 3140-3250, between the two that cast off (3232 and 3360) 3300-3400. If the way changes there, piers 2 to 4 have to follow.
+- `35g_harbour_machines.js`: engines (flywheel 64 pictures a turn, crank, rod, governor), trains of wheels 18/80/48 teeth, winches 18/32, balls of gas, dials that show the hour of the flight. All are functions of n only.
+- Every ship has a boiler with gauges behind the gondola, steam pipes along the keel, and four rudders on hinges (`HBPLAN.helm`).
+- Key picture: picture 3345.
+- Measured with stand-in girl: nearest fixed or moving thing to the eye 6.8 m (a rope, 3278), to her 7.6 m; the wheels, engines and boilers are not in that measurement.
