@@ -38,8 +38,8 @@ const ENW={
   for(const s of[-1,1]){const z0=C.z0-8,z1=C.z0+(C.N-1)*C.dz+8;
    // walk along the cylinders with stairs, main steam pipe over them, drain below
    S.at(M.basis([0,0,-s],[0,1,0],[-s,0,0],[s*(C.x-3.1),0,0]),q=>H.walk(q,-s*(s>0?z1:z0),-s*(s>0?z0:z1),20.2,2.2,{br:6.25,rv:.5}));
-   S.pipe(K.copper,[[s*(C.x+5.4),31.2,z0],[s*(C.x+5.4),31.2,z1+20]],1.05,{fl:K.brass,every:6.25,seg:24});for(let z=z0+3;z<z1;z+=12.5)S.bar(K.green,[s*(C.x+5.4),30,z],[s*42,28,z],.3,.5,[0,1,0],.05);
-   S.pipe(K.iron,[[s*(C.x-6.3),1.1,z0],[s*(C.x-6.3),1.1,z1+20]],.55,{every:6.25,seg:14});
+   S.pipe(K.copper,[[s*(C.x+5.4),31.2,z0],[s*(C.x+5.4),31.2,211]],1.05,{fl:K.brass,every:6.25,seg:24});for(let z=z0+3;z<z1;z+=12.5)S.bar(K.green,[s*(C.x+5.4),30,z],[s*42,28,z],.3,.5,[0,1,0],.05);
+   S.pipe(K.iron,[[s*(C.x-6.3),1.1,z0],[s*(C.x-6.3),1.1,211]],.55,{every:6.25,seg:14});
    for(let i=0;i<C.N;i++){const z=C.z0+(i+.5)*C.dz;H.lamp(S,G,LL,[s*(C.x-5.4),22.9,z],1.35,{});S.bar(K.brass,[s*(C.x-5.3),20.2,z],[s*(C.x-5.4),22.6,z],.09,.09,[1,0,0],.02);}
    for(let i=0;i<C.N;i+=2){const z=C.z0+i*C.dz+6.25;H.lamp(S,G,LL,[s*(C.x-6.6),6.4,z+3],1.6,{});S.lathe(K.green,[s*(C.x-6.6),0,z+3],[0,1,0],[[0,.5],[.3,.5],[.4,.3],[1.2,.2],[1.4,.26],[1.5,.13],[5.5,.09],[5.6,.2],[5.8,.2],[5.9,.1]],12);}}
   // bearings of all shafts: a block with a brass bush at both ends, held from the wall or by girders

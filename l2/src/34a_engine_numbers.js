@@ -51,7 +51,11 @@ const ENG=(()=>{
  const f8=E.on(f4,'front8',.24,42,-1.9,{b:.6,style:'pinion',mat:'steel'}),f9=U(f8,'front9',84,158,{b:.55,k:6,mat:'brass'}),f10=E.on(f2,'front10',.24,36,-1.9,{b:.6,style:'pinion',mat:'steel'}),f11=U(f10,'front11',76,104,{b:.55,k:6,style:'curved',mat:'brass'});
  // ---- right (wall +x): cross shaft high up, the wheel of the clock, the escape wheel and the pendulum of 40 m
  const d1=storey('cross2',.48,30,131,{b:1.5,style:'bevel',bev:1,mat:'steel'}),d2=E.bevel(d1,'cross2b',30,[1,0,0],{mat:'steel',b:1.5});
- const e1=E.on(d2,'right1',.54,60,32,{b:1.4,k:8,mat:'brass'}),e2=U(e1,'right2',34,200,{k:5,style:'holes',mat:'green'}),e3=U(e1,'right3',44,-38,{k:6,style:'curved',mat:'brass'}),e4=U(e3,'right4',30,-80,{k:5,mat:'iron'}),e5=U(e2,'right5',52,262,{k:6,mat:'brass'}),e6=U(e1,'right6',28,80,{k:5,mat:'brass',style:'holes'});
+ const e1=E.on(d2,'right1',.54,60,32,{b:1.4,k:8,mat:'brass'}),e2=U(e1,'right2',34,200,{k:5,style:'holes',mat:'green'}),e3=U(e1,'right3',44,-38,{k:6,style:'curved',mat:'brass'}),e4=U(e3,'right4',30,-80,{k:5,mat:'iron'}),e5=U(e2,'right5',52,262,{k:6,mat:'brass'}),e6=U(e1,'right6',28,62,{k:5,mat:'brass',style:'holes'});
+ // ---- left (wall -x): the crown of the cross shaft to the right drives a second one, opposite (at right angles the two bevels would bite each other)
+ const l0=E.bevel(d1,'cross3b',30,[-1,0,0],{mat:'steel',b:1.5}),l1=E.on(l0,'left1',.5,60,31,{b:1.4,k:8,style:'curved',mat:'brass'}),l2=U(l1,'left2',36,58,{k:6,mat:'green'}),l3=U(l1,'left3',48,200,{k:6,mat:'iron'}),l4=U(l3,'left4',28,104,{k:5,style:'holes',mat:'brass'}),l5=U(l2,'left5',44,-22,{k:6,style:'curved',mat:'brass'}),l6=U(l1,'left6',20,-68,{k:5,style:'holes',mat:'steel'}),l7=U(l6,'left7',52,-34,{k:6,mat:'brass'}),l8=U(l3,'left8',36,285,{k:5,mat:'brass'});
+ // ---- behind (over the arch to the nave): the crown of the cross shaft ahead drives one back
+ const h0=E.bevel(c1,'cross4b',30,[0,0,1],{mat:'steel',b:1.5}),h1=E.on(h0,'back1',.54,60,31,{b:1.4,k:8,mat:'green'}),h2=U(h1,'back2',30,205,{k:5,style:'holes',mat:'brass'}),h3=U(h2,'back3',40,112,{k:6,style:'curved',mat:'iron'}),h4=U(h1,'back4',26,-25,{k:5,mat:'brass'}),h5=U(h4,'back5',40,50,{k:6,mat:'brass'}),h6=U(h1,'back6',36,80,{k:6,style:'curved',mat:'brass'}),h8=U(h6,'back8',44,38,{k:6,mat:'iron'}),h9=U(h6,'back9',52,152,{k:7,mat:'brass'}),h7=U(h2,'back7',28,268,{k:5,mat:'green'});
  // pendulum: 384 pictures there and back, so its length follows: g (T/2 pi)^2 = 40.7 m to the middle of the bob
  E.PEN={p:[33.5,140.6,0],T:384,L:9.81*(384/30/TAU)**2,A:rad(10.5),axis:[1,0,0]};
  E.pend=n=>E.PEN.A*cos(TAU*(n-E.N0)/E.PEN.T);
@@ -60,8 +64,9 @@ const ENG=(()=>{
  for(const q of[g0,g2])shaft(q.id,q,V.add(q.c,[0,0,-3]),V.add(q.c,[0,0,10]),.75);
  shaft('axle',g1,[0,G1.y,34],[0,G1.y,4.4],1.35);shaft('main',b2,[0,-3,0],[0,164,0],1.7,{main:1});
  shaft('cross1',c2,V.add(c2.c,[0,0,1.5]),[0,c2.c[1],-42],.62);shaft('cross2',d2,V.add(d2.c,[-1.5,0,0]),[42,d2.c[1],0],.62);
+ shaft('cross3',l0,V.add(l0.c,[1.5,0,0]),[-42,l0.c[1],0],.62);shaft('cross4',h0,V.add(h0.c,[0,0,-1.5]),[0,h0.c[1],42],.62);
  for(const[q,a,b]of[[s1a,-3,9],[s1b,-3,4],[s2a,-8,4],[s2b,-4,4],[s3a,-4,4],[s3b,-4,4],[s4a,-4,4],[s4b,-4,4],[t1a,-3,3],[t1b,-3,3],[t2a,-3,3]])shaft(q.id,q,V.mad(q.c,q.a,a),V.mad(q.c,q.a,b),q.m>.4?.45:.24);
- for(const q of[rg,f2,f3,f4,f5,f6,f7,f9,f11,e2,e3,e4,e5,e6]){const w=abs(q.a[2])>.9?[0,0,-1]:[1,0,0],o=42-abs(V.dot(q.c,w));shaft(q.id,q,V.mad(q.c,w,-(q.m<.3?1:2.4)),V.mad(q.c,w,o),q.m>.4?.42:.24);}
+ for(const q of[rg,f2,f3,f4,f5,f6,f7,f9,f11,e2,e3,e4,e5,e6,l2,l3,l4,l5,l6,l7,l8,h2,h3,h4,h5,h6,h7,h8,h9]){const w=abs(q.a[2])>.9?[0,0,Math.sign(q.c[2])]:[Math.sign(q.c[0]),0,0],o=42-abs(V.dot(q.c,w));shaft(q.id,q,V.mad(q.c,w,-(q.m<.3?1:2.4)),V.mad(q.c,w,o),q.m>.4?.42:.24);}
  // crank k of side s: angle of its crank pin about +z, height of its crosshead. Six and six make one even wave
  E.crank=(s,k,n)=>{const q=s>0?cr:cl,a=E.ang(q,n)+PI/2+k*rad(150),c=E.CR,x=c.r*cos(a),y=c.r*sin(a);return{a,z:c.z0+k*c.dz,pin:[s*KX+x,c.y+y],head:c.y+y+sqrt(c.L*c.L-x*x)};};
  // tooth: involute, pressure angle 20 degrees. half(z, rho/m) = half the angle of a tooth at that radius, in radians; bl: play
