@@ -1,26 +1,9 @@
-// What lies over the thing? Puts up strip, letter (first try, second try), toast and Faster on every size and measures them against the click tracks:
-// node tools/game/test_cover.mjs [out.json] [sizes]. Share of the thing's area under each, per picture; and how long. About a minute
-import fs from 'node:fs'; import { open, serve, S, T, SIZES, at } from './test_lib.mjs';
-const out = process.argv[2], sizes = (process.argv[3] || Object.keys(SIZES).join()).split(','), s = await serve(), res = [];
-const share = (l, b, W, H) => { let a = 0, u = 0; for (let i = 0; i < 48; i++) for (let j = 0; j < 27; j++) { const x = (i + .5) / 48 * W, y = (j + .5) / 27 * H; if (l.some(([ex, ey, rx, ry, d]) => { const t = d * Math.PI / 180, p = x - ex * W, q = y - ey * H, m = p * Math.cos(t) + q * Math.sin(t), n = -p * Math.sin(t) + q * Math.cos(t); return (m / (rx * W)) ** 2 + (n / (ry * H)) ** 2 <= 1; })) { a++; if (x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h) u++; } } return a ? u / a : 0; };
-await Promise.all([0, 1].map(async lane => { for (const size of sizes.filter((_, i) => i % 2 === lane)) {
-  const g = await open({ size, url: `http://127.0.0.1:${s.port}/`, hash: '#debug' }), p = g.p; await p.evaluate(() => MD.start()); await g.until(() => MD.clip === 'flight_1');
-  for (let i = 0; i < 5; i++) for (const tries of [0, 1]) {
-    const r = S.rounds[i];
-    const m = await p.evaluate(async ([i, tries, V, wrong]) => {
-      const z = ms => new Promise(r => setTimeout(r, ms)), $ = q => document.querySelector(q), st = $('.stage').getBoundingClientRect();
-      const b = q => { const e = $(q); if (!e || e.hidden || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { x: r.x - st.x, y: r.y - st.y, w: r.width, h: r.height }; };
-      MD.setRound(i); MD.to(V); await z(500); while (MD.V < V) await z(50); MD.player.pause(true); await z(60);
-      const o = { stage: { w: st.width, h: st.height } }; for (const e of document.querySelectorAll('.card,.strip,.toast')) e.style.animation = 'none';
-      o.strip = b('.strip'); o.stamps = b('.found'); o.fast = (() => { $('.btn.fast').hidden = false; const q = b('.btn.fast'); $('.btn.fast').hidden = true; return q; })();
-      for (const q of ['.btn.sound', '.btn.full', '.btn.home']) o[q.slice(5)] = b(q);
-      $('.strip').click(); await z(30); if (tries) { $('.card .hint').hidden = false; $('.card .hint').textContent = MD.graph.rounds[i].hint; } await z(80); o.card = b('.card');
-      const c = $('.card'); o.cardcut = c.scrollHeight > c.clientHeight + 1; const cr = c.getBoundingClientRect(); o.cardout = cr.top < 0 || cr.bottom > innerHeight || cr.right > innerWidth;
-      c.click(); const t = $('.toast'); t.textContent = wrong; t.hidden = false; await z(30); o.toast = b('.toast'); t.hidden = true; MD.player.pause(false); return o;
-    }, [i, tries, r.from - 6, S.wrong.concat(Object.values(S.others)).sort((a, b) => b.length - a.length)[0]]);
-    const W = m.stage.w, H = m.stage.h;
-    for (const what of ['strip', 'stamps', 'fast', 'sound', 'full', 'home', 'card', 'toast']) { if (!m[what] || (tries && what !== 'card')) continue; let max = 0, sum = 0, n = 0, half = 0, most = 0; for (let V = r.from; V < r.B; V += 4) { const l = at(r.id, V); if (!l.length) continue; const q = share(l, m[what], W, H); n++; sum += q; if (q > max) { max = q; most = V; } if (q > .5) half++; } if (max > .02) res.push({ size, id: r.id, what: what + (what === 'card' && tries ? '+hint' : ''), max: +max.toFixed(2), atV: most, mean: +(sum / n).toFixed(2), halfTime: +(half / n).toFixed(2) }); }
-    if (m.cardcut || m.cardout) res.push({ size, id: r.id, what: 'card' + (tries ? '+hint' : '') + (m.cardcut ? ' text cut' : '') + (m.cardout ? ' outside window' : '') });
-  }
-  await g.close(); } }));
-for (const r of res) console.log(Object.values(r).join('  ')); if (out) fs.writeFileSync(out, JSON.stringify(res)); s.close(); process.exit(0);
+// How long is each thing under the clock, the number or the words? By the outlines and the window of pan.json:  node tools/game/test_cover.mjs   half a minute
+import fs from 'node:fs'; import { serve, open, S, SIZES } from './test_lib.mjs'; const srv = await serve(), url = `http://127.0.0.1:${srv.port}/`, dir = new URL('../../game/play/tracks/', import.meta.url), J = n => JSON.parse(fs.readFileSync(new URL(n + '.json', dir))), pan = J('pan');
+const inPoly = (q, x, y) => { let c = false; for (let i = 0, j = q.length - 2; i < q.length; j = i, i += 2) if ((q[i + 1] > y) !== (q[j + 1] > y) && x < (q[j] - q[i]) * (y - q[i + 1]) / (q[j + 1] - q[i + 1]) + q[i]) c = !c; return c; };
+for (const size of Object.keys(SIZES)) { const g = await open({ size, url, hash: '#debug' }), [w, h] = SIZES[size]; await g.p.waitForFunction(() => MD.loaded.some(x => x.name === 'flight_1' && x.state === 'ready')); await g.p.evaluate(() => MD.to(300)); await g.p.waitForTimeout(1800);
+  const B = await g.p.evaluate(() => Object.fromEntries([['clock', '.btn.slow'], ['number', '.tries'], ['words', '.game>.clue']].map(([n, s]) => { const r = document.querySelector(s).getBoundingClientRect(); return [n, [r.x, r.y, r.width, r.height].map(Math.round)]; }))), hit = await g.p.evaluate(B => Object.fromEntries(Object.entries(B).map(([n, b]) => [n, document.elementFromPoint(b[0] + b[2] / 2, b[1] + b[3] / 2).closest('button,.clue,.tries,.stage').className])), B); console.log(size, JSON.stringify(B), 'a tap there goes to', JSON.stringify(hit)); await g.close();
+  const PW = Math.max(w, h * 16 / 9), PH = PW * 9 / 16; for (const r of S.rounds) { const t = J(r.id), n = { clock: 0, number: 0, words: 0 }, vs = { clock: [], number: [], words: [] }; let seen = 0; for (let V = r.from; V < r.B; V += 4) { const L = t.poly.list[Math.max(0, Math.min(t.poly.list.length - 1, Math.round((V - t.poly.from) / t.poly.step)))]; const c = Object.keys(S.clips).find(c => /^flight/.test(c) && V >= S.clips[c].from && V < S.clips[c].from + S.clips[c].n), a = pan.clips[c], k = Math.min(a.length - 1, Math.round((V - S.clips[c].from) / pan.step)), m = Math.max(w / 2 / PW, Math.min(1 - w / 2 / PW, a[k])), X0 = m * PW - w / 2, Y0 = (PH - h) / 2; let all = 0; const under = { clock: 0, number: 0, words: 0 };
+      for (let x = 3; x < w; x += 8) for (let y = 3; y < h; y += 8) if (L.some(q => inPoly(q, (x + X0) / PW * 1e4, (y + Y0) / PH * 1e4))) { all++; for (const b in B) if (x >= B[b][0] && x < B[b][0] + B[b][2] && y >= B[b][1] && y < B[b][1] + B[b][3]) under[b]++; } if (all) seen++; for (const b in under) if (all && under[b] / all > .4) { n[b]++; vs[b].push(V); } }
+    for (const b in n) if (n[b]) console.log('   ', r.id, `more than 40 % of what the window shows is under the ${b}: ${(n[b] * 4 / 30).toFixed(1)} s of ${(seen * 4 / 30).toFixed(1)} s, V ${vs[b][0]}..${vs[b][vs[b].length - 1]}`); } }
+srv.close(); process.exit(0);

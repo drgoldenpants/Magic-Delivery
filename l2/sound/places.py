@@ -109,8 +109,11 @@ def high():
     a,b=3440,4110; n=pics(a,b); y=nz(len(n),300,50,260)*(.55+.45*np.sin(TAU*(n-3488)/96)); src(y,a,"whale",-31,45.,far=1.6)                                      # the great body
     for q in range(3488,4000,96): ev(whoosh(2.3,70,420,301+q%5),q-34,-23,'whale',45.)                                      # its fins row
     for i,q in enumerate((3576,3640,3724,3790,3846)): ev(creak(1.5,11+i,17+i,310+i),q,-26,'whale',45.)                     # copper plates
-    for q,l in ((3680,-16.5),(4064,-21)): x=puff(2.4,300,5200,320+q%3,.10); ev(x+.6*puff(2.4,110,500,323,.08) if q<4000 else band(x,90,750),q,l+(0 if q<4000 else 6),'whale',45.,bus='open' if q<4000 else 'hall')                 # it blows; the second time from inside the cloud, dull
-    n=pics(3850,3990); w=nz(len(n),330,120,700); bed(w,3850,((3850,-52),(3890,-30),(3930,-31),(3990,-52)))                 # cloud
+    for q,l in ((3680,-16.5),(4064,-21)): x=puff(2.4,300,5200,320+q%3,.10); ev(x+.6*puff(2.4,110,500,323,.08) if q<4000 else band(x,90,750),q,l+(0 if q<4000 else 6),'whale',45.,bus='open' if q<4000 else 'hall')                 # it blows; the second time far off, dull
+    r=np.random.default_rng(361); O=[(float(r.uniform(-1,1))*11,int(i)) for i in range(13)]                                 # the flock: thirteen with wings of linen, one stroke in 32 pictures, each a little off the others
+    for off,i in O:
+        for q in range(3424,3920,32): ev(whoosh(.62,150,900,340+i%6),q+off-8,-33.5,'flock',42.); ev(clank(520+35*(i%5),.16,346+i,.7),q+off+7,-41,'flock',42.)
+    n=pics(3930,4070); w=nz(len(n),330,120,700); bed(w,3930,((3930,-52),(3975,-30),(4025,-31),(4070,-52)))                 # cloud
 def garden():
     g,o=GATE['garden']; r=np.random.default_rng(350)
     for i in range(3):                                                                                                      # three fountains in the long pond: she flies over them
@@ -131,6 +134,10 @@ def clock():
     n=pics(4640,5200); r=nz(len(n),410,60,340)*(.7+.3*np.sin(TAU*n/16)); src(r,4640,"clock",-33,68.)
     for i,q in enumerate((4928,4936,4944,4952)): ev(clank(240+20*i,.4,420+i),q,-27,'clock',68.,'hall')                      # hatches
     ev(creak(.9,20,34,425),4932,-28,'clock',68.); r=np.random.default_rng(430)
+    for j,x in enumerate((-.50,-.74,-.36,-.86,-.60,.66,-.62,-.90,.80)):                                                       # nine of them stay beside her (ALONG in 38d_doves.js): a few beats, then they glide
+        q=5090+j*11.
+        while q<5390:
+            s=float(r.uniform(.5,1.1)); t=T(s); f=float(r.uniform(8,10.5)); y=nz(len(t),480+j,450,3000)*np.maximum(0,np.sin(TAU*f*t))**4*np.sin(np.pi*t/s)**.6; ev(ends(y,.002,.05),q,-38.5-10*max(0,(q-5270)/130),pan=x*.8); q+=s*30+float(r.uniform(18,70))
     for q in STROKE: ev(puff(1.1,900,5200,427,.05),q+1,-30,'clock',68.)                                                     # steam out of the tower at every stroke
     for j in range(12):                                                                                                     # twelve small bells swing on the tower, soft, in the five notes that fit everywhere
         for k in range(6 if j%2 else 5):
