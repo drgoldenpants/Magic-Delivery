@@ -59,7 +59,7 @@ class ENS{constructor(){this.vb=[];this.ib=[];this.nv=0;this.ni=0;this.m=null;th
   for(let l=0;l<3;l++)g.enableVertexAttribArray(l);g.vertexAttribPointer(0,3,g.FLOAT,false,20,0);g.vertexAttribPointer(1,4,g.INT_2_10_10_10_REV,true,20,12);g.vertexAttribPointer(2,4,g.UNSIGNED_BYTE,false,20,16);g.bindVertexArray(null);
   return{vao,idx,tris:idx/3,draw(){g.bindVertexArray(vao);g.drawElements(g.TRIANGLES,idx,g.UNSIGNED_INT,0);}};}
 }
-ENS.Q=1<<14;ENS.M={brass:0,gun:1,iron:2,steel:3,green:4,redgold:5,brick:6,stone:7,wood:8,lamp:9,window:10,oil:11,copper:12,gilt:13,plate:14,dial:15,slate:16,tile:17,bob:18};
+ENS.Q=1<<14;ENS.M={brass:0,gun:1,iron:2,steel:3,green:4,redgold:5,brick:6,stone:7,wood:8,lamp:9,window:10,oil:11,copper:12,gilt:13,plate:14,dial:15,slate:16,tile:17,bob:18,floor:19};
 
 // ---- wheel q of the train (34a) as a body about local z, tooth 0 on +x
 function engineWheel(q){let h=q.b/2;const S=new ENS(),K=ENS.M,m=q.m,z=q.z,R=q.r,b=q.b,rr=R-ENG.DE*m,rt=max(.32*m,R*.035),ri=rr-rt*1.5,c=min(.05*m+.01,.06),big=q.id==='great';

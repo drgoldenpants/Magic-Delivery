@@ -5,7 +5,7 @@
 //  ENG.ang(q,n)   angle of a wheel (or shaft) at picture n     ENG.mat(q,n)  its matrix (tooth 0 lies on local +x, axis = local +z)
 //  mesh rule: at the point of contact a tooth of one stands in the middle of a gap of the other, both rims run the same way with the same speed; bevels too
 const ENG=(()=>{
- const E={C:[404.8,0,-1415.4],T:96,N0:1952,RISE:1995,WH:[],BY:{},SH:[],LINK:[],TOWER:{h:46,wall:4,top:172},NAVE:{h:42,z0:46,z1:214,top:66}};
+ const E={FL:3.6/* floor of the halls: the city's ground lies at 3.2 under it */,C:[404.8,0,-1415.4],T:96,N0:1952,RISE:1995,WH:[],BY:{},SH:[],LINK:[],TOWER:{h:46,wall:4,top:172},NAVE:{h:42,z0:46,z1:214,top:66}};
  {const f=[-sin(rad(3)),0,-cos(rad(3))]/* a little left of north: the sun of 2150-2300 then stands behind the great wheel, right of its axle */,z=V.mul(f,-1),x=[-f[2],0,f[0]];E.W=M.basis(x,[0,1,0],z,E.C);E.fwd=f;}
  const dir=(q,t)=>V.add(V.mul(q.u,cos(t)),V.mul(q.v,sin(t))),X=[1,0,0],Y=[0,1,0],Z=[0,0,1];E.dir=dir;
  const angOf=(q,d)=>Math.atan2(V.dot(d,q.v),V.dot(d,q.u));

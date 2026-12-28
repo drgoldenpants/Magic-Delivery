@@ -67,6 +67,20 @@ void main(){int m=int(vM+.5);vec3 N=normalize(vN),V=normalize(uEye-vP),r=vR+vA.y
  else if(m==14){F0=vec3(.12,.12,.115);mt=1.;vec2 f=fract((mat2(.707,.707,-.707,.707)*vR.xz)*vec2(4.,8.))-.5;float k=smoothstep(.30,.20,length(f*vec2(.8,1.7)));k*=smoothstep(30.,8.,dist);F0+=.18*k;ro=mix(.45,.30,k);al=vec3(.0);F0*=mix(1.,.5,grime);}
  else if(m==15){al=vec3(.78,.74,.62);ro=.15;F0=vec3(.05);bk=.0;}
  else if(m==16&&vN.y>.5){vec2 q=vR.xz/vec2(.30,.20);float w=floor(q.y);q.x+=.5*mod(w,2.);vec2 i_=floor(q),f_=abs(fract(q)-.5);float lod=smoothstep(60.,14.,dist),h=h12(ivec2(i_)+77),j=smoothstep(.36,.49,max(f_.x,f_.y));al=mix(vec3(.085,.080,.078),vec3(.155,.142,.132),mix(.5,h,.3+.7*lod))*(.65+.7*a.b);al*=mix(1.,.45,j*lod);float wet=smoothstep(.54,.68,a.r*.6+c.b*.4);ro=mix(.72,.16,wet);al*=1.-.45*wet;F0=vec3(.04);bk=.12*(1.-wet);}
+ else if(m==19){// floor of the halls: large iron plates in two colours, brass let in along the lane and across it at every bay, a pale bed of setts under the rails; worn smooth, so that the lamps and the sun in the great wheel draw streaks on it
+  vec2 u=vP.xz;float px=max(uPz*dist/max(.12,V.y),1e-3),ax=abs(u.x);bool nave=u.y>46.;vec2 s=vec2(ax<13.?3.25:3.6,3.125),g=u/s,id=floor(g),f=abs(fract(g)-.5);float h=h12(ivec2(id)+ivec2(400)),lod=smoothstep(s.x*.45,s.x*.12,px),ch=mod(id.x+id.y,2.);
+  float jt=(.5-max(f.x,f.y))*s.y,jn=(1.-smoothstep(.03,.03+max(.05,px),jt))*min(1.,.08/px+.15);
+  al=mix(vec3(.030,.040,.040),mix(vec3(.018,.026,.028),vec3(.060,.066,.060),ch),.25+.75*lod);al*=.7+.6*mix(.5,h,lod);al*=mix(1.,.35,jn);ro=mix(.20,.40,grime)+.10*(h-.5)*lod+.2*jn;F0=vec3(.10);
+  float wb=max(.16,px*.5),br=nave?smoothstep(wb+px,wb,abs(ax-13.4))+.6*smoothstep(wb*.5+px,wb*.5,abs(ax-14.2))+smoothstep(wb+px,wb,abs(abs(fract((u.y-45.5)/12.5)-.5)*12.5-6.25+wb))*step(ax,13.4):smoothstep(wb+px,wb,abs(length(u)-30.))+smoothstep(wb+px,wb,abs(length(u)-22.));br=min(br,1.)*min(1.,.32/px);
+  if(nave){float bd=smoothstep(1.55+px*.5,1.55-px*.5,abs(ax-9.));vec2 q=u/vec2(.62,.34);q.x+=.5*mod(floor(q.y),2.);float hs=mix(.5,h12(ivec2(floor(q))+900),smoothstep(.5,.12,px));vec3 st=mix(vec3(.085,.078,.066),vec3(.165,.150,.125),hs)*(.6+.8*a.b);st*=mix(1.,.5,smoothstep(.55,.35,abs(abs(ax-9.)-.75))*.6);al=mix(al,st,bd);ro=mix(ro,.55,bd);F0*=mix(1.,.5,bd);}
+  al=mix(al,vec3(.02),br);F0=mix(F0,vec3(.80,.56,.24),br*.9);ro=mix(ro,.30,br);bk=0.;
+  if(nave&&!out_){vec3 r_=reflect(-V,N);r_.y=max(r_.y,.05);r_=normalize(r_+vec3(b.b-.5,0.,c.b-.5)*.05);vec2 dr=normalize(r_.xz+1e-4),e;float fr=mix(.10,1.,pow(1.-max(.03,V.y),4.))*mix(1.,.30,min(1.,jn))*(1.3-ro),k=0.;
+   for(int i=0;i<2;i++){float hh=(i==0?22.9:6.4)-vP.y,X=i==0?28.1:26.9,pz=i==0?12.5:25.,z0=i==0?64.25:67.25;vec2 q=u+r_.xz/r_.y*hh;e=vec2(abs(q.x)-X,(fract((q.y-z0)/pz+.5)-.5)*pz);if(q.y>206.||q.y<54.)continue;e.x*=sign(q.x);float al_=dot(e,dr),ac=dot(e,vec2(-dr.y,dr.x)),w=.45+hh*ro*.10,l=w*(1.6/max(.25,r_.y));k+=exp(-ac*ac/(w*w)-al_*al_/(l*l))*.45/(w);}
+   em+=vec3(9.,4.9,1.75)*k*fr*1.5;
+   // pools of light round the standing lamps
+   vec2 p2=vec2(ax-26.9,(fract((u.y-67.25)/25.+.5)-.5)*25.);float d2=dot(p2,p2)+7.8;em+=al*vec3(7.5,3.9,1.35)*40./(d2*sqrt(d2))*2.8*1.4*step(54.,u.y);
+   // the round of the great wheel with the sun behind it
+   if(r_.z<0.){vec3 h_=vP+r_*((46.-vP.z)/r_.z);float d_=length(h_.xy-vec2(0.,44.));em+=fr*uSunC*.045*smoothstep(33.,18.,d_)*(.5+.5*smoothstep(.4,.6,a.b*.5+b.b*.5));}}}
  else{al=vec3(.06,.065,.07);ro=.6;}
  // nothing narrower than a pixel may shine: it would be hit in one picture and missed in the next
  float fk=1.;if(vW>50.)ro=max(ro,mix(.5,ro,smoothstep(.6,2.,(vW-100.)/(uPz*dist))));/* bars that were made thicker keep their colour */else if(vW!=0.){float k=fk=smoothstep(.5,2.2,abs(vW)*(.25+.75*abs(dot(N,V)))/(uPz*dist));ro=mix(max(ro,.62),ro,k);F0*=mix(.35,1.,k);}
