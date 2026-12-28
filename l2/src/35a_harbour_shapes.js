@@ -62,6 +62,7 @@ const HSHIP={
   for(let q=0;q<4;q++)b.at(M.rz(q*PI/2),b=>{const z0=.36*L,z1=.545*L,zr=.605*L,H=R*1.02,y=(z,t)=>mix(r(min(z,.595*L))-.3,H*sstep(z0-.03*L,z0+.09*L,z),t),T=(z,t)=>.55*(1-.65*t)*sin(PI*clamp((z-z0+1)/(zr-z0+2)))+.10;
    for(const s of[1,-1])b.sheet((u,v)=>{const z=mix(z0,z1,u);return[s*T(z,v),y(z,v),z];},18,10,'finlinen',1,z1-z0,H);
    for(let i=0;i<=6;i++){const z=mix(z0+.03*L,z1,i/6);b.bar([0,y(z,.0),z],[0,y(z,1)+.15,z],.16+2*T(z,.5),.10,'wood');}
+   for(let i=0;i<9;i++){const z=mix(z0+.05*L,z1-.4,i/8);for(const s of[1,-1]){const P=[];for(let j=0;j<=8;j++){const t=j/8;P.push([s*(T(z,t)+.03),y(z,t),z]);}b.tube(P,.055,4,'wood');}}for(const t of[.3,.6])for(const s of[1,-1]){const P=[];for(let j=0;j<=10;j++){const z=mix(z0+.05*L,z1,j/10);P.push([s*(T(z,t)+.03),y(z,t),z]);}b.tube(P,.05,4,'wood');}for(const z of[.44*L,.52*L])for(const s of[1,-1])b.tube([[0,y(z,.86),z],[s*r(z)*.72,r(z)*.70,z]],.035,4,'steel');
    b.bar([0,y(z0+.10*L,1),z0+.10*L],[0,y(z1,1),z1],.42,.30,'wood');b.tube([[0,r(z1),z1+.2],[0,H+.7,z1+.2]],.16,8,'steel');});
   // belly: keel of lattice work, and curtains of ropes that carry the car
   const kz0=-.27*L,kz1=.34*L,kn=22;for(let i=0;i<kn;i++){const za=mix(kz0,kz1,i/kn),zb=mix(kz0,kz1,(i+1)/kn),A=[0,-r(za)-1.5,za],B=[0,-r(zb)-1.5,zb];b.bar(A,B,.26,.26,'iron');for(const s of[1,-1]){const c=on(za,PI-s*.085*20/R,.02),d=on(zb,PI-s*.085*20/R,.02);b.bar(c,d,.18,.18,'iron');b.bar(A,c,.12,.12,'iron');b.bar(A,d,.09,.09,'iron');}}
