@@ -1,6 +1,6 @@
 // S3: the brass near her: portals of pipes over the river with meshing wheels and lit dials, valve stands on the banks, boilers in the aisles, the wheels of the crane. Shapes of the kit, light of the hall
 // a shape of the kit into the hall's own form; map: other materials for some of its own
-F3.KM={0:9,1:18,2:18,3:1,4:7,5:2,6:3,7:1,8:14,9:2,10:13,11:17,12:10,13:14,14:8,15:21,16:21,17:9,18:12,19:17,20:17,21:13,22:12,23:3};
+F3.KM={0:9,1:18,2:18,3:1,4:7,5:2,6:3,7:1,8:14,9:2,10:13,11:17,12:10,13:14,14:8,15:12,16:21,17:9,18:12,19:17,20:17,21:13,22:12,23:3};
 FB.prototype.kit=function(g,m=M.id(),map={},q){const v=g.v,b=this.n,o=new KIT.Geo().add(g,m),w=o.v;for(let i=0;i<w.length;i+=14)this.vert([w[i],w[i+1],w[i+2]],[w[i+3],w[i+4],w[i+5]],[w[i+6],w[i+7],99,99],map[w[i+10]]??F3.KM[w[i+10]]??1,q??(w[i+13]*7.31%1));for(const k of o.i)this.i.push(k+b);return this;};
 F3.PORT=[[41.8,11.6],[76.2,11.6],[110.6,11.8],[145,12.4],[205,15.4-1.2]];   // portals: s, underside of the beam
 F3.VENT=[];                                                                  // where steam comes out: [x,y,s,start in pictures, period, size]
