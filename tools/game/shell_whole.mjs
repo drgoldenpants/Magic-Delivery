@@ -1,8 +1,9 @@
-// node tools/game/shell_whole.mjs [Mbit/s, 0 = no limit] [upright | pc] [second,seconds,silent|ends: the line is gone] [ok: the host can send parts of a file]: one whole flight in real time, nothing skipped, a finger on every second thing (4 min).
+// node tools/game/shell_whole.mjs [Mbit/s, 0 = no limit] [upright | pc] [more]: one whole flight in real time, nothing skipped, a finger on every second thing (4 min).
+// more: cut=<second>,<seconds>,silent|ends (the line is gone), parts (the host can send parts of a file), all (press every thing), over=<folder laid over game/play/>
 // Told: how long until the flight begins, every wait, what is loaded twice, most in memory, joins, how far the sound is from the picture.
 import { createRequire } from 'node:module'; import { serve } from './shell_serve.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const mbit = +process.argv[2] || 0, up = process.argv[3] !== 'pc', [from, secs, how] = (process.argv[4] || '').split(','), host = { rate: mbit * 125, shared: true, range: process.argv[5] || '', log: [] }, s = await serve(host), b = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] });
+const mbit = +process.argv[2] || 0, up = process.argv[3] !== 'pc', more = process.argv.slice(4), opt = k => (more.find(x => x.startsWith(k + '=')) || '').slice(k.length + 1), [from, secs, how] = opt('cut').split(','), host = { rate: mbit * 125, shared: true, range: more.includes('parts') ? 'ok' : '', extra: opt('over'), log: [] }, s = await serve(host), b = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] });
 const p = await (await b.newContext(up ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 720 } })).newPage(), bad = [], got = {};
 p.on('pageerror', e => bad.push(e.message)); p.on('requestfinished', r => { const m = r.url().match(/(media(?:_s)?\/\w+)\.mp4/); if (m) got[m[1]] = (got[m[1]] || 0) + 1; });
 if (how) setTimeout(() => { host.dead = how; setTimeout(() => { host.dead = ''; }, secs * 1000); }, from * 1000);
@@ -12,7 +13,7 @@ await p.evaluate(() => { const L = window.LOG = { waits: [], mem: 0, off: 0, sti
   const f = () => { const now = performance.now(), w = !document.querySelector('.loading').hidden && MD.state === 'play'; if (w && !wait) wait = now; if (!w && wait) { L.waits.push([MD.clip, Math.round(now - wait)]); wait = 0; }
     L.mem = Math.max(L.mem, MD.memory); if (MD.pic !== v) { v = MD.pic; at = now; } else if (MD.state === 'play') L.still = Math.max(L.still, now - at); if (MD.clip !== L.clips[L.clips.length - 1]) { L.clips.push(MD.clip); n = 0; } if (++n > 60 && MD.state === 'play' && MD.sound.off !== null) L.off = Math.max(L.off, Math.abs(MD.sound.off)); requestAnimationFrame(f); }; f(); });
 const ids = await p.evaluate(() => MD.graph.rounds.map(r => r.id)), hits = [];
-for (let i = 0; i < ids.length; i += 2) { // press where it lies deepest, as soon as it is well to be seen
+for (let i = 0; i < ids.length; i += more.includes('all') ? 1 : 2) { // press where it lies deepest, as soon as it is well to be seen
   const at = await p.waitForFunction(id => { if (MD.id !== id) return MD.graph.rounds.find(r => r.id === id).B <= MD.V ? 'gone' : false; const t = MD.thing, w = MD.view; return t && t.deep >= 8 && { X: (t.x - w.x) * w.w + innerWidth / 2, Y: (t.y - w.y) * w.h + innerHeight / 2 }; }, ids[i], { timeout: 240000, polling: 100 }).then(h => h.jsonValue());
   if (at !== 'gone') await (up ? p.touchscreen.tap(at.X, at.Y) : p.mouse.click(at.X, at.Y)); hits.push(ids[i] + (at === 'gone' ? ' gone by' : (await p.evaluate(() => MD.found)).includes(ids[i]) ? ' hit' : ' missed') + ' at V ' + await p.evaluate(() => MD.V));
 }

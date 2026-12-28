@@ -45,7 +45,7 @@ const tests = {
     }
   },
   async 'a press that arrives just after the thing has gone by, over a join, still delivers it; a later one does not'() {
-    for (const [wait, want] of [[0, 'right'], [70, 'right'], [350, 'not']]) { const { p, up, end } = await page(); await go(p, up); await p.evaluate(() => MD.to(590));
+    for (const [wait, want] of [[0, 'right'], [70, 'right'], [350, 'not']]) { const { p, up, end } = await page(); await p.route('**/stage1.json', async r => { const j = await (await r.fetch()).json(); delete j.rounds[1].until; await r.fulfill({ json: j }); }); await p.reload(); await go(p, up); await p.evaluate(() => MD.to(590)); // its time ends at the join, whatever `until` says today
       const r = await p.evaluate(async wait => { const frame = () => new Promise(requestAnimationFrame); let at = null; while (MD.clip !== 'flight_1' || MD.V < 594) await frame(); while (MD.clip === 'flight_1') { const V = MD.V; if (V >= 621) { const w = MD.view, t = MD.thing; if (t) at = { X: (t.x - w.x) * w.w, Y: (t.y - w.y) * w.h }; } // the place on the screen: the window moves over the join
           await frame(); }
         if (wait) await new Promise(z => setTimeout(z, wait)); const V = MD.V, w = MD.view, got = MD.tap(at.X / w.w + w.x, at.Y / w.h + w.y, 0); return { got, V, found: MD.found, left: MD.left, clip: MD.clip }; }, wait);
@@ -65,7 +65,7 @@ const tests = {
     const { p, up, end } = await page(); await go(p, up); const text = () => p.evaluate(() => { const c = document.querySelector('.game>.clue'); return c.hidden ? null : c.textContent + (c.classList.contains('is-leaving') ? ' (sinks)' : ''); });
     await until(p, () => !document.querySelector('.game>.clue').hidden); assert(await p.evaluate(() => MD.V) < 30); assert.match(await text(), /line to dry\.$/); await until(p, () => MD.V > 30);
     const t = Date.now(); assert.equal(await p.evaluate(() => MD.tapThing()), 'right'); await p.waitForTimeout(100); assert.match(await text(), /dry\. \(sinks\)/); await until(p, () => /clouds/.test(document.querySelector('.game>.clue').textContent) && !document.querySelector('.game>.clue').hidden); const ms = Date.now() - t; assert(ms > 750 && ms < 1100, 'next after ' + ms);
-    await p.evaluate(() => MD.to(610)); await until(p, () => MD.clip === 'flight_2' && MD.pic > 1); assert.match(await text(), /sinks/); await until(p, () => /shines/.test(document.querySelector('.game>.clue').textContent)); assert(await p.evaluate(() => MD.V) < 670); assert.equal(await p.locator('.game>.clue .w').count(), 8); await end();
+    const end1 = await p.evaluate(() => { const g = MD.graph, e = g.until(g.rounds[1]); MD.to(e - 14); return e; }); await until(p, e => MD.V >= e && MD.V < e + 20, end1); await p.waitForTimeout(50); assert.match(await text(), /clouds.*sinks/); await until(p, () => /shines/.test(document.querySelector('.game>.clue').textContent)); assert(await p.evaluate(() => MD.V) < end1 + 46); assert.equal(await p.locator('.game>.clue .w').count(), 8); await end();
   },
   async 'acts: no clue from the right tap until the flight is back, taps are free, back into the middle of the film'() {
     const { p, up, end } = await page(small); await go(p, up); await until(p, () => MD.id === 'train' && MD.V > 70); await p.evaluate(() => MD.tap(.5, .5)); const left = (await counts(p))[0];
