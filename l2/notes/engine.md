@@ -10,8 +10,12 @@ Crankshaft right (96 pictures) -> 24 m wheel -> pinion -> GREAT WHEEL 60 m (960 
 **Her way** (proposal, `ENG.way(n)`): 506 m, 20 m/s: nave at 41 m -> between two spokes of the great wheel (picture 2296) -> once round the main shaft, up from 48 to 149 m -> out through the open gate ahead at (-11, 151, -46). As a list: `engine_way.csv`. The spokes of the great wheel set themselves so that a gap is open just then, whatever the course.
 Eye always behind and above her, also on the climb.
 
-**Light.** Sun nearly level and ahead, 18 degrees right of the axis of the hall (`ENL.SUN`): the spokes cut it into a turning star. For that the axis should lie so that the sun of pictures 2150-2300 (about 15 degrees right of north) stands 15 to 20 degrees to the right of it, that is: the axis close to north.
+**Light.** Two lights (`ENL.at(n, L2.light(n))`): the sun of the day, nearly level, red-gold, from the north through the low windows of the north wall: the spokes of the great wheel cut it into a turning star (2150-2260); and the same sun thrown down steeply by the sun catchers, brass mirrors on the roofs. Direction and colour come from the core, the strength is the hall's own (the eye is used to the dark). Before `ENG.RISE` = 1995 only lamps and dawn in the panes. For the star the axis of the hall has to lie 0 to 5 degrees left of north.
 
-**Picture.** `l2/key/S4.jpg` is picture 2226. Her pose is a stand-in from level 1.
+**In the core.** `ENGS.prep` (own sun maps, nearness, dark corners) in `frame`, `ENGS.main` in pass main, `ENGS.air` (beams, haze, dust) in pass air. Everything goes through the one matrix `ENG.W`.
+
+**Cost.** 1920x1080, four browsers: 6 s a picture.
+
+**Picture.** `l2/key/S4.jpg` is picture 2226, drawn by the common page with my course put in for the way (`L2.her`, `L2.way` from `ENG.way`, `ENGS.view`).
 
 **Open.** Left wall and wall behind still without wheels, governors not placed, outside of the house, steam, joints to S3 and S5, simple forms for far things.
