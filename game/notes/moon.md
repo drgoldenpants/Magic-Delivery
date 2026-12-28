@@ -20,4 +20,4 @@ The fireworks burn lower and smaller between about 8 and 130, so that the eye go
 ## How it is made
 
 Beside the film's own way lie a way to the right and up, a look towards the moon and a longer lens, all with weights that are nothing at picture 0 and from picture 137 on. Her place is reckoned from the picture: the lower edge of the moon on her palm. The eye stays above her stick and behind her.
-Checked: pictures 0, 138, 139 equal the film exactly; nothing solid comes nearer to the eye than 11 m (measured every 5th picture).
+Checked: the first and the last picture equal film pictures 4046 and 4121 exactly, drawn in another browser; no step between neighbouring pictures sticks out (largest 1.02 x its neighbours, small size, all 140); nothing solid comes nearer to the eye than 11 m (every 5th picture). Motion and sound cannot be judged here.
