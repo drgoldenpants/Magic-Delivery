@@ -30,7 +30,7 @@ leg(40, 600, [(-1, 62, 6, .6, .4), (-.6, 62.5, 2, 4), (0, 65.5, -8, 8), (1, 69.5
 # S2 the canal
 leg(600, 1270, [(31, 13.5, -247, 17), (45, 10, -280, 20), (63, 7.2, -318, 23), (79, 6.2, -358, 24.5), (94, 6.6, -402, 25), (108, 7.4, -448, 25), (119, 7.4, -496, 25), (126, 7, -545, 25), (130, 6.8, -595, 25), (135, 6.8, -645, 24), (147, 7.6, -697, 23), (164, 9.5, -748, 21), (184, 11, -789, 19)])
 # S3 the foundry: along the river of iron, left past the ladle, between the hammers, up through the open roof, round to the north into the nave
-leg(1270, 1950, [hall(0, -.5, 7.5, 19), hall(45, -3.4, 6.6, 18.5), hall(95, 2.2, 6.4, 18), hall(145, 2.4, 6.6, 17), hall(190, -1.6, 7.2, 16.5), hall(220, -4.2, 7.6, 16.5), hall(240, -4.4, 7.9, 17), hall(262, -2.6, 9, 18.5), hall(286, -.6, 12, 20.5), hall(312, 0, 17.5, 22), hall(345, 0, 26, 22.5), hall(374, 0, 33, 22.5), hall(397, -3.6, 36.6, 22), ENG(0, 41.8, 266.3, 20.5, .4)])
+leg(1270, 1950, [hall(0, -.5, 7.5, 19), hall(45, -3.4, 6.6, 18.5), hall(95, 2.2, 6.4, 18), hall(145, 2.4, 6.6, 17), hall(190, -1.6, 7.2, 16.5), hall(220, -4.2, 7.6, 16.5), hall(240, -4.4, 7.9, 17), hall(262, -2.6, 9, 18.5), hall(286, -.6, 12, 20.5), hall(312, 0, 19, 22), hall(345, 0, 29.5, 22.5), hall(374, 0, 37.4, 22.5), hall(397, -3.6, 39.6, 22), ENG(0, 41.8, 266.3, 20.5, .4)])
 # S4 the great engine: HER course, exactly as its helper gives it (l2/notes/engine_way.csv, one row every 10 pictures in the engine's own metres)
 HERWAY = [(int(r[0]), *ENG(*map(float, r[1:4]))) for r in (l.split(',') for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../notes/engine_way.csv')) if l[0].isdigit())]
 # from here to the north all lies NORTH.by further than first planned

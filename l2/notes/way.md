@@ -13,8 +13,8 @@ Third version, meant to stay. Pictures: `../key/way.jpg` (real pictures of the p
 | S8 clock | 4650-5400 | (-368, 167, -1855) | (-526, 260, -1772) | 314 m | 13 |
 
 Where the blocks stand (all numbers in `l2/tools/way_place.json`; in code `L2.PLACE.m('foundry'|'engine'|'harbour')` is the matrix from the helper's own metres to the world)
-- Foundry: gate, middle of the floor (185, 4, -792), runs 35.8 degrees right of north, 384 m long. Middle of the roof open from 300 m on, with trusses, ties and the gable over the end wall.
-- Engine: middle of the tower (404.8, 0, -1415.4), axis 3 degrees LEFT of north. She flies exactly the course of `engine_way.csv` from 1990 to 2700 (within .2 m) and goes between two spokes of the great wheel at 2295.5, the eye at 2300.5.
+- Foundry: gate, middle of the floor (185, 4, -792), runs 35.8 degrees right of north, 384 m long. Middle of the roof open from 300 m on, with trusses and ties; the gable of the end wall stands, she goes over it at 1880.
+- Engine: middle of the tower (404.8, 0, -1415.4), axis 3 degrees LEFT of north. She flies exactly the course of `engine_way.csv` from 1990 to 2700 (within .2 m, measured every 20th picture) and goes between two spokes of the great wheel at 2295.5, the eye at 2300.5.
 - Harbour: its point P (649, 182, -1480) stands at O (402, 164, -1519), yaw 8. The striped ship is on her right, between her and the sun.
 - Whale, garden, hill and clock: as in version 2, all moved by (-123, -134) in x and z. Garden middle about (-300, -2090), clock tower middle (-435, -1806).
 - Clock: she comes to the face that looks south, outward (-.34, 0, .94), full in the noon sun. 4950-5060 the middle of the face is at x .21 to .28, y -.06 to -.17 of the half picture; 54-62 m away, 8-12 m/s. After that slowly up and away to the south-west; the tower stays in the right half to the end.
@@ -29,8 +29,8 @@ Changing it: `l2/tools/way_keys.py` and `way_place.json`, then `node l2/tools/wa
 
 Checked by numbers (`way_check.mjs`)
 - The eye leans 5 degrees at most and is always at least .56 m above her. Speed-up at most 8.9 m/s2 outside the engine; in the engine 16 (20 m/s round a circle of 24.5 m asks for that).
-- Seen clearly, wide / upright, in seconds: lamp 3.2/2.9, railway 8.9/8.9, swing bridge 4.8/4.3, ladle 3.8/3.4, red wheel 2.1/2.1, pendulum 2.8/2.3, striped ship 5.9/4.0, whale 7.6/5.1, butterfly 9.0/9.0, clock 17.8/14.7. So the red wheel, the pendulum and, upright, the lamp are UNDER the wished 3 s.
+- Seen clearly, wide / upright, in seconds: lamp 3.2/2.9, railway 8.9/8.9, swing bridge 4.8/4.3, ladle 3.8/3.5, red wheel 2.1/2.1, pendulum 2.8/2.3, striped ship 5.9/4.0, whale 7.6/5.1, butterfly 9.0/9.0, clock 17.8/14.7. So the red wheel, the pendulum and, upright, the lamp are UNDER the wished 3 s.
 - Less than 3 m of air: only the terrace at the start (1.6 m, she stands on it).
-- She is seen from the side by up to 48 degrees at 5040 (looking at the clock) and 36 at 3840 (whale); else by less than 36.
+- She is seen from beside straight behind by 34 to 48 degrees from 4860 to 5040 (looking at the clock, most at 5040) and by 36 at 3840 (whale); else by 30 at most (measured every 60th picture).
 
 Looked at: single real pictures, 640x360, about two in each stretch. NOT looked at: motion, the upright window with real things, the inside of the engine with its real wheels.
