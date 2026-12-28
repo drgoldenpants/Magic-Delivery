@@ -1,0 +1,8 @@
+// ---------- STAND-IN: boxes along the way, so that something can be seen until the stretches come. Goes away stretch by stretch: a stretch says L2.STAND.push([from, to]) and the boxes along that part are gone ----------
+L2.add({id:'standin',init(){const B=L2.geo().box([-.5,0,-.5],[.5,1,.5],L2.M.brick,.5),T=L2.geo().box([-.5,0,-.5],[.5,1,.5],L2.M.copper,.4),G=L2.geo().quad([-4500,0,4500],[4500,0,4500],[4500,0,-4500],[-4500,0,-4500],L2.M.water,.5),g=L2.geo().cyl([0,0,0],[0,4,0],.07,.05,10,L2.M.iron,.5).box([-.17,4,-.17],[.17,4.5,.17],L2.M.glasslit,.5),R=rng(41),b=[],t=[],l=[];
+  for(let n=0;n<5400;n+=14){if(L2.STAND.some(q=>n>=q[0]&&n<q[1]))continue;const p=L2.her(n).p,q=L2.her(n+8).p,d=V.norm([q[0]-p[0],0,q[2]-p[2]]),s=[-d[2],0,d[0]];for(const e of[-1,1]){const w=9+9*R(),a=e*(w*.5+9+60*R()**3),h=max(6,p[1]*(.35+.55*R())+(R()-.4)*8),c=V.mad(p,s,a),m=M.mul(M.tr(c[0],0,c[2]),M.mul(M.ry(Math.atan2(d[0],d[2])),M.sc(w,h,9+6*R())));b.push({m,k:[R(),0,0,0]});t.push({m:M.mul(M.tr(0,h,0),M.mul(m,M.sc(1.06,.6/h,1.06))),k:[R(),0,0,0]});
+   if(n<1300&&n%28===0){const f=V.mad(p,s,e*7),y=max(0,p[1]-6);l.push([f[0],y,f[2]]);}}}
+  return{b:L2.mesh(B),t:L2.mesh(T),g:L2.mesh(G),l:L2.mesh(g),bs:L2.set(b,{cell:90}),ts:L2.set(t,{cell:90}),ls:L2.set(l.map((p,i)=>({m:M.tr(...p),k:[hash1(i),0,0,0]}))),at:l};},
+ frame(n,c){const k=c.kit;c.solid(k.g);c.inst(k.b,k.bs);c.inst(k.t,k.ts);c.inst(k.l,k.ls);
+  for(const p of k.at)if(V.len(V.sub(p,c.eye))<140){const q=[p[0],p[1]+4.25,p[2]];c.lamp({p:q,col:[7,4,1.5],r:18});c.glow({p:q,r:1.3,col:[.9,.5,.16]});}
+  for(let i=0;i<14;i++){const u=(n/150+i/14)%1,p=k.at[4]||[0,0,0];if(n<900)c.steam({p:[p[0]+u*5,p[1]+5+u*11,p[2]-u*3],r:.7+u*3.2,dens:.55*(1-u),seed:i/14,age:u*5});}}});
