@@ -144,5 +144,7 @@ layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in v
  // single streaks of air right before the dark wall of the cab look like scratches on the picture
  {const own=AIRJ.I;AIRJ.I=f=>{const r=own(f),x=G.x();return x==null||G.off||x>=T.END?r:{...r,streak:r.streak*(1-g5(4,34,x))};};}
  // ---- once, before the first picture: the film works out its own ways, so that none of them is made from ours
+ // while she turns down into the valley light tops and dark gaps of the trees race past on both sides: a longer exposure (that of a whole picture) runs them together, so that nothing flickers there (tools/look/flash.py)
+ {const own=G.comp0||=composite;composite=function(a,b,o){const n=GAME.at(ID);return own(a,b,n==null||!o?o:{...o,k:(o.k??1)*(1+2.4*g5(104,120,n)*(1-g5(160,186,n)))});};}
  const draw=(v,opt)=>{if(!G.ready){const k=GAME.now;GAME.now=null;try{journeyScene('I');journeyScene('V');for(let i=0;i<5;i++)journeyFlight(i);for(let n=B;n<=T.JOIN;n+=20)RIDEFEEL.at(n);TRAINPASS.at();SCENES.V.item(V0+100,film.cam(V0+100),film.cam(V0+99.5),0);hang();}finally{GAME.now=k;}G.ready=1;}drawFlight(v,opt);};
  GAME.add(ID,{B,N:T.N,join:T.JOIN,v:n=>B+clock(n),draw});return G;})();

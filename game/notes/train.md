@@ -27,3 +27,11 @@
 - The clock of the film runs at full pace to 125, more slowly (down to about a quarter) while she turns down into the valley, and at full pace again before 200. It never runs back. Only birds and the steam behind her could show it.
 - At film picture 701 (picture 77 here) the film itself goes over from one drawing of this land to the other; so does the branch, at the same moment.
 - Her way: up to 92 in the axes of the train, then two smooth curves in the land, the second one ending with place, speed and bend of the film's way at 784. The eye turns at most 1.8 degrees a picture (54 a second).
+
+## Checks of the final (204 pictures drawn at 1920x1080, all with the film's own pictures drawn first in every browser)
+
+- Join: last picture against film picture 787, drawn on its own: mean difference 0.004 of 255, 174 of 2 million pixels differ by more than 8 (straw and hem).
+- `jump.py`: strongest change 1.21 times that of its neighbours (131, the ring goes by), no jump.
+- `flash.py`: largest share of the picture with more than 3 flashes a second 0.212 (pictures), 0.236 (video); limit 0.25. For this the eye stays open longer in the turn (104-186, `composite` at the end of the file); before it was 0.32.
+- The dark patch at her right hip (76-140 in the older clip) is gone: from 58 on cloth and hair come from the calm recording, and the hip is a little slimmer there. Counted on every 3rd picture from 51 to 201: no hip pixel outside the skirt.
+- Not checked: on a phone, and in the game page.
