@@ -75,7 +75,7 @@ The owner: "You can earn tokens called Jiji Chow, look like cat food, every play
 - The five later things get acts too (glow first); the flight is cut at their B then.
 
 ## Title page and store, the owner's wishes of 28 December (they win over what stands above)
-- The title page is a drawn, anime-style picture, no 3D: `img/title_wide.webp`, `img/title_up.webp`, drawn by `tools/game/look_anime.mjs`. When she takes off it gives way to the film (`.poster`). Under it lies `start_loop`, 240 times the same picture, only so that the page's order stays as it was.
+- The title page is the owner's own anime picture, `img/title.webp` (28 December: "use this image"): the same lane the film begins on. When she takes off it gives way to the film (`.poster`). Under it lies `start_loop`, 240 times the same picture, only so that the page's order stays as it was.
 - The button says "Fly" in the lettering of the title, glowing, nothing behind it: `img/fly.svg` (`look_title.py <out> Fly`). Also on the result page.
-- The store: a small icon in the lower right corner opens it. It looks like an artistic old-time shop and has no words: jar = purse, watch and snail under glass = slow time, tag = price, three hooks = what she carries, slate = how biscuits are earned. Drawn by `tools/game/look_store.mjs`; words only for screen readers.
+- The store: a small icon in the lower right corner opens it. It looks like an artistic old-time shop and has no words: jar = purse, watch and snail under glass = slow time, tag = price, three hooks = what she carries, slate = how biscuits are earned. The shop is the owner's own picture, `img/shop.webp`; what stands in it: `tools/game/look_store.mjs`. Words only for screen readers.
 - A public link for playtesters that follows the game as it grows.
