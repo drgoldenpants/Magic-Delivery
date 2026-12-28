@@ -38,11 +38,14 @@ Shell.Graph = function (stage) {
   function ahead(c, round, tapped, waiting) {
     const list = [], add = x => { if (x && !list.includes(x)) list.push(x); };
     if (waiting) add(c); // the loop comes again until Start
-    for (let k = 0; k < 24 && c; k++) {
+    for (let k = 0; k < 60 && c; k++) {
       const part = isBranch(c, round);
       if (part && !tapped) {
         const m = next(c, round, false), t = next(c, round, true);
         add(m); add(t); add(next(t || m, round + 1, false));
+        if (t === finale) { // missed here: the same way once more, all of it
+          for (let x = m; x && !isBranch(x, round); x = next(x, round, false)) add(x);
+        }
         c = t; round++;
       } else {
         c = next(c, round, tapped);

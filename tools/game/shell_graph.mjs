@@ -18,4 +18,7 @@ const all = structuredClone(S); for (const c of ['start_go', ...S.rounds.slice(0
 assert.equal(run(only, [1, 1, 1, 1, 1]), 'f1 home f1 f2 home f1 f2 f3 home f1 f2 f3 f4 home f1 f2 f3 f4 f5 f6 ');
 assert.equal(run(only, [0, 1, 0, 1, 1, 1, 0, 1]), 'f1 home f1 home f1 f2 home f1 f2 home f1 f2 f3 home f1 f2 f3 f4 home f1 f2 f3 f4 f5 home f1 f2 f3 f4 f5 f6 ');
 assert.equal(run(all, [0, 1, 1, 1, 1, 1]), 'start_go f1 miss_train home f1 do_train home f1 f2 do_flowers home f1 f2 f3 do_liner home f1 f2 f3 f4 do_plane home f1 f2 f3 f4 f5 f6 ');
+for (const st of [only, all]) { const G = Shell.Graph(st), every = Object.keys(st.clips); // everything that may still come is on the list, also after a miss in the last round
+  assert.deepEqual(every.filter(c => !G.ahead('start_loop', 0, false, true).includes(c)), []);
+  for (const c of [...G.flights.slice(0, 5), 'home', 'flight_6']) assert(G.ahead('flight_1', 4, false, false).includes(c), c); }
 console.log('graph ok;', run(structuredClone(S), [0, 1, 1, 1, 1, 1]));
