@@ -12,12 +12,12 @@ Nobody has to move everything in time. But what strikes, swings, turns or puffs 
 | S4 great engine | 1952-2720 | 96 (3 slow beats of 32) | 8 | great slow waltz |
 | S5 sky harbour | 2720-3392 | 64 (4 pulses), the last 96 | 9 + 1 | sunrise, open and wide |
 | S6 high air | 3392-4160 | 96 (2 x 3 pulses) | 8 | light, floating |
-| S7 glass garden | 4160-4640 | 48 (3 pulses) | 10 | woodwind-like, small and warm (she goes in at 4196, out at 4511) |
+| S7 glass garden | 4160-4640 | 48 (3 pulses) | 10 | woodwind-like, small and warm (she goes in at 4160, out at 4451) |
 | S8 rise | 4640-4960 | 64 (4 pulses) | 5 | to the clock, step by step |
 | S8 noon | 4960-5344 | 64, a stroke every 32 | 6 | the twelve strokes |
 | S8 calm | 5344-5400 | - | - | it rings out |
 
-This fits the second version of the way (`10_way.js` of 28 December). The music changes some pictures away from the edges of the stretches, where she goes in or out of a place. That is meant: she sees the next place before she is in it.
+This fits the third version of the way (`10_way.js` of 28 December). The music changes some pictures away from the edges of the stretches, where she goes in or out of a place. That is meant: she sees the next place before she is in it.
 
 ## Numbers for the things that move
 `turn` = one full turn, in pictures. phase 0 at the picture named.
