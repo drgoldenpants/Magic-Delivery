@@ -13,7 +13,7 @@ Shell.View = function ({ stage, pic, graph: G, tracks, url }) {
   const soft = t => t * t * (3 - 2 * t), STEP = 3, WIDE = 45 / STEP;
   tracks.loaded.then(() => {
     const N = Math.ceil(G.end(G.finale) / STEP) + 1, x = new Array(N).fill(0.5), y = new Array(N).fill(0.5);
-    for (const r of G.rounds) for (let i = Math.ceil(r.from / STEP); i * STEP < r.B; i++) { const m = tracks.middle(tracks.of(r.id, i * STEP)); if (m) { x[i] = m.x; y[i] = m.y; } }
+    for (const r of G.rounds) for (let i = Math.ceil(r.from / STEP); i * STEP < G.until(r); i++) { const m = tracks.middle(tracks.of(r.id, i * STEP)); if (m) { x[i] = m.x; y[i] = m.y; } }
     const blur = a => a.map((_, i) => { let s = 0, w = 0; for (let k = -WIDE; k <= WIDE; k++) { const g = 1 + Math.cos(Math.PI * k / (WIDE + 1)); s += g * a[Math.max(0, Math.min(N - 1, i + k))]; w += g; } return s / w; });
     way = { x: blur(x), y: blur(y) };
   });
@@ -59,6 +59,8 @@ Shell.View = function ({ stage, pic, graph: G, tracks, url }) {
     },
     middle, get at() { return at; }, get width() { return PW; }, get height() { return PH; }, get panned() { return !!pan; },
     // px of the picture -> px of the window, and back
+    // (back: with the place of the window at another moment)
+    back(X, Y, a = at) { return [((X - W / 2) / PW / a.z + a.x) * PW, ((Y - H / 2) / PH / a.z + a.y) * PH]; },
     window(x, y) { const z = at.z; return [W / 2 + (x / PW - at.x) * PW * z, H / 2 + (y / PH - at.y) * PH * z]; },
     point(cx, cy) { const b = pic.getBoundingClientRect(); return [(cx - b.left) / b.width * PW, (cy - b.top) / b.height * PH]; }
   };
