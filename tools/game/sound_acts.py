@@ -9,6 +9,8 @@ TRAIN=dict(B=624,N=204,JOIN=788,RET=(165,198),THRU=131,GONE=(126,162),RUSH=((132
 FLOWERS=dict(B=1440,N=144,JOIN=1542,RET=(108,139),REL=110,IN=33,PICK=58,OUT=62,UP=82,PETALS=36,SWAT=(94,102))
 LINER=dict(B=2123,N=270,JOIN=2262,RET=(214,262),AWAY=(136,206),RUSH=((140,0),(160,.25),(178,.75),(202,1),(240,.9),(262,.5)),BOW=217,TURN=(6,80),GRAB=46,BACK=63,LET=70,LAND=100,BOUNCE=(109,114),PAPER=105,HORN=(104,136),WAVE=(113,138),EVERY=11)
 PLANE=dict(B=3262,N=189,JOIN=3398,RET=(134,164),GO=(126,142,168),SLIDE=(0,38),KNOCK=(43,50,57),LIGHT=64,BLINDS=(68,71,74,77,79,81,122),MEOW=84,LAMPS=(108,122),HOP=((70,81),(97,108)),OUT=(78,130),ROCK=(103,123,143),WAVE=(112,140),EVERY=16)
+GLOW=dict(B=1095,N=150,JOIN=1138,RET=(112,146),HAND=(15,94),TCH=45,RUN=48,PACE=.62,SEEDS=60,CAT=88,SINK=(96,128),GO=(104,146))       # her hand is out from-to, her fingers are at the flower; the light sets off, metres a picture; one seed at the cat's nose; the light sinks back; full pace again
+MOON=dict(B=4046,N=140,JOIN=4122,RET=(98,136),AWAY=(2,58),HAND=(40,62),HOLD=(62,88),TURN=(88,126),RUSH=((86,0),(104,.35),(120,1),(140,.7)),CAT=30)       # out over the shore and up; she lifts her hand; the moon lies on it; over to the left and down into the dive
 class Act(Sheet):                                              # D: dry, near her; W: in the open air. Levels are those of the finished film
     def __init__(s,M,air,share): s.M=M; s.N=M['N'] if 'JOIN' in M else M['PORT']+M['P']; s.port=M['N']-44 if 'JOIN' in M else M['PORT']; super().__init__(s.N/FPS); s.W=Sheet(s.sec); s.air=(air,share); s.r=np.random.default_rng(M['B'])
     def near(s,x,p,level,pan=0.): s.put(x,p/FPS,level,pan)
@@ -125,7 +127,39 @@ def do_plane():
     a,b=M['WAVE']
     for i in range(int((b-a)/(M["EVERY"]/2))): A.near(swish(.42,380,2100 if i%2 else 1700,200+i),a-1+i*M["EVERY"]/2,-31,.12 if i%2 else 0)
     return A.done(bed,.4,1.3)
-DO=dict(do_train=do_train,do_flowers=do_flowers,do_liner=do_liner,do_plane=do_plane); MOM=dict(do_train=TRAIN,do_flowers=FLOWERS,do_liner=LINER,do_plane=PLANE)
+def do_glow():
+    M=GLOW; A=Act(M,2.6,1.1); r=A.r; n=A.n; f=A.t*FPS; T0=M['TCH']; W=M['RUN']; a,b=M['SINK']
+    bed=shade(1080,1138,A.sec,1095,.4)*db(A.curve([(0,0),(20,-2),(45,-5),(100,-4),(130,0),(150,0)]))[:,None]                          # the wood holds its breath
+    A.near(SEA.swing(1.5,301,140,620,.4),2,-29,.15); A.near(swish(.7,320,1700,302,.45),M['HAND'][0],-31,.25)                          # she leans over, the sleeve goes out
+    # the touch: one soft glass, low and warm, the petals open like silk
+    A.wide(bell(SCALE[1],1.1,303,.02),T0,-24,.22); A.wide(bell(SCALE[1]*2,.9,304,.02),T0+.6,-25,.22); A.near(thump(210,150,.03,305,.4),T0,-33,.22); k=int(.7*SR); A.near(petals(k,306,np.sin(np.pi*np.linspace(0,1,k)**.6)**2,1000,4600,7000),T0+1,-29,.2)
+    # the light runs on from flower to flower, away from her: each has its own small tone, later, fainter, wider the farther it stands
+    q=np.random.default_rng(307); D=np.sort(2.2+31*q.random(46)**1.25)
+    for i,d in enumerate(D): z=d/33; A.wide(bell(SCALE[int(q.integers(0,5))]*2**int(q.integers(1,4) if z<.6 else q.integers(2,4)),.45-.22*z,310+i,.02),W+d/M['PACE'],-28-9*z+q.uniform(-2,1.5),float(np.clip(.22+q.normal(0,.25+.55*z),-.95,.95)))
+    # over it all a breath of light that swells and sinks: high, thin air that glitters, and a deep warm tone below
+    e=np.interp(f,[T0,T0+22,a,b],[0,1,.8,0])**1.4; x=np.zeros((n,2))
+    for i,(lo,hi) in enumerate(((1300,2500),(2300,4400))): v=band(np.random.default_rng(360+i).standard_normal(n),lo,hi); v=v/rms(v)*wander(n,15+6*i,362+i)**3*wander(n,1.7,364+i,.4,1); x+=place(v*(1,.6)[i],.6*np.sin(2*np.pi*.22*A.t+2.*i))
+    A.y+=x/rms(x)*(e*db(-35.5))[:,None]; h=tone(SCALE[0]/4*(1+.003*wander(n,.6,366,-1,1)),367,((1,1.),(1.004,.8),(2.,.45),(3.,.2),(4.01,.08)))*(.75+.25*np.sin(2*np.pi*.7*A.t)); A.y+=place(h/rms(h),.1)*(e*db(-34))[:,None]
+    x=petals(n,368,np.clip(np.interp(f,[M['SEEDS'],M['SEEDS']+22,a+8,b],[0,.5,.5,0]),0,1),2200,6200,2400); A.y+=x/loudest(x)*db(-34)                                                              # seeds of light rise and drift
+    c=M['CAT']; A.near(bell(SCALE[3]*4,.16,369,0.),c-1,-31,.12); [A.near(burst_(r,.06,900,3600,.008,.016),c+3+4*i,-33-i,.1) for i in range(2)]; A.near(meow(.26,640,7),c+13,-28.5,.1)                 # one seed at the cat's nose: it sniffs, looks after it
+    for i in range(9): z=(i+.5)/9; x=back(bell(SCALE[(i*2)%5]*2**(2 if i%2 else 1),.12,380+i,0.)[:int(.5*SR)],.05); A.wide(x,a+(b-a)*z-8,-37-3*z,q.uniform(-.8,.8))                                                 # it sinks back
+    g0,g1=M['GO']; A.near(SEA.swing((g1-g0)/FPS,390,150,760,.6),g0,-26,-.1); return A.done(bed,.3,1.)
+def do_moon():
+    M=MOON; A=Act(M,2.8,.7); r=A.r; n=A.n; f=A.t*FPS; a0,a1=M['AWAY']; h0,h1=M['HOLD']; t0,t1=M['TURN']
+    X=shade(4020,4100,A.sec,4046,.45); far=band(X,0,480,2); w=np.interp(f,[a0,a1,t0,t1],[0,1,1,0])[:,None]; bed=(X*(1-.8*w)+far*.8*w)*db(A.curve([(0,0),(a0+8,0),(a1,-7),(t0,-7),(t1,0),(200,0)]))[:,None]      # the town falls behind and below
+    x=noise(n,401,.9); x=band(x,180,1100,1)*(.45+.55*wander(n,.45,402))[:,None]; bed+=x/rms(x)*db(A.curve([(0,-70),(20,-44),(60,-33),(100,-34),(130,-60),(200,-70)]))[:,None]                               # the sea under the silver way, long and slow
+    A.near(SEA.swing(1.9,403,170,800,.45),a0,-22.5,.3); k=int(1.7*SR); A.near(place(band(SKY.flutter(k,13+0*np.arange(k),220,1500,404,.035).mean(1),150,1800)*np.sin(np.pi*np.arange(k)/k)**1.2,.05),a0+6,-29); A.near(OPEN.leather(r,.35),M['CAT']-1,-30,.12)
+    c,d=M['HAND']; A.near(swish(.85,300,1700,405,.5),c-1,-27.5,.2)                                                                    # her hand goes up
+    # the moon comes to rest on it: one great quiet glass, its light over the water, a deep warm tone that holds as long as she holds it
+    A.wide(bell(SCALE[0],1.5,406,.01),h0-2,-23,.12); A.wide(bell(SCALE[0]*2,1.3,407,.01),h0-1,-24.5,.18); A.wide(bell(SCALE[3]*2,1.0,408,.01),h0+5,-30,-.2)
+    e=np.interp(f,[c,h0+4,h1,h1+26],[0,1,1,0])**1.4; h=tone(SCALE[0]/4*(1+.0025*wander(n,.5,409,-1,1)),410,((1,1.),(1.003,.8),(2.,.5),(3.,.25),(4.01,.1)))*(.8+.2*np.sin(2*np.pi*.55*A.t)); A.y+=place(h/rms(h),.08)*(e*db(-31))[:,None]
+    q=np.random.default_rng(411)
+    for i in range(30): z=(i+.5)/30; A.wide(bell(SCALE[int(q.integers(0,5))]*2**int(q.integers(2,4)),.10+.12*q.random(),412+i,0.),c+4+(h1+16-c)*z,-39+5*np.sin(np.pi*z)+q.uniform(-2,1.5),float(np.clip(q.normal(0,.45),-.9,.9)))        # glitter on the water
+    A.near(meow(.34,590,12),h0+13,-27,.12)                                                                                          # the cat looks at it too
+    A.near(back(bell(SCALE[2]*2,.3,450,0.)[:int(.8*SR)],.06),h1-14,-32,.15); A.near(swish(.7,320,1900,451,.4),h1-1,-27,.15)        # she lets it go
+    A.near(SEA.swing((t1-t0)/FPS*1.05,452,180,900,.55),t0,-21.5,-.3); v=A.curve(M['RUSH']); x=sweep(noise(n,453,.7),210+850*v,1.7); bed+=x/rms(x)*(v**1.2*(.74+.26*wander(n,6,454))*db(-24.5))[:,None]; k=int(1.2*SR); A.near(place(band(SKY.flutter(k,17+0*np.arange(k),220,1700,455,.035).mean(1),150,1900)*np.sin(np.pi*np.arange(k)/k)**1.2,-.05),t0+10,-28)
+    return A.done(bed,.3,1.1)
+DO=dict(do_glow=do_glow,do_moon=do_moon,do_train=do_train,do_flowers=do_flowers,do_liner=do_liner,do_plane=do_plane); MOM=dict(do_glow=GLOW,do_moon=MOON,do_train=TRAIN,do_flowers=FLOWERS,do_liner=LINER,do_plane=PLANE)
 if __name__=='__main__':
     for k in sys.argv[1:] or DO:
         y=DO[k](); write(y,k,pre=cut(MOM[k]['B']-3,.1),post=cut(MOM[k]['JOIN'],.1) if 'JOIN' in MOM[k] else after_swirl()); report(k,read(OUT/(k+'.mp3'))); print('    quarter seconds:',' '.join('%.0f'%dB(rms(y[i:i+SR//4])) for i in range(0,len(y)-SR//8,SR//4)))
