@@ -32,7 +32,7 @@ if any(n.startswith('do_') for n in C):
         if n not in C: continue
         E=[(band(C[n],*q,)**2).mean(1) for q in Q]; o=[]
         for k,v in M.items():
-            if k in ('B','P','EYE','EVERY','N','JOIN','RET','RUSH'): continue
+            if k in ('B','P','EYE','EVERY','N','JOIN','RET','RUSH','GONE','QUIET'): continue
             for p in np.ravel(v):
                 i=int(p*1600); g=[]
                 for e in E:
