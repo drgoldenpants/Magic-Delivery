@@ -18,6 +18,9 @@ vec3 melt(vec2 u,float v,float w,float sp,float heat){float t=uT*sp;vec2 c=vec2(
 // rivets along the edges of a panel p of size S: height field -> bend of the normal (x,y), shade
 vec3 rivets(vec2 p,vec2 S,float gap,float r,float px){vec3 o=vec3(0.,0.,1.);float k=smoothstep(r*1.6,r*.45,px);if(k<=0.||min(S.x,S.y)<.16)return o;vec2 e=min(p,S-p);float d0=min(gap*.36,min(S.x,S.y)*.22);
  for(int i=0;i<2;i++){float L=i==0?S.x:S.y,a=i==0?p.x:p.y,b=i==0?e.y:e.x;if(L<gap*1.6||(i==0?S.y:S.x)<.2)continue;float m=max(1.,floor((L-2.*d0)/gap+.5)),g=(L-2.*d0)/m,q=(clamp(floor((a-d0)/g+.5),0.,m))*g+d0;vec2 c=vec2(a-q,b-d0);float l=length(c)/r;if(l<1.){float s=(i==0?(p.y>S.y*.5?-1.:1.):(p.x>S.x*.5?-1.:1.));vec2 n=c/r;n=i==0?vec2(n.x,n.y*s):vec2(n.y*s,n.x);o.xy=n*k*1.1;o.z=1.;}else o.z=min(o.z,1.-.55*k*smoothstep(1.7,1.,l));}return o;}
+uniform vec2 uJet;uniform float uK;
+// very bright light is held back a little, or the edges of glowing things would show steps; uK: the picture's exposure is taken out, the hall was tuned at 1
+vec4 fin(vec3 c){float k=max(c.r,max(c.g,c.b));return vec4(c*uK/(1.+max(k-3.,0.)*.16),1.);}
 void main(){int m=int(vM+.5);vec3 e0=uEye-vP;float d=length(e0);vec3 v=e0/d,n=normalize(vN);if(dot(n,v)<0.)n=-n;vec3 g=n;vec2 p=vU.xy,S=vU.zw;float px=max(length(fwidth(vP)),1e-4)*.7;
  vec2 V2=vPC.w<.05?vec2(0.):clamp((vC.xy/vC.w-vPC.xy/vPC.w)*.5,-1.,1.);oV=vec4(V2,d,1.);
  // tangent of the panel's first direction
@@ -25,9 +28,9 @@ void main(){int m=int(vM+.5);vec3 e0=uEye-vP;float d=length(e0);vec3 v=e0/d,n=no
  vec4 N1=nz(vP*.11),N2=nz(vP*.47+.3),N3=nz(vP*1.9+.7);float q=vQ;vec3 em=vec3(0.),al;float ro=.6,me=0.,ao=1.,wet=0.;
  float ed=min(min(p.x,S.x-p.x),min(p.y,S.y-p.y)),wear=smoothstep(.028,.004,ed+.035*(N3.b-.5)+.02*(N2.b-.5))*smoothstep(.05,.012,px);
  float streak=nz(vec3(vP.x*.55+vP.z*.55,vP.y*.06,vP.z*.4)).b;
- if(m==15||m==19||m==20){if(m==15){em=melt(p,p.y,S.y>1.5?4.2:.9,1.6,q);}else if(m==19){if(S.x>999.){float t=uT*7.;vec4 A=nz(vec3((p.x-t)*.10,p.y*.11,.2)),C=nz(vec3((p.x-t*.93)*.23,p.y*.3,.6));em=hot(q*(.86+.14*smoothstep(.35,.7,A.b))-.18*smoothstep(.62,.8,C.r));em*=.75+.5*pow(max(dot(g,v),0.),.7);}else{vec4 A=nz(vec3(p*.12,.3+uT*.03)),C=nz(vec3(p*.31+uT*.02,.1));em=hot(q-.18*smoothstep(.5,.75,A.r)-.12*smoothstep(.45,.6,C.b));}}
+ if(m==15||m==19||m==20){if(m==15){em=melt(p,p.y,S.y>1.5?4.2:.9,1.6,q);}else if(m==19){if(S.x>999.){float rg=.35*(nz(vec3(p.x*.2,p.y*.2,uT)).b-.5);if(p.x+rg<uJet.x||p.x+rg>uJet.y)discard;float t=uT*7.;vec4 A=nz(vec3((p.x-t)*.10,p.y*.11,.2)),C=nz(vec3((p.x-t*.93)*.23,p.y*.3,.6));em=hot(q*(.86+.14*smoothstep(.35,.7,A.b))-.18*smoothstep(.62,.8,C.r));em*=.75+.5*pow(max(dot(g,v),0.),.7);}else{vec4 A=nz(vec3(p*.12,.3+uT*.03)),C=nz(vec3(p*.31+uT*.02,.1));em=hot(q-.18*smoothstep(.5,.75,A.r)-.12*smoothstep(.45,.6,C.b));}}
   else{vec4 A=nz(vec3((vP.xy+vP.yx)*.5,vP.z*.16+uT*.55).zxy*vec3(1.,.9,.9));float sc=smoothstep(.56,.72,A.b*.6+A.r*.4);em=hot(q-.30*sc-.10*(1.-abs(g.y)));}
-  oC=vec4(em/(1.+max(em.r,max(em.g,em.b))),1.);return;}
+  oC=fin(em);return;}
  if(m==8){vec4 A=nz(vP*vec3(.9,.9,.9)+q);float sc=smoothstep(.42,.70,A.b*.55+N3.r*.45),h=q*(1.-.42*sc)-.16*pow(1.-abs(dot(g,v)),2.)-.08*(1.-smoothstep(0.,.1,ed))*step(S.x,30.);em=hot(max(h,0.))*step(.02,h)*.8;al=vec3(.055,.05,.05)+.04*N2.b;ro=.85;n=normalize(n+(N3.xyz-.5)*.35);}
  else if(m==4){ // panes: old glass in small lights, sooty, some broken or boarded
   vec2 c=vec2(S.x<9.?.957:1.,1.06),id=floor(p/c);float r=hh(id+floor(vP.xz*.09)*7.),r2=hh(id*1.7+3.+floor(vP.zy*.11));float soot=smoothstep(.75,.15,N1.b)*.5+.35*smoothstep(.5,.8,N2.b)+.25*(1.-smoothstep(0.,.25,min(min(fract(p.x/c.x),1.-fract(p.x/c.x))*c.x,min(fract(p.y/c.y),1.-fract(p.y/c.y))*c.y)));
@@ -57,4 +60,4 @@ void main(){int m=int(vM+.5);vec3 e0=uEye-vP;float d=length(e0);vec3 v=e0/d,n=no
  vec4 rc=cone(vP+g*1.1,R,max(ro*1.1,.10),.4+ro,70.);vec3 sp=mix(irr(L,R),rc.rgb,smoothstep(.95,.35,ro)*min(rc.a*1.02,1.));
  vec3 col=df*E+sp*F*mix(oc,1.,.4)*ao;
  for(int i=0;i<8;i++){if(uLC[i].r<=0.)continue;vec3 l=uL[i].xyz-vP;float l2=dot(l,l),r=uL[i].w;l/=sqrt(l2);float at=1./(l2+r*r),nl=clamp((dot(n,l)+.25)/1.25,0.,1.);vec3 h=normalize(l+v);float a=clamp(ro*ro+r/(2.*sqrt(l2)),.02,1.);col+=uLC[i]*at*(df*nl+F0*ggx(max(dot(n,h),0.),a)*.25*nl/max(.15,nv))*oc;}
- col+=em;oC=vec4(col/(1.+max(col.r,max(col.g,col.b))),1.);}`.replaceAll('TAU_','6.2832');
+ col+=em;oC=fin(col);}`.replaceAll('TAU_','6.2832');

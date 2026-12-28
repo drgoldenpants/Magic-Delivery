@@ -1,19 +1,17 @@
-// S3, the foundry: a hall 396 m long. All of it is reckoned in the hall's own metres: x to the right, y up from the floor, z = -s (s = metres from the gate); F3.HM brings that into the world.
+// S3, the foundry: a hall 384 m long, on the axis of L2.HALL (11_ground.js). All of it is reckoned in the hall's own metres: x to the right, y up from the floor, z = -s (s = metres from the gate); F3.HM brings that into the world.
 const F3={
- // world: the axis runs from (160,-760) to (420,-1120); the floor lies 3 m above the water; the gate stands 8 m after the start of the stretch
- A:[160,3,-760],B:[420,3,-1120],gate:8,L:396,BAY:12,NB:33,
- COL:18,WALL:32,RAIL:15,EAVE:20,RIDGE:30,          // columns, outer walls (x), crane rail, foot of the trusses, ridge (y)
- OPEN:[336,384],                                    // here the roof is slid open
- RIV:[14,214],rw:2.1,ry:.75,                        // glowing river: from, to (s), half its width, height of the metal
+ L:384,BAY:12,NB:32,
+ COL:18,WALL:32,RAIL:15,EAVE:21,RIDGE:32,          // columns, outer walls (x), crane rail, foot of the trusses, ridge (y)
+ OPEN:[300,384],OW:12.5,                                    // from here the middle of the roof (OW to each side) is slid open: she climbs out there
+ RIV:[14,226],rw:2.1,ry:.75,                        // glowing river: from, to (s), half its width, height of the metal
  FUR:[152,176,200],FX:-25.5,                        // blast furnaces, left
  CONV:[160,192],CX:24,                              // converters, right
- LAD:{s:186,x:4.4,y:9.3,tilt:.92,k:1.3},                 // ladle: its trunnions
- HAM:[[226,1],[238,-1],[250,1],[262,-1],[274,1],[286,-1]],HX:11.5,HT:64,   // steam hammers: s and side; one stroke in 64 pictures (l2/notes/beat.md: right side = A, left side = B)
- MILL:[298,372],MX:0,BARV:3.2,                      // rolling mill and speed of the bar, m/s
- riv:s=>2.6*sin(s/31+.6)*sstep(0,40,s)*sstep(228,180,s),   // middle line of the river
+ LAD:{s:236,x:2.6,y:9.8,tilt:.92,k:1.3},POUR:[1504,1536,1696,1728],   // ladle: its trunnions; when it tips, pours, stops pouring, stands again (l2/notes/beat.md)
+ HAM:[[220,1],[252,-1],[260,1],[274,-1],[282,1],[296,-1]],HX:12.6,HT:64,   // steam hammers: s and side; one stroke in 64 pictures (l2/notes/beat.md: right side = A, left side = B)
+ MILL:[302,372],MX:0,BARV:3.2,                      // rolling mill and speed of the bar, m/s
+ riv:s=>2.6*sin((s-75)/29.5)*sstep(0,40,s),   // middle line of the river
 };
-F3.dir=V.norm(V.sub(F3.B,F3.A));F3.O=V.mad(F3.A,F3.dir,F3.gate);
-F3.HM=M.basis([-F3.dir[2],0,F3.dir[0]],[0,1,0],V.mul(F3.dir,-1),F3.O);F3.HI=M.invRigid(F3.HM);
+{const H=L2.HALL;F3.HM=M.basis([H.r[0],0,H.r[1]],[0,1,0],[-H.d[0],0,-H.d[1]],[H.o[0],H.floor,H.o[1]]);}F3.HI=M.invRigid(F3.HM);
 const FP=(x,y,s)=>[x,y,-s];
 // materials
 const FM={plate:1,rust:2,brick:3,pane:4,sand:5,deck:6,steel:7,hot:8,brass:9,sheet:10,fire:11,chain:12,glass:13,stone:14,river:15,coat:16,lamp:17,copper:18};

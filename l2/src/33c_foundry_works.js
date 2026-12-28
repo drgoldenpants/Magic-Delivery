@@ -11,9 +11,9 @@ F3.works=()=>{const m=FM,L=[],R=rng(733),add=V.add;
   for(let i=0;i<=N;i+=6)for(const g of[-1,1]){const o=at(i);b.box([o.x+g*(w+.9),.8,-o.s],[.09,.55,.07],m.rust);}
   L.push({b,id:'river'});}
  // ---- casting beds: a runner beside the river, bars in the sand across it; the further from the furnace the older and darker ----
- {const b=new FB();for(const g of[-1,1])for(let k=0;k<7;k++){const s0=26+k*17.2,n=17,x0=g*8.1,heat=[.16,.40,.26,.47,.22,.52,.44,.30,.18,.43,.33,.50,.27,.56][k*2+(g>0?1:0)];
+ {const b=new FB();for(const g of[-1,1])for(let k=0;k<7;k++){const s0=26+k*17.2,n=17,x0=g*8.9+.8*F3.riv(s0+7),heat=[.16,.40,.26,.47,.22,.52,.44,.30,.18,.43,.33,.50,.27,.56][k*2+(g>0?1:0)];
    b.box(FP(x0,.12,s0+7),[.3,.2,7.4],m.hot,{q:min(.72,heat+.12),skip:'y'});for(const e of[-1,1])b.quad(FP(x0+e*.3,.34,s0-.5),FP(x0+e*.3,.34,s0+14.5),FP(x0+e*1,.02,s0+14.5),FP(x0+e*1,.02,s0-.5),m.sand,.7,V.norm([e*.4,1,0]));
-   for(let i=0;i<n;i++)for(const e of[-1,1]){const s=s0+i*.86,xa=x0+e*.75,xb=x0+e*(3.6+.1*R()),h=clamp(heat+(R()-.5)*.16-.04*e*g-.10*(R()<.15),0,.62);if(abs(xb)>C_-.8)continue;const mm=x=>x;
+   for(let i=0;i<n;i++)for(const e of[-1,1]){const s=s0+i*.86,xa=x0+e*.75,xb=x0+e*(3.6+.1*R()),h=clamp(heat+(R()-.5)*.16-.04*e*g-.10*(R()<.15),0,.62);if(abs(xb)>C_-1.2)continue;const mm=x=>x;
      b.box(FP((xa+xb)/2,.14,s),[abs(xb-xa)/2,.17,.2],m.hot,{q:h,skip:'y'});b.box(FP((xa+xb)/2,.07,s+.43),[abs(xb-xa)/2+.12,.16,.15],m.sand,{q:R(),skip:'y'});}}
   L.push({b,id:'beds'});}
  // ---- blast furnaces ----
@@ -44,14 +44,13 @@ F3.works=()=>{const m=FM,L=[],R=rng(733),add=V.add;
   const r=new FB(),yb=D.y+4.3*D.k;for(const e of[-1,1])for(const d of[-.35,.35])r.cyl([X+d,y+2.5,z+e*.5],[X+d,yb+.75,z+e*.35],.035,6,m.chain,{caps:0});for(const e of[-.42,.42])r.lathe([X+e,yb+.8,z],[1,0,0],[[.12,-.09],[.62,-.09],[.62,.09],[.12,.09]],22,m.brass);r.box([X,yb+.55,z],[.6,.45,.16],m.coat);L.push({b:r,id:'rope'});
   // ladle itself, in its own metres round the trunnions; yaw: it pours towards the eye and to the right
   const h=new FB();h.bar([-2.35,4.3,0],[2.35,4.3,0],.5,.75,m.coat,{ends:1});for(const e of[-1,1]){h.bar([e*2.2,4.5,0],[e*2.2,-.45,0],.62,.16,m.coat,{up:[0,0,1],ends:1});h.lathe([e*2.2,0,0],[1,0,0],[[0,-.22],[.5,-.22],[.5,.22],[0,.22]],20,m.steel);h.box([e*2.2,2.4,0],[.12,.06,.34],m.brass);}L.push({b:h,id:'bail'});
-  const l=new FB(),T=D.tilt;l.lathe([0,0,0],[0,1,0],[[0,-2.2],[1.38,-2.2],[1.5,-2.05],[1.78,1.35],[1.95,1.35],[1.95,1.6],[1.5,1.6],[1.45,1.3],[1.15,-1.7],[0,-1.8]],44,[m.rust,m.plate,m.plate,m.plate,m.plate,m.rust,m.fire,m.fire,m.fire],{q:.9});
+  const l=new FB();l.lathe([0,0,0],[0,1,0],[[0,-2.2],[1.38,-2.2],[1.5,-2.05],[1.78,1.35],[1.95,1.35],[1.95,1.6],[1.5,1.6],[1.45,1.3],[1.15,-1.7],[0,-1.8]],44,[m.rust,m.plate,m.plate,m.plate,m.plate,m.rust,m.fire,m.fire,m.fire],{q:.9});
   for(const v of[-1.2,.1,1])l.lathe([0,0,0],[0,1,0],[[1.55+.06*v,v-.13],[1.75+.06*v,v-.13],[1.75+.06*v,v+.13],[1.55+.06*v,v+.13]],44,m.rust);
   for(let i=0;i<22;i++){const a=i/22*TAU;l.lathe([sin(a)*1.72,.55,cos(a)*1.72],[sin(a),0,cos(a)],[[.05,0],[.05,.05],[0,.07]],6,m.steel);}
   // lip, trunnion plates, tilting gear
   for(let i=0;i<8;i++){const t=i/7*2-1,u=(i+1)/7*2-1;if(i<7)l.quad([t*.55,1.42+.12*t*t,1.3],[u*.55,1.42+.12*u*u,1.3],[u*.3,1.42+.12*u*u,2.3],[t*.3,1.42+.12*t*t,2.3],m.fire,.98,[0,1,0]);}l.box([0,1.25,1.95],[.5,.14,.4],m.rust);
   for(const e of[-1,1])l.box([e*1.82,0,0],[.12,.62,.62],m.plate);l.gear([1.98,0,0],[1,0,0],44,1.25,.16,m.brass,{sp:0});
-  // the metal: a level sheet through the lip
-  {const K=40,P=[],c=cos(T),s=sin(T),Y=(1.44*c-2.28*s)+.16,W=p=>p[1]*c-p[2]*s;for(let i=0;i<K;i++){const a=i/K*TAU,p0=[sin(a)*1.15,-1.7,cos(a)*1.15],p1=[sin(a)*1.47,1.5,cos(a)*1.47],t=clamp((Y-W(p0))/(W(p1)-W(p0)));P.push(V.mix(p0,p1,t));}const o=P.reduce((q,p)=>add(q,V.mul(p,1/K)),[0,0,0]),n=[0,c,-s],k=l.n;l.vert(o,n,[0,0,9,9],m.stream,.97);P.forEach(p=>l.vert(p,n,[p[0],p[2],9,9],m.stream,.97));for(let i=0;i<K;i++)l.i.push(k,k+1+i,k+1+(i+1)%K);}
+  L.push({b:F3.bath(1600),id:'bath'});
   L.push({b:l,id:'ladle'});
   // falling metal: a jet that gets thinner as it gets faster, and the pit it falls into
   const j=new FB(),p0=F3.lip(),d=F3.pour,N=26,k=14;for(let i=0;i<=N;i++){const o=F3.jet(i/N);for(let a=0;a<=k;a++){const e=a/k*TAU,n=[cos(e)*d[2]+0,0,-cos(e)*d[0]],q=V.norm(add(V.mul([d[2],0,-d[0]],cos(e)),V.mul(o.u,sin(e))));j.vert(V.mad(o.p,q,o.r),q,[o.l,e,1e3,TAU],m.stream,.98);if(i&&a<k){const g=j.n-1;j.i.push(g-k-1,g,g+1,g-k-1,g+1,g-k);}}}L.push({b:j,id:'jet'});
@@ -60,6 +59,11 @@ F3.works=()=>{const m=FM,L=[],R=rng(733),add=V.add;
 const C_=F3.COL-1.6;
 // ladle: place and turn at picture n; the tip of the lip, direction of the pouring, way of the jet (t 0..1)
 F3.pour=V.norm([.72,0,.69]);
-F3.ladM=(n,tilt=true)=>{const D=F3.LAD,w=.010*sin(n/30*TAU/5.6),yaw=Math.atan2(F3.pour[0],F3.pour[2]);const H=F3.RAIL+4-D.y;return M.mul(M.tr(D.x,D.y+H,-D.s),M.mul(M.rz(w),M.mul(M.tr(0,-H,0),M.mul(M.ry(yaw),M.mul(M.sc(D.k,D.k,D.k),tilt?M.rx(D.tilt):M.id())))));};
-F3.lip=(n=0)=>M.pt(F3.ladM(n),[0,1.46,2.3]);
+F3.tilt=n=>{const[a,b,c,d]=F3.POUR;return F3.LAD.tilt*(sstep(a,b,n)-sstep(c,d,n));};
+F3.ladM=(n,tilt=F3.tilt(n))=>{const D=F3.LAD,w=.010*sin(n/30*TAU/5.6),yaw=Math.atan2(F3.pour[0],F3.pour[2]);const H=F3.RAIL+4-D.y;return M.mul(M.tr(D.x,D.y+H,-D.s),M.mul(M.rz(w),M.mul(M.tr(0,-H,0),M.mul(M.ry(yaw),M.mul(M.sc(D.k,D.k,D.k),M.rx(tilt))))));};
+// the metal in the ladle: always level, also when the ladle is tipped; at full tilt it stands at the lip
+F3.bath=n=>{const l=new FB(),T=F3.tilt(n),K=40,P=[],c=cos(T),s=sin(T),Y=mix(-.62,-1.29,(T/F3.LAD.tilt)**2)*c,W=p=>p[1]*c-p[2]*s;for(let i=0;i<K;i++){const a=i/K*TAU,p0=[sin(a)*1.15,-1.7,cos(a)*1.15],p1=[sin(a)*1.47,1.5,cos(a)*1.47],t=clamp((Y-W(p0))/(W(p1)-W(p0)));P.push(V.mix(p0,p1,t));}const o=P.reduce((q,p)=>V.add(q,V.mul(p,1/K)),[0,0,0]),u=[0,c,-s],k=l.n;l.vert(o,u,[0,0,9,9],FM.stream,.97);P.forEach(p=>l.vert(p,u,[p[0],p[2],9,9],FM.stream,.97));for(let i=0;i<K;i++)l.i.push(k,k+1+i,k+1+(i+1)%K);return l;};
+F3.lip=(n=0)=>M.pt(F3.ladM(n,F3.LAD.tilt),[0,1.46,2.3]);
+// how far the jet reaches at picture n: from, to (metres of its way): its head falls first, at the end its tail
+F3.cut=n=>{const f=a=>{const t=max(0,n-a)/30;return .6*t+4.905*t*t;};return[f(F3.POUR[2]),f(F3.POUR[1])];};
 F3.jet=t=>{const p=F3.lip(),d=F3.pour,H=p[1]-2.0,T=sqrt(2*H/9.81),q=t*T*.98,vx=1.15,vy=9.81*q,v=Math.hypot(vx,vy),u=V.norm([d[0]*vy,vx,d[2]*vy]);return{p:[p[0]+d[0]*vx*q,p[1]-.5*9.81*q*q+.02,p[2]+d[2]*vx*q],u,r:.40*Math.pow(1.6/(1.6+v),.38),l:vx*q+.5*9.81*q*q};};
