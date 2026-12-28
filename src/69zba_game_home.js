@@ -11,7 +11,7 @@ const GAMEHOME=(()=>{const N=190,ZA=8946,HER=[9082,9130],EYE=[9058,9116],POSE=[9
  const O={cam:TAKEOFF.cam,her:TAKEOFF.her,pos:TAKEOFF.pos},on=f=>at()!=null&&f<T0,act=f=>NIGHTFALL.act(z(f)),flown=f=>NIGHTFALL.her(act(f));
  const her=f=>bl(flown(f),O.her(f),k_(f));
  // the eye keeps its place beside her: what goes over is where it stands seen from her, and how it is turned
- TAKEOFF.cam=f=>{if(!on(f))return O.cam(f);const k=e_(f),[a,b]=bare(()=>[NIGHTFALL.cam(z(f)),O.cam(f)]);if(k<=0)return a;const h=P3(her(f)),w=rot(a.w,b.w,k,V.add(h,V.mix(V.sub(a.pos,P3(flown(f))),V.sub(b.pos,P3(O.her(f))),k)));return mkCam([...w.slice(0,12),0,0,0,1],P3(w),mix(a.F,b.F,k),.05,60000);};
+ TAKEOFF.cam=f=>{if(!on(f))return O.cam(f);const k=e_(f),a=bare(()=>NIGHTFALL.cam(z(f)));if(k<=0)return a;const b=O.cam(f);/* with the step back and the tilt of the opening's eye (SWING, 69g): they come with the rest, not all at once */if(k>=1)return b;const h=P3(her(f)),w=rot(a.w,b.w,k,V.add(h,V.mix(V.sub(a.pos,P3(flown(f))),V.sub(b.pos,P3(O.her(f))),k)));return bare(()=>mkCam([...w.slice(0,12),0,0,0,1],P3(w),mix(a.F,b.F,k),.05,60000));};
  TAKEOFF.her=f=>on(f)?her(f):O.her(f);TAKEOFF.pos=f=>real&&on(f)?P3(her(f)):O.pos(f);
  // ---- her pose and her clothes while she flies are those of the way down at night, before she sits up
  const num=v=>typeof v==='number',mixN=(a,b,k)=>num(a)&&num(b)?mix(a,b,k):Array.isArray(a)&&Array.isArray(b)?a.map((v,i)=>mix(v,b[i],k)):b;
