@@ -1,4 +1,5 @@
 // ---------- the kit, part 3: its materials in the core's slots (l2/notes/KIT.md) ----------
+// Light as in level 1 (and on her): a white wall square to the sun gives back sunC * .318; lamps as the core counts them.
 // L2.MATERIAL says what a place of a surface is, L2.LIT lights it. Relief, rivets and grain fade out where they become smaller than a pixel (fd), their mean colour stays: nothing shimmers in motion.
 Object.assign(L2.M,KIT.M,{water:24,paint:25,leaf:26});
 {const e=Object.entries(L2.M).sort((a,b)=>a[1]-b[1]);L2.MAT.length=0;L2.MAT.push(...e.map(q=>q[0]));}
@@ -17,7 +18,7 @@ float plates(vec2 uv,vec2 P,float sd,float rv){vec2 q=uv/P;q.x+=.5*mod(floor(q.y
  sl+=(vec2(h,fract(h*7.3))-.5)*.045;return h;}
 void metal(inout Surf s,vec3 f,float r0,float dirt,vec3 dc,float big,float med,float fine){float t=smoothstep(.30,.72,big*.62+med*.38+dirt*.35-vAe.y*.34);s.alb=mix(f,dc,t*.8);s.metal=1.-t*.55;s.rough=mix(r0,.62,t)+.10*(fine-.5);por=.1;}
 void material(int m,vec3 lp,vec3 wp,vec2 uv,float sd,float dist,inout Surf s){
- if(m==25)m=15;px=0.;sl=vec2(0.);cav=1.;por=.6;s.rough=.7;float ed=vAe.y,fr=uI.w+vK.w;vec3 N=s.n,Vw=normalize(uEye-wp),tint=uTint*(1.+vK.y);bool own=uTint.r+uTint.g+uTint.b>2.99;
+ if(m==25)m=15;px=0.;sl=vec2(0.);cav=1.;por=.6;s.rough=.7;s.mir=0.;float ed=vAe.y,fr=uI.w+vK.w;vec3 N=s.n,Vw=normalize(uEye-wp),tint=uTint*(1.+vK.y);bool own=uTint.r+uTint.g+uTint.b>2.99;
  vec2 dx=dFdx(uv),dy=dFdy(uv);float ma=max(length(dx),length(dy)),mi=abs(dx.x*dy.y-dx.y*dy.x)/max(ma,1e-9);px=mix(ma,mi,.35);vec3 p1=dFdx(wp),p2=dFdy(wp);float ps=min(length(p1),length(p2))*1.3;
  vec3 o=lp+sd*vec3(31.,17.,53.);float fA=1.-smoothstep(.25,.9,ps*2.2),fB=1.-smoothstep(.25,.9,ps*14.),fC=1.-smoothstep(.25,.9,ps*90.);
  float big=n3(o*.9)*.62+n3(o*2.3)*.38,med=fB>0.?mix(.5,n3(o*7.)*.6+n3(o*17.)*.4,fB):.5,fine=fC>0.?mix(.5,n3(o*95.),fC):.5;
@@ -49,10 +50,11 @@ void material(int m,vec3 lp,vec3 wp,vec2 uv,float sd,float dist,inout Surf s){
  else if(m==19){s.emit=vec3(1.,.60,.235)*20.*uLit;s.alb=vec3(.6);s.rough=.4;}
  else if(m==20){vec2 q=(uv-vec2(.5,.45))*vec2(1.,1.25);float r=dot(q,q);s.emit=vec3(1.,.56,.20)*uLit*(.55+3.6*exp(-r*22.)+1.2*exp(-r*5.));s.alb=mix(vec3(.10,.12,.13),vec3(.22,.15,.08),uLit);s.rough=.12;s.coat=1.;}
  else if(m==10||m==11||m==21){s.rough=.05;por=0.;s.coat=1.;s.alb=vec3(.012,.016,.018);vec2 P=max(vPl,vec2(.3)),c=floor(uv/.42);sl+=(h22(ivec2(c)+int(sd*5.))-.5)*.035+(vec2(n2(uv*2.6+sd),n2(uv*2.6+sd+7.))-.5)*.030*fd(.3);}
- else if(m==24){s.alb=vec3(.010,.022,.024);s.rough=.07;s.coat=.6;por=0.;}
+ else if(m==24){s.alb=vec3(.010,.024,.026);s.rough=.07;s.mir=1.;por=0.;vec2 q=wp.xz,g=vec2(0.);for(int i=0;i<4;i++){float k=1.1*pow(1.9,float(i)),a=float(i)*2.4+.6;vec2 e=vec2(cos(a),sin(a));g+=e*cos(dot(q,e)*k+uT*sqrt(9.8*k)*.6+sin(dot(q,e.yx)*k*.37)*1.7)*.016*smoothstep(.35,.08,dist*k*.007);}s.n=normalize(vec3(g.x,1.,g.y));}
  else if(m==26){s.alb=(own?vec3(.075,.150,.035):tint)*(.6+.8*med);s.rough=.6;s.thin=.6;por=.3;}
  vec3 r1=cross(p2,N),r2=cross(N,p1),T=r1*dx.x+r2*dy.x,Bt=r1*dx.y+r2*dy.y;float im=max(dot(T,T),dot(Bt,Bt));im=im>1e-24?inversesqrt(im):0.;T*=im;Bt*=im;
- if(m==11||(m==10&&uLit>0.)){ // a room behind the pane: back wall, side walls, curtains, a lamp
+ if(m==11&&vPl.x<=0.){s.emit=vec3(1.,.55,.20)*3.4*uLit;s.alb=vec3(.10,.08,.05);}
+ else if(m==11||(m==10&&uLit>0.)){ // a room behind the pane: back wall, side walls, curtains, a lamp
   vec2 P=max(vPl,vec2(.3));vec3 v=-vec3(dot(Vw,T),dot(Vw,Bt),dot(Vw,N));float h=fract(sin(sd*91.7+3.1)*437.5),h2=fract(h*17.3),h3=fract(h*53.9),D=1.3+1.6*h2;vec2 lo=vec2(-.5-.6*h,-.7),hi=P+vec2(.5+.6*h2,.6);v.z=min(v.z,-.02);vec2 tw=(mix(lo,hi,step(0.,v.xy))-uv)/(v.xy+sign(v.xy)*1e-4+1e-6);float tb=D/-v.z,t=min(tb,min(tw.x,tw.y));vec3 q=vec3(uv,0.)+v*t,L=vec3(P.x*(.2+.6*h3),P.y*(.55+.3*h2),-D*.55);
   vec3 wc=mix(vec3(.62,.34,.16),h3>.55?vec3(.34,.42,.30):vec3(.66,.26,.17),.55*h2),rc=wc*(t==tb?.9+.25*step(.5,fract(q.x*3.1))*step(q.y,P.y*.9):t==tw.y?(v.y<0.?.35:.95):.72);float dl=dot(q-L,q-L);rc*=.22+1.25/(.55+dl);if(t==tb){float sh=step(q.y,.55+.5*h2)*step(h3*P.x*.5,q.x)*step(q.x,h3*P.x*.5+.8);rc*=1.-.72*sh;}
   vec3 ld=normalize(L-vec3(uv,0.));float gl=pow(max(dot(ld,v),0.),900.)*6.+pow(max(dot(ld,v),0.),60.)*.55;rc+=vec3(1.,.66,.30)*gl;
@@ -60,7 +62,7 @@ void material(int m,vec3 lp,vec3 wp,vec2 uv,float sd,float dist,inout Surf s){
  // soot in the corners, washed streaks, rain (none under a roof)
  bool lamp=m==14||m==19||m==20;float sky=uWet>0.?smoothstep(.3,.95,l2room(wp).a):0.,so=uSoot*(lamp||m==21||m==15||m==24||m==26?0.:m==10||m==11?.25:1.),s1=so*clamp((1.-vAe.x)*1.1+(1.-cav)*.35+.42*smoothstep(.35,.85,str*.6+big*.5)*step(abs(N.y),.9),0.,.85);s.alb=mix(s.alb,vec3(.017,.016,.017),s1*.72);s.emit*=1.-s1*.5;s.rough=mix(s.rough,.85,s1*.5*(1.-s.coat));
  float wt=clamp(uWet*sky+uI.z,0.,1.),up=smoothstep(-.05,.75,N.y),we=lamp||m==24?0.:wt*mix(.30,1.,up)*smoothstep(.12,.42,med*.5+big*.3+.45*up);s.alb*=1.-.48*we*por;float pud=m==8||m==13&&N.y>.9?wt*smoothstep(.46,.60,big*.62+.35*(1.-cav)+.1*med):0.;s.rough=mix(s.rough,.17,we*.85);s.rough=mix(s.rough,.035,pud);sl*=1.-.93*pud;s.alb*=1.-.45*pud;s.coat=max(s.coat,max(we*.55,pud));
- s.rough=clamp(s.rough+min(.35,length(fwidth(N))*.35),.035,1.);s.ao*=vAe.x*cav;N=normalize(N-T*sl.x-Bt*sl.y);if(dot(N,Vw)<.02)N=normalize(N+Vw*(.02-dot(N,Vw)));s.n=N;}`;
+ s.rough=clamp(s.rough+min(.35,length(fwidth(N))*.35),.035,1.);s.ao*=vAe.x*cav;if(m==24)return;N=normalize(N-T*sl.x-Bt*sl.y);if(dot(N,Vw)<.02)N=normalize(N+Vw*(.02-dot(N,Vw)));s.n=N;}`;
 L2.LIT=`uniform sampler2D uLG,uLD;uniform vec3 uLO; // lamps: a net of places round the eye, each with its list | the lamps | corner of the net and width of a mesh
 bool l2lamp(vec3 p,int i,out vec4 a,out vec4 c){ivec2 g=ivec2(floor((p.xz-uLO.xy)/uLO.z));if(any(lessThan(g,ivec2(0)))||any(greaterThanEqual(g,ivec2(64))))return false;float id=texelFetch(uLG,ivec2(g.x*3+(i>>2),g.y),0)[i&3];if(id<0.)return false;a=texelFetch(uLD,ivec2(int(id),0),0);c=texelFetch(uLD,ivec2(int(id),1),0);return true;}
 vec3 l2lamps(vec3 p,vec3 n){vec3 r=vec3(0.);vec4 a,c;for(int i=0;i<12;i++){if(!l2lamp(p,i,a,c))break;vec3 d=a.xyz-p;float q=dot(d,d),w=clamp(1.-q/(a.w*a.w),0.,1.);if(w<=0.)continue;r+=c.rgb*w*w/(q+c.w)*clamp(dot(n,d)/sqrt(q)*.75+.25,0.,1.);}return r;}
@@ -70,7 +72,8 @@ vec3 l2env(vec3 d,float r,vec3 p){vec3 c=pano(d,r*5.5);float t=1.-smoothstep(140
 vec3 l2lit(Surf s,vec3 p,vec3 v){vec3 n=s.n,F0=mix(vec3(.04),s.alb,s.metal),df=s.alb*(1.-s.metal);float al=max(s.rough*s.rough,.004),nv=clamp(dot(n,v),.02,1.),nl=dot(n,uSun),sh=nl>0.||s.thin>0.?(s.thin>0.?l2sun(p+uSun*.15,uSun):l2sun(p,n)):0.;nl=clamp(nl,-1.,1.);vec4 R=l2room(p);vec3 r=reflect(-v,n),am=l2amb(n)*R.a+R.rgb;
  vec4 ab=s.rough*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float a4=min(ab.x*ab.x,exp2(-9.28*nv))*ab.x+ab.y;vec2 AB=vec2(-1.04,1.04)*a4+ab.zw;float so=clamp(pow(nv+s.ao,s.rough*s.rough*8.+1.)-1.+s.ao,0.,1.);
  vec3 c=df*am*s.ao+(l2env(r,s.rough,p)*R.a+R.rgb*(.6+.5*r.y))*(F0*AB.x+AB.y)*so;if(s.coat>0.)c+=(l2env(r,.06,p)*R.a+R.rgb*(.6+.5*r.y))*(.04+.75*pow(1.-nv,5.))*s.coat*so*.7;
- vec3 h=normalize(v+uSun),F=F0+(1.-F0)*pow(1.-max(dot(h,v),0.),5.);float d=max(nl,0.);c+=uSunC*sh*(df*(d+s.thin*max(-nl,0.)*.9)+F*min(l2ggx(max(dot(n,h),0.),al)*.25/max(.10,mix(nv,1.,.35)),24.)*d*mix(1.,s.ao,.5));
+ vec3 h=normalize(v+uSun),F=F0+(1.-F0)*pow(1.-max(dot(h,v),0.),5.);float d=max(nl,0.);c+=uSunC*sh*(df*.318*(d+s.thin*max(-nl,0.)*.9)+F*min(l2ggx(max(dot(n,h),0.),al)*.25/max(.10,mix(nv,1.,.35)),24.)*d*mix(1.,s.ao,.5));
+ if(s.mir>0.)c=mix(c,df*am*s.ao+(F0+(1.-F0)*pow(1.-nv,5.))*l2mirror(p,n,s.rough)+uSunC*sh*max(nl,0.)*F*min(l2ggx(max(dot(n,h),0.),max(al,.03))*.25/max(.08,nv),24.),s.mir);
  vec4 a,k;for(int i=0;i<12;i++){if(!l2lamp(p,i,a,k))break;vec3 e=a.xyz-p;float q=dot(e,e),w=clamp(1.-q/(a.w*a.w),0.,1.);if(w<=0.)continue;e/=sqrt(q);float l=dot(n,e),b=al+.03/sqrt(q+.02);vec3 g=normalize(e+v),f=F0+(1.-F0)*pow(1.-max(dot(v,g),0.),5.);c+=k.rgb*w*w/(q+k.w)*(df*(clamp(l*.92+.08,0.,1.)+s.thin*max(-l,0.)*.6)*mix(s.ao,1.,.3)+f*(1.+s.coat)*min(l2ggx(max(dot(n,g),0.),b)*.25,14.)*clamp(l*3.,0.,1.)*max(l,.15)*mix(1.,s.ao,.6));}
  return c+s.emit;}
 `;
@@ -84,3 +87,7 @@ KIT.lampNet=(L,eye)=>{const ox=(floor(eye[0]/cs)-N/2)*cs,oz=(floor(eye[2]/cs)-N/
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,N*3,N,gl.RGBA,gl.FLOAT,g);gl.bindTexture(gl.TEXTURE_2D,D_);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,256,2,gl.RGBA,gl.FLOAT,d);return{uLG:G,uLD:D_,uLO:[ox,oz,cs]};};}
 L2.kitU=(n,cam,D)=>({...KIT.lampNet(D.lamp,cam.pos),uWet:KIT.wet(n),uSoot:KIT.soot(n),uLit:KIT.lit(n)});
 KIT.gpu=g=>L2.mesh(g);
+// many equal ones that stand still: [{m, seed, tint (share lighter or darker), free}...] or matrices
+KIT.instances=(L,o)=>L2.set(L.map(q=>q.length===16?{m:q}:{m:q.m,k:q.k||[q.seed||0,q.tint||0,0,q.free||q.glow||0]}),o);
+// the lamps of a kit mesh at m, lit by the hour: call it in frame. o: col, r, k factor, glow size (0 none)
+KIT.lamps=(c,mesh,m,n=c.n,o={})=>{const l=KIT.lit(n)*(o.k??1);if(l<=.003)return;const q=o.col||[16,9,3.5];for(const p of mesh.lamps){const w=m?M.pt(m,p):p;c.lamp({p:w,col:V.mul(q,l),r:o.r||13});if(o.glow!==0)c.glow({p:w,r:o.glow||.8,col:V.mul(q,l*.03)});}};

@@ -22,6 +22,6 @@ var KMADE={},SHEET=null;L2.STAND.push([-1e9,1e9]);
 function sheet(s,t){const S=KMADE[s]||=(()=>{const r=KSTAND[s]();for(const x of r.T)x.g=L2.mesh(x.k);return r;})();let tris=0;for(const x of S.T)tris+=x.k.i.length/3;
  L2.list.length=0;L2.rooms.length=0;if(t==='fire')L2.room({a:[-60,-9,-60],b:[60,40,60],soft:3,sky:.12,amb:[.035,.016,.010],dust:0});
  const at=S.cam.eye;L2.way=()=>S.cam;L2.her=()=>({p:at,rot:M.id(),lean:0,look:[0,0],hands:0});L2.clock=()=>KHOUR[t];
- L2.add({id:'sheet',frame(n,c){const lit=KIT.lit(n);for(const x of S.T){c.solid(x.g,x.m,x.m,x.u);if(lit>0)for(const p of x.k.lamps){const q=M.pt(x.m,p);c.lamp({p:q,col:[16*lit,9*lit,3.5*lit],r:14});c.glow({p:q,r:.9,col:[.5*lit,.27*lit,.08*lit]});}}
+ L2.add({id:'sheet',frame(n,c){const lit=KIT.lit(n);for(const x of S.T){c.solid(x.g,x.m,x.m,x.u);if(lit>0)KIT.lamps(c,x.g,x.m,n);}
   if(lit>0)for(const p of S.lamps)c.lamp({p,col:[20*lit,11.6*lit,5*lit],r:16});if(t==='fire'){c.lamp({p:[-6,.4,5],col:[90,26,5],r:26});c.lamp({p:[7,1.4,4],col:[60,17,3],r:24});}}});
  const t0=performance.now();L2.draw(0,{girl:false});gl.finish();const e=gl.getError();if(e)throw Error('gl '+e);return{d:document.getElementById('c').toDataURL('image/png'),ms:Math.round(performance.now()-t0),tris};}
