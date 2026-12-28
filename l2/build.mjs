@@ -10,6 +10,8 @@ function packText(b){const o_=Buffer.alloc(Math.ceil(b.length*8/13)*2);let v=0,m
 const files=[...list(join(root,'assets'),n=>HER.test(n)),...list(join(here,'assets'),()=>true)];
 const assets='const ASSETS={'+files.map(([n,p])=>JSON.stringify(n)+':"'+packText(readFileSync(p))+'"').join(',\n')+'};';
 // the name of the file before each part: an error in the page can be found again
-const app=[...one,...two.map(([f,t])=>['l2/'+f,t])].map(([f,t])=>'/*'+f+'*/'+t).join('\n')+'\nfunction programList(){return[];}';
+const app=one.map(([f,t])=>'/*'+f+'*/'+t).join('\n')+'\nfunction programList(){return[];}\nwindow.L2ERR=[];addEventListener("error",e=>L2ERR.push((window.L2FILE||"")+": "+e.message+" ("+e.lineno+")"));'
+ // every file of level 2 in a script of its own: they share all names, but a mistake in one does not stop the others
+ +two.map(([f,t])=>'\n</script>\n<script>L2FILE="'+f+'";</script>\n<script>/*l2/'+f+'*/'+t.replace(/<\/script/gi,'<\\/script')).join('');
 const html=readFileSync(join(root,'src','page.html'),'utf8').replace('/*__ASSETS__*/',()=>assets).replace('/*__APP__*/',()=>app);writeFileSync(out,html);
 console.log(out,(Buffer.byteLength(html)/1048576).toFixed(1)+' MiB,',one.length+' + '+two.length+' sources,',files.length+' baked files');

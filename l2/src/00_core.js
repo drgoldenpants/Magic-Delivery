@@ -13,9 +13,10 @@ let L2=(()=>{const o={N:5400,list:[],STAND:[]};
  // the eye: behind and a little above her
  o.way=n=>{const p=at(n),d=V.norm(V.sub(at(n+10),at(n-16))),e=V.add(V.mad(p,d,-2.85),[0,.62,0]),l=V.sub(V.mad(p,d,6),e);return{eye:e,rot:turn(V.norm(l),0),F:1.43};};
  // ---- the hour ---- [picture, hour]
- // 12:00 at the first stroke, 4960; the sun comes over the mist at 2720 (l2/notes/beat.md)
- o.CLOCK=[[0,4.667],[600,5.0],[1250,5.4],[1950,5.9],[2720,6.5],[3450,7.4],[4150,8.8],[4800,11.3],[4960,12],[5400,12.004]];
- o.clock=n=>{const K=o.CLOCK;let i=1;while(i<K.length-1&&K[i][0]<n)i++;return mix(K[i-1][1],K[i][1],clamp((n-K[i-1][0])/(K[i][0]-K[i-1][0])));};
+ // 12:00 at the first stroke, 4960 (l2/notes/beat.md); the sun comes up at about 2150 and stands low over the sea of mist at 2720
+ o.CLOCK=[[0,4.667],[600,5.17],[925,5.36],[1250,5.6],[1950,6.0],[2150,6.08],[2720,6.5],[3075,6.78],[3450,7.35],[3800,8.2],[4150,9.35],[4475,10.4],[4800,11.5],[4960,12],[5400,12.012]];
+ // smooth and never backwards: at 4960 the hands come to rest
+ {const K=o.CLOCK,m=K.length,d=K.slice(1).map((q,i)=>(q[1]-K[i][1])/(q[0]-K[i][0])),S=K.map((q,i)=>i===0?d[0]:i===m-1?d[m-2]:2*d[i-1]*d[i]/(d[i-1]+d[i]));o.clock=n=>{let i=1;while(i<m-1&&K[i][0]<n)i++;const a=K[i-1],b=K[i],h=b[0]-a[0],u=clamp((n-a[0])/h),v=u*u,w=v*u;return a[1]*(2*w-3*v+1)+S[i-1]*h*(w-2*v+u)+b[1]*(3*v-2*w)+S[i]*h*(w-v);};}
  // ---- the light of the day ---- by the hour: [hour, sun or moon light, sky above, horizon, from below, colour of the haze, haze per metre, exposure]
  o.LIGHT=[[4.6,[.20,.27,.46],[.030,.050,.115],[.050,.075,.135],[.018,.020,.032],[.030,.046,.090],.0016,1.35],[5.2,[.12,.16,.27],[.060,.082,.170],[.150,.130,.190],[.028,.028,.042],[.095,.088,.140],.0015,1.30],[6.2,[0,0,0],[.115,.150,.270],[.360,.260,.270],[.050,.046,.058],[.260,.205,.225],.0012,1.22],
   [6.55,[.75,.34,.12],[.165,.215,.370],[.600,.390,.320],[.080,.066,.070],[.430,.310,.290],.0010,1.16],[7.05,[2.7,1.55,.80],[.250,.350,.600],[.850,.580,.440],[.140,.110,.105],[.640,.470,.410],.0007,1.08],[8,[3.7,2.9,2.1],[.330,.500,.840],[.760,.760,.780],[.200,.180,.160],[.600,.660,.760],.00040,1.0],[10.2,[4.2,3.6,2.9],[.360,.560,.920],[.720,.800,.880],[.240,.215,.180],[.580,.690,.830],.00030,.96],[12,[4.5,4.0,3.3],[.370,.580,.950],[.720,.810,.900],[.260,.235,.200],[.580,.700,.850],.00026,.94]];
@@ -25,9 +26,12 @@ let L2=(()=>{const o={N:5400,list:[],STAND:[]};
   return{hour:h,sun:h<6.2?MOON:V.norm([s[0],max(s[1],.03),s[2]]),sunC:m(1),sky:m(2),hor:m(3),gnd:m(4),fogC:m(5),fog:m(6),exp:m(7)*o.eye(n)};};
  // the eye gets used to a hall: [picture, factor of the exposure]. A stretch may put its own keys here with L2.EXP.push([n,k])
  o.EXP=[[0,1]];o.eye=n=>{const E=o.EXP.sort((a,b)=>a[0]-b[0]);let i=1;if(E.length<2||n<=E[0][0])return E[0][1];while(i<E.length-1&&E[i][0]<n)i++;return mix(E[i-1][1],E[i][1],o.smooth(E[i-1][0],E[i][0],n));};
- // ---- rooms ---- a box the sky does not reach: {a:[x,y,z] lowest corner, b: highest corner, soft: metres over which it begins, sky: how much of the sky's light still comes in (0..1), amb:[r,g,b] light of its own from all sides, or a function of n}
- o.rooms=[];o.room=r=>{o.rooms.push({soft:6,sky:.12,amb:[0,0,0],...r});return r;};
- o.roomAt=(p,n)=>{let sky=1,amb=[0,0,0];for(const r of o.rooms){let w=1;for(let k=0;k<3;k++)w*=sstep(r.a[k]-r.soft*.5,r.a[k]+r.soft*.5,p[k])*(1-sstep(r.b[k]-r.soft*.5,r.b[k]+r.soft*.5,p[k]));if(w>0){sky*=mix(1,r.sky,w);amb=V.mad(amb,typeof r.amb==='function'?r.amb(n):r.amb,w);}}return{sky,amb};};
+ // ---- rooms ---- a box the sky does not reach: {a:[x,y,z] lowest corner, b: highest corner, yaw: turned round its middle as M.ry does, soft: metres over which it begins, sky: how much of the sky's light still comes in (0..1), amb:[r,g,b] light of its own from all sides, or a function of n, dust: how strongly the sun is seen in the air, 0 .. 1}
+ o.rooms=[];o.room=r=>{o.rooms.push({soft:6,yaw:0,sky:.12,amb:[0,0,0],dust:.25,...r});const q=o.rooms[o.rooms.length-1];if(typeof L2AIR!=='undefined'&&L2AIR.room)L2AIR.room({c:V.mul(V.add(q.a,q.b),.5),h:V.mul(V.sub(q.b,q.a),.5),ry:q.yaw});return q;};
+ o.inRoom=(r,p)=>{const x=p[0]-(r.a[0]+r.b[0])/2,z=p[2]-(r.a[2]+r.b[2])/2,c=cos(r.yaw),s=sin(r.yaw),q=[c*x-s*z,p[1]-(r.a[1]+r.b[1])/2,s*x+c*z];let w=1;for(let k=0;k<3;k++){const h=(r.b[k]-r.a[k])/2;w*=1-sstep(h-r.soft*.5,h+r.soft*.5,abs(q[k]));}return w;};
+ o.roomAt=(p,n)=>{let sky=1,amb=[0,0,0];for(const r of o.rooms){const w=o.inRoom(r,p);if(w>0){sky*=mix(1,r.sky,w);amb=V.mad(amb,typeof r.amb==='function'?r.amb(n):r.amb,w);}}return{sky,amb};};
+ // how strongly the sun is seen in the open air, by the hour [hour, amount]: long beams in the morning, hardly any at noon
+ o.AIRSUN=[[0,.008],[6.5,.018],[7.4,.018],[9,.008],[12,.003]];
  // ---- shapes ---- a point has 10 numbers: place 3, normal 3, uv 2 (metres along the surface), material, seed (0..1, or what the material wants)
  class Geo{constructor(){this.v=[];this.i=[];this.m=null;}
   get n(){return this.v.length/10;}
