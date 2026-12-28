@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # The title of the film as an SVG: the strokes of ENDLET (swelling pen) -> outlines -> smooth curves. needs shapely, numpy
-#   python3 tools/game/look_title.py game/play/img/title.svg
+#   python3 tools/game/look_title.py game/play/img/title.svg          python3 tools/game/look_title.py game/play/img/fly.svg Fly   (the button: with a golden glow)
 import json,subprocess,sys,os,math
 import numpy as np
 from shapely.geometry import Polygon,Point,MultiPolygon
 from shapely.ops import unary_union
 here=os.path.dirname(os.path.abspath(__file__))
-L=json.loads(subprocess.check_output(['node',here+'/look_strokes.cjs']))
+L=json.loads(subprocess.check_output(['node',here+'/look_strokes.cjs']+sys.argv[2:3]))
 K=100.0            # one height of a small letter in units of the drawing
 PAD=(0.42,0.42)
 def piece(a,b):    # hull of two circles
@@ -77,6 +77,16 @@ svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}
 <use href="#t" fill="#161436" stroke="#161436" stroke-width="5" stroke-linejoin="round" opacity=".55" filter="url(#m)"/>
 <use href="#t" fill="#dfe6ff" stroke="#dfe6ff" stroke-width="3" opacity=".6" filter="url(#g)"/>
 <use href="#t" fill="#fffdf8"/>
+</svg>
+'''
+if len(sys.argv)>2:   # the button: the letters bright, round them the light of a lamp; it reaches over the edge of the drawing's box
+    a=sys.argv[2];m=60;svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-m} {-m} {w+2*m} {h+2*m}" width="{w+2*m}" height="{h+2*m}" role="img" aria-label="{a}">
+<title>{a}</title><defs><filter id="n" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="20"/></filter><filter id="m" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter><filter id="g" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>
+<g id="t">{chr(10).join(paths)}</g></defs>
+<use href="#t" fill="#7a2f06" stroke="#7a2f06" stroke-width="12" stroke-linejoin="round" opacity=".5" filter="url(#m)"/>
+<use href="#t" fill="#ffb52e" stroke="#ffb52e" stroke-width="34" stroke-linejoin="round" opacity=".85" filter="url(#n)"/>
+<use href="#t" fill="#ffd968" stroke="#ffd968" stroke-width="12" stroke-linejoin="round" opacity=".95" filter="url(#g)"/>
+<use href="#t" fill="#fffef6" stroke="#fffef6" stroke-width="2.4" stroke-linejoin="round"/>
 </svg>
 '''
 open(sys.argv[1],'w').write(svg)

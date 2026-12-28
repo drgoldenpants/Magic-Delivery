@@ -14,16 +14,19 @@
  N.gold=()=>{const g=new K.Geo(),G={m:T.gold};for(const[r,w]of[[12.0,.14],[10.35,.09],[6.05,.2]])g.add(ring([[r+w,0],[r+w,.1],[r+w*.5,.18],[r-w*.5,.18],[r-w,.1],[r-w,0]],G));g.add(ring([[12.1,.0],[5.9,.0]],{m:T.brass}));
   ROM.forEach((s,i)=>g.add(N.numeral(s,2.75,.05,.12,G,.075),M.mul(M.rz(-i*TAU/12),M.mul(tr(0,8.25,0),M.sc(s.length>3?.86:1,1,1)))));
   for(let i=0;i<60;i++)if(i%5===0)g.add(K.at(K.lathe([[.3,0],[.3,.12],[.2,.22],[0,.24]],{...G,seg:14}),M.mul(M.mul(M.rz(-i*TAU/60),tr(0,11.18,.02)),RZ)));
+  // stars on the night blue behind the wheels, and the wall round them
+  {const R=rng(77);for(let i=0;i<46;i++){const a=R()*TAU,q=sqrt(R())*5.6,z=.06+.10*R()*R();g.add(K.at(K.lathe([[z*1.6,0],[0,z]],{...G,seg:5}),M.mul(tr(q*cos(a),q*sin(a),-1.95),RZ)));}}
+  g.add(ring([[5.95,0],[5.95,-2]],{m:T.brass},72));
   // the bridge that carries the hands, before the open middle
   for(let i=0;i<3;i++){const a=i*TAU/3+PI/2;g.add(K.at(K.sweep([[0,0,-.25],[3,.35,-.2],[6.0,0,-.05]],K.rect(.42,.16,.04),{m:T.brass,fix:[0,0,1]}),M.rz(a)));}g.add(K.at(K.lathe([[1.5,-.3],[1.5,-.05],[1.1,.1],[1.1,.3]],{...G,seg:36}),RZ));return g;};
  // dark blue: numerals and minutes
- N.dark=()=>{const g=new K.Geo(),o={m:T.enamel,seed:.3};ROM.forEach((s,i)=>g.add(N.numeral(s,2.75,.08,.2,o),M.mul(M.rz(-i*TAU/12),M.mul(tr(0,8.25,0),M.sc(s.length>3?.86:1,1,1)))));for(let i=0;i<60;i++)if(i%5)g.add(K.at(K.box(.14,.95,.08,o),M.mul(M.rz(-i*TAU/60),tr(0,11.18,.06))));return g;};
+ N.dark=()=>{const g=new K.Geo(),o={m:T.enamel,seed:.3};g.add(ring([[6.0,-2],[0,-2]],o,72));ROM.forEach((s,i)=>g.add(N.numeral(s,2.75,.08,.2,o),M.mul(M.rz(-i*TAU/12),M.mul(tr(0,8.25,0),M.sc(s.length>3?.86:1,1,1)))));for(let i=0;i<60;i++)if(i%5)g.add(K.at(K.box(.14,.95,.08,o),M.mul(M.rz(-i*TAU/60),tr(0,11.18,.06))));return g;};
  // ---- hands: stem, a ring in its upper part, a leaf at the end; l length, w width
  const hand=(l,w,tail,o,gr,z0,z1)=>{const g=new K.Geo(),r=w*1.35,c=l*.66,P=[[w*.34+gr,-tail],[w*.62+gr,l*.12],[w*.30+gr,c-r*.9],[-w*.30-gr,c-r*.9],[-w*.62-gr,l*.12],[-w*.34-gr,-tail]];g.add(K.prism(P,z0,z1,{...o,bevel:.05}));
   g.add(K.at(K.lathe([[r+gr,z0],[r+gr,z1-.05],[r+gr-.05,z1],[r*.62-gr+.05,z1],[r*.62-gr,z1-.05],[r*.62-gr,z0]],{...o,seg:32}),M.mul(tr(0,c,0),RZ)));
   g.add(K.prism([[w*.26+gr,c+r*.8],[w*.95+gr,c+r+(l-c-r)*.32],[gr*.4,l+gr*1.6],[-gr*.4,l+gr*1.6],[-w*.95-gr,c+r+(l-c-r)*.32],[-w*.26-gr,c+r*.8]],z0,z1,{...o,bevel:.05}));
   g.add(K.at(K.lathe([[w*1.05+gr,z0],[w*1.05+gr,z1-.05],[w*1.05+gr-.05,z1],[0,z1]],{...o,seg:28}),M.mul(tr(0,-tail,0),RZ)));return g;};
- N.hand=(l,w,tail)=>{const o={m:T.enamel,seed:.3};return{dark:hand(l,w,tail,o,0,0,.18),gold:hand(l,w,tail,{m:T.gold},.075,-.1,.04)};};
+ N.hand=(l,w,tail)=>{const o={m:T.enamel,seed:.3};return{dark:hand(l,w,tail,o,0,0,.18),gold:hand(l,w,tail,{m:T.gold},.13,-.1,.04)};};
  N.boss=()=>K.at(K.lathe([[.95,-.2],[.95,.35],[.8,.5],[.55,.5],[.5,.62],[0,.75]],{m:T.gold,seg:36}),RZ);
  // ---- the wheels behind the open middle, and in the corners: [teeth, module, x, y, z, spokes, first wheel it is driven by]
  N.TRAIN=[[64,.15,0,0,-1.05,8,'cross',T.brass],[24,.15,0,0,0,5,'cross',T.gold],[40,.15,0,0,0,6,'curve',T.copper],[18,.15,0,0,0,5,'cross',T.brass]];
