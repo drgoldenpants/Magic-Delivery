@@ -30,12 +30,14 @@ const HILL=(()=>{const o={n:9,H:15,top:138.98},K=KIT,T=K.M,P=PALM,Q=PALMV,tr=M.t
  o.drape=(seed,L,fl)=>{const R=rng(seed),g=new Q.Veg();for(let i=0;i<150;i++){const x=(R()-.5)*4.4,d=L*(1-Math.pow(abs(x)/2.3,2))*(.5+.6*noise1(x*2.1+seed*7)),y=-Math.pow(R(),1.3)*max(.3,d),b=fl>=0&&R()<.30;g.blade([x,y+.12,.30+.18*R()],dir(PI/2+(R()-.5)*1.8,.3-1.2*R()),[0,1,0],.34+.24*R(),v=>.15*Math.pow(sin(PI*clamp(Math.pow(v,.7)*.92+.05)),.7),{seg:2,droop:1.1,fold:.25,k:b?4:2,s0:.1,s1:.6,a0:.55,a1:1,c:b?fl:.15+.6*R()});}return g;};
  o.plants=()=>{const R=rng(919),F=o.fields(),T_={t0:[],t1:[],t2:[],cy:[],bx:[],d0:[],d1:[],d2:[]},kk=(s=.05)=>[R(),R(),R()<.2?R()*.8:0,s],ax=q=>abs(q.at[1])<27&&(q.at[0]<80||q.at[0]>80);
   for(const q of F){const y=o.y(q.k),z=(x,d)=>M.pt(q.l,[x,15,d]);
-   if(!ax(q)&&q.k<8){const y2=[0,0,0];const put=(k,x,d,s,sw)=>{const p=M.pt(q.l,[x,0,d]);T_[k].push({m:M.mul(tr(p[0],p[1]-.05,p[2]),M.mul(M.ry(R()*TAU),M.sc(s,s*(.9+.25*R()),s))),k:kk(sw)});};
+   if(!ax(q)&&q.k<8){const y2=[0,0,0];const put=(k,x,d,s,sw)=>{const p=M.pt(q.l,[x,0,d]);(T_[k+(q.k?'_':'')]||=[]).push({m:M.mul(tr(p[0],p[1]-.05,p[2]),M.mul(M.ry(R()*TAU),M.sc(s,s*(.9+.25*R()),s))),k:kk(sw)});};
     if((q.i+q.k)%2)put('cy',-4.7,2.6,.9+.3*R(),.10);else put('bx',-4.7,2.3,.9+.4*R(),.02);if(R()<.42)put('t'+floor(R()*3),(R()-.5)*3,4.4+2.5*R(),.72+.4*R(),.09);if(R()<.7)put('bx',(R()-.5)*7,5+4*R(),.6+.4*R(),.02);}
-   if(R()<.62){const p=M.pt(q.l,[(R()-.5)*3,15.0,.18]);T_['d'+floor(R()*3)].push({m:M.mul(M.mul(tr(...p),[...q.l.slice(0,12),0,0,0,1]),M.sc(1,.8+.5*R(),1)),k:kk(.10)});}}
-  const G={t0:()=>o.tree(1,6.2,2.6,420),t1:()=>o.tree(2,5.2,2.3,380,0,.45),t2:()=>o.tree(3,7,2.4,400,0,.05),cy:()=>o.tree(4,6.6,.95,330,1,.0),bx:()=>o.tree(5,.9,.95,240,0,.1),d0:()=>o.drape(6,3.4,-1),d1:()=>o.drape(7,4.6,.60),d2:()=>o.drape(8,2.8,.25)};
-  const B=[];o.tri={};for(const q in T_){const g=G[q]();o.tri[q]=[g.i.length/3,T_[q].length];B.push(...PALMS_.bed(g,T_[q],{shade:!/^d|bx/.test(q)}));}B.push(...PALMS_.bed(o.lawn(),[{m:M.id(),k:[0,.5,0,0]}],{shade:1}));return B;};
+   if(R()<.62){const p=M.pt(q.l,[(R()-.5)*3,15.0,.18]);(T_['d'+floor(R()*3)+'_']||=[]).push({m:M.mul(M.mul(tr(...p),[...q.l.slice(0,12),0,0,0,1]),M.sc(1,.8+.5*R(),1)),k:kk(.10)});}}
+  o.under=new Set();const G={t0:()=>o.tree(1,6.2,2.6,420),t1:()=>o.tree(2,5.2,2.3,380,0,.45),t2:()=>o.tree(3,7,2.4,400,0,.05),cy:()=>o.tree(4,6.6,.95,330,1,.0),bx:()=>o.tree(5,.9,.95,240,0,.1),d0:()=>o.drape(6,3.4,-1),d1:()=>o.drape(7,4.6,.60),d2:()=>o.drape(8,2.8,.25)};
+  const B=[];o.tri={};const made={};for(const q in T_){if(!T_[q].length)continue;const w=q.replace('_',''),g=made[w]||=G[w](),b=PALMS_.bed(g,T_[q],{shade:!/^d|bx/.test(q)});o.tri[q]=[g.i.length/3,T_[q].length];if(w!==q)b.forEach(e=>o.under.add(e));B.push(...b);}B.push(...PALMS_.bed(o.lawn(),[{m:M.id(),k:[0,.5,0,0]}],{shade:1}));return B;};
  return o;})();
+// From inside the house (and just before and behind it) the edge of the upper terrace hides all that lies lower
+HILL.hid=eye=>{const q=PALM.loc(eye);return q[0]>-4&&q[0]<166&&abs(q[1])<30&&q[2]>140&&q[2]<158;};
 // The ground for all others: flat land with the terraces on it instead of a round hill, and nothing of the town under the terraces, the aqueducts or the way out
 {const G=L2.GARDEN,g0=L2.ground,h0=LAND.hole;G.hill=1;const lu=(x,z)=>{const u=x-G.o[0],v=z-G.o[1];return[u*G.d[0]+v*G.d[1],u*G.r[0]+v*G.r[1]];},ins=(k,l,u,r=0)=>Math.pow(abs(l-80)/(HILL.a(k)+r),3)+Math.pow(abs(u)/(HILL.b(k)+r),3)<1;
  L2.ground=(x,z)=>{const[l,u]=lu(x,z);if(abs(l-80)>215||abs(u)>205)return g0(x,z);for(let k=0;k<HILL.n;k++)if(ins(k,l,u))return HILL.y(k);return min(4,g0(x,z));};

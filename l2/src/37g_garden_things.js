@@ -5,7 +5,7 @@ const PALMT=(()=>{const o={},K=KIT,T=K.M,P=PALM,B={m:T.brass},tr=M.tr,W=(...m)=>
 precision highp float;layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec2 aT;uniform mat4 uVP,uM;out vec3 vW,vN;out vec2 vT;void main(){vW=(uM*vec4(aP,1.)).xyz;vN=mat3(uM)*aN;vT=aT;gl_Position=uVP*vec4(vW,1.);}`;
  const DFS=()=>L2.glsl()+`in vec3 vW,vN;in vec2 vT;uniform sampler2D uD;layout(location=0)out vec4 oC;void main(){float d=length(vW-uEye),z=texelFetch(uD,ivec2(gl_FragCoord.xy),0).z;if(z>0.&&z<d-.12)discard;vec3 V=(uEye-vW)/d,N=normalize(vN);if(dot(N,V)<0.)N=-N;
  vec2 g=vec2(.625,1.6),c=floor(vT/g),f=fract(vT/g);float h=n2(c*7.31+.5),h2=n2(c*3.7+40.5),e=min(min(f.x,1.-f.x)*g.x,min(f.y,1.-f.y)*g.y),far=smoothstep(60.,12.,d);
- float m=.10+.16*h+.30*smoothstep(.72,.95,h2);m+=.22*smoothstep(.16,.0,e)*far+.16*smoothstep(.45,.0,f.y)*far;m*=.72+.56*fbm3(vW*.55,3);
+ float m=.10+.16*h+.30*smoothstep(.72,.95,h2);m+=.22*smoothstep(.16,.0,e)*far+.16*smoothstep(.45,.0,f.y)*far;m*=.72+.56*n3(vW*.8);
  // drops that have run down leave clear streaks
  float s=n2(vec2(vT.x*16.,floor(vT.y*.35)));m*=1.-.55*smoothstep(.62,.80,s)*smoothstep(.0,.3,fract(vT.y*.35))*far;m*=mix(1.,1.7,pow(1.-abs(dot(N,V)),2.));m=clamp(m*.85,0.,.55)*smoothstep(190.,120.,d);
  float t=max(dot(-V,uSun),0.);vec3 L=l2amb(-N)*.72*vec3(.93,1.04,.95)+uSunC*(.030+.05*abs(dot(N,uSun))+.10*pow(t,5.)+.35*pow(t,40.));oC=vec4(L*m,1.-m);}`;
