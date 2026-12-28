@@ -16,7 +16,7 @@
  const raw=c=>[Math.atan2(-c.w[8],c.w[10])*D,Math.asin(clamp(-c.w[9],-1,1))*D,-Math.atan2(c.w[1],c.w[5])*D,Math.log(c.F)];
  const LOOKM=[39.4,4.6,0,Math.log(3.2)],plain=(w,p,F)=>{const k=[CAMX,CAMO,SWING];CAMX=CAMO=SWING=null;const r=mkCam([...w.slice(0,12),0,0,0,1],p,F,.12,9000);[CAMX,CAMO,SWING]=k;return r;};
  const place=(x,film)=>V.add(film(fo(x)).pos,off(x));
- G.eye=(x,film)=>{const c=film(fo(x));if(x<=0||x>=R1)return c;const a=raw(c),w=wA(x),q=V.add(c.pos,off(x)),turn=(wA(x+4)-wA(x-4))/8*(LOOKM[0]-a[0]),y=mix(a[0],LOOKM[0],w),p=mix(a[1],LOOKM[1],w)-7*hump(88,108,112,134,x),r=mix(a[2],0,w)+11*turn;
+ G.eye=(x,film)=>{const c=film(fo(x));if(x<=0||x>=R1)return c;const a=raw(c),w=wA(x),q=V.add(c.pos,off(x)),turn=(wA(x+4)-wA(x-4))/8*(LOOKM[0]-a[0]),y=mix(a[0],LOOKM[0],w),p=mix(a[1],LOOKM[1],w)-14*hump(85,103,110,134,x),r=mix(a[2],0,w)+11*turn;
   return plain(M.mul(M.ry(-rad(y)),M.mul(M.rx(rad(p)),M.rz(-rad(r)))),q,Math.exp(mix(a[3],LOOKM[3],wF(x))));};
  // which way she flies, evened out (heading, climb: degrees)
  G.way=(x,film)=>{const a=place(x-5,film),b=place(x+5,film),d=V.sub(b,a);return[Math.atan2(d[0],-d[2])*D,Math.atan2(d[1],Math.hypot(d[0],d[2]))*D,V.len(d)/10];};
@@ -26,7 +26,7 @@
  const wH=x=>hump(4,54,90,130,x);
  // l: her place before the film's eye as the film has it
  G.her=(x,l,cam,film)=>{const w=wH(x);if(w<=0||x>=R1)return M.mul(cam.w,l);const a=raw(cam),v=G.way(x,film),m=M.dir(M.invRigid(cam.w),CITY.moon),dy=mix(17,clamp(v[0]-a[0],-14,14)*.7+7,g5(84,112,x)),
-   R=M.mul(M.ry(-rad(dy)),M.mul(M.rx(rad(mix(3,clamp(v[1]*.35,-14,7)-a[1]*.5,1-hump(38,58,84,108,x))+.8*sin(x*.11))),M.rz(-rad(3*sin(x*.083)+13*((wA(x+4)-wA(x-4))/8*18))))),e=CSKY.R*.985,b=[m[0]/-m[2],m[1]/-m[2]-e/(m[2]*m[2]),-1],pt=M.dir(R,PT),
+   R=M.mul(M.ry(-rad(dy)),M.mul(M.rx(rad(mix(3,mix(clamp(v[1]*.35,-14,7)-a[1]*.5,6+10*hump(84,99,102,122,x),g5(70,84,x)),1-hump(38,58,84,108,x))+.8*sin(x*.11))),M.rz(-rad(3*sin(x*.083)+13*((wA(x+4)-wA(x-4))/8*18))))),e=CSKY.R*.985,b=[m[0]/-m[2],m[1]/-m[2]-e/(m[2]*m[2]),-1],pt=M.dir(R,PT),
    T=V.sub(V.mul(b,DIST),pt),q0=quat([...l.slice(0,12),0,0,0,1]),r=unquat(slerp(q0,quat([...R.slice(0,12),0,0,0,1]),w),[0,0,0]),z=mix(Math.log(-l[14]),Math.log(-T[2]),w),d=Math.exp(z);
   // on the way there she keeps her place in the picture, not in metres, so she never comes near the eye
   const s=[mix(l[12]/-l[14],T[0]/-T[2],w)*d,mix(l[13]/-l[14],T[1]/-T[2],w)*d,-d];return M.mul(cam.w,[...r.slice(0,12),...s,1]);};
@@ -34,10 +34,11 @@
  const PALM=[16,16,10,6,12,14,9,1,14,16,10,-4,20,20,12,-9,8,-2,6,6,0];
  const toMoon=m=>M.dir(M.invRigid(m),CITY.moon);
  G.pose=(P0,m,x)=>{const w=hump(4,50,92,128,x),P={...P0},L=(k,v,q=w)=>{P[k]=mix(P0[k]??RIG.DEF[k]??0,v,q);},up=hump(44,66,86,104,x);if(w<=0)return P0;
-  L('lean',.50-.10*up+.012*sin(x*.09));L('side',-.02);L('twist',-.04*up);L('shrug',.012*up);L('hroll',.05*up);P.hang=[.42*w,.42*w];
+  L('lean',.50-.10*up+.012*sin(x*.09));L('side',-.02);L('twist',-.04*up);L('shrug',.012*up);L('hroll',.05*up);{const h=hump(6,44,98,124,x);P.hang=[.58*h,.54*h];}
   const d=toMoon(m),t=V.mad([0,.8,-.3],d,60),h=lookAt({...P,hyaw:0,hpitch:P.lean*.62},t,.92,1.1),k=hump(22,56,92,122,x);P.hyaw=mix(P0.hyaw,h.hyaw,k);P.hpitch=mix(P0.hpitch??P0.lean*.62,h.hpitch,k);
   const c=q=>g5(38+q,60+q,x)*(1-g5(88+q,112+q,x)),s=[c(0),c(1.5),c(3)];if(s[0]<=0&&s[2]<=0)return P;
   return GAME.plane.arm(P,{p:HP,a:PA,b:PB,w:1,pole:[.85,-.50,.15]},s,GAME.plane.mixK(GAME.plane.GRIP,PALM,g5(.1,.7,s[2])));};
+ G.still=x=>hump(5,22,102,119,x);
  G.sleeve=x=>hump(38,54,96,114,x);
  // ---- light: the moon's own on her, cool and from before her; the town's warmth falls behind
  G.light=(L,x)=>{const k=hump(14,60,88,128,x);if(k<=0)return L;return{...L,uSunC:V.mul(L.uSunC,1-.55*k),uL3C:V.mul(L.uL3C,1-.6*k),uL2:NM(V.mix(L.uL2,NM(V.add(CITY.moon,[0,.25,0])),k)),uL2C:V.mix(L.uL2C,[1.15,1.40,1.90],k)};};
@@ -55,6 +56,8 @@ const G=()=>GAME.moon,on=()=>JOURNEY&&GAME.at(ID)>0&&GAME.at(ID)<G().R1;
 {const own=SCENES.E.light;SCENES.E.light=function(f){const L=own.call(this,f);return on()?G().light(L,G().X(f)):L;};}
 {const F=CITY.part.fire,own=F.glow;F.glow=function(X){const k=on()?G().calm(GAME.at(ID)):0;if(k<=0)return own.call(this,X);const s=FIREW.shells,c=FIREW.col,q={};for(const i in c)q[i]=V.mul(c[i],1-.62*k);FIREW.col=q;FIREW.shells=s.map(a=>a[0]>4700?a.map((v,i)=>i===4?v*(1-.45*k):v):a);const u=this.s.use;this.s.use=function(o){return u.call(this,o.uL?{...o,uL:V.mul(o.uL,1-.75*k)}:o);};try{return own.call(this,X);}finally{delete this.s.use;FIREW.shells=s;FIREW.col=c;}};}
 {const s=SKIM.sleeve;SKIM.sleeve=n=>on()?[0,G().sleeve(GAME.at(ID))]:s(n);}
+// the wind in her skirt was worked out for the film's own pace: with the clock slowed down its gusts (V 4056, 4068, 4090) would hold up the back of the skirt for a long while. Here the quiet stretch between them (V 4078 to 4085) blows instead
+{const own=DRESSWIND.far;DRESSWIND.far=function(D,v,o){const r=own.call(this,D,v,o);if(!on())return r;const n=GAME.at(ID),x=n+v-B-G().gone(n),k=G().still(x);if(k<=0)return r;const q=this.moon&&this.moon.length===o.length?this.moon:this.moon=new Float32Array(o.length);own.call(this,D,4081.4+3*sin(x*.13),q);for(let i=0;i<o.length;i++)o[i]+=k*(q[i]-o[i]);return r;};}
 // the cat sits up beside her and looks at the moon
 CATACT.push((mv,g,it)=>{const q=it&&it.gmo;if(!q)return mv;const k=G().cat(q.x);if(k<=0)return mv;const L=catLook(it.P,V.mad([0,.3,-.8],M.dir(M.invRigid(q.m),CITY.moon),60),1),o={...mv};for(const i of['hy','hp','ex','ey'])if(o[i]!=null)o[i]=mix(o[i],L[i],k);for(const i of['cr','eR','eL'])o[i]=(o[i]||0)*(1-k);o.lx=mix(o.lx||0,.22,k);return o;});
 }
