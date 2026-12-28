@@ -188,5 +188,7 @@ const tests = {
   }
 };
 let bad = 0; const list = Object.keys(tests).filter((n, i) => half ? i % 2 === half - 1 : n.includes(only));
-await Promise.all([0, 1, 2].map(async () => { for (let n; (n = list.shift());) { const t = Date.now(); try { await tests[n](); console.log('ok  ', n, ((Date.now() - t) / 1000).toFixed(1) + ' s'); } catch (e) { bad++; console.log('FAIL', n, '\n     ', e.message.split('\n').slice(0, 14).join('\n      ')); } } }));
+const alone = list.filter(n => /^an act in the middle/.test(n)); // counts single pictures: nothing may run beside it
+const lane = async list => { for (let n; (n = list.shift());) { const t = Date.now(); try { await tests[n](); console.log('ok  ', n, ((Date.now() - t) / 1000).toFixed(1) + ' s'); } catch (e) { bad++; console.log('FAIL', n, '\n     ', e.message.split('\n').slice(0, 14).join('\n      ')); } } };
+const rest = list.filter(n => !alone.includes(n)); await Promise.all([0, 1, 2].map(() => lane(rest))); await lane(alone);
 await b.close(); process.exit(bad ? 1 : 0);
