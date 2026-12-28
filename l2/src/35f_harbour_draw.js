@@ -9,18 +9,19 @@ const hold=()=>{const a=gl.getParameter(gl.ACTIVE_TEXTURE),T=[];for(let i=0;i<12
 const own=(c,mesh,q,m,pm,p,r)=>c.own({p,r,draw(pass,U,vp){gl.disable(gl.CULL_FACE);const back=pass==='shadow'?null:hold();if(pass==='shadow')H.dep.use({uVP:vp,uM:m});else if(q.L)H.skinP.use({...U,uM:m,uPM:pm,uL:q.L,uR:q.R,uK:q.k,uRing:q.ring,uStripe:q.stripe,uCA:q.A,uCB:q.B,uBand:q.band,uThru:q.thru*1.0,uSoot:q.soot,uSeedS:q.seed});else H.clothP.use({...U,uM:m,uPM:pm,uFin:q.fin||[.7,.6,.45],uEdge:q.edge||[0,0,0],uFinH:q.finH||0});mesh.draw();gl.bindVertexArray(null);if(back)back();}});
 const free=q=>{if(!q)return;gl.deleteVertexArray(q.vao||q.a);if(q.b){gl.deleteBuffer(q.b);gl.deleteBuffer(q.e);}};
 L2.STAND.push([2700,3470]);
-L2.add({id:'S5 harbour',from:2600,to:3620,init:load,
+// it is seen from the first roofs on (far away, with its lamps), from the garden, and once more at the end: so it is always there
+L2.add({id:'S5 harbour',from:-100,to:9999,init:load,
  frame(n,c){const k=c.kit,B=HBPLAN.B,I=M.id(),mid=HBPLAN.w([600,250,-1850]);
   for(const p of k.parts){c.solid(p.s,B);if(p.c)own(c,p.c,{},B,B,mid,500);}
   k.mst.forEach(m=>c.solid(m,B));{const a=HMACH.moving(n),b=HMACH.moving(n-.5),Q={};a.forEach(([key,m],i)=>{const w=M.mul(B,m);if(V.len(V.sub([w[12],w[13],w[14]],c.eye))<260)(Q[key]||(Q[key]=[])).push({m:w,pm:M.mul(B,b[i][1]),k:[.4,0,0,0]});});for(const key in Q)c.inst(k.mv[key],Q[key]);}
   // what is made anew for every picture; the ones of the picture before go away
-  const d=HALIVE.build(n);for(const q of H.free)free(q);const s=HB.gpu(d.solid()),l=d.cloth().mesh();H.free=[s,{vao:l.vao}];c.solid(s,B);own(c,l,{},B,B,mid,500);
+  const d=HALIVE.build(n);for(const q of H.free)free(q);const s=HB.gpu(d.solid()),l=d.cloth().mesh();gl.bindVertexArray(l.vao);H.free=[s,{vao:l.vao,b:gl.getVertexAttrib(0,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING),e:gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING)}];gl.bindVertexArray(null);c.solid(s,B);own(c,l,{},B,B,mid,500);
   for(const h of k.ships){const q=h.q,m=M.mul(B,HBPLAN.ship(q,n)),pm=M.mul(B,HBPLAN.ship(q,n-.5)),p=M.pt(m,[0,0,.1*q.L]),fin=q.A.map(v=>v*.92),put=(o,a,b=a,r=9,u)=>{c.solid(o.s,M.mul(m,a),M.mul(pm,b),u);if(o.c)own(c,o.c,{fin,edge:q.stripe===2?q.B:q.band,finH:q.R*1.02},M.mul(m,a),M.mul(pm,b),M.pt(M.mul(m,a),[0,0,0]),r);};
    own(c,h.skin,q,m,pm,p,h.r);put(h.fit,I,I,h.r*1.3);{const K=M.tr(0,-q.R-1.7,q.carz);put(h.car,K,K,q.car,{glow:mix(.85,.22,sstep(2780,3180,n))});put(h.boil,K);}
    for(let j=0;j<4;j++){const R=g=>M.mul(M.rz(j*PI/2),M.mul(M.tr(0,0,.545*q.L+.2),M.ry(HBPLAN.helm(q,g,j))));put(h.rud,R(n),R(n-.5));}
    q.eng.forEach(([z,sd],i)=>{const r=q.R*HSHIP.prof(z/q.L+.4),a=PI-sd*.95,e=[(r+3.6)*sin(a),(r+3.6)*cos(a),z],t=g=>M.mul(M.tr(e[0],e[1],e[2]+2.75),M.rz(TAU*HBPLAN.turns(q,g,i)*sd));put(k.eng,M.tr(...e));put(k.prop,t(n),t(n-.5));});}
   HBPLAN.FAR.forEach(([x,y,z,l,j,yaw],i)=>{const m=M.mul(B,M.mul(M.tr(x,y,z),M.mul(M.ry(-rad(yaw)),M.sc(l/150,l/150,l/150))));own(c,k.far[j],FAR[j],m,m,M.pt(m,[0,0,15]),l*.63);});
   // light and steam
-  HBPLAN.lamps.forEach((p,i)=>{const l=HALIVE.lit(i,n);if(l>0){const w=HBPLAN.w(p);c.glow({p:w,r:1.4,col:[1.5*l,.8*l,.26*l]});if(V.len(V.sub(w,c.eye))<70)c.lamp({p:w,col:[7*l,3.8*l,1.3*l],r:13});}});
-  HBPLAN.sig.forEach((p,i)=>{const l=HALIVE.lit(i*3+1,n);if(l>0)c.glow({p:HBPLAN.w(p),r:1.5,col:[[2,.25,.1],[.15,1.6,.6],[1.8,.9,.2]][i%3].map(v=>v*l)});});
+  HBPLAN.lamps.forEach((p,i)=>{const l=HALIVE.lit(i,n);if(l>0){const w=HBPLAN.w(p);c.glow({p:w,r:max(1.4,V.len(V.sub(w,c.eye))*.0022),col:[1.5*l,.8*l,.26*l]});if(V.len(V.sub(w,c.eye))<70)c.lamp({p:w,col:[7*l,3.8*l,1.3*l],r:13});}});
+  HBPLAN.sig.forEach((p,i)=>{const l=HALIVE.lit(i*3+1,n);const w=HBPLAN.w(p);if(l>0)c.glow({p:w,r:max(1.5,V.len(V.sub(w,c.eye))*.0024),col:[[2,.25,.1],[.15,1.6,.6],[1.8,.9,.2]][i%3].map(v=>v*l)});});
   for(const[x,y,z,r,dn,sd]of HALIVE.puffs(n))c.steam({p:HBPLAN.w([x,y,z]),r:r*1.35,dens:dn,seed:hash1(sd),age:r});}});}
