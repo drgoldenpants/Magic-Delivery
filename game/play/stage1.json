@@ -11,69 +11,79 @@
    "id": "washing",
    "from": 12,
    "B": 205,
+   "until": 210,
    "clue": "We hang on a line to dry.",
    "found": "The washing on the line"
   },
   {
    "id": "train",
-   "from": 296,
+   "from": 228,
    "B": 624,
+   "until": 692,
    "clue": "I breathe clouds, but I'm no dragon.",
    "found": "The steam train"
   },
   {
    "id": "glow",
-   "from": 880,
+   "from": 856,
    "B": 1113,
+   "until": 1128,
    "clue": "I'm a flower that shines in the dark.",
    "found": "The shining flower"
   },
   {
    "id": "flowers",
-   "from": 1250,
+   "from": 1244,
    "B": 1440,
+   "until": 1562,
    "clue": "I'm a pink blanket nobody sewed.",
    "found": "The flower bed"
   },
   {
    "id": "liner",
-   "from": 1942,
+   "from": 1592,
    "B": 2123,
+   "until": 2190,
    "clue": "I'm a white town without streets.",
    "found": "The white ship"
   },
   {
    "id": "wave",
-   "from": 2350,
+   "from": 2348,
    "B": 2475,
+   "until": 2480,
    "clue": "I stand up only to fall down.",
    "found": "The great wave"
   },
   {
    "id": "plane",
-   "from": 3106,
+   "from": 3108,
    "B": 3262,
+   "until": 3376,
    "clue": "Hundreds sleep in me above the rain.",
    "found": "The great airliner"
   },
   {
    "id": "balloons",
-   "from": 3656,
+   "from": 3500,
    "B": 3749,
+   "until": 3750,
    "clue": "Let me go and I'm gone forever.",
    "found": "The balloons"
   },
   {
    "id": "moon",
-   "from": 3750,
+   "from": 3656,
    "B": 4130,
+   "until": 4131,
    "clue": "All my light is borrowed.",
    "found": "The moon"
   },
   {
    "id": "driver",
-   "from": 4184,
+   "from": 4060,
    "B": 4480,
+   "until": 4480,
    "clue": "I hurry all night and arrive nowhere.",
    "found": "The racing driver"
   }
@@ -107,9 +117,13 @@
    "from": 4480,
    "n": 1082
   },
-  "do_flowers": {"n": 144, "join": 1542},
-  "do_train": {
-   "n": 184
+  "do_flowers": {
+   "n": 144,
+   "join": 1542
+  },
+  "pass_driver": {
+   "n": 254,
+   "join": 4734
   },
   "home": {
    "n": 190

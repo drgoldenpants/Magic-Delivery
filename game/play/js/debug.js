@@ -12,7 +12,7 @@ Shell.debug = function (g) {
     let h = '';
     if (layer) {
       const v = g.V(), one = (l, c) => l.map(([x, y, rx, ry, a]) => `<ellipse cx="${+x * 1600}" cy="${+y * 900}" rx="${+rx * 1600}" ry="${+ry * 900}" transform="rotate(${+a || 0} ${+x * 1600} ${+y * 900})" fill="none" stroke="${c}" stroke-width="3"/>`).join('');
-      for (const r of g.S.rounds) { if (v < r.from || v >= r.B) continue; const l = g.tracks.outline(r.id, v); h += l ? l.map(q => `<polygon points="${q.map((z, i) => i % 2 ? z * .09 : z * .16).join(' ')}" fill="none" stroke="#ff0" stroke-width="3"/>`).join('') : one(g.tracks.of(r.id, v), '#ff0'); }
+      for (const r of g.S.rounds) { if (v < r.from || v >= g.G.until(r)) continue; const l = g.tracks.outline(r.id, v); h += l ? l.map(q => `<polygon points="${q.map((z, i) => i % 2 ? z * .09 : z * .16).join(' ')}" fill="none" stroke="#ff0" stroke-width="3"/>`).join('') : one(g.tracks.of(r.id, v), '#ff0'); }
       for (const n in g.tracks.other) for (const t of g.tracks.other[n]) h += one(g.tracks.at(t, v), '#0ff');
     }
     svg.innerHTML = h; requestAnimationFrame(draw);

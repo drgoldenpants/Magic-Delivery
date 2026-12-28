@@ -42,6 +42,7 @@ const line = []; let odd = 0;
 seen.forEach((v, i) => {
   const c = v.map(x => x > 128 ? 1 : 0), clear = v.every(x => x > 180 || x < 75), sum = c.slice(0, 15).reduce((a, z) => a + z, 0) & 1;
   const ok = clear && c[0] === 1 && c[1] === 0 && c[15] === sum;
+  if (!ok && !line.length) return; // the page before its first film picture
   if (!ok) { odd++; if (odd < 6) bad.push('unreadable picture on the screen at ' + shots[i][0].toFixed(0) + ': ' + v.join()); return; }
   const k = c.slice(2, 7).reduce((a, z, j) => a + (z << j), 0), n = c.slice(7, 15).reduce((a, z, j) => a + (z << j), 0), l = line[line.length - 1];
   if (l && l.k === k && l.n === n) l.end = shots[i][0]; else line.push({ k, n, at: shots[i][0], end: shots[i][0] });
