@@ -50,6 +50,8 @@ To see something of it, take the stand-in boxes away where your stretch is: `l2/
 - pass `'main'`: both targets are bound, depth test on. `U` = all uniforms of the picture (camera, light, shadow maps, lamps, rooms). Begin your fragment shader with `L2.glsl()`: make a surface with `Surf s=l2surf();` (alb .5, rough .8, all else 0, n up) and fill in what you need; then `l2lit(Surf,p,v)`, `l2sun`, `l2lamps`, `l2amb`, `l2room`, `pano` give the same light as everywhere. Write colour `vec4(l2air(c,p),1.)` to location 0 and `vec4(velocity, length(uEye-p), 1.)` to location 1 (`velOf(p, p_before-p)` from src/02_glsl.js). The haze comes over it afterwards by itself.
 - pass `'shadow'`: once for each of the three maps in which it is seen, only depth. `U` holds nothing but uVP: use a program of your own with `void main(){}` as fragment shader and `vp` as matrix, not the coloured one.
 - pass `'air'` (only for a stretch with `draw`): once, after haze and mist and before the steam; only colour bound, no depth test, blending `ONE, SRC_ALPHA` (your alpha = how much of the picture stays). `U.uD` = speed and distance (z in metres, 0 = sky) of the finished solid picture. For smoke that is lit in a way of its own.
+- pass `'over'` (only for a stretch with `draw`): last, after the blur of movement, over her as well: for what draws its own tails (sparks). Blending is `ONE, ONE_MINUS_SRC_ALPHA`, no depth test: compare with `U.uD.z` (world) and `U.uHer.a` (she) yourself.
+- `L2.grade(n)` may also return `ao` (0..1, default .85): how strong the dark corners are in this picture. It must go over smoothly.
 - pass `'mirror'` (only if `mirror:1`): like main, eye turned over; leave out what lies under the water with `discard`.
 
 ## Calm water and wet floors
