@@ -30,3 +30,11 @@ solid things -> `L2AIR.sky` -> `L2AIR.air` -> `L2AIR.steam` -> glass, additive l
 - Far plumes: `rate` small, `r1` large.
 
 The sun: comes up at 14 degrees right of -z at about 6:05, at 6:40 it stands at 24 degrees, 6 high; 8:00: 54, 20 high; 10:15: 110, 43 high; 12:00: 164, 58 high. So she flies towards the first grey over the canal and into the sunrise out of the engine's tower.
+
+## In the core (l2/src/21_air_wire.js)
+- The core takes light, sky, air and steam from `L2AIR` by itself. The hour is `L2.CLOCK` (00_core.js): sunrise at about picture 2150 (14 degrees right of -z), at 2720 the sun stands low over the sea of mist before her, 12:00 at 4960.
+- `l2fog(vec3 c, vec3 p)` (GLSL): the colour c at the place p with all the air before it, haze, street fog and sea of mist, not in halls. For what is drawn after the solid things (glass, glow). For solid things use `l2air` of the core, the air comes over them afterwards in one go.
+- `c.steam({p, r, dens, col, seed, age, fray, sun, hot})`: `age` in seconds turns the puff slowly, `fray` 0..1 how far it has come apart (from .1 at a mouth to 1 at the end).
+- `c.plume({...})`: the whole plume of `L2AIR.plume` above, without list and n. Best choice for everything that blows steam.
+- The sun reaches steam only where the shadow maps let it, so plumes light up in the beams of a hall. Halls (`L2.room`) give it their own light (`amb`) and take the sky away.
+- Sea of mist: begins to rise at 2150, top at 119 m between 2720 and 3300, gone by 4150. Its crowns reach 25 m higher.
