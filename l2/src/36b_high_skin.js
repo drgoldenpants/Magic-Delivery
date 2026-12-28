@@ -107,7 +107,7 @@ void main(){int kd=int(vU.z+.5);vec3 L=vL,n=normalize(vN),T=normalize(vX-n*dot(v
  c+=uSunC*F*nl*vis*(min(g1,40.)*.55+g2*.42);
  c+=em;
  float mx=max(c.r,max(c.g,c.b));c*=min(1.,14./max(mx,1e-3));
- oC=vec4(l2fog(c,vW),1.);oV=vec4(velOf(vW,vS),D,1.);}`;
+ oC=vec4(l2air(c,vW),1.);oV=vec4(velOf(vW,vS),D,1.);}`;
  // for the shadow maps: the same places, nothing else
  const VSD=VS.replace('out vec3 vL,vN,vW,vS,vB,vX,vY;out vec4 vU;out float vC;','out vec3 vL;').replace(/void main\(\)\{[\s\S]*$/,'void main(){vec3 n=aN;gl_Position=uVP*(uM*vec4(place(uSw,uFl,uFr,uLid,aP,aU,n),1.));}');
  let S=null;const init=()=>S||(S={mesh:WHALE.build(),p:new Prog('whale',FS(),VS),d:new Prog('whaleD','void main(){}',VSD)});
