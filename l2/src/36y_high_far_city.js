@@ -9,5 +9,5 @@ L2.add({id:'high_far_city',from:3400,to:4400,init(){const G=()=>L2.geo(),m=L2.M,
   const P=[];for(let i=0;i<150;i++){const x=1000-R()*3300,z=-300-R()*2900,h=62+R()*R()*95;cs.push({m:M.mul(M.tr(x,0,z),M.sc(h,h,h)),k:[R(),0,0,0]});if(i<34)P.push([x,h,z,R()]);}
   for(let i=0;i<34;i++){const x=900-R()*3000,z=-300-R()*2800,h=70+R()*70;ts.push({m:M.mul(M.tr(x,0,z),M.mul(M.ry(R()*3),M.sc(h,h,h))),k:[R(),0,0,0]});}ts.push({m:M.mul(M.tr(-560,0,-1240),M.sc(235,235,235)),k:[.5,0,0,0]});
   return{h:L2.mesh(house),r:L2.mesh(roof),c:L2.mesh(ch),t:L2.mesh(tower),hs:L2.set(hs,{cell:400}),cs:L2.set(cs,{cell:400}),ts:L2.set(ts,{cell:400}),P};},
- frame(n,c){const k=c.kit;c.inst(k.h,k.hs);c.inst(k.r,k.hs);c.inst(k.c,k.cs);c.inst(k.t,k.ts);
-  const l=[];for(const[x,h,z,s]of k.P)if(V.len(V.sub([x,h,z],c.eye))<2600)L2AIR.plume(l,n,{p:[x,h,z],dir:[0,1,0],v:5,tau:.8,r0:2.2,r1:22,life:13,rate:1.1,rise:3.2,dens:.6,seed:900+s*90,col:s<.3?[.62,.58,.57]:[1,1,1]});for(const q of l)c.steam(q);}});
+ frame(n,c){const k=c.kit;c.inst(k.h,k.hs,{tint:[.62,.60,.62]});c.inst(k.r,k.hs,{tint:[.55,.6,.68]});c.inst(k.c,k.cs,{tint:[.6,.55,.55]});c.inst(k.t,k.ts,{tint:[.50,.46,.42]});
+  for(const[x,h,z,s]of k.P)if(V.len(V.sub([x,h,z],c.eye))<2600)c.plume({p:[x,h,z],dir:[0,1,0],v:5,tau:.8,r0:2.2,r1:22,life:13,rate:1.1,rise:3.2,dens:.6,seed:900+s*90,col:s<.3?[.62,.58,.57]:[1,1,1]});}});
