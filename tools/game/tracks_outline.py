@@ -10,6 +10,8 @@ from tracks_more import MORE, mask, pick
 EPS = 1.4                                        # an outline may leave the edge of the thing by so many px of 960
 SMALL = 260                                      # px of 960x540: a piece smaller than this (a car far off) becomes a leaning box
 def masks(f, w0=960):
+    if not os.path.exists(f):   # an odd picture of the glow, found by its colour: only the rider is asked for, and that is where she was a picture before or is a picture later
+        p, v = os.path.split(f); r, s, d = masks(f'{p}/{int(v[:-5]) - 1}.json'); return r, s, np.maximum(d, masks(f'{p}/{min(int(v[:-5]) + 1, 1126)}.json')[2])
     r = json.load(open(f)); a = np.frombuffer(base64.b64decode(r['scene']), np.uint8); h = int(round((len(a) * 9 / 16) ** .5)); w = len(a) // h
     z = lambda m: m if w >= w0 else cv2.resize(m, (960, 540), interpolation=cv2.INTER_NEAREST)
     return r, z(a.reshape(h, w)), z(np.frombuffer(base64.b64decode(r['rider']), np.uint8).reshape(h, w))
@@ -61,14 +63,14 @@ def put(T, id, a, step, P):
     print(id, a, 'to', a + step * (len(P) - 1), 'step', step, 'corners a picture', round(sum(n) / len(P), 1), 'without outline', [a + step * i for i, p in enumerate(P) if not p], os.path.getsize(f) // 1024, 'KB')
 # from and until (first picture in which it no longer counts): as long as the eye can find the thing, also after the end of its clip. Same kind counts too: the white ship below the cliff, every racing car, hot-air balloons and sky lanterns.
 SEEN = {'washing': (12, 205, 210), 'train': (228, 624, 692), 'glow': (856, 1095, 1128), 'flowers': (1244, 1440, 1562), 'liner': (1592, 2123, 2190), 'wave': (2348, 2420, 2480), 'plane': (3108, 3262, 3376), 'balloons': (3500, 3734, 3750), 'moon': (3656, 4046, 4131), 'driver': (4060, 4480, 4480)}   # from, B (the act begins), until
-FAST = ('glow', 'wave', 'balloons', 'driver')    # every 2nd picture; the others every 4th. Phones load all outlines at the start: the folder may hold 1.2 MB
+FAST = ('glow', 'wave', 'balloons', 'driver')    # every 2nd picture, the glow every one (she flies past the flowers by more than their size in two); the others every 4th. Phones load all outlines at the start: the folder may hold 1.2 MB
 OWN = {'washing': 'w', 'liner': 'l'}             # own folders of masks: <folder>w (farm that draws only the cloths), <folder>l (with the sea, from 2116 on without the storm sea)
 if __name__ == '__main__':                       # STEP: see FAST; COARSE=<folder of masks 320x180, every 4th picture>: for every 4th picture, where the fine ones are not there yet
     D, V, T = sys.argv[1:4]; C = os.environ.get('COARSE')
     def F(id, v):
         p = f'{D}{OWN.get(id, "")}/{v}.json'; return p if os.path.exists(p) or not C else f'{C}/{v}.json'
     for id in sys.argv[4:] or SEEN:
-        a, _, b = SEEN[id]; step = int(os.environ.get('STEP', 2 if id in FAST else 4)); a = -(-a // step) * step; vs = list(range(a, b, step)); no = [v for v in vs if not os.path.exists(F(id, v)) and not hid(id, v)]
+        a, _, b = SEEN[id]; step = int(os.environ.get('STEP', 1 if id == 'glow' else 2 if id in FAST else 4)); a = -(-a // step) * step; vs = list(range(a, b, step)); no = [v for v in vs if not os.path.exists(F(id, v)) and not hid(id, v) and not (id == 'glow' and v % 2)]
         if no: print(id, 'masks missing', len(no), no[:4], no[-1]); continue
         if id == 'flowers':
             from tracks_hem import hem, W, H
