@@ -4,7 +4,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
 (async function () {
   const $ = s => document.querySelector(s), game = $('.game'), stage = $('.stage');
   const ui = { clue: $('.game>.clue'), tries: $('.tries'), slow: $('.btn.slow'), marks: $('.marks'), reticle: $('.reticle'), loading: $('.loading'),
-    startPage: $('.screen.start'), donePage: $('.screen.done'), shop: $('.shop'), won: $('.won'), bowl: $('.bowl'), buy: $('.btn.buy'), need: $('.need'),
+    startPage: $('.screen.start'), donePage: $('.screen.done'), shop: $('.shop'), store: $('.btn.store'), counter: $('.counter'), shut: $('.btn.shut'), won: $('.won'), bowl: $('.bowl'), buy: $('.btn.buy'), need: $('.need'),
     sound: $('.btn.sound'), full: $('.btn.full'), start: $('.btn.start'), replay: $('.btn.replay'), toshop: $('.btn.toshop'), retry: $('.btn.retry') };
   const put = (e, s, t) => { const x = e.querySelector(s); t = String(t); if (x.textContent !== t) x.textContent = t; };
   const hide = (e, h) => { if (e.hidden !== h) e.hidden = h; };
@@ -75,7 +75,12 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   }
   // ... and what a tap is reckoned for: only in the flight itself
   const asked = () => rest <= 0 ? letter() : null;
-  const setState = s => { state = s; game.dataset.state = s; hide(ui.startPage, s !== 'start'); hide(ui.donePage, s !== 'done'); view.size(); show(); };
+  // the store: a slip of paper over the title page, opened by the small icon
+  function store(open) {
+    if (ui.counter.hidden !== open) return;
+    hide(ui.counter, !open); ui.store.setAttribute('aria-expanded', open); (open ? ui.shut : ui.store).focus({ preventScroll: true });
+  }
+  const setState = s => { if (s !== 'start') hide(ui.counter, true); state = s; game.dataset.state = s; hide(ui.startPage, s !== 'start'); hide(ui.donePage, s !== 'done'); view.size(); show(); };
 
   P = Shell.Player([...stage.querySelectorAll('video')], {
     fps: S.fps, lead: save.lead, len: G.len, source: loader.source,
@@ -89,15 +94,12 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   loader.hold(() => P.using());
 
   const wrongLength = {}, first = () => G.film('start_loop');
-  // Can we leave the loop? When the flight is here, or will be: what is still to come needs at most 70 % of start_go and what is left of the loop (in its hurry).
-  // Once she hurries 85 % will do, so that the pace does not go to and fro. If the line drops after that, the last picture of start_go stands a while.
-  let hurry = false;
+  // The title page is a drawn picture; under it lies start_loop, a clip that stands still. Can we leave it? When the flight is here, or will be: what is still to come needs at most
+  // 70 % of start_go. If the line drops after that, the last picture of start_go stands a while.
   function ready() {
-    if (!P.holds(first())) return hurry = false;
+    if (!P.holds(first())) return false;
     if (loader.ready(G.flights[0])) return true;
-    if (first() !== 'start_go' || P.clip !== 'start_loop') return hurry = false;
-    const left = G.len('start_loop') - P.pic, loop = (Math.min(left, 40) + Math.max(0, left - 40) / 3) / S.fps;
-    return hurry = go && loader.eta(G.flights[0]) < loop + G.len('start_go') / S.fps * (hurry ? 0.85 : 0.7);
+    return go && first() === 'start_go' && P.clip === 'start_loop' && loader.eta(G.flights[0]) < G.len('start_go') / S.fps * 0.7;
   }
 
   // Load, decode and hold ready what comes next
@@ -121,7 +123,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   // ---- a new clip is on the screen
   function onshow(clip, old) {
     view.to(clip, P.pic);
-    if (state === 'load' || (clip === 'start_loop' && !go && state !== 'start')) setState('start');
+    if (state === 'load' || (clip === 'start_loop' && !go && state !== 'start')) { setState('start'); if (toStore) store(true); toStore = false; }
     if (clip !== 'start_loop' && state !== 'play') setState('play');
     if (!G.isFlight(clip)) endSlow(true);
     leaving = false; clue(); show(); plan();
@@ -171,7 +173,6 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   }
 
   function speed() {
-    if (P.clip === 'start_loop') return go && ready() && G.len('start_loop') - P.pic > 40 ? 3 : 1; // after Start: quickly to its end
     return slow && !slow.out ? SLOW : 1;
   }
 
@@ -185,7 +186,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
     if (pressed && sound.has('start') && sound.running) { pressed = 0; sound.ui('start'); }
     if (P.clip) {
       drops(now);
-      if (go && leaving !== true && P.clip === 'start_loop' && !G.has('start_go') && ready()) { leaving = true; P.cut(first()); } // nothing joins the loop to the flight: at once
+      if (go && leaving !== true && P.clip === 'start_loop' && ready()) { leaving = true; P.cut(first()); } // at once: the drawn picture gives way to the film (look.css, .poster)
       runSlow(d);
       P.rate(speed());
       const s = ui.slow, off = !maySlow() && !slow;
@@ -233,9 +234,9 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
       li.classList.toggle('is-found', f); li.classList.toggle('is-new', f && news.includes(id) && ui.donePage.contains(li));
       put(li, '.name', f ? rounds[ids.indexOf(id)].found : 'Not delivered yet');
     }
-    put(ui.start, '.label', save.found.length && save.found.length < ids.length ? 'Fly on' : save.found.length ? 'Fly again' : 'Start');
     // shop
     put(ui.shop, '.purse .num', save.chow); put(ui.shop, '.have .num', save.slow);
+    ui.shop.querySelectorAll('.hooks i').forEach((h, i) => h.classList.toggle('is-full', i < save.slow));
     ui.buy.disabled = save.chow < PRICE || save.slow >= CARRY; hide(ui.need, save.chow >= PRICE || save.slow >= CARRY);
     // result
     const all = save.found.length === ids.length;
@@ -309,7 +310,11 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   }
   ui.start.addEventListener('click', begin);
   ui.replay.addEventListener('click', replay);
-  ui.toshop.addEventListener('click', toStart);
+  let toStore = false; // from the result page straight into the store
+  ui.toshop.addEventListener('click', () => { toStore = true; toStart(); });
+  ui.store.addEventListener('click', () => store(true));
+  ui.shut.addEventListener('click', () => store(false));
+  ui.counter.addEventListener('click', e => { if (e.target === ui.counter) store(false); });
   ui.slow.addEventListener('click', () => { startSlow(); stage.focus({ preventScroll: true }); });
   ui.buy.addEventListener('click', () => {
     if (save.chow < PRICE || save.slow >= CARRY) return;
@@ -337,7 +342,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
       e.preventDefault(); if (e.repeat) return;
       if (state === 'start') begin(); else if (state === 'done') replay(); else if (!ui.reticle.hidden) tap(...place());
     } else if (e.repeat) return;
-    else if (k === 'Escape') { if (state === 'play' || state === 'done') toStart(); }
+    else if (k === 'Escape') { if (state === 'play' || state === 'done') toStart(); else store(false); }
     else if (k === 's' || k === 'S') startSlow();
     else if (k === 'm' || k === 'M') ui.sound.click();
   });

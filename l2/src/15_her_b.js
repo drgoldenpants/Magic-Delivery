@@ -7,14 +7,16 @@ const HER2=(()=>{
  const N=5400,g5=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*t*(t*(t*6-15)+10);};
  // how she sits: low over the stick, shins hanging, so that the back of the skirt falls over them (LOWSHINS, 69h: the pose for an eye that is level behind her)
  const SIT={seat:[0,-.0275,.29],side:0,proll:0,lean:1.02,twist:0,hyaw:0,hpitch:.60,hroll:0,headS:.9736,neckY:-.055,shrug:.012,gripL:[0,-.01,-.2109],gripR:[0,-.01,-.2959],handL:null,handR:null,ankL:[-.0985,-.050,.400],ankR:[.0985,-.044,.428],kneeOut:-.085,toe:1.04,poleL:[-.75,.15,.29],poleR:[.75,.15,.29],packUp:0,packS:1,hang:[.50,.64]};
- const pose=(n,m,cam)=>{const q=RIDEFEEL.at(n-HERWAY.OFF),P=RIDEFEEL.bend({...SIT},{...q,sh:q.sh},1);return RIDEFEEL.away(P,m,cam);};
+ const pose=(n,m,cam)=>{const q=RIDEFEEL.at(n-HERWAY.OFF),P=HERLIFE.pose(n,RIDEFEEL.bend({...SIT},q,1),m);return RIDEFEEL.away(P,m,cam);};
  const place=n=>{const h=L2.her(clamp(n,0,N)),m=h.rot.slice();m[12]=h.p[0];m[13]=h.p[1];m[14]=h.p[2];m[3]=m[7]=m[11]=0;m[15]=1;return m;};
  // ---- a long stretch without a seam out of a short one: two players, each goes on evenly through a piece of the film, and while the one goes back to a new beginning the other is heard alone. -> [[picture, share], [picture, share]]
  const hs=i=>{const q=Math.sin(i*127.1+17.3)*43758.5453;return q-Math.floor(q);};
  const two=(n,[a,b],len,s)=>{const o=[],h=len/2;for(let k=0;k<2;k++){const x=(n+1e4+k*h)/len,i=Math.floor(x),t=x-i,c=a+(b-a-len)*hs(i*2+k+s);o.push([c+t*len,Math.sin(PI*t)**2]);}return o;};
- // until the cloth of level 2 is worked out: the calmest wind of the film (V 1203 to 1300, over the hills) and the hair of that place
+ // the cloth: worked out for level 2 with the cloth solver of the project (l2/tools/her_dump.cjs, then tools/rider/windsim.mjs, windcalm.mjs, windpack.py -> l2/assets/her_wind.bin.gz), a row for every picture.
+ // Without that file the calmest wind of the film (V 1203 to 1290, over the hills). The hair is the film's of a quiet place
  const WIND=[1203,1290],HAIR=[2532,2806];
- const cloth=()=>{const W=DRESSWIND,far=W.far;W.share=()=>1;W.far=function(D,n,o){const q=two(n,WIND,78,3),b=W.b2&&W.b2.length===o.length?W.b2:W.b2=new Float32Array(o.length);far.call(this,D,q[0][0],o);far.call(this,D,q[1][0],b);for(let i=0;i<o.length;i++)o[i]=o[i]*q[0][1]+b[i]*q[1][1];return o;};};
+ const cloth=()=>{const W=DRESSWIND,far=W.far;W.film=k=>clamp(k+HERWAY.OFF,0,N-1);W.share=()=>1;if(ASSET['her_wind.bin']){W.file='her_wind.bin';W.S=undefined;return;}
+  W.far=function(D,n,o){const q=two(n,WIND,78,3),b=W.b2&&W.b2.length===o.length?W.b2:W.b2=new Float32Array(o.length);far.call(this,D,q[0][0],o);far.call(this,D,q[1][0],b);for(let i=0;i<o.length;i++)o[i]=o[i]*q[0][1]+b[i]*q[1][1];return o;};};
  let ready=0;const init=()=>{if(ready)return;ready=1;HERWAY.on();cloth();};
  const item=(n,cam,pcam)=>{init();HERWAY.set(n);const m=place(n),pm=place(n-.5),h=two(n,HAIR,200,7),q={k:'L2',K:null,tl:1,broom:[0,0]};
   return{kind:'rider2',f:h[0][0],f0:h[0][0]-.5,t:n/FPS,cam,pcam,cw:cam.w,P:pose(n,m,cam),P0:pose(n-.5,pm,pcam),m,pm,look:{gaze:[0,-.02],lid:.10},broom:broomShape(q,{}),u:{},q,feel:1,eyeb:1,mix:{b:h[1][0],t:h[1][1]},n};};
