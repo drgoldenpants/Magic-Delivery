@@ -83,6 +83,7 @@ One picture 1920x1080 at most 12 s of a machine with four browsers working (leve
 
 **Branches** (each helper can push only to the one of its session): core `claude/start`, way `claude/tracks`, kit `claude/look`, air `claude/flowers`, her `claude/portal`, S2 `claude/liner`, S3 `claude/train`, S4 `claude/test`, S5 `claude/plane`, S6 `claude/shell`, sound `claude/sound`. Fetch what you need from there; the lead merges into main, merge main often.
 **The beat**: `l2/notes/beat.md` wins for everything that strikes, swings or turns in time (one pulse = 16 pictures). The clock shows 12:00 at picture **4960** (first stroke; the last is 5312) and then nearly stands still.
+**Before every push**: merge main, build, `node tools/look/syntax.cjs <page>` must say "2 scripts ok" (all files share one space of names with level 1: a name that `src/` already has breaks everything, so give yours a prefix), and draw one picture with `l2/draw.mjs`.
 **Pictures for the lead**: one jpg per helper, `l2/key/<S1..S8 or name>.jpg`, 1280x720, at most 300 KB, always the same name. Nothing else but code, small baked files and notes.
 
 ## In what order
