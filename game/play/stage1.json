@@ -90,8 +90,10 @@
  ],
  "clips": {
   "start_loop": {
-   "n": 155,
-   "standin": "the wave at the end of the film; no real loop yet"
+   "n": 240
+  },
+  "start_go": {
+   "n": 150
   },
   "flight_1": {
    "from": 0,
