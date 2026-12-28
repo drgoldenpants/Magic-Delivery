@@ -21,4 +21,4 @@
 - The furrow's cosmos stand along the way of the hand from the beginning. Every petal is a pure function of the picture, drawn with her layer, so she and the petals cover each other rightly.
 - She stands right before the sun from about 75 on. The glare over her and the bloom are softened there (wrappers of `composite` and `PHOTO.draw`), so that the cat stays black and the dress blue.
 
-`node tools/game/draw.mjs <folder> do_flowers:0-144 --size 1920x1080 --mp4 game/play/media/do_flowers.mp4`
+`node tools/game/draw.mjs <folder> do_flowers:0-144 --size 1920x1080 --mp4 game/play/media/do_flowers.mp4` (written with CRF=24: 5.9 MB). Sheet of the act: `flowers_sheet.jpg`.
