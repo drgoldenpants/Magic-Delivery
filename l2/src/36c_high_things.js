@@ -56,7 +56,11 @@ const HIGHTHINGS=(()=>{
   {const a=2.2+seed,x=cos(a)*2.6,z=sin(a)*2.6,y=hill(x,z);tube([[x,y-.1,z],[x,y+.8,z]],.09,13,0,7);for(let i=0;i<9;i++){const u=i/8;crown([x,y+.6+u*3.3,z],mix(.62,.12,Math.pow(u,1.3)),130,.17,.25+.4*u,5,1.1);}}
   for(let i=0;i<9;i++){const a=R()*TAU,r=1.4+R()*2.9,x=cos(a)*r,z=sin(a)*r;crown([x,hill(x,z)+.22,z],.36+.36*R(),150,.13,.15);if(R()<.7)crown([x,hill(x,z)+.30,z],.40+.36*R(),46,.13,.15,6);}
   for(let i=0;i<46;i++){const a=(i+R()*.6)/46*TAU,x=cos(a)*(RT-.25),z=sin(a)*(RT-.25);crown([x,.62,z],.30+.16*R(),56,.14,.12);if(R()<.42){const L=.8+R()*2.4;for(let k=0;k<L*24;k++){const u=k/(L*24),w=.12*(1-u)+.03;leaf([cos(a)*(RT+.14)+(R()-.5)*w*2,.6-u*L,sin(a)*(RT+.14)+(R()-.5)*w*2],[0,.6-u*L,0],.13,5,R()*.3+.1,.3*u);}}if(R()<.5)crown([x,.75,z],.30,18,.12,.12,6);}
-  for(let i=0;i<1500;i++){const a=R()*TAU,r=sqrt(R())*(RT-.4),x=cos(a)*r,z=sin(a)*r;leaf([x,hill(x,z)+.03,z],[x,hill(x,z)-1,z],.16+.12*R(),R()<.10?6:5,R(),.10);}
+  const way=(a,r)=>abs(r-2.75)<.45;
+  for(let i=0;i<900;i++){const a=R()*TAU,r=sqrt(R())*(RT-.4),x=cos(a)*r,z=sin(a)*r;if(!way(a,r))leaf([x,hill(x,z)+.03,z],[x,hill(x,z)-1,z],.16+.12*R(),R()<.10?6:5,R(),.10);}
+  // flower beds, each of one colour: seven outside the path, three inside
+  for(let k=0;k<10;k++){const a=(k<7?k/7:k/3+.12)*TAU+seed*1.3,q=k<7?RT-.98:1.45,c=[.04,.13,.19,.25][k%4],bx=cos(a)*q,bz=sin(a)*q,ex=k<7?.95:.62,ez=.46;
+   for(let i=0;i<230;i++){const u=R()*TAU,l=sqrt(R()),t=l*cos(u)*ex,o=l*sin(u)*ez,x=bx-sin(a)*t+cos(a)*o,z=bz+cos(a)*t+sin(a)*o,h=hill(x,z)+.10+.30*(1-l*l)+.08*R();leaf([x,h,z],[x-(x-bx)*.4,h-1,z-(z-bz)*.4],.15+.09*R(),i%4?6:5,i%4?c:.3,.15);}}
   // a lantern on a post, a bench of planks
   {const x=1.7,z=-1.5,y=hill(x,z);tube([[x,y-.1,z],[x,y+1.9,z],[x+.10,y+2.12,z],[x+.34,y+2.15,z]],.045,3,0,8);const h=at0([x+.34,y+1.72,z],[0,1,0],[1,0,0]);tube([[x+.34,y+2.15,z],[x+.34,y+2.02,z]],.015,3,0,5);lathe(h,[[0,0],[.13,.0],[.15,.04],[.14,.05]],2,0,12);lathe(h,[[.12,.05],[.14,.24]],12,0,12);lathe(h,[[.17,.24],[.04,.36],[0,.37]],2,0,12);}
   {const x=2.3,z=.6,y=hill(x,z)+.42;for(let k=0;k<3;k++)tube([[x-.18+k*.17,y,z-.75],[x-.18+k*.17,y,z+.75]],.06,1,0,6);for(const e of[-.55,.55]){tube([[x-.2,y,z+e],[x-.24,y-.5,z+e]],.03,3,0,6);tube([[x+.2,y,z+e],[x+.24,y-.5,z+e]],.03,3,0,6);tube([[x+.2,y,z+e],[x+.34,y+.5,z+e]],.03,3,0,6);}for(const k of[.25,.45])tube([[x+.2+k*.27,y+k,z-.75],[x+.2+k*.27,y+k,z+.75]],.05,1,0,6);}
@@ -90,7 +94,9 @@ layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in v
 uniform mat4 uVP,uM,uPM;uniform vec4 uBwP,uBqP;uniform float uTP;
 ${MOVE}
 out vec3 vL,vN,vW,vS;out vec4 vU;out float vC;
-void main(){vec3 n=aN,m=aN;vec3 p=move(uBw,uBq,uT_,aP,aU,aC,n),q=move(uBwP,uBqP,uTP,aP,aU,aC,m);vec4 w=uM*vec4(p,1.);vL=aP;vN=mat3(uM)*n;vW=w.xyz;vS=(uPM*vec4(q,1.)).xyz-w.xyz;vU=aU;vC=aC;gl_Position=uVP*w;}`,
+void main(){vec3 n=aN,m=aN;vec3 p=move(uBw,uBq,uT_,aP,aU,aC,n),q=move(uBwP,uBqP,uTP,aP,aU,aC,m);vec4 w=uM*vec4(p,1.);vL=aP;vN=mat3(uM)*n;vW=w.xyz;vS=(uPM*vec4(q,1.)).xyz-w.xyz;vU=aU;vC=aC;gl_Position=uVP*w;
+ if(aU.z>8.5&&aU.z<9.5){w.xyz+=normalize(vN)*max(.00062*gl_Position.w-.018,0.);vW=w.xyz;gl_Position=uVP*w;}}   // a rope is never thinner than about a pixel of the finished film, or it breaks into dots
+`,
  VSD=VS.replace(/out vec3 vL[\s\S]*$/,'out vec3 vL;void main(){vec3 n=aN;gl_Position=uVP*(uM*vec4(move(uBw,uBq,uT_,aP,aU,aC,n),1.));if(aU.z>10.5&&aU.z<11.5)gl_Position=vec4(2.,2.,2.,1.);}');
  const FS=()=>L2.glsl()+`
 in vec3 vL,vN,vW,vS;in vec4 vU;in float vC;layout(location=0)out vec4 oC;layout(location=1)out vec4 oV;uniform mat4 uM;uniform vec4 uTone;uniform float uT_;   // uTone: seed, colours
@@ -110,7 +116,7 @@ void main(){int k=int(vU.z+.5);vec3 v=normalize(uEye-vW),n=normalize(vN),L=vL;fl
   float c=vU.x;s.alb=mix(mix(vec3(.060,.150,.030),vec3(.150,.235,.045),smoothstep(.0,.6,c)),vec3(.24,.27,.06),smoothstep(.7,1.,c));s.alb*=.75+.5*vU.y;s.rough=.55;thru=.55;tc=vec3(.80,1.,.22);
   s.ao=mix(.35,1.,smoothstep(-.7,.6,n.y));
  }else if(k==6){float c=fract(vU.x*3.7+uTone.x);s.alb=c<.33?vec3(.86,.80,.76):c<.60?vec3(.80,.22,.26):c<.82?vec3(.88,.60,.14):vec3(.48,.30,.70);s.alb*=.65+.45*vU.y;thru=.35;tc=vec3(1.);
- }else if(k==7){float g=fbm2(L.xz*2.3,4);s.alb=mix(vec3(.060,.110,.028),vec3(.10,.065,.035),smoothstep(.48,.62,g))*(.6+.8*n2(L.xz*19.));s.ao=.75;
+ }else if(k==7){float g=fbm2(L.xz*2.3,4);s.alb=mix(vec3(.095,.190,.038),vec3(.075,.125,.030),smoothstep(.40,.66,g))*(.75+.5*n2(L.xz*19.));float w=abs(length(L.xz)-2.75-.18*sin(3.*atan(L.z,L.x)+uTone.x*9.))-.30,pw=max(fwidth(w),1e-4);s.alb=mix(s.alb,vec3(.46,.38,.26)*(.8+.4*n2(L.xz*31.)),cov(w,pw));s.ao=.85;
  }else if(k==8){// envelope: strips of silk in two colours, seams, a painted belt with stars
   float g=floor(vU.x),e=abs(fract(vU.x)-.5),w=max(fwidth(vU.x),1e-4),sd=fract(vC*.137+uTone.x);vec3 a=sd<.25?vec3(.72,.12,.085):sd<.5?vec3(.86,.52,.12):sd<.75?vec3(.075,.30,.36):vec3(.70,.27,.09),b=vec3(.84,.77,.62);s.alb=mod(g,2.)<.5?a:b;
   float t=vU.y,wt=max(fwidth(t),1e-4),band=cov(abs(t-.60)-.045,wt);s.alb=mix(s.alb,b*.96,band);vec2 q=vec2(fract(vU.x)-.5,(t-.60)*9.);float st=length(q)*(1.+.30*cos(5.*atan(q.y,q.x)));s.alb=mix(s.alb,a,cov(st-.23,max(w,wt*9.))*band);s.alb=mix(s.alb,vec3(.62,.40,.14),ln(abs(t-.60)-.050,.006,wt));
@@ -120,7 +126,9 @@ void main(){int k=int(vU.z+.5);vec3 v=normalize(uEye-vW),n=normalize(vN),L=vL;fl
   float a=atan(L.z,L.x)*72./6.28318,e=abs(fract(a)-.5),w=max(fwidth(a),1e-4);if(w>1.)w=1.;float g=fbm2(vec2(a*2.7,L.y*3.),4);s.alb=mix(vec3(.30,.165,.080),vec3(.13,.066,.034),g)*(.75+.5*h12(ivec2(int(floor(a)),3)));s.alb*=1.-.75*ln(.5-e,.035,w);s.alb=mix(s.alb,vec3(.060,.105,.035),.6*smoothstep(-.4,.5,L.y+(g-.5)));s.rough=.55;s.ao=.7+.3*smoothstep(-2.,.4,L.y);
  }else if(k==12){s.alb=vec3(.1);s.emit=vec3(1.,.58,.2)*1.1;
  }else if(k==13){float g=fbm2(vec2(vU.x*14.,vU.y*3.),4);s.alb=mix(vec3(.17,.12,.085),vec3(.060,.042,.030),g);}
- if(k==11){float y=vU.y,g=n2(vec2(vU.x*5.,y*1.6-uT_*7.)),h=n2(vec2(vU.x*13.,y*3.1-uT_*9.)),a=smoothstep(.25,.75,g*.6+h*.5+vC*.55)*smoothstep(.0,.25,vU.x)*smoothstep(1.,.75,vU.x)*pow(vC,1.4)*.8;if(a<.02+.5*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))))discard;s.alb=vec3(.80,.88,.93);s.rough=.25;}
+ if(k==11){// water: strands that tear into drops the further they fall; a hard edge, the four samples of a point make it soft
+  float y=vU.y,f=1.-vC,g=n2(vec2(vU.x*7.,y*.9-uT_*6.)),h=n2(vec2(vU.x*19.+3.,y*2.4-uT_*9.)),e=abs(vU.x-.5)*2.;float a=.62*g+.38*h+.42*(1.-f)-.30*f-.35*e*e;if(a<.36)discard;
+  s.alb=mix(vec3(.62,.74,.80),vec3(.90,.94,.96),smoothstep(.36,.62,a));s.rough=.9;s.metal=0.;s.n=normalize(vec3(0.,1.,0.)+.6*v);}
  vec3 c=l2lit(s,vW,v);
  if(thru>0.){float b=max(dot(-s.n,uSun),0.);if(k==5||k==6)b=.35+.65*max(dot(v,-uSun),0.);c+=s.alb*tc*uSunC*b*thru*l2sun(vW,-s.n)*.62;}
  oC=vec4(l2air(c,vW),1.);oV=vec4(velOf(vW,vS),D,1.);}`;

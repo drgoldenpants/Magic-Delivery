@@ -1,7 +1,7 @@
 // ---------- the kit, part 3: its materials in the core's slots (l2/notes/KIT.md) ----------
 // Light as in level 1 (and on her): a white wall square to the sun gives back sunC * .318; lamps as the core counts them.
 // L2.MATERIAL says what a place of a surface is, L2.LIT lights it. Relief, rivets and grain fade out where they become smaller than a pixel (fd), their mean colour stays: nothing shimmers in motion.
-Object.assign(L2.M,KIT.M,{water:24,paint:25,leaf:26});
+Object.assign(L2.M,KIT.M,{water:24,paint:25,leaf:26,front:27});
 {const e=Object.entries(L2.M).sort((a,b)=>a[1]-b[1]);L2.MAT.length=0;L2.MAT.push(...e.map(q=>q[0]));}
 // one number for the whole run each: how wet the open air makes things, how much soot, how many lamps and windows burn
 KIT.wet=n=>{const h=L2.clock(n);return .9*(1-sstep(5.2,6.9,h));};
@@ -26,7 +26,7 @@ void material(int m,vec3 lp,vec3 wp,vec2 uv,float sd,float dist,inout Surf s){
  if(m==0){metal(s,vec3(.83,.56,.20),.26,.0,vec3(.20,.115,.040),big,med,fine);if(vPl.x>0.)s.alb*=.86+.24*plates(uv,vPl,sd,1.);}
  else if(m==17){metal(s,vec3(1.,.68,.26),.20,-.35,vec3(.42,.24,.08),big,med,fine);if(vPl.x>0.)s.alb*=.9+.2*plates(uv,vPl,sd,0.);}
  else if(m==1){metal(s,vec3(.80,.37,.22),.30,.05,vec3(.19,.085,.055),big,med,fine);if(vPl.x>0.)s.alb*=.82+.34*plates(uv,vPl,sd,1.);float g=smoothstep(.60,.80,str*.55+big*.35+(1.-vAe.x)*.5-ed*.3);s.alb=mix(s.alb,vec3(.10,.24,.19),g*.75);s.metal*=1.-g*.8;s.rough=mix(s.rough,.75,g);}
- else if(m==2){float h=vPl.x>0.?plates(uv,vPl,sd,0.):.5;s.alb=mix(vec3(.115,.30,.245),vec3(.20,.42,.34),med)*(.72+.5*big)*(.9+.2*h);float w=smoothstep(.62,.88,ed*.6+med*.5);s.alb=mix(s.alb,vec3(.30,.14,.085),max(w,.75*smoothstep(.62,.82,str*.6+(1.-big)*.4)));s.metal=w*.6;s.rough=.66+.12*(fine-.5);por=.35;}
+ else if(m==2){float h=vPl.x>0.?plates(uv,vPl,sd,0.):.5;s.alb=mix(vec3(.115,.245,.215),vec3(.20,.36,.31),med)*(.72+.5*big)*(.9+.2*h);float w=smoothstep(.62,.88,ed*.6+med*.5);s.alb=mix(s.alb,vec3(.30,.14,.085),max(w,.75*smoothstep(.62,.82,str*.6+(1.-big)*.4)));s.metal=w*.6;s.rough=.66+.12*(fine-.5);por=.35;}
  else if(m==3||m==15){vec3 b=m==3?vec3(.020,.024,.031)*(own?vec3(1.):tint*30.):tint;float h=vPl.x>0.?plates(uv,vPl,sd,1.):.5;s.alb=b*(.85+.3*h)*(.8+.4*med);s.rough=m==3?.44+.16*med:.24+.12*med;s.coat=m==15?.6:.25;
   float ru=smoothstep(.58,.80,big*.40+med*.42+(1.-cav)*.5+(1.-vAe.x)*.3+str*.12-(m==15?.13:.02)),w=smoothstep(.72,.95,ed*.62+med*.52)*(1.-ru);s.alb=mix(s.alb,mix(vec3(.13,.045,.018),vec3(.23,.095,.036),fine),ru*(m==15?.55:.75));s.rough=mix(s.rough,.88,ru);s.alb=mix(s.alb,vec3(.36,.35,.34),w*.8);s.metal=w*.85;s.rough=mix(s.rough,.34,w);s.coat*=1.-max(ru,w);por=.2;}
  else if(m==4){metal(s,vec3(.47,.48,.50),.28,.03,vec3(.14,.105,.080),big,med,fine);if(vPl.x>0.)s.alb*=.86+.24*plates(uv,vPl,sd,1.);}
@@ -52,7 +52,12 @@ void material(int m,vec3 lp,vec3 wp,vec2 uv,float sd,float dist,inout Surf s){
  else if(m==10||m==11||m==21){s.rough=.05;por=0.;s.coat=1.;s.alb=vec3(.012,.016,.018);vec2 P=max(vPl,vec2(.3)),c=floor(uv/.42);sl+=(h22(ivec2(c)+int(sd*5.))-.5)*.035+(vec2(n2(uv*2.6+sd),n2(uv*2.6+sd+7.))-.5)*.030*fd(.3);}
  else if(m==24){s.alb=vec3(.010,.024,.026);s.rough=.07;s.mir=1.;por=0.;vec2 q=wp.xz,g=vec2(0.);for(int i=0;i<4;i++){float k=1.1*pow(1.9,float(i)),a=float(i)*2.4+.6;vec2 e=vec2(cos(a),sin(a));g+=e*cos(dot(q,e)*k+uT*sqrt(9.8*k)*.6+sin(dot(q,e.yx)*k*.37)*1.7)*.016*smoothstep(.35,.08,dist*k*.007);}s.n=normalize(vec3(g.x,1.,g.y));}
  else if(m==26){s.alb=(own?vec3(.075,.150,.035):tint)*(.6+.8*med);s.rough=.6;s.thin=.6;por=.3;}
- if(m==6||m==7||m==8||m==23)s.alb*=tint;
+ else if(m==27){ // the front of a house far away, its windows painted: uv.x along it, uv.y down from the eaves; vPl.x: width of a bay, vPl.y: wall + 4 * side + 16 * kind of house + 128 * storeys. The same windows are lit as on the near form (31b_city.js)
+  int q=int(vPl.y+.5),wk=q&3,sd_=(q>>2)&3,hv=(q>>4)&7,F=q>>7;s.alb=wk==0?vec3(.232,.092,.056)*(.72+.55*med)*(.72+.5*big):wk==1?vec3(.40,.335,.245)*(.80+.22*big+.14*med):vec3(.40,.355,.285)*(.72+.28*big+.22*med);s.rough=.9;por=.75;
+  float i=floor(uv.x/vPl.x),f=floor((uv.y-.45)/3.),x=abs(uv.x-(i+.5)*vPl.x),y=abs(uv.y-(f+.5)*3.+.025),e=max(px,.03),a=clamp((.52-x)/e+.5,0.,1.)*clamp((.825-y)/e+.5,0.,1.);a=mix(a*min(1.,1.04/e)*min(1.,1.65/e),1.716/(vPl.x*3.),smoothstep(1.,2.6,px));a*=step(0.,f)*step(f,float(F)-.5);
+  int ii=int(i),fi=int(f);float lit=((ii*7+fi*13+sd_*29+hv*17)*(ii+3*fi+5))%23<7?1.:0.;lit=mix(lit,.3,smoothstep(1.2,3.,px));float bar=.86;s.alb=mix(s.alb,vec3(.41,.36,.29),clamp((.30-uv.y)/e+.5,0.,1.));
+  s.emit=vec3(.70,.35,.105)*bar*a*lit*uLit;s.alb=mix(s.alb,mix(vec3(.016,.020,.024),vec3(.10,.08,.05),lit*uLit),a);s.rough=mix(s.rough,.16,a);por*=1.-a;}
+ if(m==6||m==7||m==8||m==23||m==27)s.alb*=tint;
  vec3 r1=cross(p2,N),r2=cross(N,p1),T=r1*dx.x+r2*dy.x,Bt=r1*dx.y+r2*dy.y;float im=max(dot(T,T),dot(Bt,Bt));im=im>1e-24?inversesqrt(im):0.;T*=im;Bt*=im;
  if(m==11&&vPl.x<=0.){s.emit=vec3(1.,.55,.20)*2.3*uLit;s.alb=vec3(.10,.08,.05);}
  else if(m==11||(m==10&&uLit>0.)){ // a room behind the pane: back wall, side walls, curtains, a lamp
@@ -65,8 +70,8 @@ void material(int m,vec3 lp,vec3 wp,vec2 uv,float sd,float dist,inout Surf s){
  float wt=clamp(uWet*sky+uI.z,0.,1.),up=smoothstep(-.05,.75,N.y),we=lamp||m==24?0.:wt*mix(.30,1.,up)*smoothstep(.12,.42,med*.5+big*.3+.45*up);s.alb*=1.-.48*we*por;float pud=m==8||m==13&&N.y>.9?wt*smoothstep(.46,.60,big*.62+.35*(1.-cav)+.1*med):0.;s.rough=mix(s.rough,.17,we*.85);s.rough=mix(s.rough,.035,pud);sl*=1.-.93*pud;s.alb*=1.-.45*pud;s.coat=max(s.coat,max(we*.55,pud));
  s.rough=clamp(s.rough+min(.35,length(fwidth(N))*.35),.035,1.);s.ao*=vAe.x*cav;if(m==24)return;N=normalize(N-T*sl.x-Bt*sl.y);if(dot(N,Vw)<.02)N=normalize(N+Vw*(.02-dot(N,Vw)));s.n=N;}`;
 L2.LIT=`uniform sampler2D uLG,uLD;uniform vec3 uLO; // lamps: a net of places round the eye, each with its list | the lamps | corner of the net and width of a mesh
-bool l2lamp(vec3 p,int i,out vec4 a,out vec4 c){ivec2 g=ivec2(floor((p.xz-uLO.xy)/uLO.z));if(any(lessThan(g,ivec2(0)))||any(greaterThanEqual(g,ivec2(64))))return false;float id=texelFetch(uLG,ivec2(g.x*3+(i>>2),g.y),0)[i&3];if(id<0.)return false;a=texelFetch(uLD,ivec2(int(id),0),0);c=texelFetch(uLD,ivec2(int(id),1),0);return true;}
-vec3 l2lamps(vec3 p,vec3 n){vec3 r=vec3(0.);vec4 a,c;for(int i=0;i<12;i++){if(!l2lamp(p,i,a,c))break;vec3 d=a.xyz-p;float q=dot(d,d),w=clamp(1.-q/(a.w*a.w),0.,1.);if(w<=0.)continue;r+=c.rgb*w*w/(q+c.w)*clamp(dot(n,d)/sqrt(q)*.75+.25,0.,1.);}return r;}
+bool l2lamp(vec3 p,int i,out vec4 a,out vec4 c){ivec2 g=ivec2(floor((p.xz-uLO.xy)/uLO.z));if(any(lessThan(g,ivec2(0)))||any(greaterThanEqual(g,ivec2(64))))return false;float id=texelFetch(uLG,ivec2(g.x*6+(i>>2),g.y),0)[i&3];if(id<0.)return false;a=texelFetch(uLD,ivec2(int(id),0),0);c=texelFetch(uLD,ivec2(int(id),1),0);return true;}
+vec3 l2lamps(vec3 p,vec3 n){vec3 r=vec3(0.);vec4 a,c;for(int i=0;i<24;i++){if(!l2lamp(p,i,a,c))break;vec3 d=a.xyz-p;float q=dot(d,d),w=clamp(1.-q/(a.w*a.w),0.,1.);if(w<=0.)continue;r+=c.rgb*w*w/(q+c.w)*clamp(dot(n,d)/sqrt(q)*.75+.25,0.,1.);}return r;}
 float l2ggx(float nh,float a){float d=nh*nh*(a*a-1.)+1.;return a*a/(3.1416*d*d+1e-6);}
 // what a surface mirrors: the sky, and low down the dark edge of the town (not high up in the air)
 vec3 l2env(vec3 d,float r,vec3 p){vec3 c=pano(d,r*5.5);float t=1.-smoothstep(140.,300.,p.y);if(t>0.){float az=atan(d.x,-d.z),b=.05+.24*r,h=.05+.10*n2(vec2(az*9.+20.,3.))+.05*step(.62,n2(vec2(az*31.+90.,9.)))*(1.-r);c=mix(c,mix(uGnd,uHor,.22),t*.85*(1.-smoothstep(h-b,h+b,d.y))*smoothstep(-1.2,-.1,d.y));}return c;}
@@ -75,17 +80,19 @@ vec3 l2lit(Surf s,vec3 p,vec3 v){vec3 n=s.n,F0=mix(vec3(.04),s.alb,s.metal),df=s
  vec3 c=df*am*s.ao+(l2env(r,s.rough,p)*R.a+R.rgb*(.6+.5*r.y))*(F0*AB.x+AB.y)*so;if(s.coat>0.)c+=(l2env(r,.06,p)*R.a+R.rgb*(.6+.5*r.y))*(.04+.75*pow(1.-nv,5.))*s.coat*so*.7;
  vec3 h=normalize(v+uSun),F=F0+(1.-F0)*pow(1.-max(dot(h,v),0.),5.);float d=max(nl,0.);c+=uSunC*sh*(df*.318*(d+s.thin*max(-nl,0.)*.9)+F*min(l2ggx(max(dot(n,h),0.),al)*.25/max(.10,mix(nv,1.,.35)),24.)*d*mix(1.,s.ao,.5));
  if(s.mir>0.)c=mix(c,df*am*s.ao+(F0+(1.-F0)*pow(1.-nv,5.))*l2mirror(p,n,s.rough)+uSunC*sh*max(nl,0.)*F*min(l2ggx(max(dot(n,h),0.),max(al,.03))*.25/max(.08,nv),24.),s.mir);
- vec4 a,k;for(int i=0;i<12;i++){if(!l2lamp(p,i,a,k))break;vec3 e=a.xyz-p;float q=dot(e,e),w=clamp(1.-q/(a.w*a.w),0.,1.);if(w<=0.)continue;e/=sqrt(q);float l=dot(n,e),b=al+.03/sqrt(q+.02);vec3 g=normalize(e+v),f=F0+(1.-F0)*pow(1.-max(dot(v,g),0.),5.);c+=k.rgb*w*w/(q+k.w)*(df*(clamp(l*.92+.08,0.,1.)+s.thin*max(-l,0.)*.6)*mix(s.ao,1.,.3)+f*(1.+s.coat)*min(l2ggx(max(dot(n,g),0.),b)*.25,14.)*clamp(l*3.,0.,1.)*max(l,.15)*mix(1.,s.ao,.6));}
+ vec4 a,k;for(int i=0;i<24;i++){if(!l2lamp(p,i,a,k))break;vec3 e=a.xyz-p;float q=dot(e,e),w=clamp(1.-q/(a.w*a.w),0.,1.);if(w<=0.)continue;e/=sqrt(q);float l=dot(n,e),b=al+.03/sqrt(q+.02);vec3 g=normalize(e+v),f=F0+(1.-F0)*pow(1.-max(dot(v,g),0.),5.);c+=k.rgb*w*w/(q+k.w)*(df*(clamp(l*.92+.08,0.,1.)+s.thin*max(-l,0.)*.6)*mix(s.ao,1.,.3)+f*(1.+s.coat)*min(l2ggx(max(dot(n,g),0.),b)*.25,14.)*clamp(l*3.,0.,1.)*max(l,.15)*mix(1.,s.ao,.6));}
  return c+s.emit;}
 `;
-// the lamps of this picture into a net of 64 x 64 meshes round the eye: every place knows the lamps that reach it, up to 12; 256 in all
+// the lamps of this picture into a net of 64 x 64 meshes round the eye: every place knows the lamps that reach it, up to 24; 512 in all
 {let G,D_;const cs=8,N=64;
-KIT.lampNet=(L,eye)=>{const ox=(floor(eye[0]/cs)-N/2)*cs,oz=(floor(eye[2]/cs)-N/2)*cs,g=new Float32Array(N*3*N*4).fill(-1),d=new Float32Array(256*2*4),cnt=new Uint8Array(N*N);
+KIT.lampNet=(L,eye)=>{const ox=(floor(eye[0]/cs)-N/2)*cs,oz=(floor(eye[2]/cs)-N/2)*cs,g=new Float32Array(N*6*N*4).fill(-1),d=new Float32Array(512*2*4),cl=[];
  // far lamps go dim before they drop out, so none jumps on or off
- L=L.map(q=>({q,d:V.len(V.sub(q.p,eye))})).sort((a,b)=>a.d-b.d);const end=L.length>256?L[256].d:1e9;L.slice(0,256).forEach(({q,d:e},i)=>{const r=q.r||12,f=min(1,(end-e)/(end*.12));d.set([...q.p,r],i*4);d.set([q.col[0]*f,q.col[1]*f,q.col[2]*f,q.soft||.12],(256+i)*4);const c=(v,o)=>floor((v-o)/cs);
-  for(let z=max(0,c(q.p[2]-r,oz));z<=min(N-1,c(q.p[2]+r,oz));z++)for(let x=max(0,c(q.p[0]-r,ox));x<=min(N-1,c(q.p[0]+r,ox));x++){const dx=max(0,abs(q.p[0]-ox-(x+.5)*cs)-cs/2),dz=max(0,abs(q.p[2]-oz-(z+.5)*cs)-cs/2),k=z*N+x;if(dx*dx+dz*dz<=r*r&&cnt[k]<12){g[(z*N*3+x*3+(cnt[k]>>2))*4+(cnt[k]&3)]=i;cnt[k]++;}}});
- if(!G){const t=(w,h)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,w,h);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);return t;};gl.activeTexture(gl.TEXTURE0);G=t(N*3,N);D_=t(256,2);}
- gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,N*3,N,gl.RGBA,gl.FLOAT,g);gl.bindTexture(gl.TEXTURE_2D,D_);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,256,2,gl.RGBA,gl.FLOAT,d);return{uLG:G,uLD:D_,uLO:[ox,oz,cs]};};}
+ L=L.map(q=>({q,d:V.len(V.sub(q.p,eye))})).sort((a,b)=>a.d-b.d);const end=L.length>512?L[512].d:1e9;L.slice(0,512).forEach(({q,d:e},i)=>{const r=q.r||12,f=min(1,(end-e)/(end*.12));d.set([...q.p,r],i*4);d.set([q.col[0]*f,q.col[1]*f,q.col[2]*f,q.soft||.12],(512+i)*4);const w=max(...q.col)*f*r;const c=(v,o)=>floor((v-o)/cs);
+  for(let z=max(0,c(q.p[2]-r,oz));z<=min(N-1,c(q.p[2]+r,oz));z++)for(let x=max(0,c(q.p[0]-r,ox));x<=min(N-1,c(q.p[0]+r,ox));x++){const dx=max(0,abs(q.p[0]-ox-(x+.5)*cs)-cs/2),dz=max(0,abs(q.p[2]-oz-(z+.5)*cs)-cs/2),k=z*N+x;if(dx*dx+dz*dz<=r*r)(cl[k]||=[]).push([w,i]);}});
+ // more than 24 at one place: the weakest stay out, the same ones in every picture
+ cl.forEach((l,k)=>{if(l.length>24){l.sort((a,b)=>b[0]-a[0]);l.length=24;}const x=k%N,z=(k-x)/N;l.forEach((q,j)=>g[(z*N*6+x*6+(j>>2))*4+(j&3)]=q[1]);});KIT.lampLoad=[L.length,cl.reduce((a,l)=>max(a,l.length),0)];
+ if(!G){const t=(w,h)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,w,h);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);return t;};gl.activeTexture(gl.TEXTURE0);G=t(N*6,N);D_=t(512,2);}
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,N*6,N,gl.RGBA,gl.FLOAT,g);gl.bindTexture(gl.TEXTURE_2D,D_);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,512,2,gl.RGBA,gl.FLOAT,d);return{uLG:G,uLD:D_,uLO:[ox,oz,cs]};};}
 L2.kitU=(n,cam,D)=>({...KIT.lampNet(D.lamp,cam.pos),uWet:KIT.wet(n),uSoot:KIT.soot(n),uLit:KIT.lit(n)});
 KIT.gpu=g=>L2.mesh(g);
 // many equal ones that stand still: [{m, seed, tint (share lighter or darker), free}...] or matrices

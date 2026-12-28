@@ -43,8 +43,8 @@ def s2():
         for q,m in enumerate((z+12,y+12,z+12)): play(celesta,n+(1.5+1.5*q)*P,m,1,-33,.3)
         chord(bowed,n,(r,x,y,z),6,-27,.45,120+k)
     line(reed,bar('S2',0),((0,3,74),(3,2,70),(5,1,72),(6,3,70),(9,3,67),(12,2,65),(14,1,70),(15,3,74),(18,3,72),(21,3,69),(24,2,70),(26,1,69),(27,2,67),(29,1,70),(30,3,69),(33,3,72),(36,3,73),(39,3,76)),-20.5,.15,v=.55,seed=1)
-    for q in range(24): play(spicc,912+q*8,(41 if q<6 else 43 if q<18 else 48),.4,-28+q*.18,.1,v=.5,seed=q%3)          # the bridge turns: iron underneath, a tread of low strings; at 1104 it stops
-    add(drum(48),1104,-19); add(hammer(1.5,1.2,5),1104,-23,.5)
+    for q in range(24): play(spicc,960+q*8,(43 if q<12 else 48),.4,-28+q*.18,.1,v=.5,seed=q%3)          # the bridge turns: iron underneath, a tread of low strings; at 1152, on the first beat of a bar, it stops
+    add(drum(45),1152,-19); add(hammer(1.5,1.2,5),1152,-23,.5)
     for k in range(7): play(pizz,bar('S2',k),C[k][0] if C[k][0]>38 else 48,1,-23); play(pizz,bar('S2',k,3),C[k][1]-12,1,-27)
 def s3():
     R=(38,38,38,45,41,38,43,46,43,45,45); X=((50,53,57),(50,53,57),(50,53,57),(52,57,60),(53,57,60),(50,53,57),(50,55,58),(50,53,58),(52,55,58),(52,57,61),(55,57,61))
@@ -94,7 +94,7 @@ def s6():
         for q in range(6): play(harp,n+q*8,(c[0],c[1],c[2],c[0]+12,c[2],c[1])[q]+12,1,-27+thin,-.35+.14*q); play(celesta,n+q*8+4,(c[2],c[0]+12,c[1]+12,c[2]+12,c[1]+12,c[0]+12)[q]+12,1,-32+thin,.45-.15*q)
     play(glock,bar('S6',0),93,1,-24,.15); play(glock,bar('S6',0,3),88,1,-26,.15); line(glock,bar('S6',1),MAJ,-22,.15,up=19); line(flute,bar('S6',1),MAJ,-21,.1,v=.6,up=7,seed=2)
     line(flute,bar('S6',5),((0,3,81),(3,3,85),(6,3,83),(9,2,81),(11,1,78),(12,3,81),(15,3,84)),-20.5,.1,v=.6,seed=3)
-    add(whale((38,45,43.5,45),3.1,1),3680,-20,-.3); add(band(whale((38,45,50,48),2.9,2),0,420),4064,-22.5,.1)          # the second call comes out of the cloud
+    add(whale((38,45,43.5,45),3.1,1),3680,-20,-.3); add(band(whale((38,45,50,48),2.9,2),0,420),4064,-22.5,.7)          # the second call comes from far off on the right, behind the clouds
 def s7():
     rng=np.random.default_rng(1207)
     C=((43,59,62,67),(42,57,62,66),(47,59,62,66),(40,59,64,67),(48,60,64,67),(47,59,62,67),(45,60,62,66),(38,57,62,66),(43,59,62,67),(42,57,62,66))

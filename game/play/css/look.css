@@ -31,10 +31,10 @@ html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read
 .btn.retry{color:#fff8e8;background:var(--red);border-radius:16px 18px 17px 19px/18px 16px 19px 17px;box-shadow:inset 0 -4px 0 var(--red-dark),inset 0 2px 0 var(--red-light),0 0 0 3px rgba(251,243,224,.92),var(--lift)}
 .btn.retry::after{content:"";position:absolute;inset:5px 6px 8px;border:1.5px dashed rgba(255,240,214,.62);border-radius:11px;pointer-events:none}
 /* Fly: the word in the hand of the title, glowing, nothing behind it (img/fly.svg, tools/game/look_title.py) */
-.btn.start,.btn.replay{--fly:clamp(170px,16.5vw,300px);width:var(--fly);height:auto;aspect-ratio:421/442;padding:0;background:none;box-shadow:none;border-radius:40%}
+.btn.replay{--fly:clamp(170px,16.5vw,300px);width:var(--fly);height:auto;aspect-ratio:421/442;padding:0;background:none;box-shadow:none;border-radius:40%}
 .btn.start .label,.btn.replay .label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.btn.start::before,.btn.start::after,.btn.replay::before,.btn.replay::after{content:"";position:absolute;inset:0;background:url(../img/fly.svg) center/contain no-repeat;pointer-events:none}
-.btn.start::before,.btn.replay::before{background:radial-gradient(closest-side,rgba(255,214,110,.75),rgba(255,190,70,.28) 55%,transparent);animation:glow 2.8s ease-in-out infinite alternate}
+.btn.replay::before,.btn.replay::after{content:"";position:absolute;inset:0;background:url(../img/fly.svg) center/contain no-repeat;pointer-events:none}
+.btn.replay::before{background:radial-gradient(closest-side,rgba(255,214,110,.75),rgba(255,190,70,.28) 55%,transparent);animation:glow 2.8s ease-in-out infinite alternate}
 @keyframes glow{from{opacity:.25;transform:scale(.88)}to{opacity:.95;transform:scale(1.06)}}
 .btn.retry{padding:.42em 1em .56em;font-size:20px}
 .btn:disabled{cursor:default}.btn:disabled:active{transform:none}
@@ -121,12 +121,16 @@ html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read
 .game:not([data-state=play]) :is(.tries,.clue,.btn.slow),.game[data-state=play] .tools,.game[data-state=load] .tools,.found,.toast,.glimmer,.card,.strip,.btn.fast,.btn.home{display:none}
 
 /* ---------- the title page ---------- */
-/* its picture, drawn (tools/game/look_anime.mjs): lies over the stage, and gives way to the film when she takes off */
+/* its picture, the owner's own (img/title.webp): lies over the stage, and gives way to the film when she takes off */
 .poster{position:absolute;inset:0;z-index:5;pointer-events:none;transition:opacity .7s ease-in,visibility 0s .7s}
-.poster img{display:block;width:100%;height:100%;object-fit:cover;object-position:62% 78%}
+.poster img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
 .game:is([data-state=play],[data-state=done]) .poster{opacity:0;visibility:hidden}
 .game:is([data-state=start],[data-state=load]) .poster{transition:none}
-@media (max-aspect-ratio:1/1){.poster img{object-position:50% 58%}}
+@media (max-aspect-ratio:1/1){.poster img{object-position:48.5% 50%}}
+.poster canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s}.poster canvas.is-on{opacity:1}
+.poster .shine{position:absolute;opacity:0;transition:opacity .25s}.poster.is-lit .shine{opacity:1}@media (hover:none),(pointer:coarse){.poster .shine{opacity:.5}}
+/* the girl is the start button: her outline in the title picture, printed by tools/game/look_layers.py; js/title.js says where the picture lies */
+.screen.start .btn.start{position:absolute;touch-action:none;z-index:0;margin:0;padding:0;border-radius:0;background:none;box-shadow:none;transform:none;cursor:pointer;-webkit-tap-highlight-color:transparent;left:calc(var(--px,0px) + var(--pw,0px)*0.4390);top:calc(var(--py,0px) + var(--ph,0px)*0.2412);width:calc(var(--pw,0px)*0.1489);height:calc(var(--ph,0px)*0.5292);clip-path:polygon(63.9% 0.0%,60.6% 0.2%,58.2% 1.4%,58.2% 9.6%,54.6% 6.6%,51.4% 5.6%,46.2% 5.8%,41.0% 9.0%,34.9% 7.0%,30.5% 7.2%,27.3% 8.2%,24.9% 15.3%,21.7% 16.5%,15.7% 15.9%,8.8% 18.3%,8.4% 20.1%,10.0% 21.7%,9.2% 26.9%,4.0% 29.7%,1.6% 32.1%,2.8% 35.7%,10.8% 39.2%,17.3% 40.2%,15.7% 42.4%,15.7% 48.4%,20.9% 51.2%,2.4% 67.7%,0.0% 71.5%,0.0% 74.1%,3.2% 76.1%,10.0% 77.5%,11.2% 79.3%,15.3% 81.1%,28.1% 82.9%,31.3% 90.8%,29.3% 94.8%,29.7% 97.6%,34.1% 99.2%,43.4% 100.0%,51.0% 99.8%,54.6% 97.8%,60.6% 97.0%,62.2% 96.0%,62.2% 94.8%,59.8% 93.4%,51.4% 91.6%,50.6% 83.5%,52.2% 82.5%,59.0% 81.9%,62.2% 80.7%,61.8% 91.8%,63.5% 92.8%,65.9% 97.8%,74.7% 98.8%,84.7% 98.6%,95.6% 97.2%,100.0% 95.6%,95.6% 90.6%,94.8% 86.1%,83.1% 75.3%,79.9% 74.5%,80.3% 71.5%,78.7% 68.5%,75.9% 67.5%,73.9% 52.8%,74.3% 45.6%,72.7% 43.0%,67.9% 1.6%)}
 .screen{position:absolute;inset:0;z-index:7;display:block;padding:0;pointer-events:none;animation:dawn .8s ease-out both}
 .screen .btn{pointer-events:auto}
 .screen .title{margin:0;color:transparent;font-size:0;text-shadow:none}
@@ -134,7 +138,6 @@ html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read
 .screen.start>*{flex:none}
 .screen.start .title{position:absolute;left:var(--l);top:calc(var(--t) + var(--vh)*1);width:min(43vw,calc(var(--vh)*88));aspect-ratio:1146/336;background:url(../img/title.svg) center/contain no-repeat}
 .screen.start .lead{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
-.screen.start .btn.start{align-self:flex-start;margin:0 0 calc(var(--vh)*4) calc(var(--col)*.36 - var(--fly)/2);animation:rise .7s .4s ease-out both}
 /* the stamps so far, as soon as there is one */
 .screen.start .mail{position:absolute;left:var(--l);top:calc(var(--t) + var(--vh)*3 + min(12.6vw,var(--vh)*25.8))}
 .screen.start .mail:not(:has(.is-found)){display:none}
@@ -144,14 +147,14 @@ html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read
 .btn.store::before,.btn.toshop::before{content:"";position:absolute;inset:16% 16% 18%;background:url(../img/store.svg) center/contain no-repeat}
 .counter{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:16px;background:rgba(22,20,54,.46);pointer-events:auto;animation:dawn .25s ease-out both}
 .counter[hidden]{display:none}
-.shop{position:relative;container-type:inline-size;width:min(calc(100vw - 20px),calc(var(--vh)*78));aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:#4a3322 url(../img/shop.webp) center/100% 100%;box-shadow:0 0 0 2px #2b1a12,0 0 0 5px #a8792c,0 0 0 7px #2b1a12,0 14px 50px rgba(10,6,20,.6);animation:rise .3s ease-out both}
+.shop{position:relative;container-type:inline-size;width:min(calc(100vw - 20px),calc(var(--vh)*78));aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:#4a3322 url(../img/shop.webp) center/100% 100%;box-shadow:0 0 0 1.500px #4c2811,0 0 0 4px #b9853a,0 0 0 5.500px #4c2811,0 14px 50px rgba(10,6,20,.6);animation:rise .3s ease-out both}
 .shop>*,.ware>*{position:absolute}
 .shop .label,.shop .have,.shop .need{color:transparent;font-size:0;margin:0}
 /* the jar is the purse: its number on a brass plate */
-.shop .purse{left:12.6cqw;top:77cqw;width:17cqw;height:22cqw;margin:0;background:url(../img/jar.svg) center bottom/contain no-repeat;font:700 5cqw/1 var(--hand)}
-.shop .purse .num{position:absolute;left:50%;bottom:2.4cqw;transform:translateX(-50%);min-width:9cqw;padding:.9cqw 1.3cqw 1.1cqw;text-align:center;color:#33190c;background:linear-gradient(#f4d583,#c98f33);border:.4cqw solid #2b1a12;border-radius:1.2cqw}
+.shop .purse{left:12.6cqw;top:79.400cqw;width:17cqw;height:22cqw;margin:0;background:url(../img/jar.svg) center bottom/contain no-repeat;font:700 5cqw/1 var(--hand)}
+.shop .purse .num{position:absolute;left:50%;bottom:2.4cqw;transform:translateX(-50%);min-width:9cqw;padding:.9cqw 1.3cqw 1.1cqw;text-align:center;color:#3b1f0d;background:linear-gradient(#f8dc96,#c4892f);border:.25cqw solid #7d4a16;box-shadow:0 .4cqw .8cqw rgba(42,18,6,.45);border-radius:1.2cqw}
 /* what is for sale stands under a glass dome, the price hangs on it; all of it is the button */
-.shop .btn.buy{left:33cqw;top:65cqw;width:42cqw;height:34.500cqw;background:none}
+.shop .btn.buy{left:31.500cqw;top:67.200cqw;width:42cqw;height:34.500cqw;background:none}
 .shop .btn.buy::before{content:"";position:absolute;left:0;bottom:0;width:29cqw;height:34.300cqw;background:url(../img/dome.svg) center bottom/contain no-repeat;transform-origin:50% 100%}
 .shop .tag{position:absolute;left:26cqw;bottom:5cqw;width:17.500cqw;aspect-ratio:130/90;background:url(../img/tag.svg) center/contain no-repeat;transform-origin:8% 10%;animation:sway 3.6s ease-in-out infinite alternate}
 .shop .tag .num{position:absolute;left:33%;top:50%;transform:translateY(-52%);font:700 5.400cqw/1 var(--hand);color:#7f1119}
@@ -161,11 +164,11 @@ html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read
 /* three hooks on the counter for what she carries */
 .shop .hooks{left:0;right:0;top:103.500cqw;height:19cqw}
 .shop .hooks i{position:absolute;top:0;width:14.600cqw;height:19cqw;translate:-50% 0;background:url(../img/hook.svg) center top/contain no-repeat}
-.shop .hooks i:nth-child(1){left:17.500cqw}.shop .hooks i:nth-child(2){left:50cqw}.shop .hooks i:nth-child(3){left:82.500cqw}
+.shop .hooks i:nth-child(1){left:17.200cqw}.shop .hooks i:nth-child(2){left:50cqw}.shop .hooks i:nth-child(3){left:82.500cqw}
 .shop .hooks .is-full{background-image:url(../img/hooked.svg);transform-origin:50% 6%;animation:hang .7s ease-out both}
 @keyframes hang{0%{rotate:24deg;transform:translateY(-3cqw)}35%{rotate:-14deg;transform:none}65%{rotate:7deg}to{rotate:0deg}}
 /* not enough: a slate tells how it is earned */
-.shop .need{left:10.500cqw;top:66.500cqw;width:23cqw;aspect-ratio:190/80;padding:0;border:0;background:url(../img/earn.svg) center/contain no-repeat}
+.shop .need{left:11.500cqw;top:69.800cqw;width:19cqw;aspect-ratio:190/80;padding:0;border:0;background:url(../img/earn.svg) center/contain no-repeat}
 .shop .btn.shut{right:2cqw;top:2cqw;width:max(44px,9cqw);height:max(44px,9cqw);border-radius:50%;background:#7f2620;box-shadow:inset 0 0 0 2px #2b1a12,inset 0 0 0 5px #d9ab4d,0 2px 6px rgba(0,0,0,.45)}
 .btn.shut::before,.btn.shut::after{content:"";position:absolute;left:28%;top:calc(50% - 1.500px);width:44%;height:3px;border-radius:2px;background:#fbf0d0;transform:rotate(45deg)}.btn.shut::after{transform:rotate(-45deg)}
 .won .num::before{content:"";display:inline-block;width:1.5em;height:1.05em;vertical-align:-.17em;margin-right:.32em;background:url(../img/chow.svg) center/contain no-repeat}
@@ -196,7 +199,6 @@ html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read
   .tools{gap:8px}
   .clue{font-size:18px;width:min(calc(100vw - 150px),34em)}
   .screen.start{--col:min(40vw,320px);gap:24px}
-  .btn.start,.btn.replay{--fly:min(21vw,calc(var(--vh)*44))}
   /* left the title and the bowl, right the rest */
   .screen.done{--stamp:min(6.4vw,48px);--bowl:min(24vw,calc(var(--vh)*42),180px);grid-template-columns:auto auto auto;grid-template-rows:1fr auto auto auto auto 1fr;column-gap:14px;align-content:stretch;padding:6px var(--r) max(18px,calc(env(safe-area-inset-bottom,0px) + 8px)) var(--l)}
   .screen.done::before{grid-area:1/1/4/2;align-self:end;width:min(38vw,330px);margin-right:3vw}
@@ -216,16 +218,11 @@ html,body{background:var(--night);color:var(--ink);font:400 18px/1.45 var(--read
   /* the title in the sky, the stamps between it and her bow; below: Start on the lane, the store's icon in the corner */
   .screen.start .title{--tw:min(86vw,calc(var(--vh)*38));left:calc((100vw - var(--tw))/2);top:calc(var(--t) + 50px);width:var(--tw)}
   .screen.start{--col:calc(100vw - var(--l) - var(--r));gap:14px}
-  .btn.start,.btn.replay{--fly:min(42vw,calc(var(--vh)*19.5),300px)}
-  .screen.start .btn.start{align-self:center;margin:0 0 calc(var(--vh)*.5)}
+  .btn.replay{--fly:min(42vw,calc(var(--vh)*19.5),300px)}
   .screen.done{padding-top:calc(var(--t) + var(--tool))}
   .screen.done .btn.replay,.screen.done .btn.toshop{grid-column:1/-1;justify-self:center}.screen.done .btn.toshop{margin-top:18px}
 }
 
-@media (max-aspect-ratio:1/1) and (min-aspect-ratio:3/5){   /* a tablet held upright: less sky above her, so the title goes to the top and Fly beside the broom */
-  .poster img{object-position:50% 48%}.screen.start .title{top:var(--t)}.screen.start .mail{top:calc(var(--t) + min(86vw,var(--vh)*38)*.2932)}
-  .screen.start .btn.start{align-self:flex-end;margin:0 0 calc(var(--vh)*11) 0;--fly:min(26vw,240px)}
-}
 @media (max-aspect-ratio:1/1) and (max-height:800px){   /* a short phone: the two buttons side by side */
   .screen.done{padding-top:calc(var(--t) + var(--tool)*.8);--stamp:min(14vw,calc(var(--vh)*7.8));--bowl:min(36vw,calc(var(--vh)*17))}
   .screen.done .title{margin-top:var(--vh)}.screen.done .btn.replay{grid-column:1;justify-self:end;--fly:calc(var(--vh)*15.5);margin-top:var(--vh)}.screen.done .btn.toshop{grid-column:2;justify-self:start;margin-top:calc(var(--vh)*2.8)}
