@@ -45,7 +45,8 @@ const plans = {
     const g = await page(view, ['magic-delivery-1', { round: 1, tries: 0, found: ['train'], seen: 900, clips: [], sound: false }]); g.say.name = name; await g.start(); // an old game: the train is delivered
     assert.deepEqual(await g.get(() => [MD.found, MD.chow]), [['train'], 10]);
     for (const id of ['washing', 'glow']) await g.take(id);
-    await g.p.evaluate(() => MD.to(1425)); await g.until(() => MD.clip === 'flight_3' && MD.pic > 2); assert.equal(await g.get(() => MD.id), 'liner', 'flowers gone by: the next one is asked for'); // over the join, nothing tapped
+    await g.p.evaluate(() => MD.to(1425)); await g.until(() => MD.clip === 'flight_3' && MD.pic > 2); assert.equal(await g.get(() => MD.id), 'flowers', 'over the join, nothing tapped: still seen, so still asked for');
+    await g.p.evaluate(() => MD.to(MD.graph.rounds.find(r => r.id === 'flowers').until - 8)); await g.until(() => MD.V > MD.graph.rounds.find(r => r.id === 'flowers').until && MD.V < 1700); assert.equal(await g.get(() => MD.id), 'liner', 'flowers gone by: the next one is asked for');
     await g.take('wave'); let r = await g.end(); g.say.push(JSON.stringify(r));
     assert.equal(r.title, '4 of 10 delivered'); assert.equal(r.won, 5 + 3 * 2);
     await (g.touch ? g.p.tap('.btn.replay') : g.p.click('.btn.replay')); await g.until(() => MD.clip === 'flight_1' && MD.pic > 14, null, 15000); assert.equal(await g.get(() => MD.id), 'flowers', 'the second flight asks only for what is missing');
