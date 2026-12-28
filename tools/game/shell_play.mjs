@@ -1,6 +1,6 @@
 // node tools/game/shell_play.mjs [all | ten | miss | spam | slow] [out folder for pictures] [folder laid over game/play/]
 // Plays the real stage in Chromium. The long ways are skipped with MD.to, everything round the things is really played, taps are real ones (mouse or finger).
-//   ten: all ten in one flight, Fly again   miss: some missed, then a second flight for them   spam: ten wrong taps   slow: buy slow time, use it, see it end in time
+//   ten: all ten in one flight, Fly again (a press that comes too late is given back and told: ten tries for ten things forgive none)   miss: some missed, then a second flight for them   spam: ten wrong taps   slow: buy slow time, use it, see it end in time
 import { createRequire } from 'node:module'; import assert from 'node:assert/strict'; import { serve } from './shell_serve.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const which = process.argv[2] || 'all', out = process.argv[3], s = await serve({ extra: process.argv[4] || '' }), b = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] });
@@ -18,12 +18,14 @@ async function page(view, save) {
   const take = async id => {
     const r = await p.evaluate(id => { const r = MD.graph.rounds.find(r => r.id === id); MD.to(Math.max(r.from, r.B - 110)); return r; }, id);
     await until(r => MD.V >= Math.max(r.from + 6, r.B - 104) && MD.V < r.B && MD.id === r.id, r);
-    for (let k = 0; k < 6; k++) {
-      const at = await p.evaluate(() => { const w = MD.view, t = MD.thing; return t && { X: (t.x - w.x) * w.w + innerWidth / 2, Y: (t.y - w.y) * w.h + innerHeight / 2 }; });
-      if (at) { await press(at.X, at.Y); await p.waitForTimeout(40); if ((await get(() => MD.found)).includes(id)) { if (out) await p.screenshot({ path: `${out}/${say.name}_${id}.png` }); say.push(`${id} at V ${await get(() => MD.V)}, ${k + 1}. press`); return true; } }
+    let lost = '';
+    for (let k = 0; k < 9; k++) {
+      const at = await p.evaluate(() => { const w = MD.view, t = MD.thing; return t && { deep: t.deep, V: MD.V, X: (t.x - w.x) * w.w + innerWidth / 2, Y: (t.y - w.y) * w.h + innerHeight / 2 }; });
+      if (at && at.deep >= 4) { await press(at.X, at.Y); await p.waitForTimeout(40); if ((await get(() => MD.found)).includes(id)) { if (out) await p.screenshot({ path: `${out}/${say.name}_${id}.png` }); say.push(`${id} at V ${await get(() => MD.V)}, ${await get(() => MD.left)} left${lost}`); return true; }
+        lost += ` (missed at ${await get(() => MD.V)}: aimed ${at.X.toFixed()} ${at.Y.toFixed()}, ${at.deep.toFixed()} px deep, V ${at.V})`; if (say.name.startsWith('ten')) { await get(() => MD.set({ left: MD.left + 1 })); lost += ' given back'; } } else lost += ' (not to be seen well)';
       await p.waitForTimeout(150);
     }
-    say.push(id + ' NOT HIT'); bad.push(id + ' not hit'); return false;
+    say.push(id + ' NOT HIT' + lost); bad.push(id + ' not hit'); return false;
   };
   const end = async () => { await p.evaluate(() => MD.to(5545)); await until(() => MD.state === 'done'); if (out) { await p.waitForTimeout(2600); await p.screenshot({ path: `${out}/${say.name}_done.png` }); } return p.evaluate(() => ({ title: document.querySelector('.screen.done .title').textContent, won: MD.won, chow: MD.chow, found: MD.found, left: MD.left, bowl: document.querySelectorAll('.bowl i').length })); };
   return { p, c, bad, say, until, get, start, press, take, end, touch };

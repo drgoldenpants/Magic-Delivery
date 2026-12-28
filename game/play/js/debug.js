@@ -28,8 +28,8 @@ Shell.debug = function (g) {
     start: g.begin, jump: (clip, n) => g.jump(clip, n), set: o => g.set(o), slowTime: g.startSlow, // set({found, left, chow, slow})
     to(V) { const c = g.G.pieceAt(V); g.jump(c, V - g.S.clips[c].from); }, // a film picture
     tap: (x, y, reach) => g.tap(x * g.view.width, y * g.view.height, reach),                                 // shares of the picture
-    // the deepest place inside the thing that lies in the window, as shares of the picture; null: nothing of it is to be seen
-    get thing() { const a = g.view.at, w = innerWidth / g.view.width / a.z / 2, h = innerHeight / g.view.height / a.z / 2, c = z => Math.max(0, Math.min(1, z)); return MD.id && g.V() >= g.asked().from ? g.tracks.spot(MD.id, g.V(), g.view.width, g.view.height, [c(a.x - w), c(a.x + w), c(a.y - h), c(a.y + h)]) : null; },
+    // the deepest place inside the thing that lies in the window (14 px from its edge), as shares of the picture; null: nothing of it is to be seen
+    get thing() { const a = g.view.at, w = (innerWidth / 2 - 14) / g.view.width / a.z, h = (innerHeight / 2 - 14) / g.view.height / a.z, c = z => Math.max(0, Math.min(1, z)); return MD.id && g.V() >= g.asked().from ? g.tracks.spot(MD.id, g.V(), g.view.width, g.view.height, [c(a.x - w), c(a.x + w), c(a.y - h), c(a.y + h)]) : null; },
     tapThing() { const m = MD.thing; return m ? MD.tap(m.x, m.y) : 'none'; },
     ellipses(on = !layer) { layer = on; }, player: g.P, graph: g.G, trackData: g.tracks
   };
