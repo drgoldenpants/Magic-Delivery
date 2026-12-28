@@ -49,4 +49,4 @@ What the sound takes for granted. **Who builds one of these differently, please 
 | S7 | in and out of the palm house; three fountains in the pond at 62, 99, 136 m, four watering machines (`37z_garden_scene.js`), brass birds (heard, not drawn), the butterfly beside her every 48 | 4160, 4451 (read from the way) |
 | S8 | the escapement every 16, hatches, doves, nine of which stay beside her, steam at every stroke, twelve small bells | 4544 on; 4928-4952; 4960; 4960 + 32k; 4976-5390 |
 
-Measured: of 48 moments of the places all but one (the last breath of wind under the ringing chord) stand above the music in at least four of 24 bands, most in ten or more; no step that looks like a click. Not measured and not known: whether one recognises each thing by ear, and whether the whole is too full.
+Measured: of 50 moments of the places all but one (the last breath of wind under the ringing chord) stand above the music in at least four of 24 bands, most in ten or more; no step that looks like a click. Not measured and not known: whether one recognises each thing by ear, and whether the whole is too full.
