@@ -1,5 +1,5 @@
 // The picture is 16:9 and covers the window in every shape; where it is larger than the window, the window moves softly along it.
-// At the end (stage1.json finale.fit: [picture, picture]) the film is black round the cat that writes the title: there the view goes softly
+// At the end (graph.js: fit) the film is black round the cat that writes the title: there the view goes softly
 // from covering the window to showing the whole picture, so that the title fits an upright phone.
 // Where to: tracks/pan.json {step, clips: {<clip>: [middle of the window, share of the width, ...]}}; without it after the thing of the round.
 var Shell = globalThis.Shell || (globalThis.Shell = {});

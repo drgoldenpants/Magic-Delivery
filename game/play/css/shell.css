@@ -47,6 +47,7 @@ button:disabled{cursor:default}
 .game>.stage{position:absolute;inset:0;width:auto;height:auto;transform:none;overflow:hidden;background:#101a33;touch-action:none;outline-offset:-3px;cursor:pointer}
 .game>.stage>.pic{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform;transform-origin:0 0}
 .game>.stage.is-fit{background:#000}
+.game>.stage:focus,.game>.stage:focus-visible{outline:none} /* nothing lies over the flight; the keyboard has its own mark, .reticle */
 .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:1;background:transparent}
 .stage video.is-front{z-index:2}
 .over,.marks{position:absolute;inset:0;z-index:3;pointer-events:none}
