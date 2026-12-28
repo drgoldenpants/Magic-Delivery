@@ -101,3 +101,5 @@ Phones load the whole folder at the start: it may hold 1.2 MB, it holds 1.06. So
 Now and then, above all in the first picture of a job of `tracks_mask.cjs`, the scene gets into the mask of the rider and cuts holes into the outlines (1040 and 1114 of the shining flower). `python3 tools/game/tracks_mend.py <folder of masks>` finds and mends them; run it before `tracks_outline.py` and `tracks_pan.py`.
 
 Of girl, cat and broom together two thirds shall be in the window (`WHOLE`): so she stays whole at 422-546, 2428-2468, 4176-4270 and 4396-4434; the price: the train is out of the window for 0.7 s (426-446), the red car for 0.5 s (4200-4215). `do_train`: the window shows hook, hand and bag from 28 to 86.
+
+Windows from the drafts: do_moon (n 140, join 4122: her, the hand and the whole moon 46 to 94), do_balloons (n 150, join 3797: head, bunch, white balloon at the mast), do_glow (n 150, join 1138: hand and flower 33 to 77). If one of these acts changes, its masks have to be drawn again (`tracks_mask.cjs <page> <out> 1 do_moon:0-139:6 do_moon:139`).

@@ -13,7 +13,7 @@ THING = {'train': ('itnj', 'zzz'), 'liner': ('fleet L176',), 'plane': ('plbody',
 MPULL = float(os.environ.get('MPULL', 15)); MOON = tuple(map(int, os.environ.get('MOON', '3972,4040').split(',')))   # only taps before 4046 bring her act
 LEAVE = {'washing': (56, 188), 'moon': MOON}   # girl and thing are too far apart for the narrow window, and the thing comes nowhere nearer: here the window may leave her for a while
 # what the act is about: pictures a to b, and from where to where (shares of the width) the window should show
-SHOW = {'do_train': [(28, 86, .335, .54)], 'do_flowers': [(66, 112, .315, .50)], 'do_liner': [(76, 140, .37, .63)], 'do_plane': [(36, 100, .385, .65)]}
+SHOW = {'do_glow': [(38, 80, .535, .785)], 'do_moon': [(46, 91, .365, .555), (105, 113, .50, .69)], 'do_balloons': [(58, 96, .41, .66)], 'do_train': [(28, 86, .335, .54)], 'do_flowers': [(66, 112, .315, .50)], 'do_liner': [(76, 140, .37, .63)], 'do_plane': [(36, 100, .385, .65)]}
 TR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/play/tracks')
 BODY = float(os.environ.get('BODY', 3.2))   # how dear it is to cut her while a thing is there
 WHOLE = float(os.environ.get('WHOLE', 14))
@@ -99,9 +99,9 @@ def headbox(o, w=WIN, m=.008):
     return h[1] + m - w / 2, h[0] - m + w / 2
 
 FL = [('flight_1', 0, 624), ('flight_2', 624, 816), ('flight_3', 1440, 683), ('flight_4', 2123, 1139), ('flight_5', 3262, 1218), ('flight_6', 4480, 1082)]
-B = {'train': 624, 'flowers': 1440, 'liner': 2123, 'plane': 3262, 'driver': 4480}
+B = {'glow': 1095, 'balloons': 3734, 'moon': 4046, 'train': 624, 'flowers': 1440, 'liner': 2123, 'plane': 3262, 'driver': 4480}
 N = {'home': 190, 'start_go': 150, 'start_loop': 240}
-ACT = {'do_train': {'n': 204, 'join': 788}, 'do_liner': {'n': 270, 'join': 2262}, 'do_flowers': {'n': 144, 'join': 1542}, 'do_plane': {'n': 189, 'join': 3398}, 'pass_driver': {'n': 254, 'join': 4734}}; ACT |= {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/play/stage1.json')))['clips'].items() if 'join' in v or k not in ACT}   # do_<id>, pass_driver: {n, join}: begins at B, and the flight goes on at picture join
+ACT = {'do_glow': {'n': 150, 'join': 1138}, 'do_balloons': {'n': 150, 'join': 3797}, 'do_moon': {'n': 140, 'join': 4122}, 'do_train': {'n': 204, 'join': 788}, 'do_liner': {'n': 270, 'join': 2262}, 'do_flowers': {'n': 144, 'join': 1542}, 'do_plane': {'n': 189, 'join': 3398}, 'pass_driver': {'n': 254, 'join': 4734}}; ACT |= {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/play/stage1.json')))['clips'].items() if 'join' in v or k not in ACT}   # do_<id>, pass_driver: {n, join}: begins at B, and the flight goes on at picture join
 HAND = ('pass_driver',)   # windows made by hand (tools/game/pan_act.py): never drawn over here
 def left(v): return next((True for a, b in LEAVE.values() if a <= v <= b), False)
 def thin(x, n): return [round(float(x[min(k, len(x) - 1)]), 4) for k in range(0, (n - 1 + 2) // 3 * 3 + 1, 3)]
