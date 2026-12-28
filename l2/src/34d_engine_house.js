@@ -54,7 +54,7 @@ const ENH={RIB:{a:38,h:44,y:28},
    const a=f(0),b=f(.80),c=f(1);for(let i=0;i<13;i++){const z=N.z0+i*12.5;for(let j=0;j<10;j++){S.seed=hash1(i*17+j*3+s);const u=f(j/10*.80),w=f((j+1)/10*.80);S.face([[u[0],u[1],z],[w[0],w[1],z],[w[0],w[1],z+12.5],[u[0],u[1],z+12.5]],K.wood,[0,-1,0],.7);}}
    G.face([[b[0],b[1],N.z0],[c[0],c[1],N.z0],[c[0],c[1],N.z0+162.5],[b[0],b[1],N.z0+162.5]],K.window,[0,-1,0]);for(let i=0;i<=130;i++){const z=N.z0+i*1.25;S.bar(K.iron,[b[0],b[1]-.1,z],[c[0],c[1]-.1,z],.07,.14,[0,1,0],0);}}
   // floor
-  S.face([[-N.h,0,N.z0-4],[N.h,0,N.z0-4],[N.h,0,N.z1],[-N.h,0,N.z1]],K.plate,[0,1,0]);
+  {const y=ENG.FL;S.face([[-N.h,y,N.z0-4],[N.h,y,N.z0-4],[N.h,y,N.z1],[-N.h,y,N.z1]],K.floor,[0,1,0]);}
   // ==== tower: 92 m square, 172 m high; four bays a side, three rows of windows; ahead (-z) the open gate at 150 m, behind the arch to the nave
   const walls=[[M.basis([0,0,1],[0,1,0],[-1,0,0],[46,0,0]),0],[M.basis([1,0,0],[0,1,0],[0,0,1],[0,0,-46]),1],[M.basis([0,0,-1],[0,1,0],[1,0,0],[-46,0,0]),2],[M.basis([-1,0,0],[0,1,0],[0,0,-1],[0,0,46]),3]];
   for(const[m,w]of walls)W(m,()=>{for(let i=0;i<4;i++){const x=-34.5+23*i;S.seed=hash1(w*9+i);W(M.tr(x,0,0),()=>{
@@ -69,7 +69,9 @@ const ENH={RIB:{a:38,h:44,y:28},
    });
   // wall over the arch to the nave
   W(walls[3][0],()=>{for(let k=0;k<22;k++)for(const q of[-1,1]){const a=O[k],b=O[k+1];S.face([[q*a[0],R.y+a[1],0],[q*b[0],R.y+b[1],0],[q*46,R.y+b[1],0],[q*46,R.y+a[1],0]],K.tile,[0,0,1]);S.bar(K.stone,[q*(a[0]+.5),R.y+a[1],.2],[q*(b[0]+.5),R.y+b[1],.2],1.3,.8,[0,0,1],.12);}for(const q of[-1,1])S.face([[q*O[0][0],0,0],[q*46,0,0],[q*46,R.y,0],[q*O[0][0],R.y,0]],K.brick,[0,0,1]);S.face([[-46,R.y+O[22][1],0],[46,R.y+O[22][1],0],[46,90,0],[-46,90,0]],K.tile,[0,0,1]);});
-  S.face([[-46,0,-46],[46,0,-46],[46,0,46],[-46,0,46]],K.plate,[0,1,0]);
+  {const y=ENG.FL;S.face([[-46,y,-46],[46,y,-46],[46,y,42],[-46,y,42]],K.floor,[0,1,0]);
+   // wheels that reach under the floor run in pits: dark slots with a curb
+   for(const q of ENG.WH){if(abs(q.a[1])>.5||q.c[1]-q.r>y-.1||q.c[1]<y)continue;const w=sqrt(q.r*q.r-(q.c[1]-y)**2)+1.1,b=q.b/2+.55;S.at(M.basis(V.cross([0,1,0],q.a),[0,1,0],q.a,[q.c[0],y,q.c[2]]),S=>{S.box(K.oil,[0,.03,0],[w,.03,b],0);for(const e of[-1,1]){S.box(K.green,[0,.22,e*(b+.2)],[w+.4,.22,.2],.05,K.gilt);S.box(K.green,[e*(w+.2),.22,0],[.2,.22,b],.05,K.gilt);}});}}
   // roof of the tower: iron cone of ribs with a lantern
   for(let i=0;i<16;i++){const t=(i+.5)/16*TAU,q=46/max(abs(cos(t)),abs(sin(t))),A=[cos(t)*q,171,sin(t)*q],B=[cos(t)*12,190,sin(t)*12];S.lattice(K.green,A,B,.6,2.2,[0,1,0],{t:.24,k:1.2,rv:0});}
   for(let i=0;i<32;i++){const a=i/32*TAU,b=(i+1)/32*TAU,q=t=>46/max(abs(cos(t)),abs(sin(t)));for(let k=0;k<4;k++){const u=k/4,v=(k+1)/4,p=(t,e)=>[cos(t)*mix(q(t),12,e),mix(172.2,191.2,e),sin(t)*mix(q(t),12,e)];S.face([p(a,u),p(b,u),p(b,v),p(a,v)],K.wood,[0,-1,0],.7);}G.face([[cos(a)*12,191,sin(a)*12],[cos(b)*12,191,sin(b)*12],[0,197,0]],K.window,[0,-1,0]);}

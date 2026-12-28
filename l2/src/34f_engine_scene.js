@@ -17,7 +17,7 @@ const ENGS={
   {const v=[],R=rng(5);for(let i=0;i<14000;i++)v.push(R(),R(),R(),R());this.dust=new Mesh([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1],[2],null,v,[4]);}
   console.log('engine: '+(tri/1e6).toFixed(2)+' M triangles, '+this.mov.length+' moving parts, made in '+((performance.now()-t0)/1e3).toFixed(1)+' s');},
  // which lamps shine on what is seen: the nearest ones ahead of the eye
- lamp(cam){const L=this.lamps.map(l=>{const d=V.sub(l.p,cam.pos),z=V.dot(d,[-cam.w[8],-cam.w[9],-cam.w[10]]);return{l,k:V.len(d)/(l.w/9)+(z<-6?1e3:0)};}).sort((a,b)=>a.k-b.k).slice(0,20),p=new Float32Array(80),c=new Float32Array(60);L.forEach(({l},i)=>{p.set([...l.p,l.w],i*4);c.set([7.5*l.k,3.9*l.k,1.35*l.k],i*3);});return{uLp:p,uLc:c,uNL:L.length};},
+ lamp(cam){const L=this.lamps.map(l=>{const d=V.sub(l.p,cam.pos),z=V.dot(d,[-cam.w[8],-cam.w[9],-cam.w[10]]);return{l,k:(V.len(d)+3*max(0,-z-14))/(l.w/9)*(l.first||1)};}).sort((a,b)=>a.k-b.k),cut=L[20]?L[20].k:1e9;L.length=min(20,L.length);/* the last ones of the list fade: none goes out or comes on from one picture to the next */const p=new Float32Array(80),c=new Float32Array(60);L.forEach(({l,k},i)=>{const f=l.k*sstep(1,.84,k/cut);p.set([...l.p,l.w],i*4);c.set([7.5*f,3.9*f,1.35*f],i*3);});return{uLp:p,uLc:c,uNL:L.length};},
  // a camera of the world, seen from the engine
  own(c){const w=M.mul(M.invRigid(ENG.W),c.w);return{...c,w,pos:[w[12],w[13],w[14]],view:M.mul(c.view,ENG.W),vp:M.mul(c.vp,ENG.W)};},
  size(k,w,h,o){const r=this[k]||=new RT(w,h,1,o||{});if(r.w!==w||r.h!==h)r.alloc(w,h);return r;},
