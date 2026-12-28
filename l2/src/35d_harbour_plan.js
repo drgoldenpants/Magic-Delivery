@@ -1,6 +1,6 @@
 // ---------- level 2, S5: the ground plan of the sky harbour, and what is where at picture n ----------
 // x east, y up, z south. The wind comes from the north: every moored ship lies with its nose to the north, at the head of a mast.
-const HARB={
+const HBPLAN={
  MIST:120,
  // nose: where the spindle sits in the cup of the mast. off: [first picture of casting off, metres up, metres back, metres aside]
  SHIPS:[

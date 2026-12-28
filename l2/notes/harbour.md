@@ -1,6 +1,6 @@
 # S5, the sky harbour (2700-3450)
 
-Files: `l2/src/35a` shapes (HB collects triangles, HSHIP airships), `35b` piers, masts, cranes, `35c` linen shader, `35d` ground plan (all places and times in one object HARB), `35e` what moves (ropes, pennants, gulls, lamps, steam). Everything is a pure function of n.
+Files: `l2/src/35a` shapes (HB collects triangles, HSHIP airships), `35b` piers, masts, cranes, `35c` linen shader, `35d` ground plan (all places and times in one object HBPLAN), `35e` what moves (ropes, pennants, gulls, lamps, steam). Everything is a pure function of n.
 
 - Mist top y 120, decks y 215, 290, 370, wind from the north, ships nose north at the mast.
 - Way and eye: see the comments in the message to the way helper; numbers that count will be in `10_way.js`.
