@@ -6,29 +6,70 @@ What PLAN.md says about pictures, clips, tracks and joins stays. This file wins 
 
 The owner, a little later: "If you run out of clicks you have to wait for the whole sequence to end. Every time it will run the whole sequence." And: "Don't port back if an object is retrieved."
 
-## One flight, always whole, up to five deliveries, no portal in it
+## One flight, always whole, up to ten deliveries, no portal in it
 - Every flight runs from V 0 to the end of flight_6 (the title). Nothing cuts it short, nothing jumps back, there is no Faster button.
 - One letter at a time: the next thing ahead that is not delivered yet. When it is delivered or has gone by, the next letter comes.
 - Right tap: `do_<id>`. It begins at B as before and does its act, but it has NO portal: after the act everything that was added goes softly back to nothing, she and the eye are again where the film has them, and the last picture is film picture `join`-1. The flight goes on in the next piece at `join`. The film's clock runs through the clip (slowed if needed), never back. stage1.json: `"do_train":{"n":..,"join":..}`.
 - Not tapped: the flight simply goes on, flight_1 > flight_2 and so on.
 - Driver tapped: flight_6 as it is, with the letter. Not tapped: `pass_driver`, the same stretch of film without the letter: she flies past, and it joins flight_6 at `join`. Until it is there: flight_6.
-- At the end: all five delivered = "stage complete", otherwise the result with what is missing. "Fly again": `home` (she comes out of the portal to the beginning), then flight_1.
+- At the end: all ten delivered = "stage complete", otherwise the result with what is missing. "Fly again": `home` (she comes out of the portal to the beginning), then flight_1.
 - What is delivered stays delivered. The next flight asks only for what is missing.
 - `miss_*` and `back_*` are not needed.
 
+## The clue: like the answer in a magic 8 ball
+The owner: "make the clue at the beginning look like a magic 8 ball effect with text only, no background. It appears after you start the game, small text at the bottom middle of the screen."
+- No letter, no strip, no paper, no button, no triangle: only words, small, white, at the bottom in the middle of the window, on one line where it fits, else two, above the safe area.
+- The owner: "The clue is always 1 sentence long and a few words." So one sentence of at most about 7 words (stage1.json `clue`), nothing else: no "To: ...", no hint line.
+- They rise out of the deep like the answer in the ball: at first dim, blurred, a little smaller and tilted, swaying as in thick liquid, then they come up to the glass and are sharp; after that they float almost not at all. Leaving: they sink back the same way. About 1.2 s up, 0.8 s down. Text only: transform, opacity, blur of the letters.
+- The first clue comes when the game has started (picture 12 or so of flight_1), and stays until its thing is delivered or gone by; then it sinks and the next one rises. A tap on the words does nothing special: it is a tap on the picture below.
+- Readable over a bright sky and over snow-white foam: only by a soft dark edge of the letters themselves, no plate.
+
+## Nothing lies over the flight, but two small things
+The owner: "There is no HUD in the game, just a little number shown on top right how many clicks you have left, and a symbol for the power up with the number of usages left."
+- During the flight only: top right a small number (clicks left) and beside or below it the small symbol of slow time with the number left (it is the button for it: small to see, but the touch area at least 44 px). And the clue at the bottom. Text and symbol without plates, with a soft dark edge like the clue.
+- No stamps, no sound, home or full-screen button, no slips of paper with sentences, no Faster. Sound and full screen are set on the title page. The owner: "When you press, it appears as a tiny circle on the screen." So every press shows one tiny circle exactly where it was pressed (about 14 px across, thin line, soft dark edge, at once, gone after half a second), white; for a right press the same circle in gold. No big light, no sparks. Besides that only the sound, the number going down and the clip. Escape on a computer goes to the title page.
+- Stamps, Jiji Chow, shop: only on the title page and the result page.
+
+## Ten things, each clue harder than the one before
+The owner: "Make it 10 items per level. Each clue for the items becomes more difficult." In the order of the flight; from and B are first values, the tracks helper settles them (windows must not overlap, at least 3 s from the clue to the last moment, more where the film allows):
+
+| # | id | from | B | clue | what counts |
+|---|---|---|---|---|---|
+| 1 | washing | 12 | 210 | We hang on a line to dry. | the coloured cloths on the line |
+| 2 | train | 296 | 624 | I breathe clouds, but I'm no dragon. | the train |
+| 3 | glow | 880 | 1120 | I'm a flower that shines in the dark. | any of the violet shining flowers in the blue wood |
+| 4 | flowers | 1242 | 1440 | I'm a pink blanket nobody sewed. | the pink ribbon on the hill |
+| 5 | liner | 1942 | 2123 | I'm a white town without streets. | the great white ship |
+| 6 | wave | 2345 | 2480 | I stand up only to fall down. | the breaking crest of the great wave, not all the water |
+| 7 | plane | 3105 | 3262 | Hundreds sleep in me above the rain. | the airliner |
+| 8 | balloons | 3655 | 3780 | Let me go and I'm gone forever. | the bunch of balloons |
+| 9 | moon | 3790 | 4170 | All my light is borrowed. | the moon |
+| 10 | driver | 4184 | 4480 | I hurry all night and arrive nowhere. | the red car with its driver |
+
+A right tap on a thing without a do_ clip: gold circle, sound, next clue; the flight goes straight on. do_ clips for washing, glow, wave, balloons, moon come later; then the flight is cut at their B too.
+
 ## Ten tries in a flight
-- Every tap on the picture costs one try, right or wrong. Taps on buttons, on a letter, or during do_ cost nothing. The number left is always to be seen.
+- Every tap on the picture costs one try, right or wrong. Taps on buttons or during do_ cost nothing. The number left is always to be seen.
 - The tap must be on the thing itself: no added margin beyond 6 px on a phone, 0 with a mouse. A new flight begins with ten again.
 - No tries left: say so; the flight goes on to its end at normal speed, taps do nothing.
 
-## Stars and the shop
-- Stars are earned in the game only, never with money: 10 for each new delivery, and at the end of a flight with a new delivery 1 for each try left.
-- Title page: a small shop. One thing in it: "Slow time", 15 stars, at most 3 carried. A new player begins with 15 stars, enough for one.
+## Jiji Chow and the shop
+The owner: "You can earn tokens called Jiji Chow, look like cat food, every playthrough, which you use to buy power ups." (There are no stars.)
+- The token is a piece of cat food: a small crunchy biscuit shaped like a fish, warm brown, drawn; it is always shown with its number ("Jiji Chow 12").
+- Every flight that is flown to its end earns: 5, and 2 more for each delivery made in it. Shown on the result page: the biscuits drop into a bowl one after the other, the cat beside it. Only earned in the game, never with money.
+- Title page: a small shop. One thing in it: "Slow time", 10 Jiji Chow, at most 3 carried. A new player begins with 10, enough for one.
 - Slow time: a button with the number carried, usable in the flight only. The film runs at 0.4x for 5 s of real time, softly in and out (0.3 s), sound goes along. Shown by a ring that runs out. Not during do_/home, never past a join: it ends in time.
-- Stars, slow times, deliveries are kept between visits (old saved games are taken over).
+- Jiji Chow, slow times, deliveries are kept between visits (old saved games are taken over).
 
 ## Full screen
-- The picture fills the window in every shape, nothing dark beside it (cover). The start button also asks the browser for full screen; where that is refused (iPhone, frame), the page fills what it has. Buttons, letter, stamps, tries lie over the picture and keep off the thing of the round.
+- The picture fills the window in every shape, nothing dark beside it (cover). The start button also asks the browser for full screen; where that is refused (iPhone, frame), the page fills what it has. The two small things and the clue lie over the picture.
 - Phone: portrait is the normal way to hold it. The picture is as high as the screen, and a window as wide as the screen moves softly along it (`tracks/pan.json`: for every clip the middle of the window, share of the width, one number for every 3rd picture). The girl stays in the window, and the thing of the round comes wholly or for the most part into it while it may be tapped. Landscape goes on working.
 - Hits are reckoned in the picture, after the move of the window.
 - Later perhaps: a flight drawn in portrait. Being tried on stills.
+
+## Decided after the first whole flights (test report 4)
+- What is right by eye counts. A thing counts from the moment it can be seen (`from`) until it is gone (`until`, may lie after B). Tapped before B: the act begins at B. Tapped after B: delivered, no act.
+- Things of the same kind count (every racing car for the driver, every big white passenger ship for the liner, all the pink).
+- A tap is judged against the last 6 pictures shown (0.2 s): hand and touch are that late. Margin as before: 0 mouse, 6 px finger.
+- No clue while an act runs; the next one rises when she is back in the flight.
+- The five later things get acts too (glow first); the flight is cut at their B then.

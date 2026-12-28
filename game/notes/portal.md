@@ -50,6 +50,9 @@ Moments for the sound (pictures of `home`; the way and speed as functions: `GAME
 
 # Measured (640x360, unless said otherwise)
 
-- Join swirl to `home`: the last picture of miss_train and miss_plane is identical to `home` 0. Join `home` 189 to V 0: mean difference 11.8 of 255; before it 12.5 and 13.2, after it 10.6 and 10.8.
+- Join swirl to `home`: the last picture of all five miss clips is identical to `home` 0 (flowers, liner, driver measured by the tracks helper). Join `home` 189 to V 0: mean difference 11.8 of 255; before it 12.5 and 13.2, after it 10.6 and 10.8.
 - Flicker (`tools/look/flash.py`, at most 25 % of the picture with more than 3 changes a second), miss_train 44-83 followed by `home` 0-30: 13 %. With the faster turn of the first versions (up to commit 186040d) it was 44 %: clips drawn from those must be drawn again from the moment the throat shows (about the last 20 pictures).
 - The same measure for any clip together with what follows it: `python3 tools/game/flicker.py game/play/media/do_train.mp4 game/play/media/home.mp4` (mp4 or folder of pictures; `--from N` begins later in the first one).
+- Final `home` (190 pictures drawn at 1920x1080 from commit 5644c70, CRF 24, 5.8 MB, key pictures at most 30 apart): flicker by itself at most 9 % of the picture. Joins at full size: 188>189 14.4, **189>V 0 13.4**, V 0>1 11.6, V 1>2 11.9: no jump. Looked at on stills only, not in motion.
+- Sheet `portal.jpg`: miss_train 46-83, then `home` 4, 10, 16, 30.
+- Second final of `home` (commit after 8788ac2): pictures 113-173 drawn again. In the first one the view tipped by 2 degrees at once between 112 and 113, because the step back of the opening's eye (SWING, 69g) came in one picture. Now it comes with the rest of the way over. `python3 tools/game/jump.py <folder of pictures>` finds such single jumps, flicker.py does not; over the whole of `home` and V 0-2 the largest change is 1.10 times that of its neighbours. All other numbers above still hold.

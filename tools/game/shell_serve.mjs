@@ -18,7 +18,7 @@ export function serve({ port = 0, rate = 0, length = true, tracks = true, gone =
   const srv = http.createServer(async (q, r) => {
     const p = path.normalize(decodeURIComponent(q.url.split(/[?#]/)[0])).replace(/^\/+/, '') || 'index.html';
     let f = path.join(root, p);
-    if (extra && fs.existsSync(path.join(extra, p))) f = path.join(extra, p);
+    if (extra && (fs.existsSync(path.join(extra, p)) || /^media_s\//.test(p) && fs.existsSync(path.join(extra, 'media')))) f = path.join(extra, p); // own clips: never the real small set beside them
     const id = (p.match(/^tracks\/(\w+)\.json$/) || [])[1];
     if (id && tracks && S[id] && !fs.existsSync(f)) {
       const j = id === 'other' ? Object.fromEntries(Object.entries(S.other).map(([n, k]) => [n, standin(k)])) : { id, ...standin(S[id]) };
