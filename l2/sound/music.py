@@ -43,9 +43,8 @@ def s2():
         for q,m in enumerate((z+12,y+12,z+12)): play(celesta,n+(1.5+1.5*q)*P,m,1,-33,.3)
         chord(bowed,n,(r,x,y,z),6,-27,.45,120+k)
     line(reed,bar('S2',0),((0,3,74),(3,2,70),(5,1,72),(6,3,70),(9,3,67),(12,2,65),(14,1,70),(15,3,74),(18,3,72),(21,3,69),(24,2,70),(26,1,69),(27,2,67),(29,1,70),(30,3,69),(33,3,72),(36,3,73),(39,3,76)),-20.5,.15,v=.55,seed=1)
-    for k in (3,4):                                             # the bridge turns: iron underneath, a tread of low strings; at 1056 it stops
-        for q in range(12): play(spicc,bar('S2',k,q/2),(41,43)[k-3],.4,-28+q*.2+(k-3)*2,-.1,v=.5,seed=q%3)
-    add(drum(43),bar('S2',5),-19); add(hammer(1.5,1.2,5),bar('S2',5),-23,.1)
+    for q in range(24): play(spicc,912+q*8,(41 if q<6 else 43 if q<18 else 48),.4,-28+q*.18,.1,v=.5,seed=q%3)          # the bridge turns: iron underneath, a tread of low strings; at 1104 it stops
+    add(drum(48),1104,-19); add(hammer(1.5,1.2,5),1104,-23,.5)
     for k in range(7): play(pizz,bar('S2',k),C[k][0] if C[k][0]>38 else 48,1,-23); play(pizz,bar('S2',k,3),C[k][1]-12,1,-27)
 def s3():
     R=(38,38,38,45,41,38,43,46,43,45,45); X=((50,53,57),(50,53,57),(50,53,57),(52,57,60),(53,57,60),(50,53,57),(50,55,58),(50,53,58),(52,55,58),(52,57,61),(55,57,61))
@@ -134,19 +133,21 @@ def s8():
     for q,m,l in ((3,81,-25),(4,86,-27)): play(musicbox,5312+q*P,m,1,l,.05,'near')                                    # and the little box, once more
 def loud(y):
     r=subprocess.run(['ffmpeg','-hide_banner','-nostats','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af','ebur128=peak=true','-f','null','-'],input=y.astype('<f4').tobytes(),capture_output=True).stderr.decode(); s=r[r.rindex('Summary'):]; g=lambda k: float(s.split(k)[1].split()[0]); return g('I:'),g('LRA:'),g('Peak:')
-def master(aim=-16.,top=.80):
-    y=room(BUS['near'],1.3,.22,3,250,5500)[:LEN]+room(BUS['hall'],3.0,.42,5,160,5200)[:LEN]; y=band(y,28,None)
+def halls():
+    y=room(BUS['near'],1.3,.22,3,250,5500)[:LEN]+room(BUS['hall'],3.0,.42,5,160,5200)[:LEN]; return band(y,28,None)
+def limit(y,aim=-16.,top=.80):
     for _ in range(3):                                          # to the loudness aimed at; only the highest peaks give way, softly
         y*=db(aim-loud(y)[0]); k=int(.004*SR); e=np.abs(y).max(1); from_=np.lib.stride_tricks.sliding_window_view(np.pad(e,(k,k)),2*k+1)[::8].max(1); e=np.interp(np.arange(LEN),np.arange(len(from_))*8,from_); g=np.minimum(1,top/np.maximum(e,1e-9)); g=np.convolve(np.pad(g,(k,k),mode='edge'),np.hanning(2*k+1)/np.hanning(2*k+1).sum(),'valid'); y*=g[:,None]
     f=int(.03*SR); y[:200]*=np.linspace(0,1,200)[:,None]; y[-f:]*=np.linspace(1,0,f)[:,None]; return y
 PARTS_=(s1,s2,s3,s4,s5,s6,s7,s8); GAIN=(1.,0.,3.,.5,.5,0.,0.,1.)                        # dB for whole parts, against each other
 def alone(i): [b.fill(0) for b in BUS.values()]; PARTS_[i](); return {k:(b*db(GAIN[i])).astype('f4') for k,b in BUS.items()}
-def score():
+def score(): return limit(score_raw())
+def score_raw():
     from multiprocessing import Pool
     with Pool(4) as p:
         for r in p.imap_unordered(alone,(4,3,2,5,6,7,1,0),1):
             for k in BUS: BUS[k]+=r[k]
-    return master()
+    return halls()
 if __name__=='__main__':
     import time; t=time.time(); y=score(); out=Path(sys.argv[1]) if len(sys.argv)>1 else HERE; out.mkdir(parents=True,exist_ok=True)
     subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-ar','48000','-c:a','libmp3lame','-b:a','192k',str(out/'music.mp3')],input=y.astype('<f4').tobytes(),check=True)

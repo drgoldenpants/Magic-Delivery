@@ -28,7 +28,7 @@ This fits the second version of the way (`10_way.js` of 28 December). The music 
 | S1 | steam tram | driving wheels turn 32; four puffs a turn = one every 8 |
 | S2 | paddle boat | a blade meets the water every 16 (12 blades: turn 192) |
 | S2 | hanging railway | wheels over a joint of the rail: every 32, two knocks 4 apart |
-| S2 | swing bridge | unlocks 864, turns 864-1056, stops with a thud **1056** |
+| S2 | swing bridge | unlocks 912, turns until 1104, stops with a thud **1104** (as built in `32c_canal_bridges.js`) |
 | S3 | great hammer A | strikes at **1248 + 64k** |
 | S3 | great hammer B | strikes at **1280 + 64k** (between A) |
 | S3 | small trip hammer C | strikes at 1256 + 16k |
