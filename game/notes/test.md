@@ -32,6 +32,11 @@ Played in real time by touch or mouse, without jumping: 390x844 on a shared line
 
 10. **844x390, result page (small):** "Fly again" and "Shop" end 5 px above the lower edge of the screen, where a phone has its own bar. The page also shows what was won, not what is in the purse. File: `look.css`.
 
+## Checked again with main a478501 (outlines count, first act)
+
+The eleven taps of `eye` are all still wrong (faults 1, 3 to 6), the windows of the film are the same (7, 8). The late finger was reckoned for outlines from the start (2).
+`do_flowers`, played at 390x844 and 1440x900: both joins 33-34 ms, no standstill, against the film no jump (first picture of the act 3.0 from the film's, two pictures of the film in a row 21). Slow time was over before it. The flower she picks is in the upright window; the cat is cut off there while she picks it. A tap in the act is free. One thing: **the next clue, "I'm a white town without streets.", stands under the whole act**; without words her moment would be hers. For the lead to decide (`letter()` in `game.js`).
+
 ## Clean
 
 - **Line of 5 Mbit/s, small set:** start page after 6.6 s, flight 21.9 s after opening the page (Start was pressed at 8.5 s); then no wait in two flights. Every clip fetched once, all here 117 s after opening. No standstill at any join in the four flights.
