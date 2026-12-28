@@ -38,16 +38,16 @@ Shell.Graph = function (stage) {
   }
   const film = c => exit(c, 0, undefined, () => false).to; // what comes after c in any case
   // The clips that will be needed from here on, the nearest first; the film before what may lie beside it. open(r): may this thing still be delivered?
-  // roomy(acts, film): in the piece that runs now, is there time to load these acts before the film that comes after it?
+  // roomy(acts, film): in the piece that runs now, do these acts and then the film after it all come in time? Only then an act goes before the film,
+  // also one that is sure to be played. acts: [{clip, r, sure}], in the order of their B
   function ahead(c, pic, hit, open, again, roomy = () => false) {
     const list = [], add = x => { if (x && !list.includes(x)) list.push(x); };
     if (again) add(c); // the loop comes again until Start
     for (let k = 0; k < 30 && c; k++) {
-      const next = film(c), clip = next && Shell.split(next).clip, may = [];
-      for (const r of inside(c, pic)) { add(act(r, hit(r))); if (!hit(r) && open(r)) may.push(act(r, true)); }
-      const acts = may.filter(Boolean); let n = 0;
-      while (!k && n < acts.length && roomy(acts.slice(0, n + 1), clip)) add(acts[n++]);
-      add(clip); acts.forEach(add);
+      const next = film(c), clip = next && Shell.split(next).clip, acts = [];
+      for (const r of inside(c, pic)) for (const sure of [true, false]) { const a = act(r, sure ? hit(r) : true); if (a && (sure || (!hit(r) && open(r)))) acts.push({ clip: a, r, sure }); }
+      let n = 0; while (!k && n < acts.length && roomy(acts.slice(0, n + 1), clip)) add(acts[n++].clip);
+      add(clip); for (const sure of [true, false]) for (const a of acts) if (a.sure === sure) add(a.clip);
       c = clip; pic = next ? Shell.split(next).at : 0;
     }
     return list;

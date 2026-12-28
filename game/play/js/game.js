@@ -95,8 +95,13 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   function plan() {
     if (!P || !P.clip) return;
     const c = P.clip, loop = c === 'start_loop', again = G.again(); // the loop: also after Start it goes on until the next clip is there
-    // An act in the middle of the piece may be loaded before the film that follows, if both come in time with two seconds to spare
-    const roomy = (acts, film) => loader.speed > 0 && [...acts, film].reduce((b, n) => b + (n ? loader.lacks(n) : 0), 0) / loader.speed < (G.len(c) - P.pic) / S.fps - 2;
+    // An act is loaded before the film that follows only if it is here a second before its B, and the film two seconds before it is needed: rather no act than a flight that stands
+    const secs = n => (n - P.pic) / S.fps;
+    const roomy = (acts, film) => {
+      let b = 0, more = 0; if (!loader.speed) return false;
+      for (const a of acts) { b += loader.lacks(a.clip); if (b && b / loader.speed > secs(a.r.B - G.clips[c].from) - 1) return false; if (a.sure) more += G.len(a.clip) / S.fps; }
+      const f = film ? loader.lacks(film) : 0; return !f || (b + f) / loader.speed < secs(G.len(c)) + more - 2;
+    };
     loader.order([...new Set([c, ...G.ahead(c, P.pic, hit, open, loop, roomy), again, ...G.ahead(again, 0, () => false, open)])]);
     const r = G.inside(c, P.pic).find(r => G.act(r, true) || G.act(r, false)); // the next place with an act; both ways are held ready
     const near = [loop && c, r && G.act(r, hit(r)), G.film(c), r && !hit(r) && open(r) && G.act(r, true), c === G.finale && again].filter(Boolean);

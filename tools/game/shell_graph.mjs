@@ -28,7 +28,7 @@ assert.equal(run(mid, five), 'start_go f1 -205> do_washing f1@265 do_train f2@15
 assert.equal(run(mid, ['glow', 'driver']), 'start_go f1 f2 -471> do_glow f2@531 f3 f4 f5 f6'); assert.equal(run(mid, five, c => /^start/.test(c)), 'start_go ' + F); assert.equal(run(mid, []), run(all, []));
 { const G = Shell.Graph(mid), no = () => false, yes = () => true; assert.equal(G.exit('flight_2', 470, r => r.id === 'glow').n, 471); assert.equal(G.exit('flight_2', 471, r => r.id === 'glow').n, 816, 'gone by');
   assert.deepEqual(G.ahead('flight_1', 0, no, yes, false).slice(0, 4), ['flight_2', 'do_washing', 'do_train', 'flight_3'], 'the film first'); assert.deepEqual(G.ahead('flight_1', 0, no, yes, false, a => a.length < 2).slice(0, 3), ['do_washing', 'flight_2', 'do_train'], 'the act first where there is time');
-  assert.deepEqual(G.ahead('flight_1', 100, r => r.id === 'washing', yes, false).slice(0, 2), ['do_washing', 'flight_2'], 'tapped: the act is needed'); }
+  assert.deepEqual(G.ahead('flight_1', 100, r => r.id === 'washing', yes, false).slice(0, 3), ['flight_2', 'do_washing', 'do_train'], 'tapped, but no time for it'); assert.deepEqual(G.ahead('flight_5', 1000, no, yes, false, a => a[0].sure).slice(0, 2), ['pass_driver', 'flight_6']); }
 for (const st of [only, all, mid]) { const G = Shell.Graph(st), list = G.ahead('start_loop', 0, () => false, () => true, true), want = Object.keys(st.clips).filter(c => c !== 'home' && (G.isFlight(c) || /^start/.test(c) || G.side(c)));
   assert.deepEqual(want.filter(c => !list.includes(c)), []); assert(!list.includes('do_train') === !G.side('do_train'));
   assert(!G.ahead('flight_1', 0, () => false, () => false, false).some(c => /^do_/.test(c)), 'no tries left: no acts to load'); }
