@@ -2,18 +2,18 @@
 // A house is put together from equal pieces (3.36 m wide, 3.6 m high: whole bricks), each used some hundreds of times: window, dark window, gate, loading door, pillars, bands; roof, tanks, pipes and cranes come on top
 {const C=CANAL,BW=3.36,BH=3.6;
  // one field of wall with an opening w wide, from y0 to y1 (y1: spring of the arch), arch h high; the opening is .34 deep
- const field=(g,w,y0,y1,h,mat=L2.M.brick,seed=0,H=BH)=>{const N=10,x0=-BW/2,x1=BW/2,O=[];for(let i=0;i<=N;i++){const u=i/N*2-1;O.push([u*w/2,y1+h*(1-u*u)]);}const q=(a,b,c,d)=>{const k=g.n;for(const p of[a,b,c,d])g.p([p[0],p[1],0],[0,0,1],p[0]+BW/2,p[1],mat,seed);g.tri(k,k+1,k+2).tri(k,k+2,k+3);};
+ const field=(g,w,y0,y1,h,mat=C.M().brick,seed=0,H=BH)=>{const N=10,x0=-BW/2,x1=BW/2,O=[];for(let i=0;i<=N;i++){const u=i/N*2-1;O.push([u*w/2,y1+h*(1-u*u)]);}const q=(a,b,c,d)=>{const k=g.n;for(const p of[a,b,c,d])g.p([p[0],p[1],0],[0,0,1],p[0]+BW/2,p[1],mat,seed);g.tri(k,k+1,k+2).tri(k,k+2,k+3);};
   if(y0>0)q([x0,0],[x1,0],[x1,y0],[x0,y0]);q([x0,y0],[-w/2,y0],[-w/2,y1],[x0,y1]);q([w/2,y0],[x1,y0],[x1,y1],[w/2,y1]);q([x0,y1],[-w/2,y1],[-w/2,H],[x0,H]);q([w/2,y1],[x1,y1],[x1,H],[w/2,H]);
   for(let i=0;i<N;i++)q(O[i],O[i+1],[O[i+1][0],H],[O[i][0],H]);const D=-.34,I=(a,b)=>g.quad([a[0],a[1],0],[a[0],a[1],D],[b[0],b[1],D],[b[0],b[1],0],mat,seed+.1);
-  I([-w/2,y0],[-w/2,y1]);for(let i=0;i<N;i++){const a=O[i],b=O[i+1];g.quad([a[0],a[1],0],[a[0],a[1],D],[b[0],b[1],D],[b[0],b[1],0],mat,seed+.1);}I([w/2,y1],[w/2,y0]);g.quad([-w/2,y0,D],[-w/2,y0,0],[w/2,y0,0],[w/2,y0,D],L2.M.stone,.5);
+  I([-w/2,y0],[-w/2,y1]);for(let i=0;i<N;i++){const a=O[i],b=O[i+1];g.quad([a[0],a[1],0],[a[0],a[1],D],[b[0],b[1],D],[b[0],b[1],0],mat,seed+.1);}I([w/2,y1],[w/2,y0]);g.quad([-w/2,y0,D],[-w/2,y0,0],[w/2,y0,0],[w/2,y0,D],C.M().stone,.5);
   // bricks on end over the arch
   for(let i=0;i<N;i++){const a=O[i],b=O[i+1],n=p=>{const s=2*h*(p[0]/(w/2))/(w/2),l=Math.hypot(s,1);return[p[0]+s/l*.26,p[1]+.26/l];},A=n(a),B=n(b);g.quad([a[0],a[1],.035],[b[0],b[1],.035],[B[0],B[1],.035],[A[0],A[1],.035],mat,.9);g.quad([a[0],a[1],0],[b[0],b[1],0],[b[0],b[1],.035],[a[0],a[1],.035],mat,.9);}
   return O;};
  // window: pane and bars of iron, the pane behind
  const pane=(g,w,y0,y1,h,mat)=>{const N=10;for(let i=0;i<N;i++){const f=u=>[u*w/2,y1+h*(1-u*u),-.27],a=i/N*2-1,b=(i+1)/N*2-1;g.quad([a*w/2,y0,-.27],[b*w/2,y0,-.27],f(b),f(a),mat,.5);}};
- const bars=(g,w,y0,y1,h,nx,ny)=>{const M_=L2.M;for(let i=0;i<=nx;i++){const u=i/nx*2-1,e=i===0||i===nx?.05:.026;g.box([u*w/2-e/2,y0,-.265],[u*w/2+e/2,y1+h*(1-u*u),-.225],M_.iron,.4);}for(let j=0;j<=ny;j++){const y=mix(y0,y1,j/ny),e=j%ny?.026:.05;g.box([-w/2,y-e/2,-.268],[w/2,y+e/2,-.228],M_.iron,.4);}};
+ const bars=(g,w,y0,y1,h,nx,ny)=>{const M_=C.M();for(let i=0;i<=nx;i++){const u=i/nx*2-1,e=i===0||i===nx?.05:.026;g.box([u*w/2-e/2,y0,-.265],[u*w/2+e/2,y1+h*(1-u*u),-.225],M_.iron,.4);}for(let j=0;j<=ny;j++){const y=mix(y0,y1,j/ny),e=j%ny?.026:.05;g.box([-w/2,y-e/2,-.268],[w/2,y+e/2,-.228],M_.iron,.4);}};
  L2.add({id:'s2houses',from:470,to:1330,
-  init(){const M_=L2.M,k={},R=rng(3207),w=1.62,y0=.85,y1=2.62,h=.34,win=field.bind(null);
+  init(){const M_=C.M(),k={},R=rng(3207),w=1.62,y0=.85,y1=2.62,h=.34,win=field.bind(null);
    const g1=L2.geo();win(g1,w,y0,y1,h);g1.box([-w/2-.12,y0-.14,-.02],[w/2+.12,y0,.12],M_.stone,.6);bars(g1,w,y0,y1,h,4,4);
    const gate=L2.geo();win(gate,2.5,0,2.35,.62);for(const e of[-1,1]){for(let i=0;i<5;i++){const a=e*(.03+i*.243),b=e*(.03+(i+1)*.243-.012);gate.box([min(a,b),.05,-.30],[max(a,b),2.40+.55*(1-((a+b)/2.5)**2),-.22],M_.wood,.35+.1*(i%3));}for(const y of[.5,2.05])gate.box([min(e*.05,e*1.2),y,-.22],[max(e*.05,e*1.2),y+.09,-.19],M_.iron,.4);}
    const door=L2.geo();win(door,1.9,.10,2.75,.30);for(const e of[-1,1]){for(let i=0;i<4;i++){const a=e*(.02+i*.23),b=e*(.02+(i+1)*.23-.012);door.box([min(a,b),.12,-.28],[max(a,b),2.95,-.2],M_.wood,.5+.1*(i%2));}}door.box([-1.15,.02,-.1],[1.15,.12,.62],M_.wood,.5);for(const e of[-1,1])C.bar(door,[e*1.05,-.5,0],[e*1.05,.04,.58],.07,.07,M_.iron,.4);
@@ -29,8 +29,8 @@
    const tank=L2.geo();for(let i=0;i<4;i++){const a=(i+.5)*PI/2;C.bar(tank,[1.5*cos(a),0,1.5*sin(a)],[1.25*cos(a),2.6,1.25*sin(a)],.14,.14,M_.iron,.4);C.bar(tank,[1.45*cos(a),.5,1.45*sin(a)],[1.27*cos(a+PI/2),2.4,1.27*sin(a+PI/2)],.06,.06,M_.iron,.4);}C.turned(tank,[[1.6,2.6],[1.6,5.0]],M_.wood,.4,28);for(const y of[2.8,3.4,4.0,4.7])C.turned(tank,[[1.6,y],[1.63,y],[1.63,y+.07],[1.6,y+.07]],M_.iron,.4,28);C.turned(tank,[[1.78,4.98],[1.8,5.04],[.12,6.1],[.1,6.3],[0,6.32]],M_.copper,.4,28);
    const P={win:[],lit:[],dark:[],gate:[],door:[],pil:[],band:[],foot:[],corn:[],hoist:[],pot:[],cowl:[],tank:[]},add=(n,m)=>P[n].push({m,k:[R(),0,0,0]});k.roof=[];k.hook=[];k.smoke=[];k.warm=[];
    // the row of houses along the bank e, from s0 on. Gaps are lanes one looks into
-   for(const e of[-1,1]){let s=-74+e*5;while(s<520){const nb=4+floor(R()*4),fl=3+floor(R()*3.4),W_=nb*BW+.5,D=11+R()*4,H=fl*BH,base=C.Q+.19,back=R()*.5;
-     const F=M.mul(C.m(s+W_/2,e*(C.W+C.YARD+1.5+back),base),M.ry(-e*PI/2)),at=(x,y,z=0)=>M.mul(F,M.tr(x,y,z)),g=L2.geo(),hw=W_/2,ld=1+floor(R()*(nb-2)),tone=.2+.6*R();   // F: x along the front (z looks to the water)
+   for(const e of[-1,1]){let s=C.S[0]+6+e*5;while(s<C.S[1]-20){const nb=4+floor(R()*4),W_=nb*BW+.5,low=(e>0&&s+W_>425&&s<545)||(e<0&&s>610)/* the hanging railway goes over the roofs here */,fl=low?2+floor(R()*1.6):3+floor(R()*3.4),D=11+R()*4,H=fl*BH,base=C.Q+.19,back=R()*.5;
+     if(!C.clear(s,e,1)||!C.clear(s+W_,e,1)||!C.clear(s+W_/2,e,1)){s+=3;continue;}const F=M.mul(C.m(s+W_/2,e*(C.W+C.YARD+1.5+back),base),M.ry(-e*PI/2)),at=(x,y,z=0)=>M.mul(F,M.tr(x,y,z)),g=L2.geo(),hw=W_/2,ld=1+floor(R()*(nb-2)),tone=.2+.6*R();   // F: x along the front (z looks to the water)
      for(let f=0;f<fl;f++)for(let b=0;b<nb;b++){const x=(b-(nb-1)/2)*BW,m=at(x,f*BH);if(b===ld&&f>0)add('door',m);else if(f===0&&(b===ld||R()<.22))add('gate',m);else{add('win',m);const L=R()<(f===0?.55:.30);add(L?'lit':'dark',m);if(L&&f<2&&R()<.7)k.warm.push(M.pt(m,[0,1.9,1.6]));}if(f)add('band',m);else add('foot',m);if(f===fl-1)add('corn',at(x,H));}
      for(let b=0;b<=nb;b++)for(let f=0;f<fl;f++)add('pil',at((b-nb/2)*BW,f*BH));
      {const m=at((ld-(nb-1)/2)*BW,H+.1);add('hoist',m);k.hook.push({m:M.mul(m,M.tr(0,-.2,1.85)),l:2+R()*(H-5),p:R()*9});}
@@ -50,7 +50,7 @@
    for(const[n,q]of Object.entries({win:g1,lit,dark,gate,door,pil,band,foot,corn,hoist,pot,cowl,tank}))k[n]={g:L2.mesh(q),s:L2.set(P[n])};k.rope=L2.mesh(hook);k.hk=L2.mesh(hk);
    // behind them the city: plain blocks with lit windows, tall stacks
    const far=L2.geo().box([-.5,0,-.5],[.5,1,.5],M_.brick,.25),L=[],S=[];const stack=C.turned(L2.geo(),[[1.7,0],[1.55,1.5],[1.15,24],[1.45,24.6],[1.45,25.4],[1.1,25.6]],M_.brick,.5,20);
-   for(let i=0;i<150;i++){const s=-80+R()*760,e=R()<.5?-1:1,x=e*(44+R()*150);if(s>560&&abs(x)<120)continue;const h=10+R()*20;L.push({m:M.mul(C.m(s,x,0),M.mul(M.ry(R()),M.sc(12+R()*18,h,10+R()*14))),k:[R(),0,0,0]});if(R()<.16){const m=M.mul(C.m(s+4,x+3,0),M.sc(1,.9+R()*.7,1));S.push({m,k:[R(),0,0,0]});k.smoke.push({p:M.pt(m,[0,25.8,0]),q:R(),big:1});}}
+   for(let i=0;i<150;i++){const s=60+R()*900,e=R()<.5?-1:1,x=e*(46+R()*170),P_=C.pt(s,x,0),h=9+R()*17,hl=[P_[0]-185,P_[2]+792],l_=.585*hl[0]-.811*hl[1],u_=.811*hl[0]+.585*hl[1];if(L2.ground(P_[0],P_[2])>4.6||P_[2]>-262||l_>-40&&l_<430&&abs(u_)<62||Math.hypot(P_[0]-492,P_[2]+1273)<110||L2.CANAL.near(P_[0],P_[2]).d<42||L2.RAIL.near(P_[0],P_[2]).d<14||L2.boxFree({c:[P_[0],h/2,P_[2]],h:[15,h/2,12],yaw:0}).d<9)continue;L.push({m:M.mul(C.m(s,x,0),M.mul(M.ry(R()),M.sc(12+R()*18,h,10+R()*14))),k:[R(),0,0,0]});if(R()<.16){const m=M.mul(C.m(s+4,x+3,0),M.sc(1,.9+R()*.7,1));S.push({m,k:[R(),0,0,0]});k.smoke.push({p:M.pt(m,[0,25.8,0]),q:R(),big:1});}}
    k.far=L2.mesh(far);k.fs=L2.set(L);k.stack=L2.mesh(stack);k.ss=L2.set(S);return k;},
   frame(n,c){const k=c.kit;for(const m of k.roof)c.solid(m);for(const q of['win','gate','door','pil','band','foot','corn','hoist','pot','cowl','tank'])c.inst(k[q].g,k[q].s);c.inst(k.lit.g,k.lit.s,{glow:.9});c.inst(k.dark.g,k.dark.s);c.inst(k.far,k.fs);c.inst(k.stack,k.ss);
    const rope=[],hk=[];for(const q of k.hook){const a=t=>M.mul(q.m,M.rx(.035*sin(t*.045+q.p))),l=q.l;for(const[L,f]of[[rope,t=>M.mul(a(t),M.sc(1,l,1))],[hk,t=>M.mul(a(t),M.tr(0,-l,0))]])L.push({m:f(n),pm:f(n-.5),k:[q.p/9,0,0,0]});}c.inst(k.rope,rope);c.inst(k.hk,hk);

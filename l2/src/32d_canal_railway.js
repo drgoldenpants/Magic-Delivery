@@ -1,11 +1,11 @@
 // ---------- S2, the canal: the hanging railway over the water ----------
-// One rail under a lattice girder, carried by frames that stand with their legs on both quays. RAIL.head(n): metres along the canal where the nose of the train is; it comes from behind, over her head, and runs on ahead
-{const C=CANAL,RL=C.RAIL={x:3.6,y:16.4,step:28,cars:3,len:11.2,gap:1.0,s0:-84,s1:640,head:n=>C.s(1000)+4+(n-1000)*29.6/30};
+// One rail under a lattice girder, carried by frames that stand with their legs on both quays. It follows the line of the ground plan (L2.RAIL): over the roofs from the right, along the canal, off to the left. RAIL.head(n): metres along it where the nose of the train is
+{const C=CANAL,LN=C.line(()=>L2.RAIL),RL=C.RAIL={x:0,y:21.5,step:28,cars:3,len:12.5,gap:1.5,s0:2,s1:760,head:n=>L2.RAIL.head(n),line:LN};
  L2.add({id:'s2rail',from:470,to:1330,
-  init(){const M_=L2.M,I=M_.iron,k={g:[]},x=RL.x,y=RL.y;
+  init(){const M_=C.M(),I=M_.iron,k={g:[]},x=RL.x,y=RL.y;
    // girder: two booms, posts and crosses; under it the rail
-   for(let s=RL.s0;s<RL.s1;s+=RL.step*2){const g=L2.geo(),e=min(s+RL.step*2,RL.s1);C.sweep(g,[[x+.20,y-.05],[x+.20,y+.10],[x-.20,y+.10],[x-.20,y-.05],[x+.20,y-.05]],s,e,I,.4,1,2);C.sweep(g,[[x+.30,y+1.75],[x+.30,y+1.95],[x-.30,y+1.95],[x-.30,y+1.75],[x+.30,y+1.75]],s,e,I,.45,1,2);C.sweep(g,[[x+.05,y-.32],[x+.05,y-.05],[x-.05,y-.05],[x-.05,y-.32],[x+.05,y-.32]],s,e,I,.5,1,2);C.sweep(g,[[x+.11,y-.42],[x+.11,y-.32],[x-.11,y-.32],[x-.11,y-.42],[x+.11,y-.42]],s,e,M_.steel,.6,1,2);
-    for(let q=s;q<e-.01;q+=2)for(const o of[-.24,.24]){const a=C.pt(q,x+o*.8,y+.1),b=C.pt(q,x+o,y+1.78),c=C.pt(q+2,x+o*.8,y+.1),d=C.pt(q+2,x+o,y+1.78);C.bar(g,a,b,.10,.10,I,.45,[1,0,0]);C.bar(g,a,d,.05,.09,I,.5);C.bar(g,b,c,.05,.09,I,.5);}k.g.push(L2.mesh(g));}
+   for(let s=RL.s0;s<RL.s1;s+=RL.step*2){const g=L2.geo(),e=min(s+RL.step*2,RL.s1);C.sweep(g,[[x+.20,y-.05],[x+.20,y+.10],[x-.20,y+.10],[x-.20,y-.05],[x+.20,y-.05]],s,e,I,.4,1,2,LN);C.sweep(g,[[x+.30,y+1.75],[x+.30,y+1.95],[x-.30,y+1.95],[x-.30,y+1.75],[x+.30,y+1.75]],s,e,I,.45,1,2,LN);C.sweep(g,[[x+.05,y-.32],[x+.05,y-.05],[x-.05,y-.05],[x-.05,y-.32],[x+.05,y-.32]],s,e,I,.5,1,2,LN);C.sweep(g,[[x+.11,y-.42],[x+.11,y-.32],[x-.11,y-.32],[x-.11,y-.42],[x+.11,y-.42]],s,e,M_.steel,.6,1,2,LN);
+    for(let q=s;q<e-.01;q+=2)for(const o of[-.24,.24]){const a=LN.pt(q,x+o*.8,y+.1),b=LN.pt(q,x+o,y+1.78),c=LN.pt(q+2,x+o*.8,y+.1),d=LN.pt(q+2,x+o,y+1.78);C.bar(g,a,b,.10,.10,I,.45,[1,0,0]);C.bar(g,a,d,.05,.09,I,.5);C.bar(g,b,c,.05,.09,I,.5);}k.g.push(L2.mesh(g));}
    // the frame: two legs each side that lean together, a bow above, lattice between
    const f=L2.geo(),X=C.W+3.6,Y=y+3.1,leg=u=>[X-2.6*u*u*u,C.Q+(Y-1.4-C.Q)*u];for(const e of[-1,1]){for(const z of[-1.15,1.15]){let p=null;for(let i=0;i<=9;i++){const u=i/9,[a,h]=leg(u),q=[e*a,h,z*(1-.55*u)];if(p){C.girder(f,p,q,.34,.26,I,.4,[e,0,0]);C.bar(f,[p[0],p[1],-p[2]],q,.05,.09,I,.5);if(i%3===0)C.bar(f,[q[0],q[1],-q[2]],q,.10,.12,I,.45);}p=q;}}
     f.box([e*X-.7,C.Q,-1.7],[e*X+.7,C.Q+.7,1.7],M_.stone,.4).box([e*X-.5,C.Q+.7,-1.45],[e*X+.5,C.Q+.8,1.45],I,.5);
@@ -14,7 +14,9 @@
     // knee: a quarter ring with rings in it
     for(const z of[-.45,.45])for(let j=0;j<10;j++){const t=q=>{const w=q/10*PI/2;return[e*(a1-3.6+3.4*sin(w)),h1-2.2+3.4*cos(w),z];};f.cyl(t(j),t(j+1),.05,.05,8,I,.5,false);}}
    const a1=leg(1)[0]-1.4;for(const z of[-.52,.52]){C.girder(f,[-a1,Y,z],[a1,Y,z],.36,.26,I,.4);C.girder(f,[-a1,Y-1.05,z],[a1,Y-1.05,z],.26,.22,I,.4);for(let i=0;i<14;i++){const a=mix(-a1,a1,i/14),b=mix(-a1,a1,(i+1)/14);C.bar(f,[a,i%2?Y:Y-1.05,z],[b,i%2?Y-1.05:Y,z],.05,.10,I,.5);}}for(let i=0;i<=7;i++){const a=mix(-a1,a1,i/7);C.bar(f,[a,Y,-.52],[a,Y,.52],.1,.1,I,.45);}
-   for(const o of[-.2,.2])C.bar(f,[x+o,y+1.9,0],[x+o,Y-1.0,0],.12,.30,I,.5,[0,0,1]);k.frame=L2.mesh(f);const st=[];for(let s=RL.s0+9;s<RL.s1;s+=RL.step){const near=[C.PL.one,C.PL.two].map(n=>C.s(n)).some(q=>abs(q-s)<6);if(near)s+=7;st.push({m:C.m(s),k:[hash1(s),0,0,0]});}k.fs=L2.set(st);
+   for(const o of[-.2,.2])C.bar(f,[x+o,y+1.9,0],[x+o,Y-1.0,0],.12,.30,I,.5,[0,0,1]);k.frame=L2.mesh(f);const st=[],ma=[];for(let s=RL.s0+9;s<RL.s1;s+=RL.step){const p=LN.pt(s,0,0),q=L2.CANAL.near(p[0],p[2]);let t=s;if(q.d<3&&abs(q.s-C.PL.two)<7)t-=11;if(q.d<3)st.push({m:LN.m(t),k:[hash1(s),0,0,0]});else if(q.d>52||(q.d>14&&q.d<19))ma.push({m:LN.m(t),k:[hash1(s),0,0,0]});}k.fs=L2.set(st);
+   // where it goes over land: a mast of four legs
+   const mt=L2.geo();for(const e of[-1,1])for(const z of[-1,1]){let p=null;for(let i=0;i<=8;i++){const u=i/8,q=[e*mix(3.4,.9,u),mix(C.Q,Y,u),z*mix(1.3,.5,u)];if(p){C.bar(mt,p,q,.22,.22,I,.4);C.bar(mt,p,[-q[0],q[1],q[2]],.06,.10,I,.5);C.bar(mt,p,[q[0],q[1],-q[2]],.06,.10,I,.5);}p=q;}}for(const o of[-.2,.2])C.bar(mt,[o,y+1.9,0],[o,Y,0],.12,.30,I,.5,[0,0,1]);mt.box([-1.2,Y-.1,-.7],[1.2,Y+.2,.7],I,.4);k.mast=L2.mesh(mt);k.ms=L2.set(ma);
    // ---- a car, hung under the rail: nose along -z, y 0 = the rail ----
    const c=L2.geo(),lt=L2.geo(),L=RL.len/2,w=1.12,O=[[0,-3.78],[.55,-3.76],[.92,-3.55],[1.10,-3.15],[w,-2.55],[w,-1.55],[1.02,-1.15],[.72,-.92],[0,-.82]],ends=(z)=>{const u=clamp((abs(z)-(L-1.5))/1.5);return Math.sqrt(max(0,1-u*u*.80));},Z=[];for(let i=0;i<=28;i++)Z.push(mix(-L,L,i/28));
    const col=j=>j<=3?M_.paint:j<=5?M_.brass:M_.copper;for(const e of[-1,1])for(let j=0;j+1<O.length;j++){const base=c.n,a=O[j],b=O[j+1];for(const z of Z){const q=ends(z),N=V.norm([e*(b[1]-a[1]),-(b[0]-a[0]),.0]);for(const[p,v]of[[a,0],[b,1]])c.p([e*p[0]*q,(p[1]+2.3)*mix(.86,1,q)-2.3,z],V.norm([N[0],N[1],Math.sign(z)*(1-q)*1.6]),z+9,p[1]+4,j===4?M_.paint:col(j),j===4?.75:.45);}for(let i=0;i<Z.length-1;i++){const t=base+2*i;e>0?c.tri(t,t+3,t+2).tri(t,t+1,t+3):c.tri(t,t+2,t+3).tri(t,t+3,t+1);}}
@@ -28,8 +30,8 @@
    // over the roof a brass flask and pipes: it runs on stored steam
    c.cyl([.62,-.72,-2.2],[.62,-.72,2.2],.17,.17,16,M_.brass,.5).cyl([-.62,-.72,-2.2],[-.62,-.72,2.2],.17,.17,16,M_.copper,.5);C.pipe(c,[[.62,-.72,2.2],[.62,-.72,3.2],[0,-.75,3.6]],.05,M_.copper,.5,8);
    k.car=L2.mesh(c);k.lit=L2.mesh(lt);return k;},
-  frame(n,c){const k=c.kit;for(const g of k.g)c.solid(g);c.inst(k.frame,k.fs);
-   const at=(t,i)=>{const s=RL.head(t)-RL.len/2-i*(RL.len+RL.gap),a=C.pt(s+3,RL.x,0),b=C.pt(s-3,RL.x,0),d=V.norm(V.sub(a,b)),p=C.pt(s,RL.x,RL.y-.42);/* it swings a little out in the bends and after every joint */const sw=.012*sin(t*.071+i*.9)+.008*sin(t*.043+i);return M.mul(M.basis([-d[2],0,d[0]],[0,1,0],V.mul(d,-1),p),M.rz(sw));};
+  frame(n,c){const k=c.kit;for(const g of k.g)c.solid(g);c.inst(k.frame,k.fs);c.inst(k.mast,k.ms);
+   const at=(t,i)=>{const s=RL.head(t)-RL.len/2-i*(RL.len+RL.gap),a=LN.pt(s+3,RL.x,0),b=LN.pt(s-3,RL.x,0),d=V.norm(V.sub(a,b)),p=LN.pt(s,RL.x,RL.y-.42);/* it swings a little out in the bends and after every joint */const sw=.012*sin(t*.071+i*.9)+.008*sin(t*.043+i);return M.mul(M.basis([-d[2],0,d[0]],[0,1,0],V.mul(d,-1),p),M.rz(sw));};
    for(let i=0;i<RL.cars;i++){const m=at(n,i),pm=at(n-.5,i);c.solid(k.car,m,pm);c.solid(k.lit,m,pm,{glow:1.1});const q=M.pt(m,[0,-3.9,0]);c.lamp({p:M.pt(m,[-1.7,-2.1,0]),col:[4.5,2.4,.9],r:13,soft:.8});for(const e of[-1,1])c.glow({p:M.pt(m,[e*1.25,-2.0,0]),r:2.6,col:[.16,.085,.03]});
     if(i===0){const h=M.pt(m,[0,-2.05,-RL.len/2-.1]);c.glow({p:h,r:1.6,col:[1.3,.85,.42]});c.lamp({p:M.pt(m,[0,-2.4,-RL.len/2-2.5]),col:[14,8.4,3.8],r:24,soft:1});}else if(i===RL.cars-1){const h=M.pt(m,[0,-2.05,RL.len/2+.1]);c.glow({p:h,r:1.2,col:[1.2,.12,.05]});}
     // two small puffs at the bogies
