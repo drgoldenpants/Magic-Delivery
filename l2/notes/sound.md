@@ -25,7 +25,7 @@ Measured: exactly 180 s in Chromium; hammers and strokes begin within 0.1 pictur
 Not judged, because it needs ears: whether it is beautiful, whether the computed strings and winds sound pleasant, whether the balance is right on small loudspeakers, whether 112 pulses a minute feel right all the way.
 
 ## The sounds of the places
-**`l2/sound/run.mp3` is the whole thing: music and places together**, 180.000 s, -16 LUFS. `music.mp3` is the music alone. `python3 l2/sound/run.py` makes it anew in 40 s, after every change of the way or of the beat.
+**`l2/sound/run.mp3` is the whole thing: music and places together**, 180.000 s, -16 LUFS. `music.mp3` is the music alone. `python3 l2/sound/run.py` makes it anew in 40 s, after every change of the way or of the beat. The mp3 in the repo is renewed only when the lead asks, so it can be a little older than the code.
 
 - `l2/sound/way.mjs` reads `10_way.js` and `11_ground.js` and gives distance and side of everything that sounds; loudness and side therefore follow the way by themselves.
 - `l2/sound/places.py`: the sounds. `l2/sound/run.py`: the mix; the music gives way by 2 to 3 dB for the thud of the bridge, the hammers, the pendulum, the whale.
@@ -38,11 +38,11 @@ What the sound takes for granted. **Who builds one of these differently, please 
 | S1 | steam tram comes up the street, two strokes of its bell 406, 414, beside her | **470** (guess, the tram is not drawn yet) |
 | S2 | under the arches | 780, 1075 |
 | S2 | paddle boat on the right (place of `32e_canal_boat.js`), a blade every 16 | 752-1104, nearest where she overtakes it |
-| S2 | hanging railway, a joint every 32 | 960-1300 |
+| S2 | hanging railway, a joint every 32 | 864-1300 |
 | S2 | swing bridge unlocks, a tooth every 16, thud | 912, **1104** |
 | S3 | hammers, right 1248 + 64k, left 1280 + 64k; last 1888 and 1856 | nearest 1610-1700 |
 | S3 | ladle pours; rolling mill | 1536-1700; 1690-1850 |
-| S4 | a tooth every 16, each wheel with its own voice; steam every 32; pendulum fastest at 2048 + 192k | she passes it at about 2430 |
+| S4 | a tooth every 16, each wheel with its own voice; steam every 48 (the crank turns in 96); pendulum fastest at 2048 + 192k | she passes it at about 2430 |
 | S5 | striped ship's screws run; west ship casts off, east ship casts off; winches, gulls | 2790-3110; 3232; 3360 |
 | S6 | the whale: fins 3488 + 96k, blows | 3680, 4064; cloud 3850-3990 |
 | S7 | in and out of the palm house; water wheel left, fountain right, brass birds, the butterfly beside her every 48 | 4196, 4511 |

@@ -58,8 +58,8 @@ def canal():
         for i in range(5): ev(drops(.3,14,900,2200,76+i+c,.05),c-14+i*7+(i*i)%4,-38,pan=(-.6,.5,.1,-.3,.7)[i],bus='hall')
     for i in range(23):                                                                                                    # the boat: a blade meets the water every 16
         q=752+16*i; ev(puff(.42,260,1500,90+i%6,.05)+.7*drops(.42,70,300,900,95+i%6)[:int(.42*SR)],q,-26,'boat',11.); ev(puff(.5,110,600,100+i%4,.03),q+8,-33,'boat',11.)
-    n=pics(960,1300); r=nz(len(n),110,70,420); r=r/rms(r)+.25*(lambda q:q/rms(q))(nz(len(n),111,1600,3800)*(.5+.5*np.sin(TAU*n/2.3))); src(r,960,'railway',-29,25.)
-    for q in range(960,1300,32): [ev(clank(210,.4,120+j),q+4*j,-28,'railway',25.) for j in (0,1)]                          # the hanging railway over the joints
+    n=pics(864,1300); r=nz(len(n),110,70,420); r=r/rms(r)+.25*(lambda q:q/rms(q))(nz(len(n),111,1600,3800)*(.5+.5*np.sin(TAU*n/2.3))); src(r,864,'railway',-29,25.)
+    for q in range(864,1300,32): [ev(clank(210,.4,120+j),q+4*j,-28,'railway',25.) for j in (0,1)]                          # the hanging railway over the joints
     n=pics(912,1104); r=nz(len(n),130,45,190); g=creak(len(n)/SR,16,21,131); src(r/rms(r)+.5*g/rms(g),912,'swing',-31,30.,fade=10)
     ev(clank(150,.7,132),912,-28,'swing',30.)
     for q in range(928,1104,16): ev(clank(118,.5,133+q%3,1.4),q,-29,'swing',30.)                                           # teeth of its ring
@@ -82,7 +82,7 @@ def engine():
         for q in range(2000,2692,16):
             if dist('wheel_'+w,q)<95: ev(clank(f*(1+.02*((q//16)%3)),.55,210+i*3+(q//16)%3,1.7),q+(8 if i in (4,5,6) else 0),-26.5 if i<4 else -28,'wheel_'+w,33. if i<4 else 16.,'hall')
         n=pics(2010,2690); h=nz(len(n),230+i,f*2.6,f*7)*(.6+.4*np.sin(TAU*n/16+i)); src(h,2010,'wheel_'+w,-36,33. if i<4 else 16.,'hall')
-    for i,q in enumerate(range(2048,2690,32)): ev(puff(.9,350,3000,240+i%5,.06),q,-31,pan=(-.6,.6)[i%2],bus='hall')         # cylinders let go their steam
+    for i,q in enumerate(range(2048,2690,48)): ev(puff(.9,350,3000,240+i%5,.06),q,-31,pan=(-.6,.6)[i%2],bus='hall')         # cylinders let go their steam
     for q in range(2048,2700,192): ev(whoosh(1.9,55,330,250+q%7),q-28,-20,'pendulum',18.,'hall'); ev(creak(.9,9,13,255),q+96-12,-33,'pendulum',18.,'hall')          # the pendulum: fastest at 2048 + 192k
     n=pics(2060,2690); g=np.sin(TAU*np.cumsum(58.7*(1+.006*np.sin(TAU*n/32)))/SR)+.4*np.sin(TAU*np.cumsum(117.4*(1+.006*np.sin(TAU*n/32)))/SR); bed(g,2060,((2060,-50),(2200,-37),(2600,-36),(2690,-50)),bus='hall')                       # the whole house hums, a D
 def harbour():
