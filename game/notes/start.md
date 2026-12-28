@@ -9,10 +9,11 @@ Source: `src/69zc_game_start.js` (branches `start_loop`, `start_go`). Still: `ga
 
 `start_go` begins exactly on loop picture 0. Started anywhere else in the loop there is a jump: let the loop run to its end first (8 s at most) or cross-fade briefly.
 
-## Free places (share of the picture, 16:9)
-- Title: above y 23 %, whole width (sky, tree tops, the top of the smoke at x 40-44 %). The end of the broomstick reaches y 23 % at x 56 %, her bow y 33 %.
-- Start button: below y 85 % (lane and grass; the cat's paws end at y 84 %).
-- She, broom and cat stand between x 41 % and x 60 %. A phone held upright that shows the middle third of the width (33-67 %) has them whole.
+## Free places (share of the picture)
+Sheet with the phone window drawn in: `game/notes/start_sheet.jpg` (yellow 0.26, white 0.32 of the width; red: where the lower third begins).
+- Phone upright: the middle of the window is **0.5 for every picture of both clips** (V 0 needs no other). In `start_loop` she, broom and cat lie between x 0.44 and 0.56; in `start_go` between 0.39 and 0.61.
+- Title: above y 22 %, sky and tree tops. The end of the broomstick reaches y 23 %, her bow y 31 %.
+- Start and shop: below y 67 % only lane, grass and flowers. Her shoes end at y 64 %, the cat's paws at y 66 %.
 
 ## For the sound (pictures at 30/s)
 | clip | picture | what |
@@ -38,6 +39,7 @@ Source: `src/69zc_game_start.js` (branches `start_loop`, `start_go`). Still: `ga
 - She and the cat: every movement is periodic in 240 pictures.
 - Wind, grass, washing, hens, smoke: two takes of the same world, N pictures apart, mixed over the first 100 pictures in the *movement* (corners, leans), not in the picture, so nothing is ever seen twice. Clouds: mixed as pictures, at a third of their pace.
 - Go: the goodbye and the landing of the film told backwards (`WAVE`, `NIGHTFALL`), over the last 50 pictures mixed with the film's own seat (`TAKEACT`); the cat has a run of its own up to where `CATL.run` begins.
+- The eye stands about a metre farther back than at V 0; the meadow behind the film's eye is sown for these pictures only.
 - After a start picture has been drawn the film's own pictures are the same as before (V 0 with and without: difference 0).
 
 ## Make them again

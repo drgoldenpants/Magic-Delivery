@@ -89,7 +89,7 @@ const sitS=(n,k=1)=>{const up=hump(118,132,168,186,n),nod=wave(n,2,.7),s=NIGHTCA
   bl:max(bell(46,2.4,n),bell(112,2.4,n),bell(206,2.4,n)),eR:.62*bell(60,4,n)+.5*bell(150,4,n)+.3*bell(66,4,n),eL:.55*bell(96,4,n)+.4*bell(215,4,n)}));s.paw=null;return s;};
 const sitP=n=>{const s=sitS(n);return{p:CATL.whole(TAKECAT.joints(s)),s,w:1};};
 // in start_go it gets up, slips off to the left past her and gallops ahead along the lane, turns there and stands where the film's gallop begins (CATL.run). The paws stay on their places while they carry it, as in 27e
-const WAY=[[-.43,.27],[-.47,.47],[-.66,.62],[-.88,.44],[-.93,.02],[-.86,-.75],[-.66,-1.9],[-.46,-3.1],[-.34,-4.4],[-.34,-5.5],[-.50,-6.12],[-.72,-6.22],[-.795,-5.98]];
+const WAY=[[-.43,.27],[-.47,.47],[-.61,.58],[-.75,.42],[-.80,.02],[-.76,-.75],[-.66,-1.9],[-.46,-3.1],[-.34,-4.4],[-.34,-5.5],[-.50,-6.12],[-.72,-6.22],[-.795,-5.98]];
 let TW=null;const tw=()=>TW||=(()=>{const o=[],n=WAY.length-1,q=k=>k<0?[-.46,.05]:k>n?[-.86,-5.74]:WAY[k];let l=0,z=null;for(let i=0;i<=n*24;i++){const u=min(i/24,n-1e-6),k=floor(u),t=u-k,[a,b,c,d]=[-1,0,1,2].map(e=>q(k+e)),p=[0,1].map(m=>.5*(2*b[m]+(c[m]-a[m])*t+(2*a[m]-5*b[m]+4*c[m]-d[m])*t*t+(3*b[m]-a[m]-3*c[m]+d[m])*t*t*t));if(z)l+=Math.hypot(p[0]-z[0],p[1]-z[1]);z=p;o.push([l,...p]);}return o;})();
 const pt=d=>{const L=tw(),e=L.at(-1)[0],x=clamp(d,0,e);let a=0,b=L.length-1;while(b-a>1){const m=a+b>>1;L[m][0]<=x?a=m:b=m;}const t=(x-L[a][0])/(L[b][0]-L[a][0]||1),s=d-x,h=d<0?[-.196,.98]:[-.26,.965];return[mix(L[a][1],L[b][1],t)+h[0]*s,mix(L[a][2],L[b][2],t)+h[1]*s];},
  dr=d=>{const a=pt(d-.09),b=pt(d+.09),l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l];},gy=(x,z)=>NIGHTFALL.ground(x,z);
@@ -105,15 +105,23 @@ const runP=m=>{const s=sitS(m),u=1-g5(4,24,m),v=g5(124,138,m);let p=u>=1?TAKECAT
 {const own=CATR.update;CATR.update=function(cat,it,O,O0){if(!it.stcat)return own.call(this,cat,it,O,O0);const[a,b]=it.stcat,put=(c,m)=>{const i=M.invRigid(m),p=TAKECAT.into(c.p,i);if(p.h.C)p.h.C=M.pt(i,c.p.h.C);p.tail=c.p.tail.map(v=>M.pt(i,v));p.up=M.dir(i,[0,1,0]);if(c.w>0)p.cl={w:c.w,s:CATR.move(c.s,i)};return p;};
  return CATR.put(cat,put(a,it.m),put(b,it.pm||it.m),it.t);};}
 // ---- the eye: it stands still in the loop and goes over to the film's own way
-const EY={p:[.49,1.29,2.62],t:[-.13,.995,-.2],F:1.62};   // a quarter of the height stays free above the broom for the title
+const EY={p:[.57,1.46,3.79],t:[-.09,.66,-.2],F:1.62};   // sky above for the title; on a phone only the middle of the picture is seen (.26 of its width) and the lower third lies under Start and the shop: she and the cat stand above it
 {const own=TAKEOFF.cam;TAKEOFF.cam=f=>{if(!on||f>F0+1)return own(f);const k=[SWING,CAMX,CAMO],m=f-S0,w=on.n==null?g5(12,GO,m):0,e=w>0?own(f):null;SWING=CAMX=CAMO=null;
  try{const p=EY.p,d=V.norm(V.sub(EY.t,p)),a=M.mul(M.ry(-Math.atan2(d[0],-d[2])),M.rx(Math.asin(d[1])));if(!e)return mkCam(a,p,EY.F,.05,60000);const c=mkCam(unquat(slerp(quat(a),quat(e.w),w),[0,0,0]),V.mix(p,e.pos,w),mix(EY.F,e.F,w),.05,60000);c.film=e;return c;}finally{[SWING,CAMX,CAMO]=k;}};}
 // their shadow on the lane: she and the cat are drawn into the shadows of the glade. In start_go this shadow sinks into the ground while the soft one the film lays under her comes up (uLp.w)
 {const own=FARM.shade;FARM.shade=function(){own.call(this);if(!on||PEEK())return;const G=GLADE.init(),f=S0+on.m,go=on.n==null,cam=TAKEOFF.cam(go?f:S0),it=T.item(f,cam,cam,f/FPS);riderUpdate(it);it.sunEye=V.mad([0,.2,.2],M.dir(M.invRigid(it.m),TAKEOFF.light(0).uSun),9);
  gl.bindFramebuffer(gl.FRAMEBUFFER,G.sm.fb);gl.viewport(0,0,G.sm.s,G.sm.s);riderDepth(it,M.mul(G.M,M.mul(M.tr(0,go?-2.2*g5(70,146,on.m):0,0),it.m)));gl.bindVertexArray(null);};}
+// ---- the meadow ends beside the film's eye (38i: a fan of 1.34 to both sides). This eye stands farther back: the rest of the round is sown here by the same rules, and stands only in these pictures
+let SOWN=null;const sow=()=>{const Z=GLADE.init(),R=rng(7502),I=[],L=[[],[],[],[],[]],v=[],ii=[],N5=5,y=(x,z)=>TAKEOFF.ground(x,z)+PATHMAP.y(x,z),dens=r=>r<4?2300:mix(2300,1050,min(1,(r-4)/5)),
+  at=(lo,r0,r1)=>{const r=Math.sqrt(r0*r0+R()*(r1*r1-r0*r0)),a=(lo+R()*(2.5-lo))*(R()<.5?-1:1);return[.3+sin(a)*r,2.4-cos(a)*r,r];};
+ for(let r=1.5;r<8;r+=.25)for(let i=0,n=Math.round(dens(r)*1.16*((r+.25)**2-r*r));i<n;i++){const[x,z,rr]=at(1.34,r,r+.25),e=PATHMAP.edge0(x,z);if(e<0||e<.10&&R()>.62)continue;const cl=noise3(x*.55,3.3,z*.55)*.65+noise3(x*2.1,5.1,z*2.1)*.35,u=R(),pat=noise3(x*.16+4,2.2,z*.16),kd=R();
+  I.push(x,y(x,z)-.004,z,max((.045+.20*Math.pow(cl,1.3)+.13*u*u)*mix(.36,1,sstep(-.10,.62,e)),.035+.045*u),R()*TAU,R(),clamp((pat-.25)*1.25+(R()-.5)*.42,0,1),kd<.055?1:kd<.13?2:0,mix(.0022,.0034,R())*Math.sqrt(2300/dens(rr)),R());}
+ for(let i=0;i<3600;i++){const[x,z]=at(1.3,1.5,8),k=[0,0,1,2,3,3,4,4][floor(R()*8)];if(noise3(x*.42+k*17,k*3.1,z*.42)<[.58,.64,.62,.55,.52][k]||PATHMAP.edge0(x,z)<.05)continue;L[k].push(x,y(x,z)-.01,z,mix(.78,1.25,R()),R()*TAU,R(),R(),R());}
+ for(let i=0;i<=N5;i++)v.push(-1,i/N5,1,i/N5);for(let i=0;i<N5;i++){const b=i*2;ii.push(b,b+1,b+2,b+2,b+1,b+3);}
+ const also=(o,m)=>{const d=o.draw;o.draw=function(U){d.call(this,U);if(on)m.draw(U);};};also(Z.grass,GLADE.plots(v,[2],ii,I,[4,4,2]));L.forEach((l,k)=>l.length&&Z.fl[k].n&&also(Z.fl[k].m,GLADE.plots(GLADE.KINDS[k]()[0],[3,3,4],null,l,[4,4])));SOWN=1;};
 // ---- the scene, drawn by its own clock
 {const own=T.frame;T.frame=function(f,t,...r){const w=GAME.now,go=w&&w.id==='start_go';if(!w||!go&&w.id!=='start_loop'||JX&&JX.peek){const k=on;on=null;try{return own.call(this,f,t,...r);}finally{on=k;}}
-  const n=w.n,m=go?n:((n%N)+N)%N,s=go?0:g5(0,100,m),back=s>=1,g=S0+m-(back?N:0);on={n:go?null:m,m,s:back?0:s,c:go?0:g5(8,N-20,m)};used=true;try{return own.call(this,g,g/FPS,...r);}finally{on=null;}};}
+  const n=w.n,m=go?n:((n%N)+N)%N,s=go?0:g5(0,100,m),back=s>=1,g=S0+m-(back?N:0);on={n:go?null:m,m,s:back?0:s,c:go?0:g5(8,N-20,m)};used=true;try{if(!SOWN&&!PEEK())sow();return own.call(this,g,g/FPS,...r);}finally{on=null;}};}
 const draw=(v,opt,n)=>{const e=EYEBACK.on;try{drawFlight(v,{seed:floor((((n%N)+N)%N)*7)%997,...opt});}finally{EYEBACK.on=e;}};
 GAME.add('start_loop',{B:0,N,v:()=>0,draw});GAME.add('start_go',{B:0,N:GO,v:()=>0,draw});
 }
