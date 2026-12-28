@@ -11,7 +11,7 @@ BROOM = ('R gstraw', 'R rstraw', 'R rstr'); OFF = ('R air', 'R gloose', 'R rloos
 CAT = ('R rcat', 'R catg')
 THING = {'train': ('itnj', 'zzz'), 'liner': ('fleet L176',), 'plane': ('plbody',), 'driver': ('rcar',)}   # programs that draw the thing
 MPULL = float(os.environ.get('MPULL', 15)); MOON = tuple(map(int, os.environ.get('MOON', '3972,4040').split(',')))   # only taps before 4046 bring her act
-LEAVE = {'washing': (56, 188), 'moon': MOON}   # girl and thing are too far apart for the narrow window, and the thing comes nowhere nearer: here the window may leave her for a while
+LEAVE = {'washing': (56, 156), 'moon': MOON}   # girl and thing are too far apart for the narrow window, and the thing comes nowhere nearer: here the window may leave her for a while
 # what the act is about: pictures a to b, and from where to where (shares of the width) the window should show
 SHOW = {'do_washing': [(40, 66, .41, .66), (72, 78, .40, .68), (90, 115, .335, .58)], 'do_glow': [(38, 80, .535, .785)], 'do_moon': [(46, 91, .365, .555), (105, 113, .50, .69)], 'do_balloons': [(58, 96, .41, .66)], 'do_train': [(28, 86, .335, .54)], 'do_flowers': [(66, 112, .315, .50)], 'do_liner': [(76, 140, .37, .63)], 'do_plane': [(36, 100, .385, .65)]}
 TR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/play/tracks')
@@ -63,8 +63,8 @@ def cost(o, act, leave=False, body=None, pull=PULL):   # cost of each place in G
     if act and 'thing' in o and o['thing'].sum() > 6:
         a = inside(o['thing'], G, w); hb = None if leave else headbox(o); top = a[(G >= hb[0]) & (G <= hb[1])].max(initial=0) if hb else a.max(); J += pull * min(1, max(top / a.max() / .25, top / (.05 * w * W * H))) * (1 - np.minimum(1, a / max(min(top, ENOUGH * w * W * H), .04 * a.max(), 1e-6)))   # measured by the best place that leaves her head whole; where next to nothing of it can be had the window stays with her
     return J
-def way(J, dt, c0=None, c1=None, lam=26., vmax=VMAX):   # dynamic programme; J: pictures x places, dt: seconds between them
-    N, K = J.shape; r = int(np.ceil(vmax * dt / .005)); D = np.arange(-r, r + 1); mv = lam * (D * .005 / dt) ** 2 * dt; S = J[0] * dt
+def way(J, dt, c0=None, c1=None, lam=26.):   # dynamic programme; J: pictures x places, dt: seconds between them
+    N, K = J.shape; r = int(np.ceil(VMAX * dt / .005)); D = np.arange(-r, r + 1); mv = lam * (D * .005 / dt) ** 2 * dt; S = J[0] * dt
     if c0 is not None: S = np.where(np.abs(G - c0) < .006, S, 1e9)
     B = []
     for n in range(1, N):
@@ -103,7 +103,6 @@ B = {'washing': 165, 'glow': 1095, 'balloons': 3734, 'moon': 4046, 'train': 624,
 N = {'home': 190, 'start_go': 150, 'start_loop': 240}
 ACT = {'do_washing': {'n': 182, 'join': 253}, 'do_glow': {'n': 150, 'join': 1138}, 'do_balloons': {'n': 150, 'join': 3797}, 'do_moon': {'n': 140, 'join': 4122}, 'do_train': {'n': 204, 'join': 788}, 'do_liner': {'n': 270, 'join': 2262}, 'do_flowers': {'n': 144, 'join': 1542}, 'do_plane': {'n': 189, 'join': 3398}, 'pass_driver': {'n': 254, 'join': 4734}}; ACT |= {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/play/stage1.json')))['clips'].items() if 'join' in v or k not in ACT}   # do_<id>, pass_driver: {n, join}: begins at B, and the flight goes on at picture join
 HAND = ('pass_driver',)   # windows made by hand (tools/game/pan_act.py): never drawn over here
-QUICK = {'do_washing': tuple(map(float, os.environ.get('QUICK', '9,.45,1.2').split(',')))}   # the film's window is at the line when the act begins: here it may go to her faster (dearness of moving, speed, change of speed)
 def left(v): return next((True for a, b in LEAVE.values() if a <= v <= b), False)
 def thin(x, n): return [round(float(x[min(k, len(x) - 1)]), 4) for k in range(0, (n - 1 + 2) // 3 * 3 + 1, 3)]
 def read(D, names):
@@ -125,7 +124,7 @@ if __name__ == '__main__':
         for a, b, lo, hi in SHOW.get(id, []):
             q = np.array([min(1, (k - a + 12) / 12, (b + 12 - k) / 12) for k in g]).clip(0)[:, None]; J = J + q * 60 * ((np.maximum(0, G - WIN / 2 - lo) + np.maximum(0, hi - G - WIN / 2)) / WIN)[None]
         if still: c = np.full(n, G[J0.sum(0).argmin()])
-        else: lam, v, a = QUICK.get(id, (26., VMAX, AMAX)); c = smooth(np.array(g), way(J, 3 / 30, c0, c1, lam, v), {k: b for k, b in ((k, headbox(o[k])) for k in ks) if b}, 0, n - 1, pre, post, v, a)
+        else: c = smooth(np.array(g), way(J, 3 / 30, c0, c1), {k: b for k, b in ((k, headbox(o[k])) for k in ks) if b}, 0, n - 1, pre, post)
         X[id] = c; O[id] = o; clips[id] = thin(np.concatenate([c, post or [c[-1]] * 2]), n)
     for k, b in B.items():
         for id in ('do_' + k, 'pass_' + k):

@@ -104,4 +104,4 @@ Of girl, cat and broom together two thirds shall be in the window (`WHOLE`): so 
 
 Windows from the drafts: do_moon (n 140, join 4122: her, the hand and the whole moon 46 to 94), do_balloons (n 150, join 3797: head, bunch, white balloon at the mast), do_glow (n 150, join 1138: hand and flower 33 to 77). If one of these acts changes, its masks have to be drawn again (`tracks_mask.cjs <page> <out> 1 do_moon:0-139:6 do_moon:139`).
 
-do_washing (n 182, join 253): at B 165 the window is at the line; it goes to her within 0.7 s (`QUICK`), then card 40 to 66, sheet 72 to 81, the cat under it 90 to 117.
+do_washing (n 182, join 253): the film's own window leaves the line from about 140 on (`LEAVE`), so she is whole in it when the act begins at 165; then card 40 to 66, sheet 72 to 81, the cat under it 90 to 117.
