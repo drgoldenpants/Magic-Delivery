@@ -103,7 +103,6 @@ const collect=(n,cam,pc,D_L)=>{const D={solid:[],glass:[],glow:[],steam:[],lamp:
  for(const s of L2.list){if(n<s.from||n>=s.to||s.dead||L2.ONLY&&!s.always&&!L2.ONLY.some(k=>String(s.id).startsWith(k)))continue;
   // a mistake in one stretch must not take the others with it: it is noted (l2/draw.mjs prints it and ends with an error), and the stretch is left out
   try{if(!s.ready){s.kit=s.init?s.init(typeof KIT==='undefined'?null:KIT):null;s.ready=1;}
-  if(s.draw)D.air.push([s,c]),D.solid.push({own:{draw:(pass,U,vp)=>s.draw(n,c,pass,U,vp)},id:s,u:{},b:{c:cam.pos,r:1e9}});
   const put=(to,mesh,m,pm,u={})=>{const b={c:M.pt(m,mesh.c),r:mesh.r*big(m)};to.push({mesh,m,pm:pm||m,u,b});};
   const c={n,t:n/FPS,cam,pc,eye:cam.pos,her:L2.her(n),light:D_L,day,kit:s.kit,
    // a thing that draws itself with its own shaders, see the note
@@ -111,7 +110,8 @@ const collect=(n,cam,pc,D_L)=>{const D={solid:[],glass:[],glow:[],steam:[],lamp:
    solid:(mesh,m=ID,pm,u)=>put(D.solid,mesh,m,pm,u),glass:(mesh,m=ID,u)=>put(D.glass,mesh,m,null,u),
    // data: a set from L2.set, or for things that move a list of {m, pm, k}
    inst(mesh,data,u={}){if(!data.still){if(data.length)D.solid.push({mesh,list:data,u});return;}for(const c of data.cells)D.solid.push({mesh,cell:c,u,b:{c:c.c,r:c.r+(mesh.r+V.len(mesh.c))*c.s}});},
-   glow:q=>D.glow.push(q),steam:q=>D.steam.push(q),lamp:q=>D.lamp.push(q)};if(s.frame)s.frame.call(s,n,c);}catch(e){fail(s,e);}}
+   glow:q=>D.glow.push(q),steam:q=>D.steam.push(q),lamp:q=>D.lamp.push(q)};
+  if(s.draw){D.air.push([s,c]);D.solid.push({own:{draw:(pass,U,vp)=>s.draw(n,c,pass,U,vp)},id:s,u:{},b:{c:cam.pos,r:1e9}});}if(s.frame)s.frame.call(s,n,c);}catch(e){fail(s,e);}}
  return D;};
 const sticks=(m,pm,k)=>{const a=rows(m),b=rows(pm);for(let i=0;i<3;i++){gl.vertexAttrib4f(4+i,...a.slice(i*4,i*4+4));gl.vertexAttrib4f(8+i,...b.slice(i*4,i*4+4));}gl.vertexAttrib4f(7,...(k||[0,0,0,0]));};
 const drawList=(L,prog,vp,pass,U)=>{const main=pass!=='shadow';for(const q of L){if(q.b&&!sees(vp,q.b.c,q.b.r))continue;if(!main&&q.u.shade===0||pass==='mirror'&&q.u.mirror===0)continue;
@@ -155,14 +155,14 @@ L2.draw=(n,opt={})=>{init();const keep=[JX,CAMX,CAMO,SWING,JOURNEY,JLIGHT.k,JLIG
   gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb||T.fb);gl.viewport(0,0,W,H);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.NONE]);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.SRC_ALPHA,gl.ZERO,gl.ONE);fsq(R.over,{uA:h.tex[0],uC:T.tex[0],uD:zt,uSunC:L.sunC,uK:L2.AO??.85});gl.enable(gl.DEPTH_TEST);U.uD=zt;
   // over it, without a depth of their own: glass, steam, light in the air
   if(L2A){L2A.air(n,L.hour,cam,pc,TZ,{lamps:D.lamp});for(const[s,c]of D.air){/* pass 'air': smoke and light of a stretch's own over the finished solid picture. Only colour is bound, U.uD: colour | speed and distance */gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb);gl.viewport(0,0,W,H);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.NONE]);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.SRC_ALPHA);try{s.draw(n,c,'air',U,cam.vp);}catch(e){fail(s,e);}gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb);gl.drawBuffers(T.at);}
-  L2A.steam(n,L.hour,cam,pc,TZ,D.steam,{lamps:D.lamp});D.steam=[];}
-  gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb);gl.viewport(0,0,W,H);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);const veil=L2A&&(q=>{const d=L2A.day(L.hour);return p=>L2A.veil(p,cam.pos,d);})();
+  L2A.steam(n,L.hour,cam,pc,TZ,D.steam,{lamps:D.lamp,U});D.steam=[];}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb);gl.viewport(0,0,W,H);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
   const one=[gl.COLOR_ATTACHMENT0,gl.NONE],far=q=>-V.dot(V.sub(q,cam.pos),V.sub(q,cam.pos));gl.depthMask(false);blendPre();gl.drawBuffers(one);
   if(D.glass.length){R.main.use({...U,uGlass:1});for(const q of D.glass)q.u={two:1,...q.u};drawList(D.glass.sort((a,b)=>far(a.b.c)-far(b.b.c)),R.main,cam.vp,'main',U);gl.enable(gl.BLEND);}
   // steam: {p, r, col=[1,1,1], dens=.5, seed, age}
   if(D.steam.length){R.steam.use(U);quads(R.qs,D.steam.filter(q=>sees(cam.vp,q.p,q.r)).sort((a,b)=>far(a.p)-far(b.p)).flatMap(q=>[...q.p,q.r,...(q.col||[1,1,1]),q.dens??.5,q.seed||0,q.age||0,0,q.r]));}
   // glow: {p, r, col, way: [x,y,z] it went during the picture (a spark), hard: 1 for a small solid light}
-  if(D.glow.length){blendAdd();R.glow.use(U);quads(R.qg,glows(D.glow.filter(q=>sees(cam.vp,q.p,q.r+(q.way?V.len(q.way):0))),veil));}
+  if(D.glow.length){blendAdd();R.glow.use(U);quads(R.qg,glows(D.glow.filter(q=>sees(cam.vp,q.p,q.r+(q.way?V.len(q.way):0)))));}
   gl.disable(gl.BLEND);gl.depthMask(true);gl.drawBuffers(T.at);T.resolve();
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER,T.fb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,P.env.fb);for(const i of[0,1]){gl.readBuffer(gl.COLOR_ATTACHMENT0+i);gl.drawBuffers(P.env.at.map((a,j)=>j===i?a:gl.NONE));gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);}gl.drawBuffers(P.env.at);
   P.fg.bind([0,0,0,0]);
