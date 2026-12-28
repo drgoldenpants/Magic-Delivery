@@ -11,7 +11,7 @@ PIC=SR//FPS                                                    # samples of a pi
 # ---- moments: pictures of the clip
 LONG=80                                                        # pictures: how long the portal is
 HOME=dict(N=190,LIGHT=(2,30),THREAD=36,WHOLE=79,SHUT=84,DOWN=((77,0),(82,.30),(88,.70),(95,.96),(110,1),(125,.96),(133,.70),(141,.35),(150,.10),(156,0)),NEAR=100,CHIPS=(135,150),LEAP=143,LANDS=155)  # game/notes/portal.md 5644c70. The way out opens on the land, first sparks of her, she is whole, the hole closes, her speed on the way down, the land is near, chips of straw and dew fly past; the cat leaps off the straw, lands running
-PASS=dict(B=4480,JOIN=4690)                                     # pass_driver: from V 4480 to JOIN-1 (PROVISIONAL till the portal helper names it); the last sound of the letter is over at V 4683
+PASS=dict(B=4480,JOIN=4734,LIFT=(8,58))                      # pass_driver (claude/portal 136d2fa, game/notes/pass_driver.md): V 4480 to 4733 with the film's own clock; she has sunk a little towards the red car and lifts away again. The last sound of the letter in the film is over at V 4683
 RING=2.2                                                       # seconds the swirl rings on in home
 @functools.lru_cache(None)
 def film(): return read(ROOT/'game/media/flight_540p.mp4')
@@ -98,7 +98,8 @@ def letter():                                                   # what the lette
     for q in sorted(SKIPS,reverse=True): a,b=(int(round(p/FPS*SR)) for p in q[:2]); x=x[:a] if b>=len(x) else mix.leave_out(x,a,b,int(SR*(q[2] if len(q)>2 else 1)))
     return band(x,35,None)*db(LETTERGAIN)
 LETTERGAIN=.65                                                 # dB, found by laying it over the film (delay 0 samples)
-def passed(): a,b=PASS['B']*PIC,PASS['JOIN']*PIC; return film()[a:b]-letter()[a:b]       # the race as it is in the film, less the letter: straps, lid, paper, glove, thumb
+def passed():                                                   # the race as it is in the film, less the letter: straps, lid, paper, glove, thumb. The breath as she pulls up over the town (V 4698) stays
+    a,b=PASS['B']*PIC,PASS['JOIN']*PIC; S=Sheet((b-a)/SR); c,d=PASS['LIFT']; S.put(swish((d-c)/FPS,190,900,5768,.4),c/FPS,-27,-.1); return film()[a:b]-letter()[a:b]+S.y
 def flight_1():                                                 # the film from picture 0, but the morning is there already: the first second goes over from dawn into the film
     y=cut(0,624/FPS); t=np.arange(int(.9*SR))/SR; k=len(t); a,b=(np.clip(t/q,0,1)[:,None]*np.pi/2 for q in (.3,.9)); y[:k]=y[:k]*np.sin(a)+dawn(0,.9)*np.cos(b); return y      # the paws of the cat are heard from the first moments on
 def flight(k):                                                  # a piece of the film as it is

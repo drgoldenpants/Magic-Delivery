@@ -16,8 +16,8 @@ All computed (`tools/sound/`, the film's own voices), nothing recorded, no music
 | `ui_fast` | 0.75 | not needed in version 2 (no Faster button) | a short breath of wind |
 | `ui_nothing` | 0.32 | a try used on nothing | dull and small, no light in it |
 | `ui_empty` | 1.35 | no tries left | a glass held shut, a breath let out, the paper sinks |
-| `ui_star` | 1.10 | stars won: once for a delivery, not once for each star | one bright touch that glitters |
-| `ui_buy` | 1.35 | bought in the shop | stars run into the pouch, it is drawn shut, a light in it |
+| `ui_chow`, `ui_chow_2`, `ui_chow_3` | 0.46 | Jiji Chow is counted on the result page: one for each biscuit, in turn, 90 ms or more apart | a small dry biscuit falls into a tin bowl and hops twice |
+| `ui_buy` | 1.35 | bought in the shop | biscuits counted out on paper, it is folded over, a light goes on |
 | `ui_slow_in` | 1.15 | slow time begins | breath and voice bend down |
 | `ui_slow_out` | 0.95 | slow time ends: start it as the speed begins to rise | and up again, quicker |
 
@@ -38,7 +38,7 @@ Play them straight into `master` at gain 1, not through the filter for hurrying;
 - The mp3 carry 1152 samples of the real neighbours in front and behind, which the LAME head tells the player to leave out: so the coder's edges are outside the clip. `flight_2` to `6` were written anew for that, sound unchanged. The join film > `miss_plane` (version 1) had a step of 2.4 times the usual before, now 0.3.
 
 - **Version 2: no portal after a delivery** (PLAN2.md). `miss_*` and `back_*` are gone.
-- `pass_driver` (same script): V 4480 to 4689, the race without the letter. The letter's own sounds (straps, lid, paper, glove, thumb: V 4503 to 4683) are computed alone with the film's own lines and taken away from the film's sound. Found in it at exactly its place (delay 0 samples), and nothing of it is left over (correlation 0.46 to 0.84 before, at most 0.02 after). **`JOIN` 4690 is my guess** till the portal helper names it: `PASS` at the head; not before 4683.
+- `pass_driver` (same script): 254 pictures, V 4480 to 4733, `join` 4734 (claude/portal 136d2fa), the race without the letter. The letter's own sounds (straps, lid, paper, glove, thumb: V 4503 to 4683) are computed alone with the film's own lines and taken away from the film's sound. Found in it at exactly its place (delay 0 samples), and nothing of it is left over (correlation 0.46 to 0.84 before, at most 0.02 after). Added: one soft breath of air as she lifts away again (pictures 8-58). The engines are as loud as in the film.
 - `do_*`: the tool can already end in the film: put `N` (pictures) and `JOIN` (film picture V at which the flight goes on) into the head of the act; the last 4 pictures are then the film's own samples up to `JOIN`-1, over which pictures it goes over: `RET`. Tried with guessed numbers for all four. `do_flowers` is made so: 144 pictures, `join` 1542 (claude/flowers 00c97df, a draft). **`do_train`, `do_liner`, `do_plane` here are still those of version 1 (end in the portal)** till their helpers name n and join.
 
 `tools/game/sound_acts.py [name ...]`: `do_train` 184 (portal from 116), `do_flowers` 144 (no portal), `do_liner` 202 (130), `do_plane` 200 (125). The moments are taken from the sources of 27 Dec (train d356d3b, flowers 00c97df, liner 31d18a6, plane 17b49b8) and stand as TRAIN, FLOWERS, LINER, PLANE at the head. New numbers: change them there, run the script, a few seconds.
