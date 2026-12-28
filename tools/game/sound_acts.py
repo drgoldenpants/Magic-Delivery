@@ -8,7 +8,7 @@ TRAIN=dict(B=624,PORT=116,P=68,BAG=(13,34),ARM=(18,36),SWINGS=(68,82),QUIET=(80,
  EYE=((20,4.05,5.25,4.5),(40,2.92,4.56,1.86),(54,2.66,4.46,1.42),(74,2.68,4.48,1.27),(94,2.80,5.05,-.55),(118,2.72,6.3,-6.05),(150,2.44,7.5,-12.75),(186,2.41,7.8,-17.6)))      # the eye on the train: metres right of the rails, above them, behind the back wall of the cab
 FLOWERS=dict(B=1440,N=144,JOIN=1542,RET=(108,139),REL=110,IN=33,PICK=58,OUT=62,UP=82,PETALS=36,SWAT=(94,102))
 LINER=dict(B=2123,N=270,JOIN=2262,RET=(214,262),AWAY=(136,206),RUSH=((140,0),(160,.25),(178,.75),(202,1),(240,.9),(262,.5)),BOW=217,TURN=(6,80),GRAB=46,BACK=63,LET=70,LAND=100,BOUNCE=(109,114),PAPER=105,HORN=(104,136),WAVE=(113,138),EVERY=11)
-PLANE=dict(B=3262,PORT=125,P=75,SLIDE=(0,38),KNOCK=(43,50,57),LIGHT=64,BLINDS=(68,71,74,77,79,81,122),MEOW=84,LAMPS=(108,122,136),HOP=((70,81),(97,108)),OUT=(78,130),ROCK=(103,123,143),WAVE=(112,144),EVERY=16)
+PLANE=dict(B=3262,N=189,JOIN=3398,RET=(134,164),GO=(126,142,168),SLIDE=(0,38),KNOCK=(43,50,57),LIGHT=64,BLINDS=(68,71,74,77,79,81,122),MEOW=84,LAMPS=(108,122),HOP=((70,81),(97,108)),OUT=(78,130),ROCK=(103,123,143),WAVE=(112,140),EVERY=16)
 class Act(Sheet):                                              # D: dry, near her; W: in the open air. Levels are those of the finished film
     def __init__(s,M,air,share): s.M=M; s.N=M['N'] if 'JOIN' in M else M['PORT']+M['P']; s.port=M['N']-44 if 'JOIN' in M else M['PORT']; super().__init__(s.N/FPS); s.W=Sheet(s.sec); s.air=(air,share); s.r=np.random.default_rng(M['B'])
     def near(s,x,p,level,pan=0.): s.put(x,p/FPS,level,pan)
@@ -117,6 +117,8 @@ def do_plane():
     for c0,c1,pan,s in ((a,m,-.65,195),(m,b,.65,196)): k=int((c1-c0+8)/FPS*SR); u=np.arange(k)/k; x=sweep(noise(k,s,.4),130+260*np.sin(np.pi*u),1.8).mean(1); A.near(place(x*np.sin(np.pi*u)**1.6,pan),c0-3,-16.5); A.wide(SEA.groan(.8,s+2,62.),c0+6,-27,pan*.5)
     A.near(meow(.40,610,9),M['MEOW'],-24,.14)                                                                             # the cat, seeing the lights
     for i,p in enumerate(M['LAMPS']): A.wide(bell(SCALE[(1,3,0)[i]]*2,.8,260+i,.01),p,-24.5,(-.5,.5,.1)[i])                # its lamps swell: one touch of glass each
+    # it opens up and draws ahead with its windows lit: the engines swell, bright at first, then they are far and dull; the film's own cloud takes over
+    a,m,b=M['GO']; g=np.where(f<m,np.clip((f-a)/(m-a),0,1)**1.5,np.clip((b-f)/(b-m),0,1)**1.2)[:,None]; X=shade(3240,3300,A.sec,137,.5); w=np.clip((f-m)/(b-m),0,1)[:,None]; bed+=(X*(1-w)+band(X,0,420,2)*w)*g*db(1.)
     a,b=M['WAVE']
     for i in range(int((b-a)/(M["EVERY"]/2))): A.near(swish(.42,380,2100 if i%2 else 1700,200+i),a-1+i*M["EVERY"]/2,-31,.12 if i%2 else 0)
     return A.done(bed,.4,1.3)
