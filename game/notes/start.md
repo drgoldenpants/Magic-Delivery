@@ -60,10 +60,15 @@ Mean difference of neighbouring pictures, 0-255:
 | go 0 against loop 0 | 0 | 0 |
 | go 149 -> V 0 | like its neighbours | 7.7 (3.3-9.6) |
 
+Drawn again at full size in browsers that had first drawn film pictures 0, 30 and 60 (16 pictures of `start_go`, one or more from every block; 10 of `start_loop`):
+- She, skirt, straw, lane: the same in all 26. `start_go` 144, 146, 148, 149: the whole picture the same (difference 0).
+- Only the cat's light differs before that (ears and eyes a little darker with the film first, `start_go` 5-137 and the loop), and in the loop the edges of the clouds, barely to be seen.
+- Inside the clips nothing of it shows: the step from block to block (every 12 pictures) is no larger than between other neighbours (at most 1.01 times in `start_loop`, 1.01 in `start_go`; elsewhere up to 1.04).
+
 Played in the real game (`start_play.mjs`: 1440x900, 390x844, 844x390; `shell_play.mjs` ten and miss): no stall, no error, all joins without a gap. From the tap on Start to the first picture of `start_go` up to 2.8 s, to the flight up to 8 s. Nobody has watched the motion or heard anything.
 
 ## Critique
-- Phone upright: the title lies over the end of the broomstick and touches the bow, while the sky above y 20 % is empty. Start stands at 62 % of the width.
+- Phone upright, put right by the main chat since: the title lies over the end of the broomstick and touches the bow, while the sky above y 20 % is empty. Start stands at 62 % of the width.
 - Phone upright: from about V 60 to V 130 she is out of the window, it follows the washing. Only just mounted, the heroine is gone.
 - From the tap to the flight up to 8 s; the first 2.8 s of them she only waves faster. On a second flight that may feel long.
 - She is small on a wide screen (a third of the height); her face is hard to read there.
