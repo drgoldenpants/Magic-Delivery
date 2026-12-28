@@ -92,7 +92,7 @@ const collect=(n,cam)=>{const D={solid:[],glass:[],glow:[],steam:[],lamp:[]};
    solid:(mesh,m=ID,pm,u)=>put(D.solid,mesh,m,pm,u),glass:(mesh,m=ID,u)=>put(D.glass,mesh,m,null,u),
    // data: a set from L2.set, or for things that move a list of {m, pm, k}
    inst(mesh,data,u={}){if(!data.still){if(data.length)D.solid.push({mesh,list:data,u});return;}for(const c of data.cells)D.solid.push({mesh,cell:c,u,b:{c:c.c,r:c.r+(mesh.r+V.len(mesh.c))*c.s}});},
-   glow:q=>D.glow.push(q),steam:q=>D.steam.push(q),lamp:q=>D.lamp.push(q)});}
+   glow:q=>D.glow.push(q),steam:q=>D.steam.push(L2.AIR?L2.AIR.steamIn(q):q),plume:q=>L2.AIR&&L2.AIR.plume(D.steam,n,q),lamp:q=>D.lamp.push(q)});}
  return D;};
 const sticks=(m,pm,k)=>{const a=rows(m),b=rows(pm);for(let i=0;i<3;i++){gl.vertexAttrib4f(4+i,...a.slice(i*4,i*4+4));gl.vertexAttrib4f(8+i,...b.slice(i*4,i*4+4));}gl.vertexAttrib4f(7,...(k||[0,0,0,0]));};
 const drawList=(L,prog,vp,main)=>{for(const q of L){if(q.b&&!sees(vp,q.b.c,q.b.r))continue;if(!main&&q.u.shade===0)continue;const e=q.mesh;let N=0,still=1;
@@ -121,15 +121,15 @@ L2.draw=(n,opt={})=>{init();const keep=[JX,CAMX,CAMO,SWING,JOURNEY,JLIGHT.k,JLIG
   const rm=L2.rooms.map(r=>[V.len(V.sub(V.mul(V.add(r.a,r.b),.5),cam.pos)),r]).filter(q=>q[0]<2000).sort((a,b)=>a[0]-b[0]).slice(0,6).map(q=>q[1]),ra=new Float32Array(24),rb=new Float32Array(24),rc=new Float32Array(24),rd=new Float32Array(24);rm.forEach((r,i)=>{ra.set([...V.mul(V.add(r.a,r.b),.5),r.soft],i*4);rb.set([...V.mul(V.sub(r.b,r.a),.5),r.sky],i*4);rd.set([cos(r.yaw),sin(r.yaw),r.dust,0],i*4);rc.set(typeof r.amb==='function'?r.amb(n):r.amb,i*4);});
   const S=shadows(D,L,cam,it),U={...camU(cam,pc,t),uSun:L.sun,uSunC:L.sunC,uSky:L.sky,uHor:L.hor,uGnd:L.gnd,uFogC:L.fogC,uFog:L.fog,uLp:lp,uLc:lc,uLn:LP.length,uRa:ra,uRb:rb,uRc:rc,uRd:rd,uRn:rm.length,uDust:spline(L2.AIRSUN,L.hour)[0],uNoise:NOISE3,...S,uPanoR:[PI,-PI/2,PI/2],...(L2.uniforms?L2.uniforms(n,cam):{})};
   gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);R.pan.bind();fsq(R.pano,{...U,uPano:P.black});gl.bindTexture(gl.TEXTURE_2D,R.pan.tex[0]);gl.generateMipmap(gl.TEXTURE_2D);U.uPano=R.pan.tex[0];
-  const T=R.rt||=new RT(W,H,2,{depth:true,ms:4});if(T.w!==W||T.h!==H)T.alloc(W,H);T.bind([0,0,0,0]);fsq(R.sky,U);
-  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);R.main.use({...U,uGlass:0});drawList(D.solid,R.main,cam.vp,true);
+  const T=R.rt||=new RT(W,H,2,{depth:true,ms:4});if(T.w!==W||T.h!==H)T.alloc(W,H);T.bind([0,0,0,0]);const X=L2.AIR;if(!X)fsq(R.sky,U);
+  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);R.main.use({...U,uGlass:0});drawList(D.solid,R.main,cam.vp,true);if(X){gl.bindVertexArray(null);X.sky(n,cam,pc,T);}
   gl.bindVertexArray(null);T.resolve();const h=R.hf||=new RT(W>>1,H>>1,1,{});if(h.w!==W>>1||h.h!==H>>1)h.alloc(W>>1,H>>1);gl.disable(gl.DEPTH_TEST);h.bind();fsq(R.half,{...U,uD:T.tex[1]});
-  gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb||T.fb);gl.viewport(0,0,W,H);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.NONE]);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.SRC_ALPHA,gl.ZERO,gl.ONE);fsq(R.over,{uA:h.tex[0],uC:T.tex[0],uD:T.tex[1],uSunC:L.sunC,uK:L2.AO??.85});gl.enable(gl.DEPTH_TEST);U.uD=T.tex[1];
+  gl.bindFramebuffer(gl.FRAMEBUFFER,T.mfb||T.fb);gl.viewport(0,0,W,H);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.NONE]);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.SRC_ALPHA,gl.ZERO,gl.ONE);fsq(R.over,{uA:h.tex[0],uC:T.tex[0],uD:T.tex[1],uSunC:L.sunC,uK:L2.AO??.85});gl.enable(gl.DEPTH_TEST);if(X){X.air(n,cam,pc,T,D.lamp);U.uAirOn=1;}U.uD=T.tex[1];
   // over it, without a depth of their own: glass, steam, light in the air
   const one=[gl.COLOR_ATTACHMENT0,gl.NONE],far=q=>-V.dot(V.sub(q,cam.pos),V.sub(q,cam.pos));gl.depthMask(false);blendPre();gl.drawBuffers(one);
   if(D.glass.length){R.main.use({...U,uGlass:1});for(const q of D.glass)q.u={two:1,...q.u};drawList(D.glass.sort((a,b)=>far(a.b.c)-far(b.b.c)),R.main,cam.vp,true);}
   // steam: {p, r, col=[1,1,1], dens=.5, seed, age}
-  if(D.steam.length){R.steam.use(U);quads(R.qs,D.steam.filter(q=>sees(cam.vp,q.p,q.r)).sort((a,b)=>far(a.p)-far(b.p)).flatMap(q=>[...q.p,q.r,...(q.col||[1,1,1]),q.dens??.5,q.seed||0,q.age||0,0,q.r]));}
+  if(D.steam.length&&X)X.steam(n,cam,pc,T,D.lamp,D.steam,U);gl.drawBuffers(one);if(D.steam.length&&!X){R.steam.use(U);quads(R.qs,D.steam.filter(q=>sees(cam.vp,q.p,q.r)).sort((a,b)=>far(a.p)-far(b.p)).flatMap(q=>[...q.p,q.r,...(q.col||[1,1,1]),q.dens??.5,q.seed||0,q.age||0,0,q.r]));}
   // glow: {p, r, col, way: [x,y,z] it went during the picture (a spark), hard: 1 for a small solid light}
   if(D.glow.length){blendAdd();R.glow.use(U);quads(R.qg,D.glow.filter(q=>sees(cam.vp,q.p,q.r+(q.way?V.len(q.way):0))).flatMap(q=>[...q.p,q.r,...q.col,1,...(q.way||[0,0,0]),q.hard?1:0]));}
   gl.disable(gl.BLEND);gl.depthMask(true);gl.drawBuffers(T.at);T.resolve();

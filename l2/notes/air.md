@@ -30,3 +30,12 @@ solid things -> `L2AIR.sky` -> `L2AIR.air` -> `L2AIR.steam` -> glass, additive l
 - Far plumes: `rate` small, `r1` large.
 
 The sun: comes up at 14 degrees right of -z at about 6:05, at 6:40 it stands at 24 degrees, 6 high; 8:00: 54, 20 high; 10:15: 110, 43 high; 12:00: 164, 58 high. So she flies towards the first grey over the canal and into the sunrise out of the engine's tower.
+
+## In the core (l2/src/21_air_wire.js)
+- `L2.CLOCK`, `L2.clock`, `L2.light`, `L2.sunAt` come from the air. Sunrise at picture 2150 (14 degrees right of -z), at 2720 the sun stands 4 degrees high before her, 12:00 at 4960.
+- `l2fog(vec3 c, vec3 p)` (GLSL, in every shader of the core): lays all the air before the place p over the colour c. For everything drawn after the solid things (glass, glow). Over solid things the air is laid in one go after them, there it does nothing.
+- `l2amb(n)`: light of the sky for a normal. `l2sky(d)`: colour of the sky.
+- `c.steam({p, r, dens, col, seed, age, fray, sun, hot})`: `age` in seconds turns the puff slowly, `fray` 0..1 how far it has come apart (from .1 at a mouth to 1 at the end).
+- `c.plume({...})`: the whole plume of `L2AIR.plume` above, without list and n. Best choice for everything that blows steam.
+- The sun reaches steam only where it reaches things (shadow maps), so plumes light up in the beams of a hall.
+- Sea of mist: top at 119 m between 2720 and 3300, begins to rise at 2150, gone by 4150. Its crowns reach 25 m higher.
