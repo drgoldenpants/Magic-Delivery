@@ -15,7 +15,7 @@ const line=P=>{const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P
  const near=(x,z)=>{let o={d:1e9};for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],l=L[i]-L[i-1],d=[(b[0]-a[0])/l,(b[1]-a[1])/l],t=cl((x-a[0])*d[0]+(z-a[1])*d[1],0,l),q=Math.hypot(x-a[0]-d[0]*t,z-a[1]-d[1]*t);if(q<o.d)o={d:q,s:L[i-1]+t,side:(x-a[0])*-d[1]+(z-a[1])*d[0]};}return o;};return{P,len:L[L.length-1],at,near};};
 // ---- S1: the hill with her house, the steep street down to the quay
 const STREET=L2.STREET=Object.assign(line([[-4,-40],[-8,-75],[-9,-106],[-3,-134],[8,-164],[15,-192],[21,-220],[31,-250]]),{w:16,/* between the walls */y:s=>mx(31,4,ss(-20,205,s)),house:[20,30]/* height of the houses over the street */});
-const HOME=L2.HOME={terrace:[0,60,6],ridge:{z:-20,y:61},lamp:[-3.3,62.6,-2.1],box:[2.4,60.8,1.5]};
+const HOME=L2.HOME={terrace:[0,60,6],ridge:{z:-20,y:61},lamp:[-3.2,62.6,-1.5],box:[2.4,60.8,1.5]};
 // ---- S2: the canal. s 0 = far in the west; the street comes to it at about s 235
 const CANAL=L2.CANAL=Object.assign(line([[-190,-215],[-70,-262],[10,-288],[52,-312],[79,-358],[94,-402],[108,-448],[119,-496],[126,-545],[130,-595],[134,-645],[146,-697],[160,-742],[230,-790],[330,-800]]),{w:26,quay:4,depth:-4});
 const K=(x,z)=>CANAL.near(x,z).s;
@@ -30,21 +30,22 @@ const FM=L2.PLACE.m('foundry'),HALL=L2.HALL={o:L2.PLACE.foundry.O,yaw:-L2.PLACE.
 // ---- S4: the great engine (34a_engine_numbers.js): own metres x right, y up, z back, middle = main shaft
 const EB=L2.BLOCKS.engine,EM=L2.PLACE.m('engine'),ENGINE=L2.ENGINE={...EB,at:(x,y,z)=>M.pt(EM,[x,y,z]),dir:(x,y,z)=>M.dir(EM,[x,y,z]),yaw:-L2.PLACE.engine.yaw*PI/180,front:{x:[-28,8],y:[136,170]}/* the opening she flies out of */,gate:{w:36,y:[20,62]}/* the opening of the nave */};
 L2.TOWER={c:[L2.PLACE.engine.C[0],L2.PLACE.engine.C[2]],h:EB.tower.h,wall:EB.tower.wall,top:EB.tower.top,yaw:ENGINE.yaw};
-L2.WHEELS=EB.wheels.map(q=>({id:q[0],own:q[1],c:ENGINE.at(...q[1]),n:ENGINE.dir(...q[2]),u:ENGINE.dir(...q[3]),r:q[4],w:q[5]*2,ang:n=>q[7]+2*PI*q[6]*n,style:q[8]}));
+L2.WHEELS=EB.wheels.map(q=>({id:q[0],own:q[1],c:ENGINE.at(...q[1]),n:ENGINE.dir(...q[2]),u:ENGINE.dir(...q[3]),r:q[4],w:q[5]*2,ang:n=>q[7]+2*PI*q[6]*n,style:q[8],k:q[9]}));
 {const q=EB.pen,A=n=>q.A*Math.sin(2*PI*n/q.T+q.ph);L2.PENDULUM={p:ENGINE.at(...q.p),len:q.L,r:4,amp:q.A};L2.bob=n=>ENGINE.at(q.p[0],q.p[1]-q.L*Math.cos(A(n)),q.p[2]-q.L*Math.sin(A(n)));}
 // ---- S5: the harbour (35d_harbour_plan.js): every ship lies with its nose to the wind at a mast
 const HB=L2.BLOCKS.harbour,HM=L2.PLACE.m('harbour'),hyaw=-L2.PLACE.harbour.yaw*PI/180,HP=(x,y,z)=>M.pt(HM,[x,y,z]);L2.HARBOUR={at:HP,yaw:hyaw,mist:HB.mist};
 L2.SHIPS=HB.ships.map(q=>({...q,r:q.R,yaw:hyaw*180/PI,mid:[q.nose[0],q.nose[1],q.nose[2]+q.L/2+4]}));
 L2.ship=(q,n)=>{let o=[0,0,0];if(q.off){const[a,up,back,sd]=q.off,x=Math.max(0,n-a),t=cl(x/320),u=t*t*t*(t*(6*t-15)+10),w=Math.min(1.5,x/320);o=[sd*u*w,up*u*w*1.2,back*u];}return HP(q.mid[0]+o[0],q.mid[1]+o[1],q.mid[2]+o[2]);};
+const NB=L2.PLACE.north.by;   // garden, hill and tower moved north with engine and harbour
 // ---- S7: the glass garden on its hill: palm house along g from the entrance, to the side u
-const GDN=L2.GARDEN={o:[-152,-2034],d:[-.30,.954],r:[-.954,-.30],len:160,w:44,floor:139,eave:154,ridge:171,win:{w:24,h:24},at:(l,u,y)=>[-152-.30*l-.954*u,y,-2034+.954*l-.30*u]};
+const GDN=L2.GARDEN={o:[-152+NB[0],-2034+NB[1]],d:[-.30,.954],r:[-.954,-.30],len:160,w:44,floor:139,eave:154,ridge:171,win:{w:24,h:24},at:(l,u,y)=>[-152+NB[0]-.30*l-.954*u,y,-2034+NB[1]+.954*l-.30*u]};
 // ---- S8: the clock tower: square, four faces
-const CLOCK=L2.CLOCKT={c:[-312,-1672],half:15,y:[0,232],head:19,/* half width of the clock storey */headY:[180,222],face:{y:201,r:12},top:240,yaw:20/* degrees the tower is turned */};
+const CLOCK=L2.CLOCKT={c:[-312+NB[0],-1672+NB[1]],half:15,y:[0,232],head:19,/* half width of the clock storey */headY:[180,222],face:{y:201,r:12},top:240,yaw:20/* degrees the tower is turned */};
 // the hour of the day for the hands (L2.clock of the core if it is there); it strikes twelve at 4980, while the west face is before her
 L2.hour=n=>{if(L2.clock)return L2.clock(n);const K=[[0,4.667],[600,4.95],[1270,5.55],[1980,6],[2730,6.5],[3370,7.6],[3980,9.9],[4650,11.83],[4980,12],[5400,12.02]];return spline(K,n)[0];};
 // ---- height of the ground
 L2.ground=(x,z)=>{const c=CANAL.near(x,z);if(c.d<CANAL.w/2)return CANAL.depth;let y=4;const s=STREET.near(x,z),hill=STREET.y(s.s)*1,h=ss(150,20,s.d);if(z>-262)y=Math.max(y,mx(4,z>-40?mx(31,34,ss(-40,10,z)):hill,h));
- const g=Math.hypot((x+178)/150,(z+1965)/170);y=Math.max(y,mx(4,GDN.floor-1,ss(1.15,.42,g)));return y;};
+ const g=Math.hypot((x-NB[0]+178)/150,(z-NB[1]+1965)/170);y=Math.max(y,mx(4,GDN.floor-1,ss(1.15,.42,g)));return y;};
 // ---- the ten things
 const W=n=>L2.way(n),side=(n,right,up,ahead)=>{const w=W(n),c=Math.cos(w.yaw),s=Math.sin(w.yaw);return[w.eye[0]+c*right+s*ahead,w.eye[1]+up,w.eye[2]+s*right-c*ahead];};
 // the copper whale (36z_high_scene.js): out of a cloud on her left, beside her, away into the next cloud; frame that glides along with her
@@ -98,7 +99,7 @@ const P=L2.PLAN=[],box=(id,s,c,h,yaw=0,col='#888')=>P.push({kind:'box',id,s,c,h,
   B('nave roof',0,N.top+1,zm,N.h,1,zh);B('nave gate top',0,(g.y[1]+N.top)/2,N.z1,g.w/2,(N.top-g.y[1])/2,1);B('nave gate low',0,g.y[0]/2,N.z1,g.w/2,g.y[0]/2,1);
   B('tower wall behind',0,(N.top+T.top)/2,W,T.h,(T.top-N.top)/2,T.wall/2);const F=(x0,x1,y0,y1)=>B('tower front',(x0+x1)/2,(y0+y1)/2,-W,(x1-x0)/2,(y1-y0)/2,T.wall/2);F(-T.h,T.h,0,f.y[0]);F(-T.h,T.h,f.y[1],T.top);F(-T.h,f.x[0],...f.y);F(f.x[1],T.h,...f.y);B('tower roof',0,T.top+1,0,T.h,1,T.h);
   for(const[id,a,b,r]of EB.shafts)P.push({kind:'tube',id:'shaft '+id,s:4,a:at(...a),b:at(...b),r,col:'#fd4'});
-  for(const q of L2.WHEELS)P.push(q.style==='great'?{kind:'wheel',id:'wheel '+q.id,s:4,c:q.c,n:q.n,u:q.u,r:q.r,h:q.w/2,rim:3.2,hub:4,k:8,sw:.8,ang:q.ang,col:'#dc7'}:{kind:'disc',id:'wheel '+q.id,s:4,c:q.c,n:q.n,r:q.r,h:q.w/2,col:q.id==='redgold'?'#f43':'#dc7'});}
+  for(const q of L2.WHEELS)P.push(q.style==='great'?{kind:'wheel',id:'wheel '+q.id,s:4,c:q.c,n:q.n,u:q.u,r:q.r,h:q.w/2,rim:3.2,hub:4,k:q.k,sw:.8,ang:q.ang,col:'#dc7'}:{kind:'disc',id:'wheel '+q.id,s:4,c:q.c,n:q.n,r:q.r,h:q.w/2,col:q.id==='redgold'?'#f43':'#dc7'});}
  P.push({kind:'tube',id:'pendulum rod',s:4,a:L2.PENDULUM.p,b:n=>L2.bob(n),r:.5,col:'#fff'},{kind:'ball',id:'pendulum bob',s:4,c:n=>L2.bob(n),r:L2.PENDULUM.r,col:'#fff'});
  // harbour: decks on their towers, masts, ships and their cars
  for(const[a,b,w,t]of HB.decks){const m=V.mix(a,b,.5),l=Math.hypot(b[0]-a[0],b[2]-a[2])/2,ow=Math.atan2(b[0]-a[0],-(b[2]-a[2]));box('deck',5,HP(m[0],m[1]-1,m[2]),[w/2,2.6,l],hyaw+ow,'#f9b');for(let k=0;k<t;k++){const p=V.mix(a,b,t>1?mx(.045,.955,k/(t-1)):.62);box('deck tower',5,HP(p[0],(p[1]+70)/2-1,p[2]),[w*.5,(p[1]-70)/2,w*.5],hyaw,'#c79');}}
