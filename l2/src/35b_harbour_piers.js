@@ -1,10 +1,14 @@
 // ---------- level 2, S5: piers, masts, cranes and everything that stands on them ----------
 const HPIER={
- // lattice tower on four legs, wide at the foot; a riser pipe and a stair go up inside
- tower(b,x,z,y0,y1,w,o={}){const k=o.k||1.55,c=o.c||.78;b.at(M.tr(x,0,z),b=>{b.truss([0,y0,0],[0,y1-2.2,0],w*k,w*k,o.bay||12.5,'iron',{w2:w*.86,h2:w*.86,c,d:c*.46,up:[0,0,1]});
+ // lattice tower on four legs, wide at the foot; a riser pipe and a stair go up inside.
+ // o.d: width of the crossbars. Towers that are seen from hundreds of metres have few and strong ones: bars thinner than a pixel become grain that shimmers. o.far: never seen from near, no small things
+ tower(b,x,z,y0,y1,w,o={}){const k=o.k||1.55,c=o.c||.78;b.at(M.tr(x,0,z),b=>{b.truss([0,y0,0],[0,y1-2.2,0],w*k,w*k,o.bay||12.5,'iron',{w2:w*.86,h2:w*.86,c,d:o.d||c*.46,up:[0,0,1]});
    // the head: knees that carry the deck, a collar of plates
    for(const s of[1,-1])for(const t of[1,-1]){const a=w*.43,q=w*.72;b.tube([[s*a,y1-9,t*a],[s*(a+(q-a)*.35),y1-5.2,t*(a+(q-a)*.35)],[s*q,y1-2.0,t*q]],.30,6,'iron');}
    b.box([0,y1-2.0,0],[w*.60,.30,w*.60],'iron');b.box([0,y1-8.8,0],[w*.47,.22,w*.47],'iron');
+   // a riveted shaft with the stair inside: it closes the view through many towers one behind the other
+   if(o.d){const R=w*.25;b.tube([[0,y0,0],[0,y1-2.2,0]],R,20,'plate');if(o.far)return;for(let y=y1-9.2;y>y0+8;y-=11.5){b.lathe([[R,y],[R+.22,y],[R+.22,y],[R+.22,y+.6],[R+.22,y+.6],[R,y+.6]],20,'iron');for(const q of[[0,1],[0,-1],[1,0],[-1,0]])b.box([q[0]*(R+.01),y-5,q[1]*(R+.01)],[q[0]?.10:.42,.75,q[1]?.10:.42],'brass');}
+    b.tube([[w*.33,y0,w*.10],[w*.33,y1-1,w*.10]],.32,10,'copper');return;}
    b.tube([[w*.16,y0,w*.14],[w*.16,y1-1,w*.14]],.55,12,'copper');for(let y=y1-6;y>y0+20;y-=12.5)b.lathe([[.55,y],[.80,y],[.80,y],[.80,y+.5],[.80,y+.5],[.55,y+.5]].map(p=>p),12,'brass');
    // stair in flights between landings
    for(let y=y1-2.4,i=0;y>y0+30&&i<9;y-=6.25,i++){const s=i%2?1:-1,r=w*.30;b.box([0,y-6.25,-s*r],[w*.34,.08,1.1],'iron');b.bar([-.8,y,s*r],[-.8,y-6.25,-s*r],.10,.42,'iron');b.bar([.8,y,s*r],[.8,y-6.25,-s*r],.10,.42,'iron');for(let j=1;j<14;j++)b.box([0,y-6.25*j/14,mix(s*r,-s*r,j/14)],[.8,.035,.17],'iron');}});return b;},

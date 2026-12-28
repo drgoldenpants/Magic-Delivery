@@ -27,8 +27,14 @@ Files `l2/src/32a`-`32g`, key picture `l2/key/S2.jpg` (= picture 1088). State: f
 `CANAL.SWING.at(n)` is its angle, `CANAL.BOAT.at(n)` the boat's s, `L2.RAIL.head(n)` the nose of the train.
 
 ## Checks
-`canal_check` (all solid things against eye and her, every 6 pictures, points sampled): nothing nearer than 3.6 m (a ladder at the quay at 672).
-Time: 11 s a picture at 1920x1080 with three other browsers at work.
+- All 674 pictures 600-1273 drawn at 640x360 with everybody's parts, measured, contact sheets read (before the last small additions at 600-660): no picture changes more than 1.14 times as much as its neighbours; largest share with more than 3 flashes a second .030 (allowed .25). The 8 strongest local steps looked at in pairs: windows and lamps that come out from behind iron, nothing pops.
+- Distance to eye and her, every 6 pictures, points sampled: nothing nearer than 3.4 m (a wagon at 630, a bollard at 684).
+- Lamps come up softly with distance (`CANAL.lamp`), none switches on.
+- Time: 11 s a picture at 1920x1080 with three other browsers at work (limit 12).
+
+- Shimmer: six runs of 12 consecutive pictures at 1920x1080 (from 640, 720, 830, 1000, 1110, 1196), each picture compared with both neighbours after taking out the motion: brick, stone, rails and windows are still; what is left are the glints in the water and windows seen through the lattice of the swing bridge, both looked at picture by picture and natural.
+- What it costs at 1920x1080 in picture 1001, one browser alone: 12.3 s for everything; without the houses 11.0, without the bridges 11.9, without quay and yard 11.9, without the mirror 11.3. Most of it is the core.
+- Nobody has watched it as a film yet.
 
 ## Still to do
-Rough run of all 670 pictures and a look at motion, nothing may pop; the first 60 pictures out of the street; close look at boat and lock; more life on the right quay 1000-1130; lamps in the mirror a little longer.
+Nothing known of S2 itself. A look at it in motion by a person.

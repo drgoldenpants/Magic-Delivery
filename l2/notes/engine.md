@@ -26,4 +26,12 @@ Eye always behind and above her, also on the climb.
 
 **Phases.** A spur wheel here stands exactly one tooth from what `KIT.meshAngle` gives, so in the same place.
 
+**Shimmer.** Measured with `l2/tools/shimmer.py` (2100-2160, every picture, 1920x1080). `ENS` writes the own width of narrow things into the material byte (class 1-7): bolts and rivets go away under about a pixel, bevels and teeth lose their shine first, rods and thin bars are kept at .8 pixel (vertex shader, `uPz`). Sun maps move in whole points. Use `S.bolt`, `S.rivet`, `S.rod`, `S.box`, then this comes by itself.
+
+**Floor.** The halls' floor lies at `ENG.FL` = 3.6, because the city's ground lies at 3.2 under the house and hides everything lower. Material 19 (`K.floor`): plates, brass lines, bed of the rails; the rows of lamps are mirrored in it by reckoning (their places stand in the shader: change them together with `34e`).
+
+**Lamps.** Twenty lamps light the house at a time (`ENGS.lamp`); the last of the list fade, so none goes on or off from one picture to the next. `first` < 1 gives a lamp a place further up.
+
+**From afar.** `34h_engine_far.js`: only the outside, for 3700-5400.
+
 **Open.** The sides of the nave are plain outside, but no picture of the run shows them.

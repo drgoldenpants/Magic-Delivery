@@ -53,12 +53,13 @@ const PALMH=(()=>{const K=KIT,T=K.M,J=K.join,at=K.at,tr=M.tr,W=(...m)=>m.reduce(
   return g;};
  o.gableGlass=Y=>{const g=new K.Geo(),f=(a,b,c,d)=>g.quad(a,b,c,d,{m:T.pane,pl:[.95,1.2],seed:.3}),pt=t=>{const r=reach(Y,t);return[cos(t)*r,Y+sin(t)*r,0];};for(let i=0;i<24;i++)f([0,Y,0],pt(PI*i/24),pt(PI*(i+1)/24),[0,Y+.01,0]);
   const S=P.skin(1).slice(0,12);for(const s of[1,-1])for(let i=1;i<S.length;i++){const a=S[i-1],b=S[i],q=[[s*12.9,a[1],0],[s*a[0],a[1],0],[s*b[0],b[1],0],[s*12.9,b[1],0]];s>0?f(...q):f(q[1],q[0],q[3],q[2]);}return g;};
- // one wing of the gate, hinge at x=0, 12 m wide; a brass quadrant with teeth moves it
+ // one wing of the gate, hinge at x=0, 12 m wide
  o.wing=()=>{const g=new K.Geo(),w=12.1,y0=139.5,h=16.7,bar=(a,b,u=.07,v=.07)=>g.add(K.bar(a,b,u,v,{...E,bevel:.008}));bar([0,y0,0],[0,y0+h,0],.2,.2);bar([w,y0,0],[w,y0+h,0],.16,.16);for(const y of[0,2.4,h-3.2,h])bar([0,y0+y,0],[w,y0+y,0],.18,.16);
   for(let i=1;i<12;i++)bar([w*i/12,y0+2.4,0],[w*i/12,y0+h,0],.05,.06);for(let k=1;k<7;k++)bar([0,y0+2.4+k*1.585,0],[w,y0+2.4+k*1.585,0],.05,.05);
   for(let i=0;i<12;i++){const x=w*(i+.5)/12;g.add(ring([x,y0+1.2,0],.44,.045));g.add(ring([x,y0+h-1.6,0],.44,.045));g.add(ring([x,y0+1.2,0],.2,.03));}return g;};
  o.wingGlass=()=>new K.Geo().quad([0,141.9,0],[12.1,141.9,0],[12.1,156.2,0],[0,156.2,0],{m:T.pane,pl:[1,1.58],seed:.61});
- o.quadrant=()=>J(K.gear(80,.075,.14,8,'cross',{m:T.brass}));
+ // the hand wheel that moves it: upright, on a short shaft at the inner side of the gate post (post at x=0, wheel at x=-.78)
+ o.quadrant=()=>{const g=new K.Geo(),R=W(tr(-.78,0,0),M.ry(PI/2));g.add(K.sweep(K.circle(.95,40).map(q=>[q[0],q[1],0]),K.rect(.10,.09,.03),{m:T.brass,fix:Z,closed:1}),R);for(let i=0;i<6;i++){const a=i/6*TAU;g.add(K.bar([cos(a)*.1,sin(a)*.1,0],[cos(a)*.93,sin(a)*.93,0],.07,.05,{m:T.brass}),R);}g.add(K.tube([[-.92,0,0],[0,0,0]],.10,{m:T.brass,seg:14}));g.add(K.tube([[-1.08,.95,0],[-.78,.95,0]],.05,{m:T.wood,seg:10}));g.add(K.box(.18,.8,.8,{m:T.brass,bevel:.04}),tr(-.32,0,0));return g;};
  // floor: tiled ways on both sides of the pond, stone kerbs, the rim of the pond
  o.floor=()=>{const g=new K.Geo(),l=P.len,q=P.pond,F=139;for(const s of[-1,1]){const a=min(s*4.9,s*8.9),b=max(s*4.9,s*8.9);g.quad([a,F+.02,0],[b,F+.02,0],[b,F+.02,-l],[a,F+.02,-l],{m:T.tile,pl:[.4,.4]});for(const x of[9.0])g.add(K.box(.24,.30,l,{m:T.stone,pl:[1.4,0],bevel:.03}),tr(s*x,F+.06,-l/2));}
   for(const[a,b]of[[0,q.a+1],[q.b-1,l]])g.quad([-4.9,F+.02,-a],[4.9,F+.02,-a],[4.9,F+.02,-b],[-4.9,F+.02,-b],{m:T.tile,pl:[.4,.4]});

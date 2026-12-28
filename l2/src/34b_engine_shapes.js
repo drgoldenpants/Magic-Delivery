@@ -2,19 +2,23 @@
 // ENS: collector for hard-surface things: every edge is broken by a narrow bevel (it catches the light), bolts and rivets are bodies. Vertex: pos3 nrm3 (material, ao, seed, wear)
 // Numbers of the materials: ENS.M. They follow the vertex, so one mesh may hold many of them.
 // Packed as it is made: 20 bytes a vertex (pos 3 floats, normal 10:10:10, material/ao/seed/wear 4 bytes) in blocks that go to the graphics card one by one: millions of corners without long lists
-class ENS{constructor(){this.vb=[];this.ib=[];this.nv=0;this.ni=0;this.m=null;this.seed=.5;this.wear=0;this.ao=1;}
+class ENS{constructor(){this.vb=[];this.ib=[];this.nv=0;this.ni=0;this.m=null;this.seed=.5;this.wear=0;this.ao=1;this.sz=0;}
+ // own width of narrow things (class 1-7: 8 mm doubled each time), so that far away they can fade before they are thinner than a pixel; wear 1 marks what may vanish (bolts, rivets), wear .992 what is kept at .8 pixels at least (rods, thin bars)
+ wd(w){const m=this.m;return clamp(Math.round(Math.log2(w*(m?Math.hypot(m[0],m[1],m[2]):1)/.008))+1,1,7);}
+ small(w,f,k=1){const o=this.sz,q=this.wear;this.sz=this.wd(w);this.wear=k;f();this.sz=o;this.wear=q;return this;}
  get n(){return this.nv;}
  vert(p,n,mat,ao=1,wear=0){if(this.m){p=M.pt(this.m,p);n=V.norm(M.dir(this.m,n));}const Q=ENS.Q,k=this.nv%Q;if(!k){const b=new ArrayBuffer(Q*20);this.vb.push({f:new Float32Array(b),u:new Uint32Array(b)});}const{f,u}=this.vb[this.vb.length-1],o=k*5,t=x=>Math.round(clamp(x,-1,1)*511)&1023,b=x=>Math.round(clamp(x,0,1)*255);
-  f[o]=p[0];f[o+1]=p[1];f[o+2]=p[2];u[o+3]=t(n[0])|t(n[1])<<10|t(n[2])<<20;u[o+4]=(mat|b(ao*this.ao)<<8|b(this.seed-Math.floor(this.seed))<<16|b(max(wear,this.wear))<<24)>>>0;return this.nv++;}
+  f[o]=p[0];f[o+1]=p[1];f[o+2]=p[2];u[o+3]=t(n[0])|t(n[1])<<10|t(n[2])<<20;u[o+4]=(mat|this.sz<<5|b(ao*this.ao)<<8|b(this.seed-Math.floor(this.seed))<<16|b(max(wear,this.wear))<<24)>>>0;return this.nv++;}
  tri(a,b,c){const Q=ENS.Q*3,k=this.ni%Q;if(!k)this.ib.push(new Uint32Array(Q));const d=this.ib[this.ib.length-1];d[k]=a;d[k+1]=b;d[k+2]=c;this.ni+=3;}
  // flat face through 3 or 4 points; it turns itself so that the front looks along n
  face(P,mat,n,ao=1,wear=0){const N=V.norm(V.cross(V.sub(P[1],P[0]),V.sub(P[P.length-1],P[0]))),f=!n||V.dot(N,n)>0,Q=f?N:V.mul(N,-1),k=P.map((p,i)=>this.vert(p,Q,mat,Array.isArray(ao)?ao[i]:ao,wear));for(let i=1;i<P.length-1;i++)f?this.tri(k[0],k[i],k[i+1]):this.tri(k[0],k[i+1],k[i]);return this;}
  at(m,f){const o=this.m;this.m=o?M.mul(o,m):m;f(this);this.m=o;return this;}
  // box with broken edges: c middle, h half sizes, e bevel
- box(mat,c,h,e=.02,edge=mat){e=min(e,h[0]*.45,h[1]*.45,h[2]*.45);const s=[-1,1];
+ box(mat,c,h,e=.02,edge=mat){const[w,w2]=h.map(x=>x*2).sort((a,b)=>a-b);/* a bar, not a plate */return w<.11&&w2<.2&&this.wear<.9?this.small(w,()=>this.box_(mat,c,h,e,edge),.992):this.box_(mat,c,h,e,edge);}
+ box_(mat,c,h,e,edge){e=min(e,h[0]*.45,h[1]*.45,h[2]*.45);const s=[-1,1];
   for(let a=0;a<3;a++)for(const q of s){const b=(a+1)%3,d=(a+2)%3,P=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>{const p=[...c];p[a]+=q*h[a];p[b]+=x*(h[b]-e);p[d]+=y*(h[d]-e);return p;}),n=[0,0,0];n[a]=q;this.face(P,mat,n);}
-  if(e>0)for(let a=0;a<3;a++){const b=(a+1)%3,d=(a+2)%3;for(const x of s)for(const y of s){const p=(l,i,j)=>{const r=[...c];r[a]+=l*(h[a]-e);r[b]+=x*(h[b]-i);r[d]+=y*(h[d]-j);return r;},n=[0,0,0];n[b]=x;n[d]=y;this.face([p(-1,0,e),p(1,0,e),p(1,e,0),p(-1,e,0)],edge,n,1,.6);}}
-  return this;}
+  const z0=this.sz;if(e>0&&this.wear<.9)this.sz=this.wd(e*1.41);if(e>0)for(let a=0;a<3;a++){const b=(a+1)%3,d=(a+2)%3;for(const x of s)for(const y of s){const p=(l,i,j)=>{const r=[...c];r[a]+=l*(h[a]-e);r[b]+=x*(h[b]-i);r[d]+=y*(h[d]-j);return r;},n=[0,0,0];n[b]=x;n[d]=y;this.face([p(-1,0,e),p(1,0,e),p(1,e,0),p(-1,e,0)],edge,n,1,.6);}}
+  this.sz=z0;return this;}
  // bar from A to B, w across, d along "up"
  bar(mat,A,B,w,d,up=[0,1,0],e=.015,edge=mat){const l=V.len(V.sub(B,A)),z=V.mul(V.sub(B,A),1/l);if(abs(V.dot(z,up))>.97)up=abs(z[0])<.9?[1,0,0]:[0,0,1];const x=V.norm(V.cross(up,z)),y=V.cross(z,x);return this.at(M.basis(x,y,z,V.mix(A,B,.5)),s=>s.box(mat,[0,0,0],[w/2,d/2,l/2],e,edge));}
  // turned body about local z: P [[z,r,(mat)],...]; corners sharper than 35 degrees stay hard
@@ -24,7 +28,8 @@ class ENS{constructor(){this.vb=[];this.ib=[];this.nv=0;this.ni=0;this.m=null;th
    for(let s=0;s<seg;s++){const a=o+s*2;this.tri(a,a+2,a+1);this.tri(a+1,a+2,a+3);}}return this;}
  // the same about any axis
  lathe(mat,c,ax,P,seg=32,wear=0){const z=V.norm(ax),x=V.norm(V.cross(abs(z[1])>.9?[1,0,0]:[0,1,0],z));return this.at(M.basis(x,V.cross(z,x),z,c),s=>s.turn(mat,P,seg,[0,0,0],0,TAU,wear));}
- rod(mat,A,B,r,seg=16,e=.03){const l=V.len(V.sub(B,A));return this.lathe(mat,A,V.sub(B,A),[[0,0],[0,r-e],[e,r],[l-e,r],[l,r-e],[l,0]],seg);}
+ rod(mat,A,B,r,seg=16,e=.03){return r<.08&&this.wear<.9?this.small(r*2,()=>this.rod_(mat,A,B,r,seg,e),.992):this.rod_(mat,A,B,r,seg,e);}
+ rod_(mat,A,B,r,seg,e){const l=V.len(V.sub(B,A));return this.lathe(mat,A,V.sub(B,A),[[0,0],[0,r-e],[e,r],[l-e,r],[l,r-e],[l,0]],seg);}
  ball(mat,c,r,seg=24,sq=1){const P=[];for(let i=0;i<=seg/2;i++){const t=PI*i/(seg/2);P.push([-cos(t)*r*sq,sin(t)*r]);}return this.lathe(mat,c,[0,1,0],P,seg);}
  tube(mat,pts,r,seg=12){const n=pts.length,o=this.n;let up=[.13,.95,.21];for(let k=0;k<n;k++){const t=V.norm(V.sub(pts[min(k+1,n-1)],pts[max(k-1,0)]));let x=V.norm(V.cross(up,t));const y=V.cross(t,x);up=y;for(let s=0;s<=seg;s++){const a=s/seg*TAU,d=V.add(V.mul(x,cos(a)),V.mul(y,sin(a)));this.vert(V.mad(pts[k],d,r),d,mat);}}
   for(let k=0;k<n-1;k++)for(let s=0;s<seg;s++){const a=o+k*(seg+1)+s;this.tri(a,a+1,a+seg+1);this.tri(a+1,a+seg+2,a+seg+1);}return this;}
@@ -32,8 +37,10 @@ class ENS{constructor(){this.vb=[];this.ib=[];this.nv=0;this.ni=0;this.m=null;th
  pipe(mat,C,r,o={}){const R=o.R||r*3,P=[C[0]],F=[];for(let i=1;i<C.length-1;i++){const a=V.norm(V.sub(C[i-1],C[i])),b=V.norm(V.sub(C[i+1],C[i]));const p=V.mad(C[i],a,R),q=V.mad(C[i],b,R);F.push([p,V.mul(a,-1)],[q,b]);for(let k=0;k<=8;k++){const t=k/8;P.push(V.add(V.add(V.mul(p,(1-t)**2),V.mul(C[i],2*t*(1-t))),V.mul(q,t*t)));}}P.push(C[C.length-1]);this.tube(mat,P,r,o.seg||14);
   for(const[p,d]of F)this.flange(o.fl??mat,p,d,r);const ev=o.every;if(ev)for(let i=0;i<C.length-1;i++){const l=V.len(V.sub(C[i+1],C[i])),d=V.norm(V.sub(C[i+1],C[i]));for(let x=ev/2;x<l;x+=ev)this.flange(o.fl??mat,V.mad(C[i],d,x),d,r);}return this;}
  flange(mat,p,d,r){const t=r*.16;this.lathe(mat,p,d,[[-t,r],[-t,r*1.38],[-t*.7,r*1.45],[-.012*r,r*1.45],[0,r*1.38],[.012*r,r*1.45],[t*.7,r*1.45],[t,r*1.38],[t,r]],22);return this.boltRing(3,V.mad(p,d,t),d,r*1.24,max(6,min(12,Math.round(r*9))),r*.075);}
- bolt(mat,p,d,r,h=r*1.1){const z=V.norm(d),x=V.norm(V.cross(abs(z[1])>.9?[1,0,0]:[0,1,0],z));return this.at(M.basis(x,V.cross(z,x),z,p),s=>{const a=i=>i*PI/3+s.seed*7,q=(i,R,z)=>[cos(a(i))*R,sin(a(i))*R,z];for(let i=0;i<6;i++){const n=[cos(a(i+.5)),sin(a(i+.5)),0];s.face([q(i,r,0),q(i+1,r,0),q(i+1,r,h*.8),q(i,r,h*.8)],mat,n);s.face([q(i,r,h*.8),q(i+1,r,h*.8),q(i+1,r*.78,h),q(i,r*.78,h)],mat,V.add(n,[0,0,1]),1,.6);s.face([[0,0,h],q(i,r*.78,h),q(i+1,r*.78,h)],mat,[0,0,1]);}});}
- rivet(mat,p,d,r){const z=V.norm(d),x=V.norm(V.cross(abs(z[1])>.9?[1,0,0]:[0,1,0],z));return this.at(M.basis(x,V.cross(z,x),z,p),s=>s.turn(mat,[[0,r],[r*.42,r*.80],[r*.66,0]],6));}
+ bolt(mat,p,d,r,h){return this.small(r*2,()=>this.bolt_(mat,p,d,r,h));}
+ rivet(mat,p,d,r){return this.small(r*2,()=>this.rivet_(mat,p,d,r));}
+ bolt_(mat,p,d,r,h=r*1.1){const z=V.norm(d),x=V.norm(V.cross(abs(z[1])>.9?[1,0,0]:[0,1,0],z));return this.at(M.basis(x,V.cross(z,x),z,p),s=>{const a=i=>i*PI/3+s.seed*7,q=(i,R,z)=>[cos(a(i))*R,sin(a(i))*R,z];for(let i=0;i<6;i++){const n=[cos(a(i+.5)),sin(a(i+.5)),0];s.face([q(i,r,0),q(i+1,r,0),q(i+1,r,h*.8),q(i,r,h*.8)],mat,n);s.face([q(i,r,h*.8),q(i+1,r,h*.8),q(i+1,r*.78,h),q(i,r*.78,h)],mat,V.add(n,[0,0,1]),1,.6);s.face([[0,0,h],q(i,r*.78,h),q(i+1,r*.78,h)],mat,[0,0,1]);}});}
+ rivet_(mat,p,d,r){const z=V.norm(d),x=V.norm(V.cross(abs(z[1])>.9?[1,0,0]:[0,1,0],z));return this.at(M.basis(x,V.cross(z,x),z,p),s=>s.turn(mat,[[0,r],[r*.42,r*.80],[r*.66,0]],6));}
  boltRing(mat,p,d,R,n,r,rv){const z=V.norm(d),x=V.norm(V.cross(abs(z[1])>.9?[1,0,0]:[0,1,0],z)),y=V.cross(z,x);for(let i=0;i<n;i++){const t=(i+.5)/n*TAU;this[rv?'rivet':'bolt'](mat,V.add(p,V.add(V.mul(x,cos(t)*R),V.mul(y,sin(t)*R))),d,r);}return this;}
  rivets(mat,A,B,d,step,r){const l=V.len(V.sub(B,A)),n=max(1,Math.round(l/step));for(let i=0;i<n;i++)this.rivet(mat,V.mix(A,B,(i+.5)/n),d,r);return this;}
  // riveted I-beam from A to B: w flange, h height along up, t thickness
@@ -52,26 +59,32 @@ class ENS{constructor(){this.vb=[];this.ib=[];this.nv=0;this.ni=0;this.m=null;th
   for(let l=0;l<3;l++)g.enableVertexAttribArray(l);g.vertexAttribPointer(0,3,g.FLOAT,false,20,0);g.vertexAttribPointer(1,4,g.INT_2_10_10_10_REV,true,20,12);g.vertexAttribPointer(2,4,g.UNSIGNED_BYTE,false,20,16);g.bindVertexArray(null);
   return{vao,idx,tris:idx/3,draw(){g.bindVertexArray(vao);g.drawElements(g.TRIANGLES,idx,g.UNSIGNED_INT,0);}};}
 }
-ENS.Q=1<<14;ENS.M={brass:0,gun:1,iron:2,steel:3,green:4,redgold:5,brick:6,stone:7,wood:8,lamp:9,window:10,oil:11,copper:12,gilt:13,plate:14,dial:15,slate:16,tile:17,bob:18};
+ENS.Q=1<<14;ENS.M={brass:0,gun:1,iron:2,steel:3,green:4,redgold:5,brick:6,stone:7,wood:8,lamp:9,window:10,oil:11,copper:12,gilt:13,plate:14,dial:15,slate:16,tile:17,bob:18,floor:19};
 
 // ---- wheel q of the train (34a) as a body about local z, tooth 0 on +x
-function engineWheel(q){const S=new ENS(),K=ENS.M,m=q.m,z=q.z,R=q.r,b=q.b,h=b/2,rr=R-ENG.DE*m,rt=max(.32*m,R*.035),ri=rr-rt*1.5,c=min(.05*m+.01,.06),big=q.id==='great';
- const col={brass:[K.brass,big?K.brass:K.gun,K.gilt],green:[K.green,K.green,K.gilt],iron:[K.iron,K.iron,K.steel],steel:[K.steel,K.steel,K.steel],redgold:[K.redgold,K.redgold,K.gilt]}[q.mat],[B,W,L]=col,TE=q.mat==='green'?K.brass:q.mat==='iron'?K.steel:B;S.seed=hash1(z*3.7+R);
+function engineWheel(q){let h=q.b/2;const S=new ENS(),K=ENS.M,m=q.m,z=q.z,R=q.r,b=q.b,rr=R-ENG.DE*m,rt=max(.32*m,R*.035),ri=rr-rt*1.5,c=min(.05*m+.01,.06),big=q.id==='great';
+ const col={brass:[K.brass,big?K.brass:K.gun,K.gilt],green:[K.green,K.green,K.gilt],iron:[K.iron,K.iron,K.steel],steel:[K.steel,K.steel,K.steel],redgold:[K.redgold,K.redgold,K.gilt]}[q.mat],[B,W,L]=col,k0=q.k||0,TE=q.mat==='green'?K.brass:q.mat==='iron'?K.steel:B;S.seed=hash1(z*3.7+R);
  // teeth
  const T=[],nf=big?6:m>.4?5:4;for(let k=0;k<z;k++){const a=k*TAU/z,g=[];for(let i=0;i<=nf;i++){const t=i/nf,ro=mix(z/2-ENG.DE,z/2+ENG.AD-.10,t);g.push([ENG.half(z,ro)+(i===0?.25/z:0),ro*m]);}g.push([ENG.half(z,z/2+ENG.AD-.02)*.8,(z/2+ENG.AD)*m]);
   for(const[w,r]of g)T.push([a-w,r,k]);for(const[w,r]of g.slice().reverse())T.push([a+w,r,k]);}
- const apex=q.apex||0,sc=x=>apex?1-(x+Math.sign(apex)*h*0)/apex:1,n=T.length,lay=[[-h,c],[-h+c,0],[h-c,0],[h,c]];   // bevel wheel: everything shrinks towards the apex
+ const cast=q.style==='bevel'&&q.k,apex=q.apex||0,sc=x=>apex?1-(x+Math.sign(apex)*h*0)/apex:1,n=T.length,lay=[[-h,c],[-h+c,0],[h-c,0],[h,c]];   // bevel wheel: everything shrinks towards the apex
  const zz=apex?(x=>x+Math.sign(apex)*h):(x=>x),Pt=(i,l)=>{const[t,r]=T[(i+n)%n],[x,e]=l,X=zz(x),s=apex?1-X/apex:1,rd=(r-(r>rr+.01?e:0))*s,f=r>rr+.01&&e?1-e/(m*1.2)*.5:1;const k=T[(i+n)%n][2]*TAU/z,tt=k+(t-k)*f;return[cos(tt)*rd,sin(tt)*rd,X];};
  for(let j=0;j<3;j++)for(let i=0;i<n;i++){const A=Pt(i,lay[j]),C=Pt(i+1,lay[j]),E=Pt(i+1,lay[j+1]),F=Pt(i,lay[j+1]),r0=T[i][1],r1=T[(i+1)%n][1],land=r0<rr+.01&&r1<rr+.01,tip=(r0+r1)/2>R+.7*m,o=V.add(A,E);let N=V.cross(V.sub(C,A),V.sub(F,A));if(V.dot(N,[o[0],o[1],0])<0&&(land||tip))N=V.mul(N,-1);
    if(!land&&!tip){const k=T[i][2]*TAU/z,mid=[-sin(k),cos(k),0],sd=V.dot(o,mid)>0?1:-1;if(V.dot(N,mid)*sd<0)N=V.mul(N,-1);}
-   S.face([A,C,E,F],land?W:TE,N,land?.55:[r0,r1,r1,r0].map(r=>mix(.55,1,clamp((r-rr)/(1.6*m)))),land?0:j===1?(tip?.55:.9):1);}
- for(const[l,d]of[[lay[0],-1],[lay[3],1]])for(let i=0;i<n;i++){const A=Pt(i,l),C=Pt(i+1,l),X=A[2],s=apex?1-X/apex:1,q0=p=>{const t=Math.atan2(p[1],p[0]);return[cos(t)*ri*s*1.001,sin(t)*ri*s*1.001,X];};if(T[i][2]!==T[(i+1)%n][2]||1)S.face([A,C,q0(C),q0(A)],T[i][1]<rr+.01&&T[(i+1)%n][1]<rr+.01?W:B,[0,0,d],1,.25);}
+   S.sz=S.wd(j===1?V.len(V.sub(C,A)):c*1.41);S.face([A,C,E,F],land?W:TE,N,land?.55:[r0,r1,r1,r0].map(r=>mix(.55,1,clamp((r-rr)/(1.6*m)))),land?0:j===1?(tip?.55:.9):.95);}S.sz=0;
+ for(const[l,d]of[[lay[0],-1],[lay[3],1]])for(let i=0;i<n;i++){const A=Pt(i,l),C=Pt(i+1,l),X=A[2],s=apex?1-X/apex:1,q0=p=>{const t=Math.atan2(p[1],p[0]);return[cos(t)*ri*s*1.001,sin(t)*ri*s*1.001,X];};if(T[i][2]!==T[(i+1)%n][2]||1)S.face([A,C,q0(C),q0(A)],T[i][1]<rr+.01&&T[(i+1)%n][1]<rr+.01?(cast?TE:W):cast?TE:B,[0,0,d],1,.25);}
  const seg=big?192:R>9?120:R>4?84:56;
- if(q.style==='bevel'){const H=(a,b)=>{const s=1-zz(a)/apex;return[zz(a),b*s];},sg=Math.sign(apex);const P=[H(-h,ri),H(-h,ri*.98),H(h,ri*.98),H(h,ri)];S.turn(B,sg>0?[[zz(-h),0],[zz(-h),ri*(1-zz(-h)/apex)],[zz(-h)-.001,ri*(1-zz(-h)/apex)]]:[[zz(-h),0],[zz(-h),ri*(1-zz(-h)/apex)]],seg);S.turn(B,[[zz(h),ri*(1-zz(h)/apex)],[zz(h),0]],seg);
+ if(q.style==='bevel'&&!cast){const H=(a,b)=>{const s=1-zz(a)/apex;return[zz(a),b*s];},sg=Math.sign(apex);const P=[H(-h,ri),H(-h,ri*.98),H(h,ri*.98),H(h,ri)];S.turn(B,sg>0?[[zz(-h),0],[zz(-h),ri*(1-zz(-h)/apex)],[zz(-h)-.001,ri*(1-zz(-h)/apex)]]:[[zz(-h),0],[zz(-h),ri*(1-zz(-h)/apex)]],seg);S.turn(B,[[zz(h),ri*(1-zz(h)/apex)],[zz(h),0]],seg);
   const lo=min(zz(-h),zz(h)),hi=max(zz(-h),zz(h)),rh=min(R*.45,2.6);S.turn(W,[[lo-1.1,0],[lo-1.1,rh-.1],[lo-1,rh],[hi+.5,rh],[hi+.6,rh-.1],[hi+.6,0]],40);for(const[x,d]of[[lo,-1],[hi,1]]){S.boltRing(K.steel,[0,0,x],[0,0,d],mix(rh,ri*.8,.35),12,min(.16,R*.03));S.turn(L,[[x,ri*.72],[x+d*.05,ri*.71],[x+d*.05,ri*.69],[x,ri*.68]].sort((a,b)=>d>0?0:0),seg);}return S;}
  // rim: band under the teeth, flange inwards on both faces with a gilt line
- const fl=rt*(big?1.25:1.5),ri2=ri-fl,wt=h*.34;S.turn(B,[[h-c,ri+.001],[h-.01,ri],[h,ri-c],[h,ri2+c],[h-c,ri2],[wt,ri2],[wt,ri2],[-wt,ri2],[-h+c,ri2],[-h,ri2+c],[-h,ri-c],[-h+.01,ri]].reverse(),seg);
- for(const d of[-1,1]){const x=d*(h+.004),P=[[x,ri-fl*.18],[x+d*.02,ri-fl*.20],[x+d*.02,ri-fl*.30],[x,ri-fl*.32]];S.turn(L,d>0?P.reverse():P,seg);S.boltRing(K.steel,[0,0,d*h],[0,0,d],ri-fl*.62,big?z*2:Math.round(ri*TAU/max(.55,m*1.5)),big?.13:max(.03,m*.12));}
+ const fl=rt*(big?1.25:1.5)+(cast?R*.05:0),ri2=ri-fl;
+ if(cast){// a great bevel wheel seen from its broad side: bright band under the teeth, two raised rings, a green ring full of bolts, open arms sunk behind it (the teeth lie on a cone towards -z)
+  const a=zz(-h),s=1-a/apex,ring=(m,x,y,t)=>S.turn(m,[[-.02,x],[t-.05,x],[t,x+.05],[t,y-.05],[t-.05,y],[-.02,y]].reverse(),seg),u=(ri-ri2);
+  S.turn(TE,[[0,ri+.001],[0,ri-u*.34]].reverse(),seg);S.turn(B,[[0,ri-u*.34],[0,ri2+.06],[-.06,ri2],[-1.05,ri2],[a,ri*s-u*.6],[a,ri*s+.001]].reverse(),seg);
+  ring(L,ri-u*.44,ri-u*.32,.13);ring(L,ri2+.05,ri2+u*.13,.10);S.boltRing(K.steel,[0,0,0],[0,0,1],ri-u*.66,k0*4,.17);S.boltRing(K.steel,[0,0,0],[0,0,1],ri-u*.16,z,.07);
+  S.m=M.tr(0,0,-.62);h=.62;}
+ const wt=h*.34;if(!cast)S.turn(B,[[h-c,ri+.001],[h-.01,ri],[h,ri-c],[h,ri2+c],[h-c,ri2],[wt,ri2],[wt,ri2],[-wt,ri2],[-h+c,ri2],[-h,ri2+c],[-h,ri-c],[-h+.01,ri]].reverse(),seg);
+ if(!cast)for(const d of[-1,1]){const x=d*(h+.004),P=[[x,ri-fl*.18],[x+d*.02,ri-fl*.20],[x+d*.02,ri-fl*.30],[x,ri-fl*.32]];S.turn(L,d>0?P.reverse():P,seg);S.boltRing(K.steel,[0,0,d*h],[0,0,d],ri-fl*.62,big?z*2:Math.round(ri*TAU/max(.55,m*1.5)),big?.13:max(.03,m*.12));}
  const rb=big?5.2:min(R*.24,3.2),hb=h*1.45+.12;
  // hub: collar, cap, keyed ring of bolts
  S.turn(W,[[-hb,0],[-hb,rb*.62],[-hb+.06,rb*.66],[-h*1.05,rb*.70],[-h*.98,rb*.95],[-h*.94,rb],[h*.94,rb],[h*.98,rb*.95],[h*1.05,rb*.70],[hb-.06,rb*.66],[hb,rb*.62],[hb,0]],big?64:40);

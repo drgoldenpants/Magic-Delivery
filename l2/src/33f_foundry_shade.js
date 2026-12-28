@@ -35,7 +35,7 @@ void main(){int m=int(vM+.5);vec3 e0=uEye-vP;float d=length(e0);vec3 v=e0/d,n=no
  if(m==8){vec4 A=nz(vP*vec3(.9,.9,.9)+q);float sc=smoothstep(.42,.70,A.b*.55+N3.r*.45),h=q*(1.-.42*sc)-.16*pow(1.-abs(dot(g,v)),2.)-.08*(1.-smoothstep(0.,.1,ed))*step(S.x,30.);em=hot(max(h,0.))*step(.02,h)*.8;al=vec3(.055,.05,.05)+.04*N2.b;ro=.85;n=normalize(n+(N3.xyz-.5)*.35);}
  else if(m==4){ // panes: old glass in small lights, sooty, some broken or boarded
   vec2 c=vec2(S.x<9.?.957:1.,1.06),id=floor(p/c);float r=hh(id+floor(vP.xz*.09)*7.),r2=hh(id*1.7+3.+floor(vP.zy*.11));float soot=smoothstep(.75,.15,N1.b)*.5+.35*smoothstep(.5,.8,N2.b)+.25*(1.-smoothstep(0.,.25,min(min(fract(p.x/c.x),1.-fract(p.x/c.x))*c.x,min(fract(p.y/c.y),1.-fract(p.y/c.y))*c.y)));
-  float sky=smoothstep(0.,24.,vP.y);vec3 b=mix(vec3(.13,.23,.46),vec3(.10,.25,.66),sky)*(1.15+.5*(r-.5));b*=1.-.75*clamp(soot,0.,1.);b*=.8+.4*nz(vec3(p*.05,.4)).b;if(r2>.955)b=vec3(.20,.42,.95)*1.5;if(r2<.04){oC=vec4(vec3(.012,.012,.013),1.);return;}
+  float sky=smoothstep(0.,24.,vP.y);vec3 b=mix(vec3(.13,.23,.46),vec3(.10,.25,.66),sky)*(1.15+.5*(r-.5));b*=1.-.75*clamp(soot,0.,1.);b*=.8+.4*nz(vec3(p*.05,.4)).b;if(r2<.04){oC=vec4(vec3(.012,.012,.013),1.);return;}
   em=b*1.15;al=vec3(.02);ro=.16+.3*soot;n=normalize(n+vec3(N2.b-.5,N2.r-.5,N3.b-.5)*.05);}
  else if(m==17){em=vec3(9.,4.4,1.25)*(.6+.4*pow(max(dot(g,v),0.),.5));al=vec3(.2);}
  else if(m==3||m==14){float st=m==14?1.:0.;vec2 z=m==14?vec2(1.1,.55):vec2(.27,.09);vec2 b=p/z;b.x+=.5*mod(floor(b.y),2.);vec2 id=floor(b),f=fract(b);float r=hh(id),r3=hh(id+91.),k=smoothstep(z.y*1.1,z.y*.22,px);vec2 e=min(f,1.-f)*z;float jo=smoothstep(.004,.016+st*.01,min(e.x,e.y));
