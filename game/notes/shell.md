@@ -44,8 +44,17 @@ At a parting both ways are held ready; a right tap one picture before B still le
     node tools/game/shell_join.mjs <folder> hhhhh          joins (1 min); hmhmm slowtime: with misses and slow time before every join
     node tools/game/shell_check.mjs <folder>               22 checks of the page round the picture; 1/2 and 2/2 behind it for the halves (1 min each)
     node tools/game/shell_play.mjs [ten|miss|spam|slow] [pictures]   the real stage with real presses, long ways skipped; computer, upright, lying
+    node tools/game/shell_whole.mjs [Mbit/s] [upright|pc]  a whole flight in real time, nothing skipped (4 min)
     node tools/game/shell_coarse.mjs                       writes tracks/coarse.json (only used where a real track is missing)
 `#debug`: `MD.to(V)`, `MD.jump(clip, picture)`, `MD.set({found, left, chow, slow})`, `MD.tapThing()`, `MD.tap(x, y)`, `MD.slowTime()`, `MD.ellipses()`, and `MD.clip .pic .V .id .left .found .chow .slows .slow .view .thing .joins .loaded .sound`. `MD.wrongLengths` and a line on the picture tell when a file has another number of pictures than `n`. `#debug-ellipses` shows what counts from the start.
+
+## Whole flights of version 2, nothing skipped (Chromium, `shell_whole.mjs`)
+| | flight begins after Start | waits | twice loaded | most in memory | flight |
+|---|---|---|---|---|---|
+| upright phone, 5 Mbit/s, small set (home and start_loop large) | 14.5 s | none | nothing | 69 MB | 185.4 s, the film's length |
+| computer 1280x720, no limit | 0.5 s | none | nothing | 129 MB | 185.1 s |
+
+No picture stood longer than 70 ms, the sound was at most 0.06 s from the picture (by the clocks). One flight each, before there were any acts.
 
 ## Whole plays on a slow line (measured with version 1; emulated phone in Chromium, 5 Mbit/s, `test_line.mjs 5 h,m,hf,hf,hf,hf`, 28 December)
 
@@ -56,9 +65,9 @@ At a parting both ways are held ready; a right tap one picture before B still le
 ## Not tested
 - Safari and the iPhone: nothing. Written for it: muted, playsinline, elements used again, the first picture asked for by a tiny seek or play() if it does not come, play() inside the tap if autoplay is refused, film taken up again if the system stops it, sound type "playback" so that the ring switch does not silence it. Look first at: the joins, the start in low power mode, sound after a phone call.
 - A load without a byte for 12 s is begun again: not tested.
-- Real full screen on a phone. Whole flights without a skip in version 2.
+- Real full screen on a phone.
 - Firefox. The frame of claude.ai (local storage, sound, full screen there). Real phones' memory.
 - Nobody has heard the sound or watched the motion. Sound against picture was measured in Chromium by the clocks only: under 0.04 s apart in the samples taken.
 
 ## For publishing
-media/ is 79 MB and one publish takes 64 MiB: send it in two.
+media/ is 129 MB and media_s/ 61 MB (28 December), one publish takes 64 MiB: send them in four or more parts.
