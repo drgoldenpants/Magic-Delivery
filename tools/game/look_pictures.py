@@ -112,3 +112,15 @@ icon('i_full','<path d="M9 18V9h9M30 9h9v9M39 30v9h-9M18 39H9v-9"/>')
 # --- the night round the picture: small, dim, standing still
 r=rng(5);s=''.join(f'<circle cx="{420*r():.0f}" cy="{420*r():.0f}" r="{.6+1.1*r()**2:.1f}" fill="{["#fbf3e0","#ffd98a","#b9c4ff"][int(r()*3)]}" opacity="{.18+.42*r()**2:.2f}"/>' for _ in range(46))
 open(f'{OUT}/night.svg','w').write(f'<svg {NS} viewBox="0 0 420 420" width="420" height="420">{s}</svg>')
+# --- version 2: the star, the pocket watch
+def out(name,vb,body,w=0):
+    x,y=map(int,vb.split()[2:]);open(f'{OUT}/{name}.svg','w').write(f'<svg {NS} viewBox="{vb}" width="{x*(w or 3)}" height="{y*(w or 3)}">{body}</svg>')
+P=[(20+(17.5 if k%2==0 else 8)*math.sin(math.pi*k/5),21.5-(17.5 if k%2==0 else 8)*math.cos(math.pi*k/5)) for k in range(10)]
+pt=lambda q:' '.join(f'{x:.1f},{y:.1f}' for x,y in q)
+fac=''.join(f'<polygon points="20,21.500 {pt([P[k],P[(k+1)%10]])}" fill="{"#d8922b" if k%2==0 else "#ffd873"}"/>' for k in range(10))
+out('star','0 0 40 42',f'<polygon points="{pt(P)}" fill="#f3b63f" stroke="#7a4714" stroke-width="3" stroke-linejoin="round"/>{fac}<polygon points="{pt(P)}" fill="none" stroke="#fff0bd" stroke-opacity=".55" stroke-width=".8" stroke-linejoin="round"/>')
+tick=''.join(f'<path d="M50 {29 if k%3 else 28}v{3 if k%3 else 6}" stroke="#33211a" stroke-width="{1.6 if k%3 else 2.8}" stroke-linecap="round" transform="rotate({k*30} 50 57)"/>' for k in range(12))
+out('watch','0 0 100 100',f'''<circle cx="50" cy="10" r="7" fill="none" stroke="#a8691f" stroke-width="4"/><path d="M44 14h12v9H44z" fill="#cd8527" stroke="#7a4714" stroke-width="1.500"/><path d="M47 14v9M50 14v9M53 14v9" stroke="#7a4714" stroke-width="1"/>
+<circle cx="50" cy="57" r="38" fill="#cd8527" stroke="#7a4714" stroke-width="2"/><path d="M17 57a33 33 0 0 1 33-33" transform="rotate(8 50 57)" fill="none" stroke="#ffe7a6" stroke-width="4" stroke-linecap="round"/>
+<circle cx="50" cy="57" r="31" fill="#fbf3e0" stroke="#7a4714" stroke-width="1.500"/><path d="M50 57V26A31 31 0 0 1 80.500 51.500Z" fill="#b8202a" fill-opacity=".2"/>{tick}
+<path d="M50 60V37" stroke="#24305f" stroke-width="4" stroke-linecap="round"/><path d="M47 58.500L66 50.500" stroke="#24305f" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="57" r="3.800" fill="#b8202a"/>''',2)
