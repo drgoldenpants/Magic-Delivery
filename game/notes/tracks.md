@@ -93,3 +93,9 @@ Masks: `STEP=2` needs a mask for every second picture (`FINE=3`); `COARSE=<folde
 The moon, upright: only taps before 4046 bring her act, so the window goes to the moon from 3965 on; she is out of it from about 3972 to 4036, the moon is in it from 3996 (1.7 s before B without a break). At 3780-3800 half of the disc is seen beside her.
 
 Windows made by hand with `tools/game/pan_act.py` stand in `HAND` in `tracks_pan.py`; they, and every clip there are no masks for, are carried over from the `pan.json` that is there.
+
+## Weight, and faulty masks
+
+Phones load the whole folder at the start: it may hold 1.2 MB, it holds about 1.0. So: glow, wave, balloons and driver every 2nd picture, the others every 4th (`FAST`); outlines may leave the thing by 1.4 px of 960 (`EPS`); a small piece that a box fits is a leaning box (`SMALL`); the ellipses, only for the middle, every 8th picture. `other.json` (it names the thing hit by a wrong press) goes through `tracks_light.py`.
+
+Now and then, above all in the first picture of a job of `tracks_mask.cjs`, the scene gets into the mask of the rider and cuts holes into the outlines (1040 and 1114 of the shining flower). `python3 tools/game/tracks_mend.py <folder of masks>` finds and mends them; run it before `tracks_outline.py` and `tracks_pan.py`.
