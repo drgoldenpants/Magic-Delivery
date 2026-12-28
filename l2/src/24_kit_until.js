@@ -1,3 +1,0 @@
-// Until the kit's own shader is joined with the core (look helper): shapes of the kit are drawn with the simple materials of the core. Delete this file with the join
-if(!L2.mesh14){const old=L2.mesh,names=Object.entries(KIT.M),to={rust:'copper',glass:'slate',hot:'hot',enamel:'linen',plaster:'stone',gold:'brass',rope:'wood',lamp:'glasslit',lampglass:'glasslit',pane:'water',tar:'slate',tile:'copper'};L2.mesh14=1;
-L2.mesh=g=>{if(!(g instanceof KIT.Geo))return old(g);const v=[];for(let i=0;i<g.v.length;i+=14){const q=g.v,id=names.find(e=>e[1]===Math.round(q[i+10]))[0];v.push(q[i],q[i+1],q[i+2],q[i+3],q[i+4],q[i+5],q[i+6],q[i+7],L2.M[to[id]||id]??0,((q[i+13]%1)+1)%1);}return old({v,i:g.i});};}
