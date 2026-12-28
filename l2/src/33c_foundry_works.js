@@ -54,16 +54,18 @@ F3.works=()=>{const m=FM,L=[],R=rng(733),add=V.add;
   L.push({b:l,id:'ladle'});
   // falling metal: a jet that gets thinner as it gets faster, and the pit it falls into
   const j=new FB(),p0=F3.lip(),d=F3.pour,N=26,k=14;for(let i=0;i<=N;i++){const o=F3.jet(i/N);for(let a=0;a<=k;a++){const e=a/k*TAU,n=[cos(e)*d[2]+0,0,-cos(e)*d[0]],q=V.norm(add(V.mul([d[2],0,-d[0]],cos(e)),V.mul(o.u,sin(e))));j.vert(V.mad(o.p,q,o.r),q,[o.l,e,1e3,TAU],m.stream,.98);if(i&&a<k){const g=j.n-1;j.i.push(g-k-1,g,g+1,g-k-1,g+1,g-k);}}}L.push({b:j,id:'jet'});
-  const pt=F3.jet(1).p,t=new FB();t.lathe([pt[0],0,pt[2]],[0,1,0],[[2.3,0],[2.2,2.5],[1.75,2.5],[1.7,2.05],[0,2.1]],36,[m.rust,m.plate,m.fire,m.stream],{q:.9});for(const v of[.4,1.4,2.2])t.lathe([pt[0],v,pt[2]],[0,1,0],[[2.2,-.12],[2.42,-.12],[2.42,.12],[2.2,.12]],36,m.plate);for(let i=0;i<4;i++)t.lathe([pt[0]+(i<2?-1.5:1.5),.35,pt[2]+(i&1?2.2:-2.2)],[0,0,1],[[0,-.12],[.42,-.12],[.42,.12],[0,.12]],18,m.steel);for(const e of[-2.2,2.2])t.bar([pt[0]+7,.06,pt[2]+e],[pt[0]-4,.06,pt[2]+e],.12,.12,m.steel,{up:[0,1,0]});L.push({b:t,id:'pit'});}
+  const pt=F3.jet(1).p,t=new FB();t.lathe([pt[0],0,pt[2]],[0,1,0],[[2.3,0],[2.2,2.5],[1.75,2.5],[1.7,2.05],[0,2.1]],36,[m.rust,m.plate,m.fire,m.stream],{q:.9});for(const v of[.4,1.4,2.2])t.lathe([pt[0],v,pt[2]],[0,1,0],[[2.2,-.12],[2.42,-.12],[2.42,.12],[2.2,.12]],36,m.plate);for(let i=0;i<4;i++)t.lathe([pt[0]+(i<2?-1.5:1.5),.35,pt[2]+(i&1?2.2:-2.2)],[1,0,0],[[0,-.12],[.42,-.12],[.42,.12],[0,.12]],18,m.steel);for(const e of[-2.2,2.2]){const q=new FB();q.bar([pt[0]+e*.68,.06,-214],[pt[0]+e*.68,.06,-268],.12,.12,m.steel,{up:[0,1,0]});L.push({b:q,id:'pitrail'});}L.push({b:t,id:'pit'});}
  return L;};
 const C_=F3.COL-1.6;
 // ladle: place and turn at picture n; the tip of the lip, direction of the pouring, way of the jet (t 0..1)
 F3.pour=V.norm([.72,0,.69]);
+// how far along the hall the crane stands (L2.THINGS.ladle; starts and stops softly)
+F3.ls=n=>{let a=0;for(let i=-3;i<=3;i++){const p=L2.thing('ladle',n+i*8);a-=M.pt(F3.HI,p.p||p)[2]/7;}return a;};
 F3.tilt=n=>{const[a,b,c,d]=F3.POUR;return F3.LAD.tilt*(sstep(a,b,n)-sstep(c,d,n));};
-F3.ladM=(n,tilt=F3.tilt(n))=>{const D=F3.LAD,w=.010*sin(n/30*TAU/5.6),yaw=Math.atan2(F3.pour[0],F3.pour[2]);const H=F3.RAIL+4-D.y;return M.mul(M.tr(D.x,D.y+H,-D.s),M.mul(M.rz(w),M.mul(M.tr(0,-H,0),M.mul(M.ry(yaw),M.mul(M.sc(D.k,D.k,D.k),M.rx(tilt))))));};
+F3.ladM=(n,tilt=F3.tilt(n))=>{const D=F3.LAD,w=.010*sin(n/30*TAU/5.6),yaw=Math.atan2(F3.pour[0],F3.pour[2]);const H=F3.RAIL+4-D.y;return M.mul(M.tr(D.x,D.y+H,-F3.ls(n)),M.mul(M.rz(w),M.mul(M.tr(0,-H,0),M.mul(M.ry(yaw),M.mul(M.sc(D.k,D.k,D.k),M.rx(tilt))))));};
 // the metal in the ladle: always level, also when the ladle is tipped; at full tilt it stands at the lip
 F3.bath=n=>{const l=new FB(),T=F3.tilt(n),K=40,P=[],c=cos(T),s=sin(T),Y=mix(-.62,-1.29,(T/F3.LAD.tilt)**2)*c,W=p=>p[1]*c-p[2]*s;for(let i=0;i<K;i++){const a=i/K*TAU,p0=[sin(a)*1.15,-1.7,cos(a)*1.15],p1=[sin(a)*1.47,1.5,cos(a)*1.47],t=clamp((Y-W(p0))/(W(p1)-W(p0)));P.push(V.mix(p0,p1,t));}const o=P.reduce((q,p)=>V.add(q,V.mul(p,1/K)),[0,0,0]),u=[0,c,-s],k=l.n;l.vert(o,u,[0,0,9,9],FM.stream,.97);P.forEach(p=>l.vert(p,u,[p[0],p[2],9,9],FM.stream,.97));for(let i=0;i<K;i++)l.i.push(k,k+1+i,k+1+(i+1)%K);return l;};
 F3.lip=(n=0)=>M.pt(F3.ladM(n,F3.LAD.tilt),[0,1.46,2.3]);
 // how far the jet reaches at picture n: from, to (metres of its way): its head falls first, at the end its tail
 F3.cut=n=>{const f=a=>{const t=max(0,n-a)/30;return .6*t+4.905*t*t;};return[f(F3.POUR[2]),f(F3.POUR[1])];};
-F3.jet=t=>{const p=F3.lip(),d=F3.pour,H=p[1]-2.0,T=sqrt(2*H/9.81),q=t*T*.98,vx=1.15,vy=9.81*q,v=Math.hypot(vx,vy),u=V.norm([d[0]*vy,vx,d[2]*vy]);return{p:[p[0]+d[0]*vx*q,p[1]-.5*9.81*q*q+.02,p[2]+d[2]*vx*q],u,r:.40*Math.pow(1.6/(1.6+v),.38),l:vx*q+.5*9.81*q*q};};
+F3.jet=(t,n=0)=>{const p=F3.lip(n),d=F3.pour,H=p[1]-2.0,T=sqrt(2*H/9.81),q=t*T*.98,vx=1.15,vy=9.81*q,v=Math.hypot(vx,vy),u=V.norm([d[0]*vy,vx,d[2]*vy]);return{p:[p[0]+d[0]*vx*q,p[1]-.5*9.81*q*q+.02,p[2]+d[2]*vx*q],u,r:.40*Math.pow(1.6/(1.6+v),.38),l:vx*q+.5*9.81*q*q};};

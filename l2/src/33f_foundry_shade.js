@@ -12,9 +12,10 @@ float ggx(float nh,float a){float d=nh*nh*(a*a-1.)+1.;return a*a/(3.1416*d*d);}
 vec3 melt(vec2 u,float v,float w,float sp,float heat){float t=uT*sp;vec2 c=vec2(u.x,v*w*.5),f=vec2(c.x-t,c.y);float wa=n1(vec3(f*.045,.2+uT*.01))-.5,wb=n1(vec3(f.yx*.06+.3,uT*.012))-.5;vec2 k=f*.115+vec2(wb*.16,wa*.22);
  vec4 A=nz(vec3(k.x*.62,k.y,.13+uT*.008)),B=nz(vec3(k*2.3+.31,.4-uT*.010)),C=nz(vec3(k*5.7+.17,.7));
  float cell=A.r*.62+B.r*.38,open_=smoothstep(.60,.36,cell+.10*(C.b-.5)),fold=1.-smoothstep(.015,.075,abs(A.b*.6+B.b*.4-.5+.10*(C.g-.5)));
- float h=heat*(.52+.36*open_)+.20*fold*(.35+.65*open_)-.08*C.r*(1.-open_);
- float raft=smoothstep(.505,.565,n1(vec3(f*vec2(.034,.075),.9))*.72+.28*B.b+.10*smoothstep(.3,.8,abs(v)));h=mix(h,.17+.10*C.b+.36*fold,raft*.94);
- float e=abs(v)+.34*(n1(vec3(c.x*.10-t*.012,sign(v)*.3+.4,.7))-.5),cr=smoothstep(.70,.90,e);vec4 K=nz(vec3((c.x-t*.05)*.20,c.y*.20,.11));h=mix(h,.10+.40*(1.-smoothstep(.015,.10,abs(K.r-.50+.1*(C.b-.5)))),cr);return hot(h)*.72;}
+ float av=abs(v+.30*wa),core=1.-smoothstep(.12,.78,av);float h=heat*(.44+.30*open_*core+.14*core)+.17*fold*(.25+.75*open_)*(.4+.6*core)-.10*C.r*(1.-open_);
+ // rafts of crust, long the way it flows, thicker towards the banks
+ float raft=smoothstep(.50,.555,n1(vec3(f*vec2(.022,.085),.9))*.66+.34*B.b+.15*smoothstep(.25,.85,av));h=mix(h,.15+.10*C.b+.40*fold,raft*.95);
+ float e=abs(v)+.42*(n1(vec3(c.x*.10-t*.012,sign(v)*.3+.4,.7))-.5),cr=smoothstep(.56,.74,e);vec4 K=nz(vec3((c.x-t*.05)*.20,c.y*.20,.11));h=mix(h,.08+.42*(1.-smoothstep(.015,.085,abs(K.r-.50+.1*(C.b-.5)))),cr);return hot(h)*.8;}
 // rivets along the edges of a panel p of size S: height field -> bend of the normal (x,y), shade
 vec3 rivets(vec2 p,vec2 S,float gap,float r,float px){vec3 o=vec3(0.,0.,1.);float k=smoothstep(r*1.6,r*.45,px);if(k<=0.||min(S.x,S.y)<.16)return o;vec2 e=min(p,S-p);float d0=min(gap*.36,min(S.x,S.y)*.22);
  for(int i=0;i<2;i++){float L=i==0?S.x:S.y,a=i==0?p.x:p.y,b=i==0?e.y:e.x;if(L<gap*1.6||(i==0?S.y:S.x)<.2)continue;float m=max(1.,floor((L-2.*d0)/gap+.5)),g=(L-2.*d0)/m,q=(clamp(floor((a-d0)/g+.5),0.,m))*g+d0;vec2 c=vec2(a-q,b-d0);float l=length(c)/r;if(l<1.){float s=(i==0?(p.y>S.y*.5?-1.:1.):(p.x>S.x*.5?-1.:1.));vec2 n=c/r;n=i==0?vec2(n.x,n.y*s):vec2(n.y*s,n.x);o.xy=n*k*1.1;o.z=1.;}else o.z=min(o.z,1.-.55*k*smoothstep(1.7,1.,l));}return o;}
@@ -49,8 +50,8 @@ void main(){int m=int(vM+.5);vec3 e0=uEye-vP;float d=length(e0);vec3 v=e0/d,n=no
  else{ // iron in its coats, steel, brass, copper
   vec3 base;float dirt=smoothstep(.35,.72,streak*.45+N1.b*.35+N2.b*.25);
   if(m==1){base=vec3(.050,.054,.062);ro=.46;me=.35;}else if(m==2){base=mix(vec3(.17,.075,.040),vec3(.085,.052,.042),N2.b*1.2);ro=.86;me=.1;}else if(m==16){base=mix(vec3(.034,.062,.072),vec3(.044,.078,.086),q);ro=.36;me=.1;}
-  else if(m==7){base=vec3(.56,.55,.53);ro=.24;me=1.;}else if(m==9){base=vec3(.80,.54,.21);ro=.27;me=1.;}else if(m==18){base=mix(vec3(.78,.36,.22),vec3(.20,.36,.30),smoothstep(.55,.72,N1.b*.5+N2.b*.5)*.8);ro=.34;me=mix(1.,.2,smoothstep(.55,.72,N1.b*.5+N2.b*.5));}else base=vec3(.1);
-  vec3 rust=mix(vec3(.20,.085,.040),vec3(.10,.055,.040),N3.b);float ru=(m==1?.75:m==16?.45:.18)*smoothstep(.52,.70,N2.b*.55+streak*.5+.12*(N3.b-.5));base=mix(base,rust,ru);ro=mix(ro,.88,ru);me*=1.-ru;
+  else if(m==7){base=vec3(.56,.55,.53);ro=.24;me=1.;}else if(m==9){base=vec3(.80,.54,.21);ro=.27;me=1.;}else if(m==18){base=mix(vec3(.78,.36,.22),vec3(.20,.36,.30),smoothstep(.55,.72,N1.b*.5+N2.b*.5)*.8);ro=.34;me=mix(1.,.2,smoothstep(.55,.72,N1.b*.5+N2.b*.5));}else if(m==21){base=vec3(.74,.66,.50);ro=.22;me=0.;em=vec3(.40,.27,.12);}else base=vec3(.1);
+  vec3 rust=mix(vec3(.20,.085,.040),vec3(.10,.055,.040),N3.b);float ru=(m==1?.75:m==16?.45:.18)*smoothstep(.52,.70,N2.b*.55+streak*.5+.12*(N3.b-.5));if(m==21)ru=0.;base=mix(base,rust,ru);ro=mix(ro,.88,ru);me*=1.-ru;
   float w=wear*(m==1||m==16?1.:.4);base=mix(base,vec3(.46,.42,.38),w*.8);me=mix(me,1.,w*.8);ro=mix(ro,.30,w*.8);
   float du=clamp(g.y,0.,1.)*.6+.30*dirt;al=mix(base,vec3(.075,.062,.052),du*(m==7||m==9?.35:.62));ro=mix(ro,.9,du*.5);me*=1.-.6*du;
   vec3 rv=m==7||m==9?vec3(0.,0.,1.):rivets(p,S,S.x>9.||S.y>9.?.30:.24,S.x>3.||S.y>3.?.034:.024,px);n=normalize(n+T*rv.x+B*rv.y+(N3.xyz-.5)*(m==7||m==9?.04:.10)*smoothstep(.05,.01,px));ao=rv.z;}

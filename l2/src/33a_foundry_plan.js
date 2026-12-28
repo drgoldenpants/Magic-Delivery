@@ -14,15 +14,15 @@ const F3={
 {const H=L2.HALL;F3.HM=M.basis([H.r[0],0,H.r[1]],[0,1,0],[-H.d[0],0,-H.d[1]],[H.o[0],H.floor,H.o[1]]);}F3.HI=M.invRigid(F3.HM);
 const FP=(x,y,s)=>[x,y,-s];
 // materials
-const FM={plate:1,rust:2,brick:3,pane:4,sand:5,deck:6,steel:7,hot:8,brass:9,sheet:10,fire:11,chain:12,glass:13,stone:14,river:15,coat:16,lamp:17,copper:18};
+const FM={plate:1,rust:2,brick:3,pane:4,sand:5,deck:6,steel:7,hot:8,brass:9,sheet:10,fire:11,chain:12,glass:13,stone:14,river:15,coat:16,lamp:17,copper:18,enamel:21};
 // colour (reflected share of light) for the light volume
-F3.ALB={1:[.10,.10,.11],2:[.16,.10,.07],3:[.24,.13,.09],4:[.03,.04,.05],5:[.26,.19,.14],6:[.12,.11,.11],7:[.4,.38,.36],8:[.1,.1,.1],9:[.4,.28,.12],10:[.13,.13,.15],11:[.3,.2,.13],12:[.08,.08,.08],13:[.05,.05,.06],14:[.25,.23,.21],15:[.1,.05,.03],16:[.07,.10,.12],17:[.3,.3,.3],18:[.35,.18,.11]};
+F3.ALB={1:[.10,.10,.11],2:[.16,.10,.07],3:[.24,.13,.09],4:[.03,.04,.05],5:[.26,.19,.14],6:[.12,.11,.11],7:[.4,.38,.36],8:[.1,.1,.1],9:[.4,.28,.12],10:[.13,.13,.15],11:[.3,.2,.13],12:[.08,.08,.08],13:[.05,.05,.06],14:[.25,.23,.21],15:[.1,.05,.03],16:[.07,.10,.12],17:[.3,.3,.3],18:[.35,.18,.11],21:[.6,.55,.45]};
 // light of hot metal, t = 0 dull .. 1 white hot; the same in the shaders
 F3.hot=t=>[14*Math.pow(t,1.6),6.6*Math.pow(t,2.9),1.9*Math.pow(t,5)];
 F3.BLUE=[.30,.62,1.45];                             // light of the windows
 // what glows in the light volume: material -> light it gives off (t is the last number of the vertex for hot things)
 F3.GAIN=5.5;                                       // the light the fire throws is stronger than the metal looks: else the picture would burn out
-F3.EMIT=(m,t)=>m===8||m===20?V.mul(F3.hot(t),F3.GAIN*(t>.5?1:.6)):m===15?V.mul(F3.hot(.64),F3.GAIN*.8):m===19?V.mul(F3.hot(.85),F3.GAIN*.6):m===4?F3.BLUE:m===17?[60,28,9]:[0,0,0];
+F3.EMIT=(m,t)=>m===8||m===20?V.mul(F3.hot(t),F3.GAIN*(t>.5?1:.6)):m===15?V.mul(F3.hot(.64),F3.GAIN*.8):m===19?V.mul(F3.hot(.85),F3.GAIN*.6):m===4?F3.BLUE:m===17?[60,28,9]:m===21?[3,2,1]:[0,0,0];
 
 // builder. A vertex: place 3, normal 3, panel 4 (where on its panel in metres, size of the panel), material, own number 0..1 (hot things: heat)
 class FB{constructor(){this.v=[];this.i=[];this.R=rng(97);}
