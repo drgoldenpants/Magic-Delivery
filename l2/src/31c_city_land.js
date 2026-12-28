@@ -21,7 +21,7 @@ const LAND=(()=>{const o={Y:4,from:1540,to:5400},w1=(t,s)=>Math.sin(t*.0041+s)*.
  o.town=(x,z)=>{const i=floor(x/Q),j=floor(z/Q);let b=null,L=[];for(let a=-2;a<=2;a++)for(let c=-2;c<=2;c++){const q=key(i+a,j+c),d=Math.hypot(x-q.c[0],z-q.c[1]);L.push([d,q]);if(!b||d<b[0])b=[d,q];}let e=1e9;for(const[d,q]of L)if(q!==b[1])e=min(e,(d*d-b[0]*b[0])/(2*Math.hypot(q.c[0]-b[1].c[0],q.c[1]-b[1].c[1])));return{...b[1],d:b[0],e};};
  o.key=key;o.Q=Q;return o;})();
 // where everything stands: made once
-LAND.plan=()=>{if(LAND.P_)return LAND.P_;const R=rng(4711),P=LAND.P_={houses:[],big:[],smoke:[],lots:[],trees:[],squares:[]},Q=LAND.Q,rail=(x,z)=>min(...LAND.RAILS.map(r=>LAND.seg(r,x,z)));
+LAND.plan=()=>{if(LAND.P_)return LAND.P_;const R=rng(4711),P=LAND.P_={houses:[],big:[],smoke:[],lots:[],trees:[],squares:[],tall:[]/* the seven, drawn here: they come up while the sea of mist sinks, 3200-3520 */},Q=LAND.Q,rail=(x,z)=>min(...LAND.RAILS.map(r=>LAND.seg(r,x,z)));
  const way=[];for(let n=1700;n<5400;n+=20){const e=L2.way(n).eye;way.push([e[0],e[2]]);}const far=(x,z)=>{let d=1e9;for(const w of way)d=min(d,(w[0]-x)**2+(w[1]-z)**2);return Math.sqrt(d);};
  const clear=(x,y,z,r)=>L2.free([x,y,z]).d>14+r;
  for(let i=-5;i<=5;i++)for(let j=-11;j<=1;j++){const q=LAND.key(i,j),[cx,cz]=q.c;if(LAND.f(cx,cz)<-60)continue;
@@ -39,10 +39,10 @@ LAND.plan=()=>{if(LAND.P_)return LAND.P_;const R=rng(4711),P=LAND.P_={houses:[],
   if(kind===3&&!park)P.smoke.push([cx,y+46*k,cz,1.6]);
   const T=park?70:12;for(let n=0;n<T;n++){const u=park?(R()*2-1)*(sq-5):(n%2?1:-1)*(sq-4),v=park?(R()*2-1)*(sq-5):(floor(n/2)/5*2-1)*(sq-4),[x,z]=W(u,v);if(park&&Math.hypot(u,v)<15)continue;if(clear(x,y+9,z,4))P.trees.push([x,y,z,.8+.6*R(),R()]);}}
  // stacks of the workshops, here and there; they stand out of the mist of the morning
- for(let i=0,k=0;i<900&&k<46;i++){const x=-900+R()*2350,z=-2950+R()*3100,s=1.15+.8*R(),t=R();if(LAND.f(x,z)<30||LAND.hole(x,z,20)||rail(x,z)<16||L2.ground(x,z)>12)continue;if(Math.hypot(x-350,z+1200)>700&&R()<.55)continue;if(!clear(x,46*s,z,7)||!clear(x,24,z,7))continue;if(P.big.some(b=>Math.hypot(b[0]-x,b[2]-z)<70))continue;
+ for(let i=0,k=0;i<900&&k<46;i++){const x=-900+R()*2350,z=-2950+R()*3100,s0=1.15+.8*R(),s=Math.hypot(x-400,z+1950)<950?min(s0,1.25):s0/* round the harbour none stands out of the sea of mist */,t=R();if(LAND.f(x,z)<30||LAND.hole(x,z,20)||rail(x,z)<16||L2.ground(x,z)>12)continue;if(Math.hypot(x-350,z+1200)>700&&R()<.55)continue;if(!clear(x,46*s,z,7)||!clear(x,24,z,7))continue;if(P.big.some(b=>Math.hypot(b[0]-x,b[2]-z)<70))continue;
   for(let j=P.houses.length-1;j>=0;j--)if(Math.hypot(P.houses[j][0]-x,P.houses[j][2]-z)<9+7*P.houses[j][4])P.houses.splice(j,1);P.big.push([x,4,z,t*TAU,s,3]);k++;if(k%2)P.smoke.push([x,4+46*s,z,1.6]);}
  // seven great stacks of 130 to 146 m north of the garden: they alone stand out of the mist at 3600-3720 and show how high she flies
- for(const[x,z,s]of[[-150,-2800,3.0],[-385,-2775,2.85],[-545,-2560,3.15],[-690,-2610,2.9],[-770,-2400,3.05],[-840,-2205,2.85],[20,-2770,3.1]]){if(LAND.f(x,z)<25||rail(x,z)<20||!clear(x,46*s,z,8)||!clear(x,24,z,8))continue;for(const l of['houses','big','trees'])for(let j=P[l].length-1;j>=0;j--)if(Math.hypot(P[l][j][0]-x,P[l][j][2]-z)<26)P[l].splice(j,1);P.big.push([x,4,z,s,s,3]);P.smoke.push([x,4+46*s,z,1.8]);}
+ for(const[x,z,s]of[[-150,-2800,3.0],[-385,-2775,2.85],[-545,-2560,3.15],[-690,-2610,2.9],[-770,-2400,3.05],[-840,-2205,2.85],[20,-2770,3.1]]){if(LAND.f(x,z)<25||rail(x,z)<20||!clear(x,46*s,z,8)||!clear(x,24,z,8))continue;for(const l of['houses','big','trees'])for(let j=P[l].length-1;j>=0;j--)if(Math.hypot(P[l][j][0]-x,P[l][j][2]-z)<26)P[l].splice(j,1);P.tall.push([x,4,z,s]);}
  return P;};
 (L2.CITY.parts=L2.CITY.parts||[]).push({id:'land',from:LAND.from,to:LAND.to,make:()=>LAND.plan()});
 // the ground, the quays, squares, trees, railways and trains
@@ -99,10 +99,11 @@ L2.add({id:'S7 land',from:LAND.from,to:LAND.to,init(K){const T=K.M,P=LAND.plan()
  // engine and carriage of the trains
  const wag=new K.Geo(),box=(g,w,hh,d,x,y,z,m)=>g.add(K.at(K.box(w,hh,d,{m,bevel:0}),tr(x,y,z)));box(wag,2.9,2.3,15.5,0,2.35,0,T.brick);box(wag,3.0,.9,14.8,0,2.75,0,T.glass);box(wag,3.1,.35,15.9,0,3.7,0,T.copper);box(wag,2.3,.7,14,0,.75,0,T.iron);
  const loc=new K.Geo();loc.add(K.at(K.lathe([[0,-5],[1.15,-5],[1.15,4],[1.0,4.4],[0,4.5]],{m:T.iron,seg:16}),M.mul(tr(0,2.4,-1.5),M.rx(-PI/2))));box(loc,2.9,3.2,3,0,2.5,4.6,T.verdigris);box(loc,3.2,.3,3.8,0,4.2,4.6,T.copper);box(loc,2.5,.9,12.5,0,.8,0,T.iron);loc.add(K.at(K.lathe([[.42,0],[.36,1.3],[.6,1.7],[.55,1.8]],{m:T.copper,seg:12}),tr(0,3.4,-4.6)));loc.add(K.at(K.lathe([[.6,0],[.6,.5],[0,1]],{m:T.brass,seg:12}),tr(0,3.5,-.6)));
- return{land:[...(k_hill?[k_hill]:[]),...[...cells.values()].map(g=>L2.mesh(g))],tree:L2.mesh(tree),trees:K.instances(P.trees.map(([x,y,z,s,r])=>({m:M.mul(tr(x,y,z),M.mul(M.ry(r*TAU),M.sc(s,s,s))),seed:r,tint:(r-.5)*.4})),{cell:160}),rows:rows.map(l=>l.length?K.instances(l,{cell:200}):null),nr:rows.map(l=>l.length),bush:L2.mesh(bush),st0:L2.mesh(st0),sl0:L2.mesh(sl0),boats,wag:L2.mesh(wag),loc:L2.mesh(loc),lines};},
+ return{land:[...(k_hill?[k_hill]:[]),...[...cells.values()].map(g=>L2.mesh(g))],tree:L2.mesh(tree),trees:K.instances(P.trees.map(([x,y,z,s,r])=>({m:M.mul(tr(x,y,z),M.mul(M.ry(r*TAU),M.sc(s,s,s))),seed:r,tint:(r-.5)*.4})),{cell:160}),rows:rows.map(l=>l.length?K.instances(l,{cell:200}):null),nr:rows.map(l=>l.length),bush:L2.mesh(bush),st0:L2.mesh(st0),sl0:L2.mesh(sl0),boats,wag:L2.mesh(wag),loc:L2.mesh(loc),lines,tall:P.tall};},
  // trains: [line, side of the track, speed m/s, where it is at picture 1700 (metres), carriages]
  T:[[0,1,17,-150,8],[0,-1,-15,3600,7],[1,1,13,-500,6],[1,-1,-12,2100,9],[0,1,17,-2100,9]],
  frame(n,c){const k=c.kit;for(const g of k.land)c.solid(g);c.inst(k.tree,k.trees);
+  if(n>3200&&L2.CITY.kit?.gg)c.inst(L2.CITY.kit.gg[3],k.tall.map(([x,y,z,s])=>{const m=q=>M.mul(M.tr(x,y-60*(1-sstep(3200,3520,q)),z),M.mul(M.ry(s*5),M.sc(s,s,s)));return{m:m(n),pm:m(n-.5),k:[s%1,0,0,0]};}));if(n>3500)for(const[x,y,z,s]of k.tall)c.plume({p:[x,y+46*s,z],dir:[0,1,0],v:3,tau:.8,r0:1.8,r1:14,life:12,rate:1.1,rise:1.9,dens:.55*sstep(3500,3560,n),col:[.62,.61,.64],seed:x*3+9000});
   const col=[null,[.62,.09,.10],[.75,.42,.05],[.42,.20,.62],[.80,.62,.60]];k.rows.forEach((r,i)=>k.nr[i]&&c.inst(k.bush,r,i?{tint:col[i]}:{}));
   if(n>3500){const A=[[],[]],at=(b,n)=>{const d=b.v*(n-4650)/30+b.v*62;return M.mul(M.tr(b.x-sin(b.a)*d,.12*sin(n*.03+b.k*9),b.z-cos(b.a)*d),M.mul(M.ry(b.a),M.mul(M.rz(.035*sin(n*.021+b.k*40)+(b.s?.09:0)),M.sc(1.6,1.6,1.6))));};for(const b of k.boats){const m=at(b,n);A[b.s].push({m,pm:at(b,n-.5),k:[b.k,0,0,0]});if(!b.s&&V.len(V.sub([m[12],0,m[14]],c.eye))<1700)c.plume({p:M.pt(m,[0,9.8,3.2]),dir:[0,1,0],v:2,tau:.7,r0:.5,r1:4.5,life:7,rate:1.2,rise:1.2,dens:.45,col:[.5,.49,.5],seed:7000+b.k*900});}
    if(A[0].length)c.inst(k.st0,A[0]);if(A[1].length)c.inst(k.sl0,A[1],{two:1});}
@@ -111,7 +112,7 @@ L2.add({id:'S7 land',from:LAND.from,to:LAND.to,init(K){const T=K.M,P=LAND.plan()
   if(W.length)c.inst(k.wag,W);}});
 // ---------- the yard between the foundry and the gate of the great engine (seen from above, 1800-1945): tracks with coal trucks, heaps, crates, sheds, lamps ----------
 L2.add({id:'S3 yard',from:1540,to:2000,init(K){const T=K.M,g=new K.Geo(),R=rng(515),EM=L2.PLACE.m('engine'),FI=M.invRigid(L2.PLACE.m('foundry')),lots=LAND.plan().lots,Y=4.02,tr=M.tr,lamps=[],
-  w=(x,z)=>M.pt(EM,[x,0,z]),ok=(x,z,r)=>{const p=w(x,z),q=M.pt(FI,p);if(abs(q[0])<35+r&&q[2]>-388-r)return false;return!lots.some(l=>Math.hypot(l[0]-p[0],l[1]-p[2])<l[3]+r+2);},
+  w=(x,z)=>M.pt(EM,[x,0,z]),ok=(x,z,r)=>{const p=w(x,z),q=M.pt(FI,p);if(abs(q[0])<35+r&&q[2]>-388-r||[[386,-1176,12],[412,-1173,12],[428,-1182,12],[445,-1190,9]]/* sheds and gas holder of the foundry */.some(c=>Math.hypot(c[0]-p[0],c[1]-p[2])<c[2]+r))return false;return!lots.some(l=>Math.hypot(l[0]-p[0],l[1]-p[2])<l[3]+r+2);},
   put=(s,x,z,a=0,y=0)=>g.add(K.at(s,M.mul(EM,M.mul(tr(x,Y+y,z),M.ry(a))))),bx=(ww,h,d,m,o={})=>K.box(ww,h,d,{m,bevel:0,...o});
   // two tracks out of the gate, side by side with sleepers, up to where the houses begin
   for(const x of[-16,-10]){let z=239;while(z<330&&ok(x,z,2.4)){put(bx(2.6,.12,.28,T.wood,{seed:R()}),x,z,0,.06);put(bx(2.6,.12,.28,T.wood,{seed:R()}),x,z+.8,0,.06);for(const e of[-.75,.75])put(bx(.09,.16,1.6,T.steel),x+e,z+.4,0,.2);z+=1.6;}
