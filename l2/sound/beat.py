@@ -4,7 +4,7 @@ Everything that sounds in time (music.py) reads its pictures here. python3 l2/so
 from pathlib import Path
 P,N=16,5400
 # name, first picture, pulses in a bar, bars
-PARTS=(('S1',0,3,12),('S2',576,6,7),('S3',1248,4,11),('S4',1952,6,8),('S5',2720,4,12),('S6',3488,6,7),('S7',4160,3,14),('S8 rise',4832,4,2),('S8 noon',4960,4,6),('S8 calm',5344,3.5,1))
+PARTS=(('S1',0,3,12),('S2',576,6,7),('S3',1248,4,11),('S4',1952,6,8),('S5',2720,4,9),('S5 end',3296,6,1),('S6',3392,6,8),('S7',4160,3,10),('S8 rise',4640,4,5),('S8 noon',4960,4,6),('S8 calm',5344,3.5,1))
 STROKE=[4960+32*k for k in range(12)]                          # the great clock strikes twelve
 def bar(part,k,pulse=0.):                                       # picture of a place in a part: bar k (from 0), pulse in it
     p=next(q for q in PARTS if q[0]==part); return p[1]+(k*p[2]+pulse)*P

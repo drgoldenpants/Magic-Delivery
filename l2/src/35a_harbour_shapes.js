@@ -50,10 +50,16 @@ class HB{
  mesh(){return new Mesh(new Float32Array(this.v),[3,3,4],this.i);}
  // what is cloth, as a mesh of its own
  cloth(){const o=new HB(),at=new Map();for(let i=0;i<this.i.length;i+=3){if(this.v[this.i[i]*10+6]>=100)continue;for(let k=0;k<3;k++){const j=this.i[i+k];let q=at.get(j);if(q==null){q=o.n;at.set(j,q);for(let c=0;c<10;c++)o.v.push(this.v[j*10+c]);}o.i.push(q);}}return o;}
- // what is solid, for L2.mesh; every triangle turned so that it is seen from outside
- solid(){const G=L2.geo(),v=this.v,at=new Map(),K=L2.M,N={iron:K.iron,plate:K.iron,steel:K.steel,brass:K.brass,copper:K.copper,verdigris:K.verdigris,wood:K.wood,planks:K.wood,crate:K.wood,carplank:K.wood,carwood:K.wood,carwin:K.glasslit,rope:K.linen,lampglass:K.glasslit,siglens:K.glasslit,propwood:K.wood};
-  for(let i=0;i<this.i.length;i+=3){const T=[this.i[i],this.i[i+1],this.i[i+2]];if(v[T[0]*10+6]<100)continue;const P=T.map(j=>[v[j*10],v[j*10+1],v[j*10+2]]),n=V.cross(V.sub(P[1],P[0]),V.sub(P[2],P[0])),j0=T[0]*10;let d=0;for(const j of T)d+=n[0]*v[j*10+3]+n[1]*v[j*10+4]+n[2]*v[j*10+5];if(d<0)T.reverse();
-   for(const j of T){let q=at.get(j);if(q==null){const o=j*10,m=HB.SOLID[v[o+6]-100];q=G.p([v[o],v[o+1],v[o+2]],[v[o+3],v[o+4],v[o+5]],v[o+8],v[o+9],N[m],.3+.4*hash1((v[o+6]*3.1+Math.floor(j/8))%977));at.set(j,q);}G.i.push(q);}}return G;}
+ // a shape of the kit put in at m
+ kit(g,m=M.id()){(this.K||(this.K=[])).push([g,this.T?M.mul(this.T,m):m]);return this;}
+ // what is solid, as a shape of the kit; every triangle turned so that it is seen from outside. In HB.LOOK: [material, plate or plank size, grain turned]
+ static LOOK={iron:['iron'],plate:['iron',[1.5,1.1]],steel:['steel'],brass:['brass'],copper:['copper',[1.6,1.2]],verdigris:['verdigris'],wood:['wood',null,1],planks:['wood',[.24,0]],crate:['wood',[.19,0],1],carplank:['wood',[.24,0],1],carwood:['wood',null,1],carwin:['glasslit',[.95,1.4]],rope:['rope'],lampglass:['lampglass'],siglens:['lampglass'],propwood:['wood',null,1]};
+ solid(){const G=new KIT.Geo(),v=this.v,at=new Map();
+  for(let i=0;i<this.i.length;i+=3){const T=[this.i[i],this.i[i+1],this.i[i+2]];if(v[T[0]*10+6]<100)continue;const P=T.map(j=>[v[j*10],v[j*10+1],v[j*10+2]]),n=V.cross(V.sub(P[1],P[0]),V.sub(P[2],P[0]));let d=0;for(const j of T)d+=n[0]*v[j*10+3]+n[1]*v[j*10+4]+n[2]*v[j*10+5];if(d<0)T.reverse();
+   for(const j of T){let q=at.get(j);if(q==null){const o=j*10,[k,pl,tu]=HB.LOOK[HB.SOLID[v[o+6]-100]],a=v[o+8],b=v[o+9];q=G.p([v[o],v[o+1],v[o+2]],[v[o+3],v[o+4],v[o+5]],tu?b:a,tu?a:b,{m:KIT.M[k],pl,ao:v[o+7],edge:.35,seed:hash1((v[o+6]*3.1+Math.floor(j/8))%977)});at.set(j,q);}G.i.push(q);}}
+  for(const[g,m]of this.K||[])G.add(g,m);return G;}
+ // into a mesh of the core: while it does not know the shapes of the kit, they are made simpler
+ static gpu(G){if(L2.kitMesh)return L2.kitMesh(G);const o=L2.geo(),v=G.v,K=KIT.M,X=L2.M,N=Object.keys(K).sort((a,b)=>K[a]-K[b]).map(k=>X[k]??({rust:X.copper,glass:X.slate,hot:X.hot,enamel:X.paint,plaster:X.stone,gold:X.brass,rope:X.linen,lamp:X.glasslit,lampglass:X.glasslit,pane:X.steel,tar:X.iron,tile:X.brick}[k]??X.iron));for(let i=0;i<v.length;i+=14)o.v.push(v[i],v[i+1],v[i+2],v[i+3],v[i+4],v[i+5],v[i+6],v[i+7],N[v[i+10]],v[i+13]%1);o.i=G.i;return L2.mesh(o);}
 }
 
 // ---- the skin of an airship: turned about z, nose at -.4 L, tail at .6 L, thickest at 0. s: share of the way from the nose
@@ -72,7 +78,10 @@ const HSHIP={
    for(const s of[1,-1])b.sheet((u,v)=>{const z=mix(z0,z1,u);return[s*T(z,v),y(z,v),z];},18,10,'finlinen',1,z1-z0,H);
    for(let i=0;i<=6;i++){const z=mix(z0+.03*L,z1,i/6);b.bar([0,y(z,.0),z],[0,y(z,1)+.15,z],.16+2*T(z,.5),.10,'wood');}
    for(let i=0;i<9;i++){const z=mix(z0+.05*L,z1-.4,i/8);for(const s of[1,-1]){const P=[];for(let j=0;j<=8;j++){const t=j/8;P.push([s*(T(z,t)+.03),y(z,t),z]);}b.tube(P,.055,4,'wood');}}for(const t of[.3,.6])for(const s of[1,-1]){const P=[];for(let j=0;j<=10;j++){const z=mix(z0+.05*L,z1,j/10);P.push([s*(T(z,t)+.03),y(z,t),z]);}b.tube(P,.05,4,'wood');}for(const z of[.44*L,.52*L])for(const s of[1,-1])b.tube([[0,y(z,.86),z],[s*r(z)*.72,r(z)*.70,z]],.035,4,'steel');
-   b.bar([0,y(z0+.10*L,1),z0+.10*L],[0,y(z1,1),z1],.42,.30,'wood');b.tube([[0,r(z1),z1+.2],[0,H+.7,z1+.2]],.16,8,'steel');});
+   b.bar([0,y(z0+.10*L,1),z0+.10*L],[0,y(z1,1),z1],.42,.30,'wood');b.tube([[0,r(z1),z1+.2],[0,H+.7,z1+.2]],.16,8,'steel');
+   // the post of the rudder: its hinges, the wheels over which the ropes run, the ropes to the horns of the rudder
+   for(const t of[.18,.5,.84]){const Y=y(z1,t);b.at(M.tr(0,Y-.35,z1+.2),b=>b.lathe([[.0,0],[.34,0],[.34,.7],[0,.7]],14,'brass'));for(const s of[1,-1])b.box([s*.24,Y,z1-1.0],[.05,.16,1.1],'brass');}
+   for(const s of[1,-1]){const Y=y(z1,.5),zp=z1-.10*L,yp=y(zp,.2);b.at(M.mul(M.tr(s*(T(zp,.2)+.5),yp,zp),M.rz(PI/2)),b=>b.lathe([[0,-.09],[.42,-.09],[.34,-.02],[.34,.02],[.42,.09],[0,.09]],18,'brass'));b.bar([s*T(zp,.2),yp,zp],[s*(T(zp,.2)+.62),yp,zp],.14,.14,'iron');b.tube([[s*1.15,Y,z1+.75],[s*(T(zp,.2)+.5),yp+.36,zp],[s*r(zp-.05*L)*.25,r(zp-.05*L)*.97,zp-.05*L]],.05,5,'rope');}});
   // belly: keel of lattice work, and curtains of ropes that carry the car
   const kz0=-.27*L,kz1=.34*L,kn=22;for(let i=0;i<kn;i++){const za=mix(kz0,kz1,i/kn),zb=mix(kz0,kz1,(i+1)/kn),A=[0,-r(za)-1.5,za],B=[0,-r(zb)-1.5,zb];b.bar(A,B,.26,.26,'iron');for(const s of[1,-1]){const c=on(za,PI-s*.085*20/R,.02),d=on(zb,PI-s*.085*20/R,.02);b.bar(c,d,.18,.18,'iron');b.bar(A,c,.12,.12,'iron');b.bar(A,d,.09,.09,'iron');}}
   // outriggers: struts from two rings to each engine, a walk of planks, pipes
@@ -80,6 +89,13 @@ const HSHIP={
   // ladder of rungs and two ropes over the back, vents of brass along it
   for(let i=0;i<5;i++){const z=mix(-.22*L,.26*L,i/4);b.at(M.tr(0,r(z)-.05,z),b=>b.lathe([[.9,0],[.9,.25],[.9,.25],[.5,.4],[.5,.9],[.5,.9],[.75,.95],[.4,1.3],[.02,1.4]],16,'brass'));}
   for(const s of[1,-1]){const P=[];for(let i=0;i<=40;i++)P.push(on(mix(-.33*L,.36*L,i/40),s*.10,.35));b.tube(P,.03,4,'rope');}
+  return b;},
+ // rudder of a fin, turns about y; its post at 0. The same height as the fin at its end
+ rudder(o){const{L,R}=o,b=new HB(),z1=.545*L,H=R*1.02,y0=R*this.prof(z1/L+.4)+.3,l=.068*L,h=H-y0,W=t=>l*(t<.12?.55+.45*t/.12:1-.28*Math.pow((t-.12)/.88,2.2)),T=u=>.02+.24*Math.pow(1-u,.8);
+  for(const s of[1,-1])b.sheet((u,v)=>[s*T(u),y0+v*h,.25+u*W(v)],8,10,'finlinen',1,l,H);
+  for(let i=0;i<=6;i++){const t=i/6,Y=y0+t*h;b.bar([0,Y,.2],[0,Y,.25+W(t)],.30,.12,'wood');}
+  {const P=[];for(let i=0;i<=16;i++)P.push([0,y0+i/16*h,.25+W(i/16)]);b.tube(P,.10,6,'wood');}for(const t of[.35,.7])for(const s of[1,-1]){const P=[];for(let i=0;i<=10;i++)P.push([s*(T(t)+.02),y0+i/10*h,.25+t*W(i/10)]);b.tube(P,.045,4,'wood');}
+  const Y=mix(R*this.prof(z1/L+.4)-.3,H,.5);b.bar([-1.25,Y,.55],[1.25,Y,.55],.12,.24,'brass');for(const s of[1,-1]){b.bar([s*1.15,Y,.55],[s*.12,Y,3.0],.08,.10,'brass');}for(const t of[.18,.5,.84]){const q=mix(R*this.prof(z1/L+.4)-.3,H,t);for(const s of[1,-1])b.box([s*.27,q+.0,1.2],[.05,.16,1.1],'brass');}
   return b;},
  // the car under the keel: a long narrow ship's body of wood and brass with a row of windows, a bow of glass, a deck with a railing. Middle of its roof at 0
  car(l,w=5.2,h=4.4){const b=new HB(),hz=l/2,W=t=>w/2*Math.pow(max(0,1-Math.pow(abs(t),5)),.5),n=46,
@@ -89,6 +105,14 @@ const HSHIP={
   const N=Math.round(l/1.9);for(let i=1;i<N;i++){const t=mix(-1,1,i/N),x=W(t);if(x<.8)continue;for(const s of[1,-1])b.bar([s*(x+.03),-h+1.5,t*hz],[s*(x+.03),-.1,t*hz],.10,.13,'brass',1,[0,0,1]);}
   for(const y of[-1.95,-.52])for(const s of[1,-1]){const P=[];for(let i=0;i<=30;i++){const t=mix(-.985,.985,i/30);P.push([s*(W(t)+.05),y,t*hz]);}b.tube(P,.07,5,'brass');}
   for(const s of[1,-1]){const P=[];for(let i=0;i<=14;i++){const t=mix(-.93,.93,i/14);P.push([s*W(t)*1.02,.02,t*hz]);}b.rail(P,1.0,'brass',2.4);}
+  return b;},
+ // boiler behind the car, hung from the keel: copper with bands of brass, fire box, gauges, a funnel bent to the back; pipes go up and along the keel to the engines. Same frame as the car; l: length of the car
+ boil(o){const l=o.car,b=new HB(),K=KIT,r=1.15,ky=z=>o.R-o.R*this.prof((z+o.carz)/o.L+.4)+.2,way=(x,a,e,d)=>Array.from({length:9},(_,i)=>{const z=mix(a,e,i/8);return[x,ky(z)+d,z];}),L=5.6,z0=l/2+1.1,y=-2.1;b.at(M.mul(M.tr(0,y,z0+L/2),M.rx(PI/2)),b=>{b.lathe([[0,-L/2-.25],[r*.6,-L/2-.2],[r*.94,-L/2],[r,-L/2+.15],[r,L/2-.15],[r*.94,L/2],[r*.6,L/2+.2],[0,L/2+.25]],36,'copper');for(let i=0;i<5;i++){const e=mix(-L/2+.3,L/2-.3,i/4);b.lathe([[r+.005,e-.09],[r+.04,e-.08],[r+.04,e+.08],[r+.005,e+.09]],36,'brass');}});
+  b.box([0,y-r-.42,z0+1.2],[.85,.62,1.0],'iron');b.box([0,y-r-.55,z0+.17],[.42,.30,.05],'brass');for(const s of[1,-1]){for(const z of[z0+.6,z0+L-.6])b.bar([s*r*.85,y+r*.55,z],[s*.55,.9,z],.12,.12,'iron');b.box([s*(r+.62),y-1.0,z0+L/2],[.42,.05,L/2],'planks');b.rail([[s*(r+1.0),y-.95,z0],[s*(r+1.0),y-.95,z0+L]],1.0,'brass',1.4);for(const z of[z0+.5,z0+L-.5])b.bar([s*.7,y-.8,z],[s*(r+1.0),y-1.0,z],.08,.10,'iron');}
+  b.at(M.tr(0,y+r-.1,z0+1.9),b=>b.lathe([[.45,0],[.45,.40],[.38,.62],[.2,.76],[.02,.8]],20,'brass'));b.tube([[0,y+.3,z0+L],[0,y+.25,z0+L+1.2],[0,y-.2,z0+L+2.3],[0,y-1.3,z0+L+3.6]],.30,14,'iron');b.at(M.mul(M.tr(0,y-1.3,z0+L+3.6),M.rx(PI/2+.85)),b=>b.lathe([[.31,-.35],[.46,-.05],[.46,.05],[.30,.08]],18,'brass'));
+  for(const s of[1,-1]){b.kit(K.pipe([[s*.5,y+.8,z0+2.6],...way(s*.42,z0+2.6,.26*o.L-o.carz,-.32)],.12,2.4));b.kit(K.pipe([[s*.8,y+.6,z0+3.5],...way(s*.72,z0+3.5,-.21*o.L-o.carz,-.30)],.09,2.4));}
+  // gauges on the head of the boiler that looks to the back: rim, dial, hand
+  for(const[x,h,q,a]of[[-.45,.35,.26,.7],[.42,.42,.22,-.5],[.0,-.25,.32,1.6]])b.at(M.tr(x,y+h,z0+L+.12),b=>{b.at(M.rx(PI/2),b=>b.lathe([[0,0],[q,0],[q,.18],[q*.86,.20],[q*.84,.13],[0,.13]],22,'brass'));b.bar([0,0,.16],[q*.7*sin(a),q*.7*cos(a),.16],.03,.02,'iron',1,[0,0,1]);});
   return b;},
  // engine car on an outrigger: barrel of copper, cylinders, fly wheel, exhaust. Shaft along z, propeller behind at z = 2.6
  engine(){const b=new HB();b.at(M.rx(PI/2),b=>{b.lathe([[.02,-3.0],[.5,-2.9],[.95,-2.4],[1.15,-1.6],[1.15,-1.6],[1.22,-1.6],[1.22,-1.4],[1.22,-1.4],[1.15,-1.4],[1.15,1.2],[1.15,1.2],[1.22,1.2],[1.22,1.4],[1.22,1.4],[1.0,1.5],[.55,2.1],[.3,2.3],[.3,2.6]],28,'copper');});

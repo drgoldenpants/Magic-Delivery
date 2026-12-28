@@ -48,10 +48,10 @@ void main(){vec3 p=vL;float r=length(p.xy),s=vS.x,z=p.z,g=vS.y;vec3 er=vec3(p.xy
 const VS_HCLOTH=`#version 300 es
 precision highp float;layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec4 aA;uniform mat4 uVP,uM,uPM;out vec3 vW,vQ,vN,vO;out vec4 vA;
 void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vQ=(uPM*vec4(aP,1.)).xyz;vN=mat3(uM)*aN;vO=aP;vA=aA;gl_Position=uVP*w;}`;
-const fsHCloth=()=>L2.glsl()+`in vec3 vW,vQ,vN,vO;in vec4 vA;layout(location=0)out vec4 o;layout(location=1)out vec4 ov;uniform vec3 uFin;
+const fsHCloth=()=>L2.glsl()+`in vec3 vW,vQ,vN,vO;in vec4 vA;layout(location=0)out vec4 o;layout(location=1)out vec4 ov;uniform vec3 uFin,uEdge;uniform float uFinH;
 float ln(float d,float w){float a=fwidth(d)*.8+1e-4;return 1.-smoothstep(w-a,w+a,abs(d));}
 void main(){int k=int(vA.x+.5);float u=vA.z,v=vA.w,dist=length(uEye-vW);vec3 N=normalize(vN),V_=normalize(uEye-vW);float g=n3(vO*1.7),f=n2(vec2(u,v)*28.),near=smoothstep(120.,20.,dist);vec3 al;float thr=.5,line=0.;
- if(k==0){al=uFin;float s=max(ln(fract(u/1.8)*1.8-.9,.03),ln(fract(v/2.6)*2.6-1.3,.025)),r=ln(fract(u/3.6)*3.6-1.8,.11);al*=.84+.24*g+.10*(h12(ivec2(int(floor(u/1.8+.5)),int(floor(v/2.6+.5))))-.5);line=max(.45*s,.7*r);thr=.42;}
+ if(k==0){al=uFin;float s=max(ln(fract(u/1.8)*1.8-.9,.03),ln(fract(v/2.6)*2.6-1.3,.025)),r=ln(fract(u/3.6)*3.6-1.8,.11);al*=.84+.24*g+.10*(h12(ivec2(int(floor(u/1.8+.5)),int(floor(v/2.6+.5))))-.5);line=max(.45*s,.7*r);thr=.42;{float q=v/max(uFinH,1.),a=fwidth(q);al=mix(al,uEdge*(.84+.24*g),smoothstep(.80-a,.80+a,q)*(1.-smoothstep(.93-a,.93+a,q))*step(1.,uFinH));}}
  else if(k==1){float e=fract(u/2.4),a=fwidth(u/2.4)+.004;al=mix(vec3(.55,.055,.045),vec3(.80,.70,.52),smoothstep(.5-a,.5+a,e)*smoothstep(1.,1.-a,e));line=.3*ln(fract(u/1.2)*1.2-.6,.02);thr=.6;}
  else if(k<6){al=k==2?vec3(.62,.06,.05):k==3?vec3(.78,.48,.12):k==4?vec3(.07,.25,.29):vec3(.80,.73,.60);if(abs(v/1.2-.5)<.13&&k!=3)al=k==5?vec3(.55,.07,.05):vec3(.84,.74,.55);thr=.8;}
  else{al=k==6?vec3(.80,.80,.82):mix(vec3(.62,.64,.68),vec3(.05),smoothstep(.55,.8,u));thr=.5;}
