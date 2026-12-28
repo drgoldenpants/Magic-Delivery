@@ -74,8 +74,8 @@ void main(){vec3 d=normalize(mat3(uW)*vec3((uv*2.-1.)*uK,-1.));vec4 zw=texelFetc
  A.lampU=(n,cam,L)=>{const p=new Float32Array(64),c=new Float32Array(48),s=(L||[]).map(l=>({l,d:V.len(V.sub(l.p,cam.pos))})).filter(q=>q.d<900).sort((a,b)=>a.d-b.d),far=s.length>16?s[16].d:900;
   // the lamp that is the next to drop out has already gone dim, so none of them switches
   s.slice(0,16).forEach((q,i)=>{const k=sstep(far,far*.8,q.d);p.set([...q.l.p,q.l.r||20],4*i);c.set(V.mul(q.l.col,k),3*i);});return{uLp:p,uLc:c,uLn:min(16,s.length)};};
- // the white inside a cloud: its option veil(n), 0 = none, 1 = a tenth of what is 130 m away still comes through
- A.veilU=(n,q)=>{let k=0;for(const h of A.heaps)if(h.veil&&n>=h.from&&n<=h.to)k=max(k,h.veil(n));return[...[0,1,2].map(i=>q.keyC[i]*.20+q.sky[i]*.30+q.hor[i]*.16),-Math.log(1-.90*min(k,1))/130];};
+ // the white inside a cloud: its option veil(n), 0 = none, 1 = a seventh of what is 130 m away still comes through
+ A.veilU=(n,q)=>{let k=0;for(const h of A.heaps)if(h.veil&&n>=h.from&&n<=h.to)k=max(k,h.veil(n));return[...[0,1,2].map(i=>q.keyC[i]*.20+q.sky[i]*.30+q.hor[i]*.16),-Math.log(1-.86*min(k,1))/130];};
  A.heapU=(n,cam)=>{const b=new Float32Array(216),s=new Float32Array(24),o=new Float32Array(18),f=V.mul([cam.w[8],cam.w[9],cam.w[10]],-1),L=A.heaps.filter(q=>n>=q.from&&n<=q.to).map(q=>{const p=q.f?q.f(n):q.p,e=V.sub(p,cam.pos);return{q,p,d:V.len(e),a:V.dot(e,f)};}).filter(q=>q.a>-q.q.r*1.8&&q.d<5200).sort((x,y)=>x.d-y.d).slice(0,6);
   L.forEach((e,k)=>{o.set(e.p,3*k);s.set([e.q.r,typeof e.q.dens==='function'?e.q.dens(n):e.q.dens,(e.q.seed||1)*.37%1,n*.0006],4*k);e.q.b.forEach((v,i)=>b.set(v,4*(k*9+i)));});return{uHb:b,uHs:s,uHo:o,uHn:L.length};};
  // the distance (and velocity) of the solid picture in a texture of its own, so that it can be read while the picture is written: also for the steam
