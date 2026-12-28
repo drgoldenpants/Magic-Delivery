@@ -22,37 +22,37 @@ Shell.Graph = function (stage) {
   const side = c => has(c) && clips[c].join > 0 && !!pieceAt(clips[c].join);
   // B: end of the time in which a right tap leads to the act; until (optional, not before B): end of the time in which the thing counts at all
   const until = r => Math.max(r.B, r.until || 0);
-  // the thing whose B is the end of this clip
-  const roundAt = c => isFlight(c) ? rounds.find(r => r.B === end(c)) : undefined;
-  // what is played after c if its thing was tapped (or not); null: nothing but the film
-  function act(c, tapped) {
-    const r = roundAt(c); if (!r) return null;
+  // the things whose B lies in this piece after its picture `pic`; the last possible B is the end of the piece
+  const inside = (c, pic = -1) => isFlight(c) ? rounds.filter(r => r.B > clips[c].from + pic && r.B > clips[c].from && r.B <= end(c)) : [];
+  // the clip beside the film that is played at B if the thing was tapped (or not); null: nothing but the film
+  function act(r, tapped) {
     const n = tapped ? r === last ? null : 'do_' + r.id : r === last ? 'pass_' + r.id : null;
-    return n && side(n) ? n : null;
+    return n && side(n) && pieceAt(r.B - 1) ? n : null;
   }
-  // The place after c, null = the flight is over. playable: may this side clip be taken now? (a flight does not wait for one)
-  function next(c, tapped, playable = () => true) {
-    if (c === finale) return null;
-    if (c === 'start_loop') return has('start_go') ? 'start_go' : flights[0];
-    if (isFlight(c)) { const a = act(c, tapped); return a && playable(a) ? a : from(end(c)); }
-    if (clips[c] && clips[c].join) return from(clips[c].join);
-    return flights[0]; // home, start_go
+  // Where clip c, now at picture `pic`, is left and what comes then: {n: pictures of it that are played, to: the place, null = the flight is over}.
+  // At the first B ahead with an act, in the middle of the piece or at its end; else it plays to its end.
+  // hit(r): was it tapped in this flight? playable: may this side clip be taken now? (a flight does not wait for one)
+  function exit(c, pic = 0, hit = () => false, playable = () => true) {
+    for (const r of inside(c, pic)) { const a = act(r, hit(r)); if (a && playable(a)) return { n: r.B - clips[c].from, to: a, round: r }; }
+    return { n: len(c), to: c === finale ? null : c === 'start_loop' ? has('start_go') ? 'start_go' : flights[0] : isFlight(c) ? from(end(c)) : clips[c].join ? from(clips[c].join) : flights[0] /* home, start_go */ };
   }
+  const film = c => exit(c, 0, undefined, () => false).to; // what comes after c in any case
   // The clips that will be needed from here on, the nearest first; the film before what may lie beside it. open(r): may this thing still be delivered?
-  function ahead(c, tapped, open, again) {
+  // roomy(acts, film): in the piece that runs now, is there time to load these acts before the film that comes after it?
+  function ahead(c, pic, hit, open, again, roomy = () => false) {
     const list = [], add = x => { if (x && !list.includes(x)) list.push(x); };
     if (again) add(c); // the loop comes again until Start
     for (let k = 0; k < 30 && c; k++) {
-      const r = roundAt(c), yes = act(c, true), no = act(c, false), film = next(c, false, () => false);
-      if (yes && tapped) add(yes);
-      if (no && !tapped) add(no);
-      if (film) add(Shell.split(film).clip);
-      if (yes && !tapped && open(r)) add(yes);
-      c = film && Shell.split(film).clip; tapped = false;
+      const next = film(c), clip = next && Shell.split(next).clip, may = [];
+      for (const r of inside(c, pic)) { add(act(r, hit(r))); if (!hit(r) && open(r)) may.push(act(r, true)); }
+      const acts = may.filter(Boolean); let n = 0;
+      while (!k && n < acts.length && roomy(acts.slice(0, n + 1), clip)) add(acts[n++]);
+      add(clip); acts.forEach(add);
+      c = clip; pic = next ? Shell.split(next).at : 0;
     }
     return list;
   }
   // after the flight: she comes out of the portal to the beginning. Not with a stand-in
   const again = () => has('home') && !clips.home.standin ? 'home' : has('start_go') ? 'start_go' : flights[0];
-  return { clips, rounds, flights, finale, fit, has, isFlight, len, end, pieceAt, from, side, act, until, roundAt, next, ahead, again, miss: c => missing.add(c) };
+  return { clips, rounds, flights, finale, fit, has, isFlight, len, end, pieceAt, from, side, act, until, inside, exit, film, ahead, again, miss: c => missing.add(c) };
 };

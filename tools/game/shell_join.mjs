@@ -1,4 +1,4 @@
-// node tools/game/shell_join.mjs <folder of shell_join.py> <plan for the things at the end of a piece (five, or ten with `eleven`), h = hit, m = miss> [slowtime] [slow <kB/s>]
+// node tools/game/shell_join.mjs <folder of shell_join.py> <plan for the things at the end of a piece (five, or ten with `eleven` and `inner`), h = hit, m = miss> [slowtime] [slow <kB/s>]
 // Plays the tiny stage in Chromium, takes every picture the browser really puts on the screen (CDP screencast) and reads from its blocks which
 // picture of which clip it was: at a join the last picture must be followed by picture 0, nothing black, nothing else, and each for its time.
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import { serve } from './shell_serve.mjs';
@@ -22,7 +22,7 @@ await p.evaluate(([plan, fast, ends]) => { // the player: taps the things at the
     if (fast && MD.graph.isFlight(MD.clip) && MD.pic > 5 && MD.pic < 40) { if (!MD.slows) MD.set({ slow: 3 }); MD.slowTime(); }
     if (MD.state === 'done' && !again) { again = true; setTimeout(() => document.querySelector('.btn.replay').click(), 300); }
   }, 15);
-}, [plan, fast, S.rounds.filter(r => Object.entries(S.clips).some(([n, c]) => /^flight/.test(n) && c.from + c.n === r.B)).map(r => r.id)]);
+}, [plan, fast, S.rounds.filter(r => Object.entries(S.clips).some(([n, c]) => /^flight/.test(n) && c.from + c.n === r.B) || S.clips['do_' + r.id]).map(r => r.id)]);
 await p.waitForFunction(() => MD.joins.some(j => j.from === 'home') && MD.pic > 8, null, { timeout: 100000 }).catch(async () => bad.push('not at the end: ' + await p.evaluate(() => MD.clip + ' ' + MD.pic + ' asked ' + MD.id)));
 await cdp.send('Page.stopScreencast');
 const joins = await p.evaluate(() => MD.joins.map(j => ({ f: j.from, t: j.to, at: j.at || 0, off: j.off, rate: j.rate })));
@@ -53,7 +53,7 @@ for (let i = 1; i < line.length; i++) {
   const a = line[i - 1], z = line[i];
   if (a.k === z.k && z.n > a.n) { missing += z.n - a.n - 1; continue; }
   while (joins.length && !(joins[0].f === names[a.k] && joins[0].t === names[z.k])) joins.shift(); const j = [joins.shift()];
-  const N = S.clips[names[a.k]].n, first = z.n - (j[0] ? j[0].at : 0), ok = a.n === N - 1 && first === 0;
+  const to = S.rounds.find(r => names[z.k] === 'do_' + r.id), N = to ? to.B - S.clips[names[a.k]].from : S.clips[names[a.k]].n /* an act begins at B, also in the middle of a piece */, first = z.n - (j[0] ? j[0].at : 0), ok = a.n === N - 1 && first === 0;
   if (a.k === z.k && !(names[z.k] === 'start_loop' && a.n > z.n)) back++;
   rows.push(`${ok ? 'ok ' : 'BAD'} ${names[a.k]} ${a.n}/${N - 1} (${a.for.toFixed(0)} ms) -> ${names[z.k]} ${z.n}${j[0] && j[0].at ? ' (wanted ' + j[0].at + ')' : ''} (${z.for.toFixed(0)} ms), ${line.slice(i + 1, i + 4).map(l => l.n + ' (' + l.for.toFixed(0) + ')').join(' ')}${j[0] ? '  x' + j[0].rate : ''}`);
   if (!ok) bad.push('join ' + names[a.k] + ' -> ' + names[z.k]);

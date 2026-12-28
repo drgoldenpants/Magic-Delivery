@@ -150,6 +150,7 @@ Shell.Loader = function ({ url, budget, narrow = true, small = () => false, size
     hold(f) { held = f; }, urgent,
     get: name => all.get(name),
     source(name) { const e = entry(name); if (!wish.includes(name)) wish.unshift(name); pump(); return e.promise; },
+    lacks(name) { const e = entry(name); return e.state === 'ready' || e.state === 'missing' ? 0 : Math.max(1, weight(e) - e.got); }, // bytes still to come
     ready: name => !!all.get(name) && all.get(name).state === 'ready',
     retry,
     // 0..1 over some clips, null if nobody tells the sizes

@@ -64,13 +64,14 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   let left = TRIES, won = 0, news = [];      // of this flight: tries, Jiji Chow, deliveries
   let rest = 0;                              // ms after a right tap in which taps are free
   const V = () => G.isFlight(P.clip) ? G.clips[P.clip].from + P.pic : -1;
-  const tapped = (c = P.clip) => { const r = G.roundAt(c); return !!r && news.includes(r.id); }; // delivered in this flight; what an earlier one delivered is not asked for and has no act
+  const hit = r => news.includes(r.id);        // delivered in this flight; what an earlier one delivered is not asked for and has no act
+  const exit = playable => G.exit(P.clip, P.pic, hit, playable || (c => P.holds(c))); // a side clip that is not here in time is left out
   const open = r => left > 0 && !save.found.includes(r.id);
   // The thing whose clue is up: the next one ahead that is not delivered. None in a clip beside the film, and none from a right tap to the act that follows it
   const nextAt = v => rounds.find(r => G.until(r) > v && !save.found.includes(r.id)) || null;
   function letter() {
     const c = P.clip;
-    return state !== 'play' || !G.isFlight(c) || left < 1 || (tapped() && G.act(c, true)) ? null : nextAt(V());
+    return state !== 'play' || !G.isFlight(c) || left < 1 || G.inside(c, P.pic).some(r => hit(r) && G.act(r, true)) ? null : nextAt(V());
   }
   // ... and what a tap is reckoned for: only in the flight itself
   const asked = () => rest <= 0 ? letter() : null;
@@ -78,7 +79,8 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
 
   P = Shell.Player([...stage.querySelectorAll('video')], {
     fps: S.fps, lead: save.lead, len: G.len, source: loader.source,
-    pick: () => P.clip === 'start_loop' && !(go && ready()) ? 'start_loop' : G.next(P.clip, tapped(), c => P.holds(c)), // a side clip that is not here in time is left out
+    pick: () => P.clip === 'start_loop' && !(go && ready()) ? 'start_loop' : exit().to,
+    leave: () => exit().n,
     onlength: (name, n) => { wrongLength[name] = { file: n, stage1: G.len(name) }; if (debug) console.warn('wrong n in stage1.json: ' + name + ' has ' + n + ' pictures, not ' + G.len(name)); },
     onpic: pic, onshow, onend: finished, ontick: tick,
     onwait: n => { waitFor = n; },
@@ -86,17 +88,18 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   });
   loader.hold(() => P.using());
 
-  const wrongLength = {}, first = () => G.next('start_loop');
+  const wrongLength = {}, first = () => G.film('start_loop');
   const ready = () => P.holds(first()) && loader.ready(G.flights[0]); // can we leave the loop? start_go alone would end in a wait
 
   // Load, decode and hold ready what comes next
   function plan() {
     if (!P || !P.clip) return;
-    const c = P.clip, loop = c === 'start_loop', t = tapped(), r = G.roundAt(c); // the loop: also after Start it goes on until the next clip is there
-    const again = G.again();
-    loader.order([...new Set([c, ...G.ahead(c, t, open, loop), again, ...G.ahead(again, false, open)])]);
-    const film = G.next(c, false, () => false), yes = G.act(c, true), no = G.act(c, false);
-    const near = [loop && c, t && yes, !t && no, film, !t && yes && r && open(r) && yes, c === G.finale && again].filter(Boolean);
+    const c = P.clip, loop = c === 'start_loop', again = G.again(); // the loop: also after Start it goes on until the next clip is there
+    // An act in the middle of the piece may be loaded before the film that follows, if both come in time with two seconds to spare
+    const roomy = (acts, film) => loader.speed > 0 && [...acts, film].reduce((b, n) => b + (n ? loader.lacks(n) : 0), 0) / loader.speed < (G.len(c) - P.pic) / S.fps - 2;
+    loader.order([...new Set([c, ...G.ahead(c, P.pic, hit, open, loop, roomy), again, ...G.ahead(again, 0, () => false, open)])]);
+    const r = G.inside(c, P.pic).find(r => G.act(r, true) || G.act(r, false)); // the next place with an act; both ways are held ready
+    const near = [loop && c, r && G.act(r, hit(r)), G.film(c), r && !hit(r) && open(r) && G.act(r, true), c === G.finale && again].filter(Boolean);
     P.prepare(near);
     sound.prepare([...new Set([c, ...near.map(k => Shell.split(k).clip)])]);
   }
@@ -111,8 +114,10 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   }
 
   // ---- a new picture is on the screen
+  let placesLeft = 0;
   function pic(clip) {
     view.to(clip, P.pic);
+    const b = G.inside(clip, P.pic).length; if (b !== placesLeft) { placesLeft = b; plan(); } // gone by one: what comes next is another
     const v = V(), l = seen[seen.length - 1];
     if (l && l.v === v) { l.at = view.at; return; }
     if (l && (v < l.v || v > l.v + 15)) seen.length = 0; // a jump
@@ -137,7 +142,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
 
   // ---- slow time: 0.4x for five seconds, softly in and out, over before the next join
   let slow = null; // {ms, out}
-  const pastSlow = () => G.isFlight(P.clip) ? G.len(P.clip) - P.pic : 0; // pictures left in this piece
+  const pastSlow = () => G.isFlight(P.clip) ? exit().n - P.pic : 0; // pictures left until it is left
   const maySlow = () => G.isFlight(P.clip) && !!letter() && !slow && save.slow > 0 && !P.paused && pastSlow() >= SLOW_NEED;
   function startSlow() {
     if (!maySlow()) return;
@@ -286,7 +291,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   function replay() { newFlight(); sound.ui('start'); P.cut(G.again()); }
   function toStart() {
     go = false; rest = 0; slow = null; left = TRIES; leaving = false;
-    loader.order(['start_loop', ...G.ahead('start_loop', false, open)]); P.cut('start_loop');
+    loader.order(['start_loop', ...G.ahead('start_loop', 0, hit, open)]); P.cut('start_loop');
   }
   ui.start.addEventListener('click', begin);
   ui.replay.addEventListener('click', replay);
@@ -358,7 +363,7 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
 
   // ---- begin
   view.size(); show();
-  loader.order(['start_loop', ...G.ahead('start_loop', false, open)]);
+  loader.order(['start_loop', ...G.ahead('start_loop', 0, hit, open)]);
   sound.preload();
   P.cut(G.has('start_loop') ? 'start_loop' : G.flights[0]);
 
