@@ -100,6 +100,7 @@ FL = [('flight_1', 0, 624), ('flight_2', 624, 816), ('flight_3', 1440, 683), ('f
 B = {'train': 624, 'flowers': 1440, 'liner': 2123, 'plane': 3262, 'driver': 4480}
 N = {'home': 190, 'start_go': 150, 'start_loop': 240}
 ACT = {'do_train': {'n': 204, 'join': 788}, 'do_liner': {'n': 270, 'join': 2262}, 'do_flowers': {'n': 144, 'join': 1542}, 'do_plane': {'n': 189, 'join': 3398}, 'pass_driver': {'n': 254, 'join': 4734}}; ACT |= {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/play/stage1.json')))['clips'].items() if 'join' in v or k not in ACT}   # do_<id>, pass_driver: {n, join}: begins at B, and the flight goes on at picture join
+HAND = ('pass_driver',)   # windows made by hand (tools/game/pan_act.py): never drawn over here
 def left(v): return next((True for a, b in LEAVE.values() if a <= v <= b), False)
 def thin(x, n): return [round(float(x[min(k, len(x) - 1)]), 4) for k in range(0, (n - 1 + 2) // 3 * 3 + 1, 3)]
 def read(D, names):
@@ -125,7 +126,7 @@ if __name__ == '__main__':
         X[id] = c; O[id] = o; clips[id] = thin(np.concatenate([c, post or [c[-1]] * 2]), n)
     for k, b in B.items():
         for id in ('do_' + k, 'pass_' + k):
-            if (j := ACT.get(id, {}).get('join')): branch(id, [x[b - 2], x[b - 1]], [x[j], x[j + 1]], x[b], x[j])
+            if id not in HAND and (j := ACT.get(id, {}).get('join')): branch(id, [x[b - 2], x[b - 1]], [x[j], x[j + 1]], x[b], x[j])
     branch('home', [.5, .5], [x[0], x[1]], .5, x[0]); branch('start_loop', None, None, None, None, True)
     if 'start_loop' in X: s0 = X['start_loop'][0]; branch('start_go', [s0, s0], [x[0], x[1]], s0, x[0])
     seen = [(v, inside(O[v]['all'] - O[v]['broom'], np.array([x[v]]), .26)[0] / max(1, (O[v]['all'] - O[v]['broom']).sum())) for v in vs if O[v]['all'].sum() > 25]; bad = [v for v, q in seen if q < .6]; g = []
@@ -133,6 +134,7 @@ if __name__ == '__main__':
         if g and v - g[-1][1] <= 8: g[-1][1] = v
         else: g.append([v, v])
     print('less than 60 % of her (without broom) in the window:', [(a, b, round(min(q for v, q in seen if a <= v <= b), 2)) for a, b in g])
+    old = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/play/tracks/pan.json')))['clips']; kept = [k for k in old if k not in clips]; clips |= {k: old[k] for k in kept}; print('kept as they were:', kept)
     json.dump({'step': 3, 'clips': clips}, open(OUT, 'w'), separators=(',', ':')); np.save(OUT + '.npy', X, allow_pickle=True)
     for id in sorted(set(act.values()), key=lambda i: min(v for v in act if act[v] == i)):   # what of the thing is seen in a window of .26
         r = [v for v in vs if act.get(v) == id]; n = [min(1, max(a / max(O[v]['thing'].sum(), 1) / .5, a / (.10 * .26 * W * H))) for v in r for a in [inside(O[v]['thing'], np.array([x[v]]), .26)[0]]]; ok = [k > .99 for k in n]; run = best = 0
