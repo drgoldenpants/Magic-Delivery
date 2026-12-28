@@ -55,7 +55,7 @@ Acts in the middle of a piece (`shell_join.py <folder> inner`: ten acts, five of
     python3 tools/game/shell_join.py <folder>              makes the test clips; <folder>/inner inner: acts inside a piece (shell_check needs both); <folder> eleven
     node tools/game/shell_loader.mjs                       loader.js alone, against hosts that break off or answer wrongly (30 s)
     node tools/game/shell_join.mjs <folder> hhhhh          joins (1 min); hmhmm slowtime: with misses and slow time before every join
-    node tools/game/shell_check.mjs <folder>               27 checks of the page round the picture; 1/2 and 2/2 behind it for the halves (1 min each)
+    node tools/game/shell_check.mjs <folder>               27 checks of the page round the picture; 1/2 and 2/2 behind it for the halves (2 min each, one after the other: the act inside a piece is tested alone)
     node tools/game/shell_play.mjs [ten|miss|spam|slow] [pictures]   the real stage with real presses, long ways skipped; computer, upright, lying
     node tools/game/shell_whole.mjs [Mbit/s] [upright|pc]  a whole flight in real time, nothing skipped (4 min); more: cut=8,20,silent parts all over=<folder>
     node tools/game/shell_coarse.mjs                       writes tracks/coarse.json (only used where a real track is missing)
