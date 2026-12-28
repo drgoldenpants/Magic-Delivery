@@ -1,7 +1,7 @@
 // sound/<clip>.mp3 in step with the picture, through WebAudio. No sound, no error.
 var Shell = globalThis.Shell || (globalThis.Shell = {});
 
-// Slow time makes everything deeper: without this the film only booms (measured by the sound helper, game/notes/sound.md)
+// Slow time makes everything deeper: without this the film only booms (values: game/notes/sound.md; but gain 0.62, not 0.75: with that flight_1, 3 and 6 went up to 1.14 and clipped)
 Shell.slowChain = (ctx, out) => {
   const low = ctx.createBiquadFilter(), shelf = ctx.createBiquadFilter(), music = ctx.createGain();
   low.type = 'highpass'; low.frequency.value = 10; shelf.type = 'highshelf'; shelf.frequency.value = 900; shelf.gain.value = 0;
@@ -10,7 +10,7 @@ Shell.slowChain = (ctx, out) => {
 };
 Shell.slowSet = ({ low, shelf, music }, rate, t) => {
   const k = Math.max(0, Math.min(1, (1 - rate) / 0.6)), hurry = Math.max(0, Math.min(1, rate - 1)); // 0 at 1x, 1 at 0.4x
-  low.frequency.setTargetAtTime(10 + 60 * k, t, 0.06); shelf.gain.setTargetAtTime(9 * k, t, 0.06); music.gain.setTargetAtTime((1 - 0.25 * k) * (1 - 0.7 * hurry), t, 0.06);
+  low.frequency.setTargetAtTime(10 + 60 * k, t, 0.06); shelf.gain.setTargetAtTime(9 * k, t, 0.06); music.gain.setTargetAtTime((1 - 0.38 * k) * (1 - 0.7 * hurry), t, 0.06);
 };
 
 Shell.Sound = function (url) {

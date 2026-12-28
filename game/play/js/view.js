@@ -58,7 +58,8 @@ Shell.View = function ({ stage, pic, graph: G, tracks, url }) {
       clip = c; n = i; place();
     },
     middle, get at() { return at; }, get width() { return PW; }, get height() { return PH; }, get panned() { return !!pan; },
-    // a point of the window -> px of the picture
+    // px of the picture -> px of the window, and back
+    window(x, y) { const z = at.z; return [W / 2 + (x / PW - at.x) * PW * z, H / 2 + (y / PH - at.y) * PH * z]; },
     point(cx, cy) { const b = pic.getBoundingClientRect(); return [(cx - b.left) / b.width * PW, (cy - b.top) / b.height * PH]; }
   };
 };

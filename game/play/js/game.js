@@ -215,7 +215,8 @@ var Shell = globalThis.Shell || (globalThis.Shell = {});
   }
 
   // ---- presses on the picture
-  function mark(x, y, right) {
+  function mark(x, y, right) { // px of the picture -> of the window: there it stays, whatever the picture does
+    [x, y] = view.window(x, y);
     const m = document.createElement('div'); m.className = 'tapmark' + (right ? ' is-right' : '');
     m.style.setProperty('--x', x.toFixed(1)); m.style.setProperty('--y', y.toFixed(1));
     ui.marks.append(m); setTimeout(() => m.remove(), 500);
