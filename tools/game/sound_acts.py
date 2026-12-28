@@ -9,7 +9,7 @@ TRAIN=dict(B=624,N=204,JOIN=788,RET=(165,198),THRU=131,GONE=(126,162),RUSH=((132
 FLOWERS=dict(B=1440,N=144,JOIN=1542,RET=(108,139),REL=110,IN=33,PICK=58,OUT=62,UP=82,PETALS=36,SWAT=(94,102))
 LINER=dict(B=2123,N=270,JOIN=2262,RET=(214,262),AWAY=(136,206),RUSH=((140,0),(160,.25),(178,.75),(202,1),(240,.9),(262,.5)),BOW=217,TURN=(6,80),GRAB=46,BACK=63,LET=70,LAND=100,BOUNCE=(109,114),PAPER=105,HORN=(104,136),WAVE=(113,138),EVERY=11)
 PLANE=dict(B=3262,N=189,JOIN=3398,RET=(134,164),GO=(126,142,168),SLIDE=(0,38),KNOCK=(43,50,57),LIGHT=64,BLINDS=(68,71,74,77,79,81,122),MEOW=84,LAMPS=(108,122),HOP=((70,81),(97,108)),OUT=(78,130),ROCK=(103,123,143),WAVE=(112,140),EVERY=16)
-GLOW=dict(B=1095,N=150,JOIN=1138,RET=(112,146),HAND=(15,94),TCH=45,RUN=48,PACE=.62,SEEDS=60,CAT=88,SINK=(96,128),GO=(104,146))       # her hand is out from-to, her fingers are at the flower; the light sets off, metres a picture; one seed at the cat's nose; the light sinks back; full pace again
+GLOW=dict(B=1095,N=150,JOIN=1138,RET=(112,146),HAND=(15,94),TCH=45,RUN=48,PACE=(22,32,.55),SEEDS=60,CAT=88,SINK=(92,132),GO=(104,146))       # her hand is out from-to, her fingers are at the flower; the light sets off: 22 m away after 32 pictures, slowly at first; one seed at the cat's nose; the light sinks back; full pace again
 MOON=dict(B=4046,N=140,JOIN=4122,RET=(98,136),AWAY=(2,58),HAND=(38,58),HOLD=(58,90),TURN=(90,130),RUSH=((90,0),(106,.35),(120,1),(140,.7)),CAT=30)       # out over the shore and up; she lifts her hand; the moon lies on it; over to the left and down into the dive
 BALLOONS=dict(B=3734,N=150,JOIN=3797,RET=(108,146),SLOW=(3,46),AT=60,LET=74,FREE=76,SQUEAK=(9,18,27,38,43,48,53,58),KNOCK=(64,67,70,73),PAW=90,MEOW=94,PASS=100,GO=(98,140),RUSH=((100,0),(115,.25),(130,.85),(150,.75)))      # she slows down, her hand is at the mast of the small tower, the strings are wound round it, she lets go; one comes loose, the cat reaches for it; up over the roofs
 class Act(Sheet):                                              # D: dry, near her; W: in the open air. Levels are those of the finished film
@@ -136,7 +136,7 @@ def do_glow():
     A.wide(bell(SCALE[1],1.1,303,.02),T0,-24,.22); A.wide(bell(SCALE[1]*2,.9,304,.02),T0+.6,-25,.22); A.near(thump(210,150,.03,305,.4),T0,-33,.22); k=int(.7*SR); A.near(petals(k,306,np.sin(np.pi*np.linspace(0,1,k)**.6)**2,1000,4600,7000),T0+1,-29,.2)
     # the light runs on from flower to flower, away from her: each has its own small tone, later, fainter, wider the farther it stands
     q=np.random.default_rng(307); D=np.sort(2.2+31*q.random(46)**1.25)
-    for i,d in enumerate(D): z=d/33; A.wide(bell(SCALE[int(q.integers(0,5))]*2**int(q.integers(1,4) if z<.6 else q.integers(2,4)),.45-.22*z,310+i,.02),W+d/M['PACE'],-28-9*z+q.uniform(-2,1.5),float(np.clip(.22+q.normal(0,.25+.55*z),-.95,.95)))
+    for i,d in enumerate(D): z=d/33; A.wide(bell(SCALE[int(q.integers(0,5))]*2**int(q.integers(1,4) if z<.6 else q.integers(2,4)),.45-.22*z,310+i,.02),W+M['PACE'][1]*(d/M['PACE'][0])**M['PACE'][2],-28-9*z+q.uniform(-2,1.5),float(np.clip(.22+q.normal(0,.25+.55*z),-.95,.95)))
     # over it all a breath of light that swells and sinks: high, thin air that glitters, and a deep warm tone below
     e=np.interp(f,[T0,T0+22,a,b],[0,1,.8,0])**1.4; x=np.zeros((n,2))
     for i,(lo,hi) in enumerate(((1300,2500),(2300,4400))): v=band(np.random.default_rng(360+i).standard_normal(n),lo,hi); v=v/rms(v)*wander(n,15+6*i,362+i)**3*wander(n,1.7,364+i,.4,1); x+=place(v*(1,.6)[i],.6*np.sin(2*np.pi*.22*A.t+2.*i))
