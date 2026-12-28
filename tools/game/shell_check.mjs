@@ -29,7 +29,7 @@ const tests = {
   },
   async 'a press counts for the last six pictures, not for older ones; in slow time for the same time'() {
     for (const view of [PHONE, {}]) for (const slow of [false, true]) {
-      const { p, up, end } = await page({}, view); await go(p, up); const g = view === PHONE ? 6 : 0;
+      const { p, up, end } = await page({ gone: ['do_washing', 'do_train', 'do_glow'] }, view); await go(p, up); const g = view === PHONE ? 6 : 0;
       // own list of what was on the screen; then a place of the window that lay on the glow only a while ago
       const r = await p.evaluate(async ({ g, slow }) => { const frame = () => new Promise(requestAnimationFrame), out = {}, all = MD.graph.rounds.map(r => r.id).filter(x => x !== 'glow');
         for (const want of ['late', 'old']) for (let turn = 0; turn < 6 && !out[want]; turn++) {
@@ -52,7 +52,7 @@ const tests = {
       assert(want === 'right' ? r.got === 'right' && r.found[0] === 'train' : r.got !== 'right' && !r.found.length, JSON.stringify(r)); assert.equal(r.left, 9); assert.equal(r.clip, 'flight_2'); await until(p, () => MD.clip === 'flight_2' && MD.V > 700); await end(); }
   },
   async 'a press: circle at the place, number, only one double tap free; nothing over the flight but three things'() {
-    const { p, up, end } = await page({}, PHONE); await go(p, up); await until(p, () => MD.V > 14); await p.waitForTimeout(1300);
+    const { p, up, end } = await page({ gone: ['do_washing', 'do_train', 'do_glow'] }, PHONE); await go(p, up); await until(p, () => MD.V > 14); await p.waitForTimeout(1300);
     const seen = await p.evaluate(() => [...document.querySelectorAll('.game>*')].filter(e => { const b = e.getBoundingClientRect(), c = getComputedStyle(e); return b.width > 0 && c.visibility !== 'hidden' && c.display !== 'none' && +c.opacity > 0 && e.className !== 'stage'; }).map(e => e.className)); assert.deepEqual(seen.sort(), ['btn slow', 'clue', 'tries']);
     const c = await p.locator('.game>.clue').boundingBox(); await p.touchscreen.tap(c.x + c.width / 2, c.y + c.height / 2); // through the words onto the picture
     assert.deepEqual(await counts(p), [9, 0, 1]); const m = await p.evaluate(() => { const b = document.querySelector('.tapmark').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }); assert(Math.abs(m[0] - c.x - c.width / 2) < 2 && Math.abs(m[1] - c.y - c.height / 2) < 2, 'circle at ' + m);
@@ -62,7 +62,8 @@ const tests = {
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390); await end();
   },
   async 'the clue: rises, sinks when its thing is delivered or gone by, the next one rises at once'() {
-    const { p, up, end } = await page(); await go(p, up); const text = () => p.evaluate(() => { const c = document.querySelector('.game>.clue'); return c.hidden ? null : c.textContent + (c.classList.contains('is-leaving') ? ' (sinks)' : ''); });
+    const { p, up, end } = await page({ gone: ['do_washing', 'do_train', 'do_glow'] }); // without the acts: the next clue rises at once
+    await go(p, up); const text = () => p.evaluate(() => { const c = document.querySelector('.game>.clue'); return c.hidden ? null : c.textContent + (c.classList.contains('is-leaving') ? ' (sinks)' : ''); });
     await until(p, () => !document.querySelector('.game>.clue').hidden); assert(await p.evaluate(() => MD.V) < 30); assert.match(await text(), /line to dry\.$/); await until(p, () => MD.V > 30);
     const r = await p.evaluate(async () => { const c = document.querySelector('.game>.clue'), got = MD.tapThing(), t = performance.now(); await new Promise(z => setTimeout(z, 100)); const sinks = c.textContent + c.classList.contains('is-leaving'); while (!/clouds/.test(c.textContent) || c.hidden) await new Promise(requestAnimationFrame); return { got, sinks, ms: performance.now() - t }; }); // the clock is in the page: this one may be held up
     assert.equal(r.got, 'right'); assert.match(r.sinks, /dry\.true$/); assert(r.ms > 750 && r.ms < 1000, 'next after ' + r.ms);
@@ -123,15 +124,15 @@ const tests = {
     assert(Date.now() - t > 2500, 'not slow enough to test'); assert(still < 250, 'stood still for ' + still); await until(p, () => MD.V > 3); await end();
   },
   async 'saved games: reload in the flight, old kind, broken, all ten'() {
-    const { p, up, end } = await page(); await go(p, up); await until(p, () => MD.V > 30); await p.evaluate(() => MD.tapThing()); await p.reload(); await up(); assert.equal(await p.locator('.btn.start').textContent(), 'Fly on'); assert.deepEqual(await p.evaluate(() => [MD.found, MD.chow, MD.left]), [['washing'], 10, 10], 'delivered stays, nothing earned before the end');
+    const { p, up, end } = await page(); await go(p, up); await until(p, () => MD.V > 30); await p.evaluate(() => MD.tapThing()); await p.reload(); await up(); assert.equal(await p.locator('.btn.start').textContent(), 'Fly'); assert.deepEqual(await p.evaluate(() => [MD.found, MD.chow, MD.left]), [['washing'], 10, 10], 'delivered stays, nothing earned before the end');
     const load = async (k, v) => { const q = await (await b.newContext()).newPage(); pages.push(q); await q.addInitScript(([k, v]) => { if (!localStorage.length) localStorage.setItem(k, v); }, [k, v]); await q.goto(p.url()); await until(q, () => window.MD && MD.state === 'start'); last = q; return q.evaluate(() => [MD.found, MD.chow, MD.slows]); }; const pages = []; let last;
     assert.deepEqual(await load('magic-delivery-1', '{"round":2,"tries":1,"found":["train","flowers"],"seen":2000,"clips":[],"sound":false}'), [['train', 'flowers'], 10, 0]); assert.equal(await last.getAttribute('.btn.sound', 'aria-pressed'), 'false');
     assert.deepEqual(await load('magic-delivery-2', '{"found":["moon","nobody","train"],"chow":-5,"slow":99}'), [['train', 'moon'], 0, 3]); assert.deepEqual(await load('magic-delivery-2', '{nonsense'), [[], 10, 0]);
     assert.deepEqual((await load('magic-delivery-2', JSON.stringify({ found: await p.evaluate(() => MD.graph.rounds.map(r => r.id)), chow: 40, slow: 1 }))).slice(1), [40, 1]); assert.equal(await last.locator('.screen.start .item.is-found').count(), 10); await last.click('.btn.start'); await until(last, () => MD.clip === 'flight_1'); assert.deepEqual(await last.evaluate(() => [MD.found.length, MD.chow, MD.slows]), [0, 40, 1], 'all ten are asked again'); for (const q of pages) await q.context().close(); await end();
   },
   async 'shop: price, three at most, what is missing is told'() {
-    const { p, up, end } = await page(); await up(); await p.waitForTimeout(1300); assert(await p.locator('.need').isHidden()); await p.evaluate(() => MD.set({ chow: 45 })); for (let i = 0; i < 3; i++) await p.click('.btn.buy'); assert.deepEqual(await p.evaluate(() => [MD.chow, MD.slows, document.querySelector('.btn.buy').disabled]), [15, 3, true]);
-    await p.evaluate(() => MD.set({ chow: 9, slow: 0 })); assert(await p.locator('.btn.buy').isDisabled()); assert(await p.locator('.need').isVisible()); await p.evaluate(() => document.querySelector('.btn.buy').click()); assert.deepEqual(await p.evaluate(() => [MD.chow, MD.slows]), [9, 0]); await end();
+    const { p, up, end } = await page(); await up(); await p.waitForTimeout(1300); assert(await p.locator('.shop').isHidden()); await p.click('.btn.store'); await p.waitForTimeout(400); assert(await p.locator('.need').isHidden()); await p.evaluate(() => MD.set({ chow: 45 })); for (let i = 0; i < 3; i++) await p.click('.btn.buy'); assert.deepEqual(await p.evaluate(() => [MD.chow, MD.slows, document.querySelector('.btn.buy').disabled]), [15, 3, true]);
+    await p.evaluate(() => MD.set({ chow: 9, slow: 0 })); assert(await p.locator('.btn.buy').isDisabled()); assert(await p.locator('.need').isVisible()); await p.evaluate(() => document.querySelector('.btn.buy').click()); assert.deepEqual(await p.evaluate(() => [MD.chow, MD.slows]), [9, 0]); await p.keyboard.press('Escape'); assert(await p.locator('.shop').isHidden()); await p.click('.btn.store'); await p.click('.btn.shut'); assert(await p.locator('.shop').isHidden()); await end();
   },
   async 'the picture covers every window, turning the phone, hits after it; the window glides'() {
     const { p, up, end } = await page({}, PHONE); await p.addInitScript(() => { for (const n of ['fullscreenEnabled', 'webkitFullscreenEnabled']) Object.defineProperty(Document.prototype, n, { get: () => false }); }); await p.reload(); await go(p, up); const cover = () => p.evaluate(() => { const b = document.querySelector('.pic').getBoundingClientRect(); return b.left <= .5 && b.top <= .5 && b.right >= innerWidth - .5 && b.bottom >= innerHeight - .5 && Math.abs(b.width / b.height - 16 / 9) < .01; });

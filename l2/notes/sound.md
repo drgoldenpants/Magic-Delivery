@@ -1,6 +1,6 @@
 # Sound of level 2
 
-State 28 December: **rough music for the whole run**, `l2/sound/music.mp3` (180.0 s, 192 kbit, -16 LUFS). The sounds of the places come next, when the way is settled. **Nobody has heard it; everything here is measured, not listened to.**
+State 28 December: **rough music for the whole run**, `l2/sound/music.mp3` (180.0 s, 192 kbit, -16 LUFS). The sounds of the places are there too, see below. **Nobody has heard it; everything here is measured, not listened to.**
 
 - `l2/sound/beat.py`: the pulse, 16 pictures; for the pictures see `beat.md`, `bars.csv`.
 - `l2/sound/instr.py`: the instruments, all computed: music box, celesta, harp, glass bells, strings (groups of players), soft brass, flute, reed, oboe, drum, hammer, anvil, escapement, great bell.
@@ -12,14 +12,40 @@ One tune of 8 bars, made for this, goes through all places. It was invented with
 | part | key | what |
 |---|---|---|
 | S1 | D minor | something is wound up, an escapement ticks, the music box plays the tune; low strings creep in |
-| S2 | G minor | boat song: harp, a reed; iron and low strings while the bridge turns, a thud at 1056 |
+| S2 | G minor | boat song: harp, a reed; iron and low strings while the bridge turns, a thud at 1104 |
 | S3 | D minor | steam hammers and anvil are the rhythm, low strings run, the tune in the horns, higher strings from the pouring on |
 | S4 | D minor | the great slow waltz: the tune twice as slow in the strings, bass on one, wheels on two and three |
 | S5 | D major | the sun: a new broad melody of horns and strings, harp |
 | S6 | A major | flute and glass bells, thin and high; the whale calls (3680, 4064) |
 | S7 | G major | flute, then oboe with the tune, a reed below, plucked bass |
-| S8 | D major | up a scale over a drum; twelve strokes, each a D, the tune in long notes above; the last stroke is the last chord; the little box once more |
+| S8 | D major | to the clock in five bars: the first three notes of the tune, each time higher; twelve strokes, each a D, the tune in long notes above; the last stroke is the last chord; the little box once more |
 
 Measured: exactly 180 s in Chromium; hammers and strokes begin within 0.1 picture of their place; all strokes 146.8/293.7/587.3 Hz (D); in nearly every bar the strongest notes are those of its chord and of the tune (read off by eye from a table); the tune is the strongest or nearly strongest voice in S1, S3, S4, S5, S7; it lies some dB under the rest in S6 (thin on purpose) and at noon (under the bell); no clicks; peak below -1.5 dB.
 
 Not judged, because it needs ears: whether it is beautiful, whether the computed strings and winds sound pleasant, whether the balance is right on small loudspeakers, whether 112 pulses a minute feel right all the way.
+
+## The sounds of the places
+**`l2/sound/run.mp3` is the whole thing: music and places together**, 180.000 s, -16 LUFS. `music.mp3` is the music alone. `python3 l2/sound/run.py` makes it anew in 40 s, after every change of the way or of the beat. The mp3 in the repo is renewed only when the lead asks, so it can be a little older than the code.
+
+- `l2/sound/way.mjs` reads `10_way.js` and `11_ground.js` and gives distance and side of everything that sounds; loudness and side therefore follow the way by themselves.
+- `l2/sound/places.py`: the sounds. `l2/sound/run.py`: the mix; the music gives way by 2 to 3 dB for the thud of the bridge, the hammers, the pendulum, the whale.
+
+What the sound takes for granted. **Who builds one of these differently, please say so; it is one number here.**
+
+| where | what is heard | pictures |
+|---|---|---|
+| S1 | lamp by her ear 0-420; street lamps left and right from 300, every 34 | |
+| S1 | steam tram comes up the street (place of `31c_tram.js`), a puff every 8, two strokes of its bell at 384, 392; she flies over it | 450 |
+| S2 | under the arches | 780, 1075 |
+| S2 | paddle boat on the right (place of `32e_canal_boat.js`), a blade every 16 | 752-1104, nearest where she overtakes it |
+| S2 | hanging railway, a joint every 32 | 864-1300 |
+| S2 | swing bridge unlocks, a tooth every 16, thud | 912, **1104** |
+| S3 | hammers, right 1248 + 64k, left 1280 + 64k; last 1888 and 1856 | nearest 1610-1700 |
+| S3 | ladle pours; rolling mill | 1536-1700; 1690-1850 |
+| S4 | a tooth every 16, each wheel with its own voice; steam every 48 (the crank turns in 96); pendulum fastest at 2048 + 192k | she passes it at about 2430 |
+| S5 | striped ship's screws run; west ship casts off, east ship casts off; winches, gulls | 2790-3110; 3232; 3360 |
+| S6 | the whale: fins 3488 + 96k, calls and blows; the second time dull, from inside the cloud | 3680, 4064; cloud 3850-3990 |
+| S7 | in and out of the palm house; water wheel left, fountain right, brass birds, the butterfly beside her every 48 | 4196, 4511 |
+| S8 | the escapement every 16, hatches, doves | 4544 on; 4928-4952; 4960 |
+
+Measured: each of 42 moments of the places stands above the music in at least two of 24 bands at its moment, most in ten or more; no step that looks like a click. Not measured and not known: whether one recognises each thing by ear, and whether the whole is too full.
