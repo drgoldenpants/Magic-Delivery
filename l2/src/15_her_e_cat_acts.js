@@ -1,11 +1,12 @@
 // ---------- level 2: single moments of the cat (15_her_c_cat.js has its everyday life): it looks at the great things a little before she does, watches the sparks of the foundry and paws at two of them, makes itself flat and holds on where the air tears ----------
 {const g5=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*t*(t*(t*6-15)+10);},env=(a,b,c,d,n)=>g5(a,b,n)*(1-g5(c,d,n));
  // [turns its head there from, till, back until, how far (1: wholly), thing of 11_ground.js]
- const SEE=[[6,16,78,90,.9,'lamp'],[850,860,930,944,.8,'railway'],[968,976,1010,1024,.9,'railway'],[1040,1049,1120,1130,.9,'swing'],[1516,1526,1600,1614,.95,'ladle'],[2196,2206,2262,2276,.9,'red'],[2374,2384,2430,2444,.95,'pendulum'],[2870,2882,2950,2966,.8,'striped'],[3560,3570,3650,3664,.9,'whale'],[3700,3710,3786,3800,.9,'whale'],[4230,4238,4330,4340,1,'butterfly'],[4356,4363,4440,4452,1,'butterfly'],[4712,4724,4800,4816,.8,'clock'],[4950,4960,5016,5030,.8,'clock']];
+ const see=(k,w,a=0,b=1)=>{const[p,q]=L2.THINGS[k].see,x=p+(q-p)*a,y=p+(q-p)*b;return[x-22,x-12,y-22,y-8,w,k];},
+  SEE=[see('lamp',.9),see('railway',.8,0,.6),see('railway',.9,.75,1.1),see('swing',.9),see('ladle',.95),see('red',.9,0,.6),see('pendulum',.95),see('striped',.8,0,.7),see('whale',.9,0,.45),see('whale',.9,.6,1),see('butterfly',1,0,.45),see('butterfly',1,.58,1),see('clock',.8,0,.35),see('clock',.8,.6,1)];
  // sparks: they fall past it now on this side now on that; its head goes up and follows each one down
  const SPARK=[[1372,1],[1426,-1],[1462,1],[1648,-1],[1694,1],[1752,1],[1806,-1]],BAT=[[1466,1],[1756,1]];
  // where the air tears: flat on the straw, ears back. [comes, whole, till, gone, how much]
- const HOLD=[[1250,1262,1284,1310,.5],[3380,3420,3560,3640,.35],[3890,3930,4060,4110,.8],[4176,4192,4212,4234,.6]];
+ const HOLD=[[1250,1262,1284,1310,.5],[3380,3420,3560,3640,.35],[3890,3930,4060,4110,.8],[4132,4150,4168,4196,.6]];
  CATLIFE2.ACTS.push((o,m)=>{
   for(const[a,b,c,d,k,t]of SEE){const w=k*env(a,b,c,d,m);if(w<=0)continue;const P=HER2.SIT,q=M.pt(M.invRigid(HER2.place(m)),L2.thing(t,m)),l=catLook(P,q,1),f=w*(1-sstep(.2,1.4,q[2]));o.hy=mix(o.hy,l.hy,f);o.hp=mix(o.hp,clamp(l.hp,-.4,.62),f);o.ex=mix(o.ex,l.ex*.6,f);o.ey=mix(o.ey,l.ey*.6,f);o.pup=mix(o.pup,.75,.5*f);}
   for(const[a,s]of SPARK){const w=env(a-9,a-1,a+20,a+34,m);if(w<=0)continue;const x=clamp((m-a)/22,0,1);o.hy=mix(o.hy,s*mix(.55,.85,x),w);o.hp=mix(o.hp,mix(.52,-.34,x*x),w);o.ey=mix(o.ey,mix(.4,-.45,x),w);o.pup=mix(o.pup,.9,.8*w);o.eR=mix(o.eR,-.05,.7*w);o.eL=mix(o.eL,-.05,.7*w);}
