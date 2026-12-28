@@ -1,10 +1,12 @@
 // ---------- S4 the great engine: shapes ----------
 // ENS: collector for hard-surface things: every edge is broken by a narrow bevel (it catches the light), bolts and rivets are bodies. Vertex: pos3 nrm3 (material, ao, seed, wear)
 // Numbers of the materials: ENS.M. They follow the vertex, so one mesh may hold many of them.
-class ENS{constructor(){this.v=[];this.i=[];this.m=null;this.seed=.5;this.wear=0;this.ao=1;}
- get n(){return this.v.length/10;}
- vert(p,n,mat,ao=1,wear=0){if(this.m){p=M.pt(this.m,p);n=V.norm(M.dir(this.m,n));}this.v.push(p[0],p[1],p[2],n[0],n[1],n[2],mat,ao*this.ao,this.seed,max(wear,this.wear));return this.v.length/10-1;}
- tri(a,b,c){this.i.push(a,b,c);}
+// Packed as it is made: 20 bytes a vertex (pos 3 floats, normal 10:10:10, material/ao/seed/wear 4 bytes) in blocks that go to the graphics card one by one: millions of corners without long lists
+class ENS{constructor(){this.vb=[];this.ib=[];this.nv=0;this.ni=0;this.m=null;this.seed=.5;this.wear=0;this.ao=1;}
+ get n(){return this.nv;}
+ vert(p,n,mat,ao=1,wear=0){if(this.m){p=M.pt(this.m,p);n=V.norm(M.dir(this.m,n));}const Q=ENS.Q,k=this.nv%Q;if(!k){const b=new ArrayBuffer(Q*20);this.vb.push({f:new Float32Array(b),u:new Uint32Array(b)});}const{f,u}=this.vb[this.vb.length-1],o=k*5,t=x=>Math.round(clamp(x,-1,1)*511)&1023,b=x=>Math.round(clamp(x,0,1)*255);
+  f[o]=p[0];f[o+1]=p[1];f[o+2]=p[2];u[o+3]=t(n[0])|t(n[1])<<10|t(n[2])<<20;u[o+4]=(mat|b(ao*this.ao)<<8|b(this.seed-Math.floor(this.seed))<<16|b(max(wear,this.wear))<<24)>>>0;return this.nv++;}
+ tri(a,b,c){const Q=ENS.Q*3,k=this.ni%Q;if(!k)this.ib.push(new Uint32Array(Q));const d=this.ib[this.ib.length-1];d[k]=a;d[k+1]=b;d[k+2]=c;this.ni+=3;}
  // flat face through 3 or 4 points; it turns itself so that the front looks along n
  face(P,mat,n,ao=1,wear=0){const N=V.norm(V.cross(V.sub(P[1],P[0]),V.sub(P[P.length-1],P[0]))),f=!n||V.dot(N,n)>0,Q=f?N:V.mul(N,-1),k=P.map((p,i)=>this.vert(p,Q,mat,Array.isArray(ao)?ao[i]:ao,wear));for(let i=1;i<P.length-1;i++)f?this.tri(k[0],k[i],k[i+1]):this.tri(k[0],k[i+1],k[i]);return this;}
  at(m,f){const o=this.m;this.m=o?M.mul(o,m):m;f(this);this.m=o;return this;}
@@ -44,10 +46,13 @@ class ENS{constructor(){this.v=[];this.i=[];this.m=null;this.seed=.5;this.wear=0
    const n=max(2,Math.round(l/h/(o.k||1)));for(let i=0;i<n;i++){const a=l*i/n,b=l*(i+1)/n,q=h/2-t*.8;for(const k of[-1,1]){s.bar(mat,[k*w*.40,-q,a],[k*w*.40,q,b],t*.24,t*.95,[0,1,0],0);s.bar(mat,[k*w*.46,q,a],[k*w*.46,-q,b],t*.24,t*.95,[0,1,0],0);if(o.rv!==0){s.boltRing(mat,[k*w*.48,0,(a+b)/2],[k,0,0],t*.25,3,t*.13,1);for(const p of[-1,1])s.boltRing(mat,[k*w*.52,p*q,a],[k,0,0],t*.42,4,t*.13,1);}}
     s.box(mat,[0,q,a],[w*.45,t*.35,t*.5],0);s.box(mat,[0,-q,a],[w*.45,t*.35,t*.5],0);}});}
  rail(mat,P,o={}){const h=o.h||1.05;for(let i=0;i<P.length-1;i++){const A=P[i],B=P[i+1],l=V.len(V.sub(B,A)),n=max(1,Math.round(l/(o.step||1.6)));for(const y of[h,h*.55])this.bar(mat,V.add(A,[0,y,0]),V.add(B,[0,y,0]),y===h?.06:.035,y===h?.06:.035,[0,1,0],y===h?.015:0);for(let k=0;k<=n;k++){const p=V.mix(A,B,k/n);this.bar(mat,p,V.add(p,[0,h,0]),.045,.045,[1,0,0],0);if(k%2===0)this.ball(o.knob??mat,V.add(p,[0,h+.07,0]),.065,8);}}return this;}
- mesh(){const m=new Mesh(new Float32Array(this.v),[3,3,4],this.i);m.tris=this.i.length/3;return m;}
- add(o){const n=this.n;for(const x of o.v)this.v.push(x);for(const x of o.i)this.i.push(x+n);return this;}
+ mesh(){const g=gl,Q=ENS.Q,vao=g.createVertexArray(),idx=this.ni;g.bindVertexArray(vao);
+  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,this.nv*20,g.STATIC_DRAW);this.vb.forEach((b,k)=>{g.bufferSubData(g.ARRAY_BUFFER,k*Q*20,b.u,0,min(Q,this.nv-k*Q)*5);this.vb[k]=null;});
+  g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ELEMENT_ARRAY_BUFFER,idx*4,g.STATIC_DRAW);this.ib.forEach((b,k)=>{g.bufferSubData(g.ELEMENT_ARRAY_BUFFER,k*Q*12,b,0,min(Q*3,idx-k*Q*3));this.ib[k]=null;});
+  for(let l=0;l<3;l++)g.enableVertexAttribArray(l);g.vertexAttribPointer(0,3,g.FLOAT,false,20,0);g.vertexAttribPointer(1,4,g.INT_2_10_10_10_REV,true,20,12);g.vertexAttribPointer(2,4,g.UNSIGNED_BYTE,false,20,16);g.bindVertexArray(null);
+  return{vao,idx,tris:idx/3,draw(){g.bindVertexArray(vao);g.drawElements(g.TRIANGLES,idx,g.UNSIGNED_INT,0);}};}
 }
-ENS.M={brass:0,gun:1,iron:2,steel:3,green:4,redgold:5,brick:6,stone:7,wood:8,lamp:9,window:10,oil:11,copper:12,gilt:13,plate:14,dial:15,slate:16,tile:17,bob:18};
+ENS.Q=1<<14;ENS.M={brass:0,gun:1,iron:2,steel:3,green:4,redgold:5,brick:6,stone:7,wood:8,lamp:9,window:10,oil:11,copper:12,gilt:13,plate:14,dial:15,slate:16,tile:17,bob:18};
 
 // ---- wheel q of the train (34a) as a body about local z, tooth 0 on +x
 function engineWheel(q){const S=new ENS(),K=ENS.M,m=q.m,z=q.z,R=q.r,b=q.b,h=b/2,rr=R-ENG.DE*m,rt=max(.32*m,R*.035),ri=rr-rt*1.5,c=min(.05*m+.01,.06),big=q.id==='great';

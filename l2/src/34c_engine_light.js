@@ -30,7 +30,7 @@ const G_ENSH=`uniform sampler2DShadow uSh,uSh2;uniform mat4 uSM,uSM2;
 float shA(sampler2DShadow t,mat4 m,vec3 p,float b){vec3 s=(m*vec4(p,1.)).xyz*.5+.5;if(any(lessThan(s,vec3(0.)))||any(greaterThan(s,vec3(1.))))return 0.;return texture(t,vec3(s.xy,s.z+b));}`;
 const VS_EN=`#version 300 es
 layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec4 aA;uniform mat4 uVP,uPVP,uM,uPM;out vec3 vP,vN,vR,vRN;out vec4 vC,vQ;flat out float vM;out vec3 vA;invariant gl_Position;
-void main(){vec4 w=uM*vec4(aP,1.);vP=w.xyz;vN=mat3(uM)*aN;vR=aP;vRN=aN;vM=aA.x;vA=aA.yzw;vC=uVP*w;vQ=uPVP*(uPM*vec4(aP,1.));gl_Position=vC;}`;
+void main(){vec4 w=uM*vec4(aP,1.);vP=w.xyz;vN=mat3(uM)*aN;vR=aP;vRN=aN;vM=aA.x;vA=aA.yzw/255.;vC=uVP*w;vQ=uPVP*(uPM*vec4(aP,1.));gl_Position=vC;}`;
 const FS_ENZ=`in vec3 vP,vN,vR,vRN;in vec4 vC,vQ;flat in float vM;in vec3 vA;out vec4 o;void main(){o=vec4(normalize(vN),vC.w);}`;
 const FS_ENS=`void main(){}`;
 const FS_EN=G_NOISE+G_ENROOM+G_ENSH+`
@@ -63,6 +63,7 @@ void main(){int m=int(vM+.5);vec3 N=normalize(vN),V=normalize(uEye-vP),r=vR+vA.y
  else if(m==13){F0=mix(vec3(.90,.62,.23),vec3(1.,.76,.36),b.b);ro=.20+.14*grime;mt=1.;bk=.04;}
  else if(m==14){F0=vec3(.12,.12,.115);mt=1.;vec2 f=fract((mat2(.707,.707,-.707,.707)*vR.xz)*vec2(4.,8.))-.5;float k=smoothstep(.30,.20,length(f*vec2(.8,1.7)));k*=smoothstep(30.,8.,dist);F0+=.18*k;ro=mix(.45,.30,k);al=vec3(.0);F0*=mix(1.,.5,grime);}
  else if(m==15){al=vec3(.78,.74,.62);ro=.15;F0=vec3(.05);bk=.0;}
+ else if(m==16&&vN.y>.5){vec2 q=vR.xz/vec2(.30,.20);float w=floor(q.y);q.x+=.5*mod(w,2.);vec2 i_=floor(q),f_=abs(fract(q)-.5);float lod=smoothstep(60.,14.,dist),h=h12(ivec2(i_)+77),j=smoothstep(.36,.49,max(f_.x,f_.y));al=mix(vec3(.085,.080,.078),vec3(.155,.142,.132),mix(.5,h,.3+.7*lod))*(.65+.7*a.b);al*=mix(1.,.45,j*lod);float wet=smoothstep(.54,.68,a.r*.6+c.b*.4);ro=mix(.72,.16,wet);al*=1.-.45*wet;F0=vec3(.04);bk=.12*(1.-wet);}
  else{al=vec3(.06,.065,.07);ro=.6;}
  // cast skin: soft waves in the surface, finer near the eye
  if(bk>0.){float e=.05;vec3 q=r*1.3;vec3 g=vec3(nz(q+vec3(e,0,0)).b,nz(q+vec3(0,e,0)).b,nz(q+vec3(0,0,e)).b)-nz(q).b;vec3 q2=r*5.;vec3 g2=vec3(nz(q2+vec3(e,0,0)).a,nz(q2+vec3(0,e,0)).a,nz(q2+vec3(0,0,e)).a)-nz(q2).a;N=normalize(N-bk*(g*.9+g2*.30*near));}

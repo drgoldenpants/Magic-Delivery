@@ -22,7 +22,7 @@ const ENX={
  aim(c,n){const l=L2.light(n),s=ENL.at(n,l).uSun,t=V.norm(V.sub(c.to,c.p)),z=V.norm(V.add(s,t)),x=V.norm(V.cross([0,1,0],z)),y=V.cross(z,x);return M.basis(x,y,z,c.p);},
  // ---- outside
  still(S,G,LL){const K=ENS.M;for(const g of this.GOV)S.at(M.mul(M.tr(...g.p),M.sc(2,2,2)),s=>ENW.govBase(s));for(const g of this.GOV)S.rod(K.steel,[g.p[0]+g.s*3,ENG.CR.y,g.p[2]],[g.s*31.5,ENG.CR.y,g.p[2]],.3,14);
-  this.front(S,G,LL);
+  this.front(S,G,LL);this.yard(S,G,LL);
   // the way out, seen from outside: frame, balcony, the catchers on their brackets
   const A=ENH.arch(9.2,15,14),X=-11.5;for(const q of[-1,1]){for(let i=0;i<14;i++)S.bar(K.stone,[X+q*(A[i][0]+.6),151+A[i][1],-50],[X+q*(A[i+1][0]+.6),151+A[i+1][1],-50],1.5,1.0,[0,0,1],.12);S.bar(K.stone,[X+q*9.8,136,-50],[X+q*9.8,151,-50],1.5,1.0,[0,0,1],.12);}
   S.box(K.stone,[X,136.0,-52.5],[13,.5,4],.12);for(const q of[-1,-.33,.33,1])S.bar(K.stone,[X+q*11,128,-46.5],[X+q*11,135.6,-55.6],1.0,1.4,[0,1,0],.12);
@@ -46,6 +46,15 @@ const ENX={
   const c=[0,72.5,Z+.3];S.turn(K.stone,[[-.3,6.2],[.5,6.2],[.6,6.9],[-.3,7.0]],64,c);S.turn(K.gilt,[[.0,5.3],[.5,5.3],[.55,6.1],[0,6.1]],64,c);G.face([[-5.5,67,Z+.06],[5.5,67,Z+.06],[5.5,78,Z+.06],[-5.5,78,Z+.06]],K.window,[0,0,1]);for(let i=0;i<12;i++){const t=i/12*TAU;S.bar(K.gilt,V.add(c,[cos(t)*1.2,sin(t)*1.2,.25]),V.add(c,[cos(t)*5.4,sin(t)*5.4,.25]),.3,.3,[0,0,1],.05);}S.lathe(K.gilt,c,[0,0,1],[[0,1.5],[.5,1.5],[.7,1.1],[.9,.4],[1,0]],32);
   for(let i=1;i<24;i+=3)for(const q of[-1,1])ENH.lamp(S,G,LL,[q*(P[i][0]-.9),sp+P[i][1]-.6,Z+.6],1.8,{k:.35,w:26});
   S.lathe(K.gilt,[0,87.6,216.4],[0,1,0],[[0,1.2],[.6,1.5],[1,.6],[3,.35],[3.4,.8],[4,.9],[4.6,.5],[8,.05]],20);},
+ // the ground round the house, at the height of the city's streets: paving, two tracks into the gate, lamps, walls, coal
+ yard(S,G,LL){const K=ENS.M,Y=4.05,f=(x0,x1,z0,z1,y0=Y,y1=Y)=>{const nx=Math.ceil((x1-x0)/12),nz=Math.ceil((z1-z0)/12);for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const a=mix(x0,x1,i/nx),b=mix(x0,x1,(i+1)/nx),c=mix(z0,z1,j/nz),d=mix(z0,z1,(j+1)/nz),h=z=>mix(y0,y1,(z-z0)/(z1-z0));S.seed=hash1(i*7.1+j*3.3);S.face([[a,h(d),d],[b,h(d),d],[b,h(c),c],[a,h(c),c]],K.slate,[0,1,0]);}};
+  f(-66,66,219,238);f(-31,31,205,219,.03,Y);for(const q of[-1,1]){const x=(a,b,c,d)=>q>0?f(a,b,c,d):f(-b,-a,c,d);x(43,66,46,219);x(46,66,-70,46);}f(-46,46,-70,-46);
+  for(const q of[-1,1])for(const e of[-.75,.75]){const x=q*9+e;for(const[a,b]of[[[x,Y+.1,238],[x,Y+.1,219]],[[x,Y+.1,219],[x,.14,205]],[[x,.14,205],[x,.14,60]]])S.bar(K.steel,a,b,.16,.18,[0,1,0],.02);}
+  for(const q of[-1,1]){// a low wall with piers at the edge of the yard, lamps on it
+   for(const[a,b]of[[24,42],[42,60]]){S.box(K.brick,[q*(a+b)/2,Y+.8,236.6],[(b-a)/2,.8,.35],.05);S.box(K.stone,[q*(a+b)/2,Y+1.7,236.6],[(b-a)/2,.14,.5],.05);}
+   for(const x of[24,42,60]){S.box(K.brick,[q*x,Y+1.4,236.6],[.75,1.4,.75],.05);S.box(K.stone,[q*x,Y+2.95,236.6],[.95,.2,.95],.06);S.rod(K.gun,[q*x,Y+3.1,236.6],[q*x,Y+6.2,236.6],.10,10);ENH.lamp(S,G,LL,[q*x,Y+6.6,236.6],1.5,{k:.5,w:20});}
+   for(let i=0;i<4;i++){const z=190-i*38,x=q*42.6;S.box(K.brick,[x+q*1.2,30,z],[1.6,30,1.7],.1);S.box(K.stone,[x+q*1.2,60.4,z],[1.9,.5,2.0],.1);}
+   for(let i=0;i<9;i++){const h=hash1(i*5.7+q),z=226+4*hash1(i*2.3),x=q*(36+i*1.7);S.box(K.wood,[x,Y+.55+(i%3===0?1.1:0),z],[.7,.55,.6+.2*h],.05,K.iron);if(i%3===0)S.box(K.wood,[x,Y+.55,z],[.75,.55,.8],.05,K.iron);}}},
  // steam from the valves of the engines at every dead point
  steam(n,plume,z0){const C=ENG.CR,W=ENG.W;for(const s of[-1,1])for(let k=0;k<C.N;k++){const z=C.z0+k*C.dz;if(z>z0+4||z<z0-80)continue;const on=q=>{const a=ENG.crank(s,k,q).a/PI,u=(a-floor(a))*48;return sstep(0,2,u)*(1-sstep(9,15,u));};plume({p:M.pt(W,[s*(C.x-3.2),28.0,z-1.6]),dir:M.dir(W,V.norm([-s*.55,1,-.15])),v:10,tau:.42,r0:.22,r1:2.1,life:1.7,rate:20,rise:.7,wind:0,turb:.5,sun:0,amb:.9,dens:.42,on,seed:61+k+(s>0?20:0)});}}
 };
