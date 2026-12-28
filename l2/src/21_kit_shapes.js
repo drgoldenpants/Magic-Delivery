@@ -4,7 +4,7 @@
 const KIT=(()=>{
  const M_={brass:0,copper:1,verdigris:2,iron:3,steel:4,rust:5,brick:6,slate:7,cobble:8,wood:9,glass:10,glasslit:11,linen:12,stone:13,hot:14,enamel:15,plaster:16,gold:17,rope:18,lamp:19,lampglass:20,pane:21,tar:22,tile:23};
  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],rot2=(x,y,a)=>[x*cos(a)-y*sin(a),x*sin(a)+y*cos(a)];
- class Geo{constructor(){this.v=[];this.i=[];this.lamps=[];this.smoke=[];}
+ class Geo{constructor(){this.st=14;this.v=[];this.i=[];this.lamps=[];this.smoke=[];}
   get n(){return this.v.length/14;}
   // o: m material, seed, pl [u,v] size of the plates in metres (0: none; panes: size of the pane), ao shade, edge wear
   p(p,n,u,v,o,edge,ao){this.v.push(p[0],p[1],p[2],n[0],n[1],n[2],u,v,o.pl?o.pl[0]:0,o.pl?o.pl[1]:0,o.m||0,ao??o.ao??1,edge??o.edge??0,o.seed||0);return this.n-1;}
