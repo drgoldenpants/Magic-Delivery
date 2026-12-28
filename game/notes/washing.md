@@ -45,7 +45,7 @@
 ## The final clip
 
 - `game/play/media/do_washing.mp4`: 182 pictures drawn at 1920x1080, written in 1280x720, 30/s, 5.6 MB (CRF 25), a key picture at least every 30, no sound.
-- Measured on the clip with 30 pictures of flight_1 on either side: step into it 11.6 (neighbours 10.0 and 11.7), out of it into V 253 10.5 (neighbours 11.3 and 10.4); picture 0 and picture 181 lie within .01 of a pixel of the flight; no single jump (largest 1.38 times, 77); flicker 11 % (limit 25 %).
+- Measured on the clip with 30 pictures of flight_1 on either side: step into it 11.6 (neighbours 9.8 and 11.7), out of it into V 253 10.9 (neighbours 10.4 and 10.5); picture 0 and picture 181 lie within .01 of a pixel of the flight; no single jump (largest 1.38 times, 77); flicker 11 % (limit 25 %).
 - The light from behind round her edges (`LIGHTS.T.rim`) goes to nothing in the act: bright clouds swinging past turned the bow pink at 15-20. The golden glow of the take-off goes with the broom.
 - Known and left: the back hem is folded up over the right shoe at 118-136 and a scrap of cloth comes through that shoe at 124-130 (the fold is the film's own at V 187-205); a few black specks of the cat in the sheet in picture 116.
 - Looked at on stills only, nobody has seen it in motion.
